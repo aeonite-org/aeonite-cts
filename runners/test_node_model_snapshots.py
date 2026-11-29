@@ -8,7 +8,7 @@ from pathlib import Path
 
 CTS = Path(__file__).resolve().parents[1] / "cts"
 SPEC_ID = "aeon-node-model-specs-v1-snapshot-0.1"
-SPEC_REVISION = "908e6ba96f67abd44110168f31ea3ae2a4100da3"
+SPEC_REVISION = "7fd63f608aaa5925af21a49e5285ddc29f6910e6"
 TARGETS = (
     ("core", "core-node-model-revision", 12),
     ("aes", "aes-node-model-revision", 6),

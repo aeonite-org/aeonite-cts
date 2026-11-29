@@ -4,7 +4,7 @@ These immutable 0.2 targets capture the tagged-node development suites at
 CTS revision `47f206a9534e1053c9a492c36c4b8403ea50f3cc`. Every suite is an
 exact-byte copy under `snapshots/0.2/`. Each manifest pins the suite digest,
 selected case count, and the reviewed
-[AEON tagged-node specification snapshot 0.1](https://github.com/aeonite-org/aeonite-specs/blob/908e6ba96f67abd44110168f31ea3ae2a4100da3/docs/aeon-tagged-node-snapshot-0.1.md).
+[AEON tagged-node specification snapshot 0.1](https://github.com/aeonite-org/aeonite-specs/blob/7fd63f608aaa5925af21a49e5285ddc29f6910e6/docs/aeon-tagged-node-snapshot-0.1.md).
 
 | Target | Cases | Scope |
 | --- | ---: | --- |
