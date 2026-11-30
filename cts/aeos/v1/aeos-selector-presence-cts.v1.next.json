@@ -1,0 +1,21 @@
+{
+  "meta": {
+    "version": "0.1.0",
+    "description": "Opt-in draft AEOS selector presence and match-count conformance target",
+    "conformance": {
+      "surface": "experimental",
+      "experimental_default": "exclude"
+    },
+    "source_of_truth": "cts/aeos/v1/suites/25-selector-presence-and-bounds.json",
+    "sut_protocol": "aeos-validator-legacy-json-v1",
+    "snapshot_id": "aeos-selector-presence-next-cts-v1-snapshot-0.1",
+    "protocol_notes": "Run with the AEOS legacy JSON runner and --strict. Request fields are aes, schema and options. Diagnostic phases are strings."
+  },
+  "suites": [
+    {
+      "id": "selector-presence-and-bounds",
+      "title": "Selector Presence and Match Bounds",
+      "file": "suites/25-selector-presence-and-bounds.json"
+    }
+  ]
+}
