@@ -111,7 +111,10 @@
       "description": "A node and an ordinary member with an empty key conflict in the same named scope.",
       "input": {
         "source": "object = { \"\" = 1, <\"\"> }\n",
-        "mode": "transport"
+        "mode": "transport",
+        "options": {
+          "effective_mode": "transport"
+        }
       },
       "expected": {
         "ok": false,
@@ -131,7 +134,10 @@
       "description": "Reject a node declaration without a tag token.",
       "input": {
         "source": "<>\n",
-        "mode": "transport"
+        "mode": "transport",
+        "options": {
+          "effective_mode": "transport"
+        }
       },
       "expected": {
         "ok": false,
