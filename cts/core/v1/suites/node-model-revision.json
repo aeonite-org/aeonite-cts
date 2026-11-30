@@ -51,6 +51,102 @@
       }
     },
     {
+      "id": "node-core-empty-quoted-tags",
+      "description": "Use the empty string as a named node key and allow repeated empty tags in indexed scopes.",
+      "input": {
+        "source": "<''(\"root\")>\nobject = { <\"\"> }\nitems = [<\"\">, <\"\">]\nclone = ~$.[\"\"][0]\n",
+        "mode": "transport",
+        "options": {
+          "effective_mode": "transport"
+        }
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "parse_ok": true,
+          "bindings": [
+            {
+              "path": "$.[\"\"]",
+              "datatype": null,
+              "kind": "binding"
+            },
+            {
+              "path": "$.object",
+              "datatype": null,
+              "kind": "binding"
+            },
+            {
+              "path": "$.object.[\"\"]",
+              "datatype": null,
+              "kind": "binding"
+            },
+            {
+              "path": "$.items",
+              "datatype": null,
+              "kind": "binding"
+            },
+            {
+              "path": "$.items[0]",
+              "datatype": null,
+              "kind": "binding"
+            },
+            {
+              "path": "$.items[1]",
+              "datatype": null,
+              "kind": "binding"
+            },
+            {
+              "path": "$.clone",
+              "datatype": null,
+              "kind": "binding"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "node-core-empty-tag-duplicate-key",
+      "description": "A node and an ordinary member with an empty key conflict in the same named scope.",
+      "input": {
+        "source": "object = { \"\" = 1, <\"\"> }\n",
+        "mode": "transport"
+      },
+      "expected": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "DUPLICATE_KEY"
+          }
+        ],
+        "warnings": [],
+        "result": {
+          "parse_ok": false
+        }
+      }
+    },
+    {
+      "id": "node-core-missing-tag",
+      "description": "Reject a node declaration without a tag token.",
+      "input": {
+        "source": "<>\n",
+        "mode": "transport"
+      },
+      "expected": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "SYNTAX_ERROR"
+          }
+        ],
+        "warnings": [],
+        "result": {
+          "parse_ok": false
+        }
+      }
+    },
+    {
       "id": "node-core-attrs-and-reference",
       "description": "An attribute entry can be a node, and its child can reference an attribute already available on that node",
       "input": {
