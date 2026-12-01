@@ -1,0 +1,1021 @@
+{
+  "meta": {
+    "suite_id": "selector-presence-and-bounds-0.19",
+    "spec_refs": [
+      "sources/aeos/v1/selector-presence-v1.aeon#selector-presence-next"
+    ],
+    "constraint_primitives": [
+      "selector_paths",
+      "required",
+      "find_at_least",
+      "find_at_most"
+    ]
+  },
+  "id": "selector-presence-and-bounds-0.19",
+  "title": "Selector Presence and Match Bounds",
+  "tests": [
+    {
+      "id": "every_contact_present",
+      "description": "Alice and Bob both supply an email.",
+      "input": {
+        "aes": [
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "contacts"}]}, "key": "contacts", "value": {"type": "ListNode", "span": [0, 1], "items": [], "attributes": []}, "span": [0, 1]},
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "contacts"}, {"type": "index", "index": 0}]}, "key": "0", "value": {"type": "ObjectNode", "span": [0, 1], "bindings": [], "attributes": []}, "span": [0, 1]},
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "contacts"}, {"type": "index", "index": 0}, {"type": "member", "key": "name"}]}, "key": "name", "value": {"type": "StringLiteral", "span": [0, 1], "value": "Alice", "raw": "\"Alice\"", "delimiter": "\""}, "span": [0, 1]},
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "contacts"}, {"type": "index", "index": 0}, {"type": "member", "key": "email"}]}, "key": "email", "value": {"type": "StringLiteral", "span": [0, 1], "value": "alice@example.com", "raw": "\"alice@example.com\"", "delimiter": "\""}, "span": [0, 1]},
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "contacts"}, {"type": "index", "index": 1}]}, "key": "1", "value": {"type": "ObjectNode", "span": [0, 1], "bindings": [], "attributes": []}, "span": [0, 1]},
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "contacts"}, {"type": "index", "index": 1}, {"type": "member", "key": "name"}]}, "key": "name", "value": {"type": "StringLiteral", "span": [0, 1], "value": "Bob", "raw": "\"Bob\"", "delimiter": "\""}, "span": [0, 1]},
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "contacts"}, {"type": "index", "index": 1}, {"type": "member", "key": "email"}]}, "key": "email", "value": {"type": "StringLiteral", "span": [0, 1], "value": "bob@example.com", "raw": "\"bob@example.com\"", "delimiter": "\""}, "span": [0, 1]}
+        ],
+        "schema": {
+          "rules": [
+            {
+              "selector": "$.contacts.*.email",
+              "constraints": {
+                "required": true
+              }
+            }
+          ]
+        }
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "guarantees": {}
+      },
+      "assert": {
+        "exact_diagnostics": true
+      }
+    },
+    {
+      "id": "bob_missing_email",
+      "description": "Alice has an email and Bob is missing the field.",
+      "input": {
+        "aes": [
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "contacts"}]}, "key": "contacts", "value": {"type": "ListNode", "span": [0, 1], "items": [], "attributes": []}, "span": [0, 1]},
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "contacts"}, {"type": "index", "index": 0}]}, "key": "0", "value": {"type": "ObjectNode", "span": [0, 1], "bindings": [], "attributes": []}, "span": [0, 1]},
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "contacts"}, {"type": "index", "index": 0}, {"type": "member", "key": "name"}]}, "key": "name", "value": {"type": "StringLiteral", "span": [0, 1], "value": "Alice", "raw": "\"Alice\"", "delimiter": "\""}, "span": [0, 1]},
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "contacts"}, {"type": "index", "index": 0}, {"type": "member", "key": "email"}]}, "key": "email", "value": {"type": "StringLiteral", "span": [0, 1], "value": "alice@example.com", "raw": "\"alice@example.com\"", "delimiter": "\""}, "span": [0, 1]},
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "contacts"}, {"type": "index", "index": 1}]}, "key": "1", "value": {"type": "ObjectNode", "span": [0, 1], "bindings": [], "attributes": []}, "span": [0, 1]},
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "contacts"}, {"type": "index", "index": 1}, {"type": "member", "key": "name"}]}, "key": "name", "value": {"type": "StringLiteral", "span": [0, 1], "value": "Bob", "raw": "\"Bob\"", "delimiter": "\""}, "span": [0, 1]}
+        ],
+        "schema": {
+          "rules": [
+            {
+              "selector": "$.contacts.*.email",
+              "constraints": {
+                "required": true
+              }
+            }
+          ]
+        }
+      },
+      "expected": {
+        "ok": false,
+        "errors": [
+          {
+            "path": "$.contacts[1].email",
+            "code": "missing_required_field",
+            "phase": "schema_validation",
+            "span": null
+          }
+        ],
+        "warnings": [],
+        "guarantees": {}
+      },
+      "assert": {
+        "exact_diagnostics": true,
+        "no_unlisted_guarantee_paths": true
+      }
+    },
+    {
+      "id": "preview_marker_rejected",
+      "description": "The retired preview key is rejected as an unknown constraint.",
+      "input": {
+        "aes": [
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "contacts"}]}, "key": "contacts", "value": {"type": "ListNode", "span": [0, 1], "items": [], "attributes": []}, "span": [0, 1]},
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "contacts"}, {"type": "index", "index": 0}]}, "key": "0", "value": {"type": "ObjectNode", "span": [0, 1], "bindings": [], "attributes": []}, "span": [0, 1]},
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "contacts"}, {"type": "index", "index": 0}, {"type": "member", "key": "name"}]}, "key": "name", "value": {"type": "StringLiteral", "span": [0, 1], "value": "Alice", "raw": "\"Alice\"", "delimiter": "\""}, "span": [0, 1]},
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "contacts"}, {"type": "index", "index": 0}, {"type": "member", "key": "email"}]}, "key": "email", "value": {"type": "StringLiteral", "span": [0, 1], "value": "alice@example.com", "raw": "\"alice@example.com\"", "delimiter": "\""}, "span": [0, 1]},
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "contacts"}, {"type": "index", "index": 1}]}, "key": "1", "value": {"type": "ObjectNode", "span": [0, 1], "bindings": [], "attributes": []}, "span": [0, 1]},
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "contacts"}, {"type": "index", "index": 1}, {"type": "member", "key": "name"}]}, "key": "name", "value": {"type": "StringLiteral", "span": [0, 1], "value": "Bob", "raw": "\"Bob\"", "delimiter": "\""}, "span": [0, 1]}
+        ],
+        "schema": {
+          "rules": [
+            {
+              "selector": "$.contacts.*.email",
+              "constraints": {
+                "required": true,
+                "selector_contract": "aeos.selector-required.v1"
+              }
+            }
+          ]
+        }
+      },
+      "expected": {
+        "ok": false,
+        "errors": [
+          {
+            "path": "$.contacts.*.email",
+            "code": "unknown_constraint_key",
+            "phase": "schema_validation",
+            "span": null
+          }
+        ],
+        "warnings": [],
+        "guarantees": {}
+      },
+      "assert": {
+        "exact_diagnostics": true
+      }
+    },
+    {
+      "id": "no_selected_contacts",
+      "description": "An empty contact list creates zero field obligations.",
+      "input": {
+        "aes": [
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "contacts"}]}, "key": "contacts", "value": {"type": "ListNode", "span": [0, 1], "items": [], "attributes": []}, "span": [0, 1]}
+        ],
+        "schema": {
+          "rules": [
+            {
+              "selector": "$.contacts.*.email",
+              "constraints": {
+                "required": true
+              }
+            }
+          ]
+        }
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "guarantees": {}
+      },
+      "assert": {
+        "exact_diagnostics": true
+      }
+    },
+    {
+      "id": "one_match_explicit",
+      "description": "An explicit minimum of one accepts Alice’s email.",
+      "input": {
+        "aes": [
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "contacts"}]}, "key": "contacts", "value": {"type": "ListNode", "span": [0, 1], "items": [], "attributes": []}, "span": [0, 1]},
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "contacts"}, {"type": "index", "index": 0}]}, "key": "0", "value": {"type": "ObjectNode", "span": [0, 1], "bindings": [], "attributes": []}, "span": [0, 1]},
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "contacts"}, {"type": "index", "index": 0}, {"type": "member", "key": "name"}]}, "key": "name", "value": {"type": "StringLiteral", "span": [0, 1], "value": "Alice", "raw": "\"Alice\"", "delimiter": "\""}, "span": [0, 1]},
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "contacts"}, {"type": "index", "index": 0}, {"type": "member", "key": "email"}]}, "key": "email", "value": {"type": "StringLiteral", "span": [0, 1], "value": "alice@example.com", "raw": "\"alice@example.com\"", "delimiter": "\""}, "span": [0, 1]},
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "contacts"}, {"type": "index", "index": 1}]}, "key": "1", "value": {"type": "ObjectNode", "span": [0, 1], "bindings": [], "attributes": []}, "span": [0, 1]},
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "contacts"}, {"type": "index", "index": 1}, {"type": "member", "key": "name"}]}, "key": "name", "value": {"type": "StringLiteral", "span": [0, 1], "value": "Bob", "raw": "\"Bob\"", "delimiter": "\""}, "span": [0, 1]}
+        ],
+        "schema": {
+          "rules": [
+            {
+              "selector": "$.contacts.*.email",
+              "constraints": {
+                "find_at_least": 1
+              }
+            }
+          ]
+        }
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "guarantees": {}
+      },
+      "assert": {
+        "exact_diagnostics": true
+      }
+    },
+    {
+      "id": "two_matches_required",
+      "description": "An explicit minimum of two counts Alice’s email only.",
+      "input": {
+        "aes": [
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "contacts"}]}, "key": "contacts", "value": {"type": "ListNode", "span": [0, 1], "items": [], "attributes": []}, "span": [0, 1]},
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "contacts"}, {"type": "index", "index": 0}]}, "key": "0", "value": {"type": "ObjectNode", "span": [0, 1], "bindings": [], "attributes": []}, "span": [0, 1]},
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "contacts"}, {"type": "index", "index": 0}, {"type": "member", "key": "name"}]}, "key": "name", "value": {"type": "StringLiteral", "span": [0, 1], "value": "Alice", "raw": "\"Alice\"", "delimiter": "\""}, "span": [0, 1]},
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "contacts"}, {"type": "index", "index": 0}, {"type": "member", "key": "email"}]}, "key": "email", "value": {"type": "StringLiteral", "span": [0, 1], "value": "alice@example.com", "raw": "\"alice@example.com\"", "delimiter": "\""}, "span": [0, 1]},
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "contacts"}, {"type": "index", "index": 1}]}, "key": "1", "value": {"type": "ObjectNode", "span": [0, 1], "bindings": [], "attributes": []}, "span": [0, 1]},
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "contacts"}, {"type": "index", "index": 1}, {"type": "member", "key": "name"}]}, "key": "name", "value": {"type": "StringLiteral", "span": [0, 1], "value": "Bob", "raw": "\"Bob\"", "delimiter": "\""}, "span": [0, 1]}
+        ],
+        "schema": {
+          "rules": [
+            {
+              "selector": "$.contacts.*.email",
+              "constraints": {
+                "find_at_least": 2
+              }
+            }
+          ]
+        }
+      },
+      "expected": {
+        "ok": false,
+        "errors": [
+          {
+            "path": "$.contacts.*.email",
+            "code": "selector_cardinality_mismatch",
+            "phase": "schema_validation",
+            "span": null
+          }
+        ],
+        "warnings": [],
+        "guarantees": {}
+      },
+      "assert": {
+        "exact_diagnostics": true,
+        "no_unlisted_guarantee_paths": true
+      }
+    },
+    {
+      "id": "zero_matches_allowed",
+      "description": "A maximum of zero rejects Alice’s email.",
+      "input": {
+        "aes": [
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "contacts"}]}, "key": "contacts", "value": {"type": "ListNode", "span": [0, 1], "items": [], "attributes": []}, "span": [0, 1]},
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "contacts"}, {"type": "index", "index": 0}]}, "key": "0", "value": {"type": "ObjectNode", "span": [0, 1], "bindings": [], "attributes": []}, "span": [0, 1]},
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "contacts"}, {"type": "index", "index": 0}, {"type": "member", "key": "name"}]}, "key": "name", "value": {"type": "StringLiteral", "span": [0, 1], "value": "Alice", "raw": "\"Alice\"", "delimiter": "\""}, "span": [0, 1]},
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "contacts"}, {"type": "index", "index": 0}, {"type": "member", "key": "email"}]}, "key": "email", "value": {"type": "StringLiteral", "span": [0, 1], "value": "alice@example.com", "raw": "\"alice@example.com\"", "delimiter": "\""}, "span": [0, 1]},
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "contacts"}, {"type": "index", "index": 1}]}, "key": "1", "value": {"type": "ObjectNode", "span": [0, 1], "bindings": [], "attributes": []}, "span": [0, 1]},
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "contacts"}, {"type": "index", "index": 1}, {"type": "member", "key": "name"}]}, "key": "name", "value": {"type": "StringLiteral", "span": [0, 1], "value": "Bob", "raw": "\"Bob\"", "delimiter": "\""}, "span": [0, 1]}
+        ],
+        "schema": {
+          "rules": [
+            {
+              "selector": "$.contacts.*.email",
+              "constraints": {
+                "find_at_most": 0
+              }
+            }
+          ]
+        }
+      },
+      "expected": {
+        "ok": false,
+        "errors": [
+          {
+            "path": "$.contacts.*.email",
+            "code": "selector_cardinality_mismatch",
+            "phase": "schema_validation",
+            "span": null
+          }
+        ],
+        "warnings": [],
+        "guarantees": {}
+      },
+      "assert": {
+        "exact_diagnostics": true,
+        "no_unlisted_guarantee_paths": true
+      }
+    },
+    {
+      "id": "inclusive_bounds",
+      "description": "Both inclusive endpoints accept two matches.",
+      "input": {
+        "aes": [
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "contacts"}]}, "key": "contacts", "value": {"type": "ListNode", "span": [0, 1], "items": [], "attributes": []}, "span": [0, 1]},
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "contacts"}, {"type": "index", "index": 0}]}, "key": "0", "value": {"type": "ObjectNode", "span": [0, 1], "bindings": [], "attributes": []}, "span": [0, 1]},
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "contacts"}, {"type": "index", "index": 0}, {"type": "member", "key": "name"}]}, "key": "name", "value": {"type": "StringLiteral", "span": [0, 1], "value": "Alice", "raw": "\"Alice\"", "delimiter": "\""}, "span": [0, 1]},
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "contacts"}, {"type": "index", "index": 0}, {"type": "member", "key": "email"}]}, "key": "email", "value": {"type": "StringLiteral", "span": [0, 1], "value": "alice@example.com", "raw": "\"alice@example.com\"", "delimiter": "\""}, "span": [0, 1]},
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "contacts"}, {"type": "index", "index": 1}]}, "key": "1", "value": {"type": "ObjectNode", "span": [0, 1], "bindings": [], "attributes": []}, "span": [0, 1]},
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "contacts"}, {"type": "index", "index": 1}, {"type": "member", "key": "name"}]}, "key": "name", "value": {"type": "StringLiteral", "span": [0, 1], "value": "Bob", "raw": "\"Bob\"", "delimiter": "\""}, "span": [0, 1]},
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "contacts"}, {"type": "index", "index": 1}, {"type": "member", "key": "email"}]}, "key": "email", "value": {"type": "StringLiteral", "span": [0, 1], "value": "bob@example.com", "raw": "\"bob@example.com\"", "delimiter": "\""}, "span": [0, 1]}
+        ],
+        "schema": {
+          "rules": [
+            {
+              "selector": "$.contacts.*.email",
+              "constraints": {
+                "find_at_least": 2,
+                "find_at_most": 2
+              }
+            }
+          ]
+        }
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "guarantees": {}
+      },
+      "assert": {
+        "exact_diagnostics": true
+      }
+    },
+    {
+      "id": "largest_bound",
+      "description": "The largest allowed maximum is accepted.",
+      "input": {
+        "aes": [
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "contacts"}]}, "key": "contacts", "value": {"type": "ListNode", "span": [0, 1], "items": [], "attributes": []}, "span": [0, 1]},
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "contacts"}, {"type": "index", "index": 0}]}, "key": "0", "value": {"type": "ObjectNode", "span": [0, 1], "bindings": [], "attributes": []}, "span": [0, 1]},
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "contacts"}, {"type": "index", "index": 0}, {"type": "member", "key": "name"}]}, "key": "name", "value": {"type": "StringLiteral", "span": [0, 1], "value": "Alice", "raw": "\"Alice\"", "delimiter": "\""}, "span": [0, 1]},
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "contacts"}, {"type": "index", "index": 0}, {"type": "member", "key": "email"}]}, "key": "email", "value": {"type": "StringLiteral", "span": [0, 1], "value": "alice@example.com", "raw": "\"alice@example.com\"", "delimiter": "\""}, "span": [0, 1]},
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "contacts"}, {"type": "index", "index": 1}]}, "key": "1", "value": {"type": "ObjectNode", "span": [0, 1], "bindings": [], "attributes": []}, "span": [0, 1]},
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "contacts"}, {"type": "index", "index": 1}, {"type": "member", "key": "name"}]}, "key": "name", "value": {"type": "StringLiteral", "span": [0, 1], "value": "Bob", "raw": "\"Bob\"", "delimiter": "\""}, "span": [0, 1]},
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "contacts"}, {"type": "index", "index": 1}, {"type": "member", "key": "email"}]}, "key": "email", "value": {"type": "StringLiteral", "span": [0, 1], "value": "bob@example.com", "raw": "\"bob@example.com\"", "delimiter": "\""}, "span": [0, 1]}
+        ],
+        "schema": {
+          "rules": [
+            {
+              "selector": "$.contacts.*.email",
+              "constraints": {
+                "find_at_most": 2147483647
+              }
+            }
+          ]
+        }
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "guarantees": {}
+      },
+      "assert": {
+        "exact_diagnostics": true
+      }
+    },
+    {
+      "id": "negative",
+      "description": "An invalid match range rejects the schema before selection.",
+      "input": {
+        "aes": [
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "contacts"}]}, "key": "contacts", "value": {"type": "ListNode", "span": [0, 1], "items": [], "attributes": []}, "span": [0, 1]}
+        ],
+        "schema": {
+          "rules": [
+            {
+              "selector": "$.contacts.*.email",
+              "constraints": {
+                "find_at_least": -1
+              }
+            }
+          ]
+        }
+      },
+      "expected": {
+        "ok": false,
+        "errors": [
+          {
+            "path": "$.contacts.*.email",
+            "code": "invalid_schema_policy",
+            "phase": "schema_validation",
+            "span": null
+          }
+        ],
+        "warnings": [],
+        "guarantees": {}
+      },
+      "assert": {
+        "exact_diagnostics": true,
+        "no_unlisted_guarantee_paths": true
+      }
+    },
+    {
+      "id": "overflow",
+      "description": "An invalid match range rejects the schema before selection.",
+      "input": {
+        "aes": [
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "contacts"}]}, "key": "contacts", "value": {"type": "ListNode", "span": [0, 1], "items": [], "attributes": []}, "span": [0, 1]}
+        ],
+        "schema": {
+          "rules": [
+            {
+              "selector": "$.contacts.*.email",
+              "constraints": {
+                "find_at_most": 2147483648
+              }
+            }
+          ]
+        }
+      },
+      "expected": {
+        "ok": false,
+        "errors": [
+          {
+            "path": "$.contacts.*.email",
+            "code": "invalid_schema_policy",
+            "phase": "schema_validation",
+            "span": null
+          }
+        ],
+        "warnings": [],
+        "guarantees": {}
+      },
+      "assert": {
+        "exact_diagnostics": true,
+        "no_unlisted_guarantee_paths": true
+      }
+    },
+    {
+      "id": "fraction",
+      "description": "An invalid match range rejects the schema before selection.",
+      "input": {
+        "aes": [
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "contacts"}]}, "key": "contacts", "value": {"type": "ListNode", "span": [0, 1], "items": [], "attributes": []}, "span": [0, 1]}
+        ],
+        "schema": {
+          "rules": [
+            {
+              "selector": "$.contacts.*.email",
+              "constraints": {
+                "find_at_least": 0.5
+              }
+            }
+          ]
+        }
+      },
+      "expected": {
+        "ok": false,
+        "errors": [
+          {
+            "path": "$.contacts.*.email",
+            "code": "invalid_schema_policy",
+            "phase": "schema_validation",
+            "span": null
+          }
+        ],
+        "warnings": [],
+        "guarantees": {}
+      },
+      "assert": {
+        "exact_diagnostics": true,
+        "no_unlisted_guarantee_paths": true
+      }
+    },
+    {
+      "id": "inverted",
+      "description": "An invalid match range rejects the schema before selection.",
+      "input": {
+        "aes": [
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "contacts"}]}, "key": "contacts", "value": {"type": "ListNode", "span": [0, 1], "items": [], "attributes": []}, "span": [0, 1]}
+        ],
+        "schema": {
+          "rules": [
+            {
+              "selector": "$.contacts.*.email",
+              "constraints": {
+                "find_at_least": 2,
+                "find_at_most": 1
+              }
+            }
+          ]
+        }
+      },
+      "expected": {
+        "ok": false,
+        "errors": [
+          {
+            "path": "$.contacts.*.email",
+            "code": "invalid_schema_policy",
+            "phase": "schema_validation",
+            "span": null
+          }
+        ],
+        "warnings": [],
+        "guarantees": {}
+      },
+      "assert": {
+        "exact_diagnostics": true,
+        "no_unlisted_guarantee_paths": true
+      }
+    },
+    {
+      "id": "missing_exact_suffix",
+      "description": "A trailing wildcard creates no exact field to require.",
+      "input": {
+        "aes": [
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "contacts"}]}, "key": "contacts", "value": {"type": "ListNode", "span": [0, 1], "items": [], "attributes": []}, "span": [0, 1]}
+        ],
+        "schema": {
+          "rules": [
+            {
+              "selector": "$.contacts.*",
+              "constraints": {
+                "required": true
+              }
+            }
+          ]
+        }
+      },
+      "expected": {
+        "ok": false,
+        "errors": [
+          {
+            "path": "$.contacts.*",
+            "code": "invalid_schema_policy",
+            "phase": "schema_validation",
+            "span": null
+          }
+        ],
+        "warnings": [],
+        "guarantees": {}
+      },
+      "assert": {
+        "exact_diagnostics": true,
+        "no_unlisted_guarantee_paths": true
+      }
+    },
+    {
+      "id": "count_on_exact_path",
+      "description": "Match counts are admitted on selector rules only.",
+      "input": {
+        "aes": [
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "contacts"}]}, "key": "contacts", "value": {"type": "ListNode", "span": [0, 1], "items": [], "attributes": []}, "span": [0, 1]}
+        ],
+        "schema": {
+          "rules": [
+            {
+              "path": "$.contacts",
+              "constraints": {
+                "find_at_least": 1
+              }
+            }
+          ]
+        }
+      },
+      "expected": {
+        "ok": false,
+        "errors": [
+          {
+            "path": "$.contacts",
+            "code": "invalid_schema_policy",
+            "phase": "schema_validation",
+            "span": null
+          }
+        ],
+        "warnings": [],
+        "guarantees": {}
+      },
+      "assert": {
+        "exact_diagnostics": true,
+        "no_unlisted_guarantee_paths": true
+      }
+    },
+    {
+      "id": "absent_candidate_exceeds_budget",
+      "description": "One allowed presence lookup cannot check both Alice and Bob.",
+      "input": {
+        "aes": [
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "contacts"}]}, "key": "contacts", "value": {"type": "ListNode", "span": [0, 1], "items": [], "attributes": []}, "span": [0, 1]},
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "contacts"}, {"type": "index", "index": 0}]}, "key": "0", "value": {"type": "ObjectNode", "span": [0, 1], "bindings": [], "attributes": []}, "span": [0, 1]},
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "contacts"}, {"type": "index", "index": 0}, {"type": "member", "key": "name"}]}, "key": "name", "value": {"type": "StringLiteral", "span": [0, 1], "value": "Alice", "raw": "\"Alice\"", "delimiter": "\""}, "span": [0, 1]},
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "contacts"}, {"type": "index", "index": 0}, {"type": "member", "key": "email"}]}, "key": "email", "value": {"type": "StringLiteral", "span": [0, 1], "value": "alice@example.com", "raw": "\"alice@example.com\"", "delimiter": "\""}, "span": [0, 1]},
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "contacts"}, {"type": "index", "index": 1}]}, "key": "1", "value": {"type": "ObjectNode", "span": [0, 1], "bindings": [], "attributes": []}, "span": [0, 1]},
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "contacts"}, {"type": "index", "index": 1}, {"type": "member", "key": "name"}]}, "key": "name", "value": {"type": "StringLiteral", "span": [0, 1], "value": "Bob", "raw": "\"Bob\"", "delimiter": "\""}, "span": [0, 1]}
+        ],
+        "schema": {
+          "rules": [
+            {
+              "selector": "$.contacts.*.email",
+              "constraints": {
+                "required": true
+              }
+            }
+          ],
+          "resource_policy": {
+            "max_selector_expansions": 1
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "errors": [
+          {
+            "path": "$.contacts.*.email",
+            "code": "invalid_schema_policy",
+            "phase": "schema_validation",
+            "span": null
+          }
+        ],
+        "warnings": [],
+        "guarantees": {}
+      },
+      "assert": {
+        "exact_diagnostics": true,
+        "no_unlisted_guarantee_paths": true
+      }
+    },
+    {
+      "id": "absent_candidate_at_budget",
+      "description": "Two presence lookups reach Bob and report his missing field.",
+      "input": {
+        "aes": [
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "contacts"}]}, "key": "contacts", "value": {"type": "ListNode", "span": [0, 1], "items": [], "attributes": []}, "span": [0, 1]},
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "contacts"}, {"type": "index", "index": 0}]}, "key": "0", "value": {"type": "ObjectNode", "span": [0, 1], "bindings": [], "attributes": []}, "span": [0, 1]},
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "contacts"}, {"type": "index", "index": 0}, {"type": "member", "key": "name"}]}, "key": "name", "value": {"type": "StringLiteral", "span": [0, 1], "value": "Alice", "raw": "\"Alice\"", "delimiter": "\""}, "span": [0, 1]},
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "contacts"}, {"type": "index", "index": 0}, {"type": "member", "key": "email"}]}, "key": "email", "value": {"type": "StringLiteral", "span": [0, 1], "value": "alice@example.com", "raw": "\"alice@example.com\"", "delimiter": "\""}, "span": [0, 1]},
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "contacts"}, {"type": "index", "index": 1}]}, "key": "1", "value": {"type": "ObjectNode", "span": [0, 1], "bindings": [], "attributes": []}, "span": [0, 1]},
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "contacts"}, {"type": "index", "index": 1}, {"type": "member", "key": "name"}]}, "key": "name", "value": {"type": "StringLiteral", "span": [0, 1], "value": "Bob", "raw": "\"Bob\"", "delimiter": "\""}, "span": [0, 1]}
+        ],
+        "schema": {
+          "rules": [
+            {
+              "selector": "$.contacts.*.email",
+              "constraints": {
+                "required": true
+              }
+            }
+          ],
+          "resource_policy": {
+            "max_selector_expansions": 2
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "errors": [
+          {
+            "path": "$.contacts[1].email",
+            "code": "missing_required_field",
+            "phase": "schema_validation",
+            "span": null
+          }
+        ],
+        "warnings": [],
+        "guarantees": {}
+      },
+      "assert": {
+        "exact_diagnostics": true,
+        "no_unlisted_guarantee_paths": true
+      }
+    },
+    {
+      "id": "recursive_members_skip_scalars",
+      "description": "Scalar descendants create no required member obligations or expansion charges.",
+      "input": {
+        "aes": [
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "contacts"}]}, "key": "contacts", "value": {"type": "ListNode", "span": [0, 1], "items": [], "attributes": []}, "span": [0, 1]},
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "contacts"}, {"type": "index", "index": 0}]}, "key": "0", "value": {"type": "ObjectNode", "span": [0, 1], "bindings": [], "attributes": []}, "span": [0, 1]},
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "contacts"}, {"type": "index", "index": 0}, {"type": "member", "key": "name"}]}, "key": "name", "value": {"type": "StringLiteral", "span": [0, 1], "value": "Alice", "raw": "\"Alice\"", "delimiter": "\""}, "span": [0, 1]},
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "contacts"}, {"type": "index", "index": 0}, {"type": "member", "key": "email"}]}, "key": "email", "value": {"type": "StringLiteral", "span": [0, 1], "value": "alice@example.com", "raw": "\"alice@example.com\"", "delimiter": "\""}, "span": [0, 1]},
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "contacts"}, {"type": "index", "index": 1}]}, "key": "1", "value": {"type": "ObjectNode", "span": [0, 1], "bindings": [], "attributes": []}, "span": [0, 1]},
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "contacts"}, {"type": "index", "index": 1}, {"type": "member", "key": "name"}]}, "key": "name", "value": {"type": "StringLiteral", "span": [0, 1], "value": "Bob", "raw": "\"Bob\"", "delimiter": "\""}, "span": [0, 1]},
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "contacts"}, {"type": "index", "index": 1}, {"type": "member", "key": "email"}]}, "key": "email", "value": {"type": "StringLiteral", "span": [0, 1], "value": "bob@example.com", "raw": "\"bob@example.com\"", "delimiter": "\""}, "span": [0, 1]}
+        ],
+        "schema": {
+          "rules": [
+            {
+              "selector": "$.contacts.**.email",
+              "constraints": {
+                "required": true,
+                "find_at_least": 2,
+                "find_at_most": 2,
+                "type": "StringLiteral"
+              }
+            }
+          ],
+          "resource_policy": {
+            "max_selector_expansions": 2
+          }
+        }
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "guarantees": {}
+      },
+      "assert": {
+        "exact_diagnostics": true
+      }
+    },
+    {
+      "id": "recursive_members_require_nested_objects",
+      "description": "Bob and a nested address object each owe an email.",
+      "input": {
+        "aes": [
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "contacts"}]}, "key": "contacts", "value": {"type": "ListNode", "span": [0, 1], "items": [], "attributes": []}, "span": [0, 1]},
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "contacts"}, {"type": "index", "index": 0}]}, "key": "0", "value": {"type": "ObjectNode", "span": [0, 1], "bindings": [], "attributes": []}, "span": [0, 1]},
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "contacts"}, {"type": "index", "index": 0}, {"type": "member", "key": "name"}]}, "key": "name", "value": {"type": "StringLiteral", "span": [0, 1], "value": "Alice", "raw": "\"Alice\"", "delimiter": "\""}, "span": [0, 1]},
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "contacts"}, {"type": "index", "index": 0}, {"type": "member", "key": "email"}]}, "key": "email", "value": {"type": "StringLiteral", "span": [0, 1], "value": "alice@example.com", "raw": "\"alice@example.com\"", "delimiter": "\""}, "span": [0, 1]},
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "contacts"}, {"type": "index", "index": 1}]}, "key": "1", "value": {"type": "ObjectNode", "span": [0, 1], "bindings": [], "attributes": []}, "span": [0, 1]},
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "contacts"}, {"type": "index", "index": 1}, {"type": "member", "key": "name"}]}, "key": "name", "value": {"type": "StringLiteral", "span": [0, 1], "value": "Bob", "raw": "\"Bob\"", "delimiter": "\""}, "span": [0, 1]},
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "contacts"}, {"type": "index", "index": 0}, {"type": "member", "key": "address"}]}, "key": "address", "value": {"type": "ObjectNode", "span": [0, 1], "bindings": []}, "span": [0, 1]},
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "contacts"}, {"type": "index", "index": 0}, {"type": "member", "key": "address"}, {"type": "member", "key": "city"}]}, "key": "city", "value": {"type": "StringLiteral", "span": [0, 1], "value": "Melbourne", "raw": "\"Melbourne\"", "delimiter": "\""}, "span": [0, 1]}
+        ],
+        "schema": {
+          "rules": [
+            {
+              "selector": "$.contacts.**.email",
+              "constraints": {
+                "required": true
+              }
+            }
+          ],
+          "resource_policy": {
+            "max_selector_expansions": 3
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "errors": [
+          {
+            "path": "$.contacts[1].email",
+            "code": "missing_required_field",
+            "phase": "schema_validation",
+            "span": null
+          },
+          {
+            "path": "$.contacts[0].address.email",
+            "code": "missing_required_field",
+            "phase": "schema_validation",
+            "span": null
+          }
+        ],
+        "warnings": [],
+        "guarantees": {}
+      },
+      "assert": {
+        "exact_diagnostics": true
+      }
+    },
+    {
+      "id": "position_requires_indexed_owner",
+      "description": "List, tuple and node bindings admit an index. Objects and scalars do not.",
+      "input": {
+        "aes": [
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "items"}]}, "key": "items", "value": {"type": "ListNode", "span": [0, 1], "elements": []}, "span": [0, 1]},
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "items"}, {"type": "index", "index": 0}]}, "key": "0", "value": {"type": "ListNode", "span": [0, 1], "elements": []}, "span": [0, 1]},
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "items"}, {"type": "index", "index": 1}]}, "key": "1", "value": {"type": "TupleLiteral", "span": [0, 1], "elements": []}, "span": [0, 1]},
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "items"}, {"type": "index", "index": 2}]}, "key": "2", "value": {"type": "NodeLiteral", "span": [0, 1], "elements": []}, "span": [0, 1]},
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "items"}, {"type": "index", "index": 3}]}, "key": "3", "value": {"type": "ObjectNode", "span": [0, 1], "bindings": []}, "span": [0, 1]},
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "items"}, {"type": "index", "index": 4}]}, "key": "4", "value": {"type": "StringLiteral", "span": [0, 1], "value": "scalar", "raw": "\"scalar\"", "delimiter": "\""}, "span": [0, 1]},
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "items"}, {"type": "index", "index": 0}, {"type": "index", "index": 1}]}, "key": "1", "value": {"type": "StringLiteral", "span": [0, 1], "value": "list item", "raw": "\"list item\"", "delimiter": "\""}, "span": [0, 1]},
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "items"}, {"type": "index", "index": 2}, {"type": "index", "index": 1}]}, "key": "1", "value": {"type": "StringLiteral", "span": [0, 1], "value": "node child", "raw": "\"node child\"", "delimiter": "\""}, "span": [0, 1]}
+        ],
+        "schema": {
+          "rules": [
+            {
+              "selector": "$.items.*[1]",
+              "constraints": {
+                "required": true,
+                "find_at_least": 2,
+                "find_at_most": 2
+              }
+            }
+          ],
+          "resource_policy": {
+            "max_selector_expansions": 3
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "errors": [
+          {
+            "path": "$.items[1][1]",
+            "code": "missing_required_field",
+            "phase": "schema_validation",
+            "span": null
+          }
+        ],
+        "warnings": [],
+        "guarantees": {}
+      },
+      "assert": {
+        "exact_diagnostics": true
+      }
+    },
+    {
+      "id": "scalar_owns_attributes",
+      "description": "A scalar can be required to carry an attribute even when its attribute namespace is empty.",
+      "input": {
+        "aes": [
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "values"}]}, "key": "values", "value": {"type": "ListNode", "span": [0, 1], "elements": []}, "span": [0, 1]},
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "values"}, {"type": "index", "index": 0}]}, "key": "0", "value": {"type": "StringLiteral", "span": [0, 1], "value": "Alice", "raw": "\"Alice\"", "delimiter": "\""}, "span": [0, 1], "annotations": {"label": {"value": {"type": "StringLiteral", "value": "known", "raw": "\"known\"", "span": [0, 1]}}}},
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "values"}, {"type": "index", "index": 1}]}, "key": "1", "value": {"type": "StringLiteral", "span": [0, 1], "value": "Bob", "raw": "\"Bob\"", "delimiter": "\""}, "span": [0, 1]}
+        ],
+        "schema": {
+          "rules": [
+            {
+              "selector": "$.values.*.@.label",
+              "constraints": {
+                "required": true,
+                "find_at_least": 1
+              }
+            }
+          ],
+          "resource_policy": {
+            "max_selector_expansions": 2
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "errors": [
+          {
+            "path": "$.values[1].@.label",
+            "code": "missing_required_field",
+            "phase": "schema_validation",
+            "span": null
+          }
+        ],
+        "warnings": [],
+        "guarantees": {}
+      },
+      "assert": {
+        "exact_diagnostics": true
+      }
+    },
+    {
+      "id": "attribute_namespace_is_not_an_event",
+      "description": "A required suffix must end at a binding.",
+      "input": {
+        "aes": [],
+        "schema": {
+          "rules": [
+            {
+              "selector": "$.contacts.*.@",
+              "constraints": {
+                "required": true
+              }
+            }
+          ]
+        }
+      },
+      "expected": {
+        "ok": false,
+        "errors": [
+          {
+            "path": "$.contacts.*.@",
+            "code": "invalid_schema_policy",
+            "phase": "schema_validation",
+            "span": null
+          }
+        ],
+        "warnings": [],
+        "guarantees": {}
+      },
+      "assert": {
+        "exact_diagnostics": true
+      }
+    },
+    {
+      "id": "incompatible_intermediate_keeps_obligation",
+      "description": "An eligible contact owes the full suffix even if address is a scalar.",
+      "input": {
+        "aes": [
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "contacts"}, {"type": "index", "index": 0}]}, "key": "0", "value": {"type": "ObjectNode", "span": [0, 1], "bindings": []}, "span": [0, 1]},
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "contacts"}, {"type": "index", "index": 0}, {"type": "member", "key": "address"}]}, "key": "address", "value": {"type": "StringLiteral", "span": [0, 1], "value": "Melbourne", "raw": "\"Melbourne\"", "delimiter": "\""}, "span": [0, 1]}
+        ],
+        "schema": {
+          "rules": [
+            {
+              "selector": "$.contacts.*.address.email",
+              "constraints": {
+                "required": true
+              }
+            }
+          ]
+        }
+      },
+      "expected": {
+        "ok": false,
+        "errors": [
+          {
+            "path": "$.contacts[0].address.email",
+            "code": "missing_required_field",
+            "phase": "schema_validation",
+            "span": null
+          }
+        ],
+        "warnings": [],
+        "guarantees": {}
+      },
+      "assert": {
+        "exact_diagnostics": true
+      }
+    },
+    {
+      "id": "no_eligible_parents_at_zero_budget",
+      "description": "Neither a scalar representation nor a reference target grants a named child space.",
+      "input": {
+        "aes": [
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "target"}]}, "key": "target", "value": {"type": "ObjectNode", "span": [0, 1], "bindings": []}, "span": [0, 1]},
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "items"}, {"type": "index", "index": 0}]}, "key": "0", "value": {"type": "StringLiteral", "span": [0, 1], "value": "Alice", "raw": "\"Alice\"", "delimiter": "\""}, "span": [0, 1], "datatype": "object"},
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "items"}, {"type": "index", "index": 1}]}, "key": "1", "value": {"type": "CloneReference", "span": [0, 1], "path": ["target"]}, "span": [0, 1]}
+        ],
+        "schema": {
+          "rules": [
+            {
+              "selector": "$.items.*.email",
+              "constraints": {
+                "required": true,
+                "find_at_most": 0
+              }
+            }
+          ],
+          "resource_policy": {
+            "max_selector_expansions": 0
+          }
+        }
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "guarantees": {}
+      },
+      "assert": {
+        "exact_diagnostics": true
+      }
+    },
+    {
+      "id": "zero_eligible_parents_with_match_minimum",
+      "description": "A match minimum fails even when no selected parent owes a field.",
+      "input": {
+        "aes": [
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "contacts"}, {"type": "index", "index": 0}]}, "key": "0", "value": {"type": "StringLiteral", "span": [0, 1], "value": "Alice", "raw": "\"Alice\"", "delimiter": "\""}, "span": [0, 1]}
+        ],
+        "schema": {
+          "rules": [
+            {
+              "selector": "$.contacts.*.email",
+              "constraints": {
+                "required": true,
+                "find_at_least": 1
+              }
+            }
+          ],
+          "resource_policy": {
+            "max_selector_expansions": 0
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "errors": [
+          {
+            "path": "$.contacts.*.email",
+            "code": "selector_cardinality_mismatch",
+            "phase": "schema_validation",
+            "span": null
+          }
+        ],
+        "warnings": [],
+        "guarantees": {}
+      },
+      "assert": {
+        "exact_diagnostics": true
+      }
+    },
+    {
+      "id": "partial_existing_field_preserved",
+      "description": "A recorded sparse email counts despite the absent parent event.",
+      "input": {
+        "aes": [
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "contacts"}, {"type": "index", "index": 3}, {"type": "member", "key": "email"}]}, "key": "email", "value": {"type": "StringLiteral", "span": [0, 1], "value": "bob@example.com", "raw": "\"bob@example.com\"", "delimiter": "\""}, "span": [0, 1]}
+        ],
+        "schema": {
+          "rules": [
+            {
+              "selector": "$.contacts.*.email",
+              "constraints": {
+                "required": true,
+                "find_at_least": 1,
+                "find_at_most": 1,
+                "type": "StringLiteral"
+              }
+            }
+          ],
+          "resource_policy": {
+            "max_selector_expansions": 1
+          }
+        }
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "guarantees": {}
+      },
+      "assert": {
+        "exact_diagnostics": true
+      }
+    },
+    {
+      "id": "hydrated_container_is_not_an_emitted_parent",
+      "description": "An inline container inferred from a list value creates no presence obligation without a parent event.",
+      "input": {
+        "aes": [
+          {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "contacts"}]}, "key": "contacts", "value": {"type": "ListNode", "elements": [{"type": "ObjectNode", "bindings": []}]}, "span": [0, 1]}
+        ],
+        "schema": {
+          "rules": [{"selector": "$.contacts.*.email", "constraints": {"required": true}}],
+          "resource_policy": {"max_selector_expansions": 0}
+        }
+      },
+      "expected": {"ok": true, "errors": [], "warnings": [], "guarantees": {}},
+      "assert": {"exact_diagnostics": true}
+    }
+  ]
+}
