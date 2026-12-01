@@ -245,6 +245,12 @@ double-quoted strings. Canonical replay uses the lane's normal text comparison,
 which normalizes physical line endings and trailing file-end whitespace.
 Implementation-level checks cover raw canonical bytes and the optional advisory.
 
+The Core suite retains a bare-CR layout case as an excluded compatibility
+probe. Core treats bare CR as layout whitespace and requires LF or a comma
+between bindings. The Rust tokenizer currently accepts bare CR in that
+position. The development manifest selects the shared LF and CRLF separator
+controls while Rust's bare-CR behavior remains under review.
+
 ## Validation
 
 For a lightweight repository-integrity check of the published CTS assets, run:
