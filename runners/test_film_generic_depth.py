@@ -229,18 +229,20 @@ class FilmGenericDepthTests(unittest.TestCase):
         stable_ref = next(ref for ref in stable["suites"] if ref["file"].endswith("05-next-type-only-generics.json"))
         self.assertNotIn(OLD_ID, stable_ref.get("exclude_tests", []))
         self.assertFalse(any(ref["id"] == SUITE["id"] for ref in stable["suites"]))
-        selected = sum(len(json.loads((ROOT / ref["file"]).read_text())["tests"])
-                       - len(ref.get("exclude_tests", [])) for ref in next_manifest["suites"])
+        selected_by_suite = {
+            ref["id"]: len(json.loads((ROOT / ref["file"]).read_text())["tests"])
+            - len(ref.get("exclude_tests", []))
+            for ref in next_manifest["suites"]
+        }
         self.assertEqual(37, len(SUITE["tests"]))
-        empty_selected = sum(len(json.loads((ROOT / ref["file"]).read_text())["tests"])
-                             - len(ref.get("exclude_tests", [])) for ref in next_manifest["suites"]
-                             if ref["file"].endswith("07-next-empty-keys.json"))
-        self.assertEqual(128, selected - empty_selected)
-        self.assertEqual(2, empty_selected)
+        self.assertEqual(2, selected_by_suite.pop("next-film-empty-keys"))
+        self.assertEqual(2, selected_by_suite.pop("next-film-string-newlines"))
+        self.assertEqual(128, sum(selected_by_suite.values()))
         empty_suite = json.loads((ROOT / "suites/07-next-empty-keys.json").read_text())
         self.assertEqual("e3def93d945611ee950ff7e789b8caf48b5825a3",
                          empty_suite["meta"]["specification_revision"])
-        self.assertEqual(130, selected)
+        self.assertEqual(132, next_manifest["meta"]["expected_test_count"])
+
 
 
 if __name__ == "__main__":

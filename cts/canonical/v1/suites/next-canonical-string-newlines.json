@@ -15,7 +15,7 @@
   "tests": [
     {
       "id": "canonical-newline-ordinary",
-      "description": "Escape each decoded LF or CR while using LF for structural layout",
+      "description": "Escape each decoded LF or CR in ordinary string payloads",
       "input": {
         "source": "bare = \"a\\rb\"\r\ncrlf = \"a\\r\\nb\"\r\nlf = \"a\\nb\"\r\nliteral = \"a\\\\r\\\\nb\"\r\nmixed = \"a\\nb\\r\\nc\\rd\"\r\nraw = `a\r\nb\rc`\r\nrawlf = `a\nb`",
         "mode": "transport"
@@ -36,7 +36,7 @@
     },
     {
       "id": "canonical-newline-ordinary-replay",
-      "description": "Replay ordinary strings to their exact canonical fixed point",
+      "description": "Replay ordinary strings to their canonical fixed point",
       "input": {
         "source": "aeon:header = {\n  encoding = \"utf-8\"\n  mode = \"transport\"\n  profile = \"core\"\n  version = \"1.0\"\n}\nbare = \"a\\rb\"\ncrlf = \"a\\r\\nb\"\nlf = \"a\\nb\"\nliteral = \"a\\\\r\\\\nb\"\nmixed = \"a\\nb\\r\\nc\\rd\"\nraw = \"a\\r\\nb\\rc\"\nrawlf = \"a\\nb\"\n",
         "mode": "transport"
