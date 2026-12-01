@@ -940,6 +940,24 @@
               "observed": 1
             }
           }
+        },
+        {
+          "id": "sansa-position-ordered-adjacent-tags",
+          "mode": "resolve",
+          "source": "$.*&tag(\"missing\")&tag(\"product\")&first",
+          "host": {
+            "width": 32
+          },
+          "expect": {
+            "ok": true,
+            "bindings": [],
+            "addresses": [],
+            "calls": {
+              "scope": 32,
+              "kinds": 32,
+              "tags": 32
+            }
+          }
         }
       ]
     },

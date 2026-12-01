@@ -30,8 +30,8 @@ function execute(path) {
 test('all authored local positional cases pass against the pinned provider', () => {
   const { status, report } = execute();
   assert.equal(status, 0, JSON.stringify(report.failures));
-  assert.deepEqual([report.status, report.passed, report.failed], ['passed', 56, 0]);
-  assert.deepEqual(report.manifest, { selection: 'committed', sha256: digest(readFileSync(manifest)) });
+  assert.deepEqual([report.status, report.passed, report.failed], ['passed', 57, 0]);
+  assert.deepEqual(report.manifest, { selection: 'default', sha256: digest(readFileSync(manifest)) });
 });
 
 test('rejects a truthy or falsy non-boolean parser outcome', () => {
@@ -58,6 +58,7 @@ const corruptions = [
   ['root-singleton', 'Missing addresses assertion', test => { delete test.expect.addresses; }],
   ['singleton-member-rank-one', 'expect.bindings', test => { test.expect.bindings = []; }],
   ['type-before-tag', 'expect.calls.types', test => { test.source = '$.catalog.*&tag("category").*&tag("product")#Sale&first'; }],
+  ['ordered-adjacent-tags', 'expect.calls.scope', test => { test.source = '$.*&tag("product")&tag("missing")&first'; }],
   ['denied-mutate', 'expect.ok', test => { test.source = '$.catalog'; }],
   ['denied-query', 'expect.results', test => { test.expect.results = [{}]; }],
   ['denied-mutate', 'expect.planExposed', test => { test.expect.planExposed = true; }],
@@ -78,7 +79,7 @@ for (const [suffix, message, corrupt] of corruptions) {
       const { status, report } = execute(altered);
       assert.equal(status, 1);
       assert.deepEqual(report.manifest, { selection: 'override', sha256: digest(readFileSync(altered)) });
-      assert.deepEqual([report.status, report.passed, report.failed], ['failed', 55, 1]);
+      assert.deepEqual([report.status, report.passed, report.failed], ['failed', 56, 1]);
       assert.equal(report.failures[0].id, id);
       assert(report.failures[0].message.includes(message), report.failures[0].message);
     } finally {
@@ -96,7 +97,7 @@ test('distinguishes an otherwise passing manifest override in the receipt', () =
     writeFileSync(altered, JSON.stringify(draft));
     const { status, report } = execute(altered);
     assert.equal(status, 0);
-    assert.equal(report.passed, 55);
+    assert.equal(report.passed, 56);
     assert.deepEqual(report.manifest, { selection: 'override', sha256: digest(readFileSync(altered)) });
     assert.notEqual(report.manifest.sha256, digest(readFileSync(manifest)));
   } finally {

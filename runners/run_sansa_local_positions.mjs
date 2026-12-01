@@ -294,7 +294,7 @@ async function main() {
   assert(seen.size > 0, 'The CTS manifest contains no tests');
   console.log(JSON.stringify({
     status: failures.length ? 'failed' : 'passed',
-    manifest: { selection: values.manifest === undefined ? 'committed' : 'override', sha256: digest(manifestBytes) },
+    manifest: { selection: values.manifest === undefined ? 'default' : 'override', sha256: digest(manifestBytes) },
     specificationRevision: manifest.meta.specification_revision,
     providerRevision: manifest.provider.revision,
     passed, failed: failures.length, failures,
