@@ -1,13 +1,12 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync, readdirSync, realpathSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
-const read = path => JSON.parse(readFileSync(path, 'utf8'));
 
 function sourceFiles(directory, prefix) {
   return readdirSync(join(directory, prefix), { withFileTypes: true }).flatMap(entry => {
@@ -36,14 +35,19 @@ function compare(actual, expected, name) {
 }
 
 function namespaceFor(host = {}) {
-  knownKeys(host, ['width', 'disabled', 'missingRoot', 'cleanupFault', 'denyLast', 'memberLookup']);
+  knownKeys(host, ['width', 'disabled', 'missingRoot', 'cleanupFault', 'denyLast', 'memberLookup', 'positionLookup', 'exposeHeads']);
   assert(host.width === undefined || [32, 96].includes(host.width), 'Unsupported fixture width');
+  for (const [name, value] of Object.entries(host)) {
+    if (name !== 'width') assert.equal(typeof value, 'boolean', 'Expected a boolean host option ' + name);
+  }
   const calls = {
-    roots: 0, facets: 0, legacyViews: 0, views: 0, members: 0,
-    offers: 0, valueReads: 0, closes: 0, scope: 0, tags: 0, astReads: 0,
+    roots: 0, facets: 0, legacyViews: 0, views: 0, members: 0, positions: 0,
+    offers: 0, valueReads: 0, closes: 0, propertyFacets: 0, scope: 0, kinds: 0, tags: 0,
+    types: 0, headReads: 0, headCalls: 0, astReads: 0,
   };
   const handles = new Map();
   const ids = new WeakMap();
+  const sale = new Set(['note-a', 'p01', 'p10']);
   function add(id, address, tag, children = [], name, index) {
     const binding = { address, tag, children, name, index };
     handles.set(id, binding);
@@ -95,28 +99,55 @@ function namespaceFor(host = {}) {
     },
   };
   if (host.memberLookup) {
+    const members = new WeakMap();
+    for (const binding of handles.values()) {
+      const names = new Map();
+      for (const child of binding.children) {
+        if (child.name !== undefined && !names.has(child.name)) names.set(child.name, child);
+      }
+      members.set(binding, names);
+    }
     facet.member = (binding, name) => {
       calls.members++;
-      return binding.children.find(child => child.name === name);
+      return members.get(binding).get(name);
     };
+  }
+  if (host.positionLookup) {
+    facet.position = (binding, index) => {
+      calls.positions++;
+      return binding.children[index];
+    };
+  }
+  const properties = {
+    scope(binding, { scopeRoot }) {
+      calls.scope++;
+      if (host.denyLast && binding === children.at(-1)) return 'outside';
+      if (binding === scopeRoot) return 'root';
+      for (let ancestor = parent.get(binding); ancestor; ancestor = parent.get(ancestor)) {
+        if (ancestor === scopeRoot) return 'inside';
+      }
+      return 'outside';
+    },
+    nodeKind(binding) {
+      calls.kinds++;
+      return binding.tag === undefined ? 'Other' : (binding.nodeKind ?? 'NodeLiteral');
+    },
+    nodeTag(binding) { calls.tags++; return binding.tag; },
+  };
+  if (host.exposeHeads) {
+    Object.defineProperty(properties, 'nodeHeads', {
+      get() {
+        calls.headReads++;
+        return () => { calls.headCalls++; return [{ tag: 'product', nodeKind: 'NodeHead' }]; };
+      },
+    });
   }
   const namespace = {
     root() { calls.roots++; return host.missingRoot ? undefined : bindingRoot; },
     children(binding) { calls.legacyViews++; return binding.children; },
+    semanticType(binding) { calls.types++; return sale.has(ids.get(binding)) ? 'Sale' : undefined; },
     get positionTraversal() { calls.facets++; return host.disabled ? undefined : facet; },
-    properties: {
-      scope(binding, { scopeRoot }) {
-        calls.scope++;
-        if (host.denyLast && binding === children.at(-1)) return 'outside';
-        if (binding === scopeRoot) return 'root';
-        for (let ancestor = parent.get(binding); ancestor; ancestor = parent.get(ancestor)) {
-          if (ancestor === scopeRoot) return 'inside';
-        }
-        return 'outside';
-      },
-      nodeKind: binding => binding.tag === undefined ? 'Other' : 'NodeLiteral',
-      nodeTag(binding) { calls.tags++; return binding.tag; },
-    },
+    get properties() { calls.propertyFacets++; return properties; },
   };
   return { namespace, ids, calls };
 }
@@ -144,17 +175,24 @@ function inputOf(test, api, calls) {
   return address;
 }
 
-function run(api, test) {
+export function runCase(api, test) {
   knownKeys(test, ['id', 'mode', 'source', 'astSource', 'astMutation', 'host', 'options', 'cancelAfterOffers', 'expect']);
   assert.equal(typeof test.expect.ok, 'boolean', 'An outcome assertion is required');
   if (test.mode === 'parse') {
     assert.equal(typeof test.source, 'string');
     for (const field of ['astSource', 'astMutation', 'host', 'cancelAfterOffers']) assert.equal(test[field], undefined);
     knownKeys(test.options ?? {}, ['maxPositionIndex']);
+    if (!test.expect.ok) assert.equal(typeof test.expect.diagnostic?.code, 'string', 'Missing parser diagnostic code');
+    if (test.expect.ok) {
+      for (const field of ['type', 'canonical', 'rendered', 'exact', 'ranks']) {
+        assert(Object.hasOwn(test.expect, field), 'Missing parser assertion ' + field);
+      }
+    }
     const result = api.parsePositionalAddress(test.source, test.options);
-    if (!result.ok) return { ok: false, diagnostic: result.errors[0] };
+    assert.equal(typeof result.ok, 'boolean', 'Expected a boolean parser outcome');
+    if (!result.ok) return { ok: result.ok, diagnostic: result.errors[0] };
     return {
-      ok: true,
+      ok: result.ok,
       type: result.address.type,
       canonical: result.address.canonical,
       rendered: api.renderPositionalAddress(result.address, test.options),
@@ -164,13 +202,21 @@ function run(api, test) {
     };
   }
 
+  const resolving = test.mode === 'resolve' || test.mode === 'legacy-resolve';
+  if (!test.expect.ok) assert.equal(typeof test.expect.diagnostic?.code, 'string', 'Missing diagnostic code');
+  if (resolving) {
+    for (const key of ['bindings', 'addresses']) assert(Array.isArray(test.expect[key]), 'Missing ' + key + ' assertion');
+  }
+  if (test.mode === 'query') assert(Array.isArray(test.expect.results), 'Missing results assertion');
+  if (test.mode === 'mutate') assert.equal(typeof test.expect.planExposed, 'boolean', 'Missing planExposed assertion');
   const { namespace, ids, calls } = namespaceFor(test.host);
   const input = inputOf(test, api, calls);
-  const options = { ...test.options };
-  knownKeys(options, ['parse', 'maxBindings', 'maxPropertyInspections', 'maxPositionCandidates',
+  knownKeys(test.options ?? {}, ['parse', 'maxBindings', 'maxPropertyInspections', 'maxPositionCandidates',
     'maxPositionGroups', 'maxPositionBufferedBindings', 'shouldCancel']);
-  if (options.parse) knownKeys(options.parse, ['maxPositionIndex']);
+  const options = { ...test.options };
+  if (options.parse !== undefined) knownKeys(options.parse, ['maxPositionIndex']);
   if (test.cancelAfterOffers !== undefined) {
+    assert(!Object.hasOwn(options, 'shouldCancel'), 'Conflicting cancellation inputs');
     assert(Number.isInteger(test.cancelAfterOffers) && test.cancelAfterOffers >= 0);
     options.shouldCancel = () => calls.offers >= test.cancelAfterOffers;
   }
@@ -188,10 +234,8 @@ function run(api, test) {
       break;
     default: assert.fail('Unknown CTS mode ' + test.mode);
   }
-  if (test.mode.endsWith('resolve')) {
-    assert(Array.isArray(result.bindings), 'Resolver must expose the binding set');
-    for (const key of ['bindings', 'addresses']) assert(Array.isArray(test.expect[key]), 'Missing ' + key + ' assertion');
-  }
+  assert.equal(typeof result.ok, 'boolean', 'Expected a boolean operation outcome');
+  if (resolving) assert(Array.isArray(result.bindings), 'Resolver must expose the binding set');
   const bindings = (result.bindings ?? []).map(binding => {
     const id = ids.get(binding);
     assert.notEqual(id, undefined, 'Expected the original host binding');
@@ -200,45 +244,62 @@ function run(api, test) {
   return {
     ok: result.ok, bindings, addresses: (result.bindings ?? []).map(binding => binding.address),
     diagnostic: result.errors?.[0], calls,
+    ...(test.mode === 'query' ? { results: result.results } : {}),
+    ...(test.mode === 'mutate' ? { planExposed: result.plan != null } : {}),
   };
 }
 
-const { values } = parseArgs({
-  options: {
-    'specs-root': { type: 'string' },
-    'sansa-root': { type: 'string' },
-    manifest: { type: 'string' },
-  },
-});
-assert(values['specs-root'] && values['sansa-root'], 'Supply --specs-root and --sansa-root with pinned source trees');
-const manifest = read(values.manifest ?? join(root, 'cts/sansa/v1/sansa-local-position-resolve-cts.v1.next.json'));
-assert.equal(manifest.meta.conformance.surface, 'experimental');
-assert.equal(manifest.meta.conformance.experimental_default, 'exclude');
-assert.equal(manifest.meta.sut_protocol, 'sansa-local-position-direct-v0.1');
-assert.equal(digest(readFileSync(join(values['specs-root'], manifest.specification.file))),
-  manifest.specification.content_sha256, 'Wrong specification source');
-const provider = resolve(values['sansa-root']);
-const files = ['package.json', 'tools/query-web/runtime.mjs', ...sourceFiles(provider, 'src')].sort();
-const hash = files.map(file => [file, digest(readFileSync(join(provider, file)))]);
-assert.equal(digest(JSON.stringify(hash)), manifest.provider.content_sha256, 'Wrong provider source');
-const api = await import(pathToFileURL(join(provider, 'src/index.js')).href);
+async function main() {
+  const { values } = parseArgs({
+    options: {
+      'specs-root': { type: 'string' },
+      'sansa-root': { type: 'string' },
+      manifest: { type: 'string' },
+    },
+  });
+  assert(values['specs-root'] && values['sansa-root'], 'Supply --specs-root and --sansa-root with pinned source trees');
+  const manifestBytes = readFileSync(values.manifest ?? join(root, 'cts/sansa/v1/sansa-local-position-resolve-cts.v1.next.json'));
+  const manifest = JSON.parse(manifestBytes);
+  assert.equal(manifest.meta.lane, 'sansa-local-position');
+  assert.equal(manifest.meta.conformance.surface, 'experimental');
+  assert.equal(manifest.meta.conformance.experimental_default, 'exclude');
+  assert.equal(manifest.meta.sut_protocol, 'sansa-local-position-direct-v0.1');
+  for (const revision of [manifest.meta.specification_revision, manifest.provider.revision]) {
+    assert.match(revision, /^[0-9a-f]{40}$/, 'Expected a full pinned revision');
+  }
+  assert.equal(digest(readFileSync(join(values['specs-root'], manifest.specification.file))),
+    manifest.specification.content_sha256, 'Wrong specification source');
+  const provider = resolve(values['sansa-root']);
+  const files = ['package.json', 'tools/query-web/runtime.mjs', ...sourceFiles(provider, 'src')].sort();
+  const hash = files.map(file => [file, digest(readFileSync(join(provider, file)))]);
+  assert.equal(digest(JSON.stringify(hash)), manifest.provider.content_sha256, 'Wrong provider source');
+  const api = await import(pathToFileURL(join(provider, 'src/index.js')).href);
 
-let passed = 0;
-const failures = [];
-const seen = new Set();
-for (const suite of manifest.suites) {
-  for (const test of suite.tests) {
-    assert.equal(typeof test.id, 'string');
-    assert(!seen.has(test.id), 'Duplicate CTS case ' + test.id);
-    seen.add(test.id);
-    try {
-      compare(run(api, test), test.expect, 'expect');
-      passed++;
-    } catch (error) {
-      failures.push({ id: test.id, message: error.message });
+  let passed = 0;
+  const failures = [];
+  const seen = new Set();
+  for (const suite of manifest.suites) {
+    for (const test of suite.tests) {
+      assert.equal(typeof test.id, 'string');
+      assert(!seen.has(test.id), 'Duplicate CTS case ' + test.id);
+      seen.add(test.id);
+      try {
+        compare(runCase(api, test), test.expect, 'expect');
+        passed++;
+      } catch (error) {
+        failures.push({ id: test.id, message: error.message });
+      }
     }
   }
+  assert(seen.size > 0, 'The CTS manifest contains no tests');
+  console.log(JSON.stringify({
+    status: failures.length ? 'failed' : 'passed',
+    manifest: { selection: values.manifest === undefined ? 'committed' : 'override', sha256: digest(manifestBytes) },
+    specificationRevision: manifest.meta.specification_revision,
+    providerRevision: manifest.provider.revision,
+    passed, failed: failures.length, failures,
+  }, null, 2));
+  if (failures.length) process.exitCode = 1;
 }
-assert(seen.size > 0, 'The CTS manifest contains no tests');
-console.log(JSON.stringify({ status: failures.length ? 'failed' : 'passed', passed, failed: failures.length, failures }, null, 2));
-if (failures.length) process.exitCode = 1;
+
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) await main();

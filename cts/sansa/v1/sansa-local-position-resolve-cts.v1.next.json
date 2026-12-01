@@ -10,12 +10,12 @@
     },
     "sut_protocol": "sansa-local-position-direct-v0.1",
     "snapshot_id": "sansa-local-position-next-cts-v1-snapshot-0.1",
-    "specification_revision": "baae45015d0b6444007f15a68a99f75cc15f94ad",
+    "specification_revision": "a0e12c05bc50629cd67225a4df81cd4984ca4d21",
     "description": "Mutable development target for standalone local positional Resolve."
   },
   "specification": {
     "file": "sources/sansa/v1/local-positional-resolve-v1.aeon",
-    "content_sha256": "ca96256af21faaa1517adf4bb4408e36fa436e6597f2032de70bf15f3979a10d"
+    "content_sha256": "428abc5e3513b8e48c2c2f7571abdccea1242eb4627e3d218f770e35da24c631"
   },
   "provider": {
     "revision": "cbd194ddccc63d9d4f799ed7663b0c4952f3b4e9",
@@ -203,6 +203,17 @@
               "code": "SANSA_POSITION_INVALID_COMBINATION"
             }
           }
+        },
+        {
+          "id": "sansa-position-head-tag-unadmitted",
+          "mode": "parse",
+          "source": "$&headTag(\"product\")&first",
+          "expect": {
+            "ok": false,
+            "diagnostic": {
+              "code": "SANSA_UNKNOWN_PROPERTY_SELECTOR"
+            }
+          }
         }
       ]
     },
@@ -338,6 +349,28 @@
           }
         },
         {
+          "id": "sansa-position-singleton-member-rank-one",
+          "mode": "resolve",
+          "source": "$.dup&first",
+          "host": {
+            "memberLookup": true
+          },
+          "expect": {
+            "ok": true,
+            "bindings": [
+              "dup-left"
+            ],
+            "addresses": [
+              "$[0]"
+            ],
+            "calls": {
+              "members": 1,
+              "views": 0,
+              "offers": 0
+            }
+          }
+        },
+        {
           "id": "sansa-position-duplicate-member-lookup",
           "mode": "resolve",
           "host": {
@@ -412,6 +445,94 @@
               "roots": 1,
               "facets": 0,
               "legacyViews": 1
+            }
+          }
+        },
+        {
+          "id": "sansa-position-type-before-tag",
+          "mode": "resolve",
+          "source": "$.catalog.*&tag(\"category\").*#Sale&tag(\"product\")&first",
+          "expect": {
+            "ok": true,
+            "bindings": [
+              "p01",
+              "p10",
+              "p01"
+            ],
+            "addresses": [
+              "$.catalog[0][2]",
+              "$.catalog[1][0]",
+              "$.catalog[0][2]"
+            ],
+            "calls": {
+              "types": 9,
+              "scope": 9,
+              "kinds": 9,
+              "tags": 9
+            }
+          }
+        },
+        {
+          "id": "sansa-position-tag-before-type",
+          "mode": "resolve",
+          "source": "$.catalog.*&tag(\"category\").*&tag(\"product\")#Sale&first",
+          "expect": {
+            "ok": true,
+            "bindings": [
+              "p01",
+              "p10",
+              "p01"
+            ],
+            "addresses": [
+              "$.catalog[0][2]",
+              "$.catalog[1][0]",
+              "$.catalog[0][2]"
+            ],
+            "calls": {
+              "types": 6,
+              "scope": 13,
+              "kinds": 13,
+              "tags": 13
+            }
+          }
+        },
+        {
+          "id": "sansa-position-intrinsic-tag-ignores-head",
+          "mode": "resolve",
+          "source": "$.catalog[0]&tag(\"product\")&first",
+          "host": {
+            "exposeHeads": true
+          },
+          "expect": {
+            "ok": true,
+            "bindings": [],
+            "addresses": [],
+            "calls": {
+              "tags": 1,
+              "headReads": 0,
+              "headCalls": 0
+            }
+          }
+        },
+        {
+          "id": "sansa-position-intrinsic-tag-keeps-container",
+          "mode": "resolve",
+          "source": "$.catalog[0]&tag(\"category\")&first",
+          "host": {
+            "exposeHeads": true
+          },
+          "expect": {
+            "ok": true,
+            "bindings": [
+              "cat-a"
+            ],
+            "addresses": [
+              "$.catalog[0]"
+            ],
+            "calls": {
+              "tags": 1,
+              "headReads": 0,
+              "headCalls": 0
             }
           }
         }
@@ -564,7 +685,8 @@
               "code": "SANSA_RESOLVE_POSITION_CANDIDATE_LIMIT_EXCEEDED",
               "budget": "maxPositionCandidates",
               "limit": 1,
-              "observed": 2
+              "observed": 2,
+              "selectorIndex": 0
             }
           }
         },
@@ -613,7 +735,8 @@
               "code": "SANSA_RESOLVE_POSITION_BUFFER_LIMIT_EXCEEDED",
               "budget": "maxPositionBufferedBindings",
               "limit": 1,
-              "observed": 2
+              "observed": 2,
+              "selectorIndex": 0
             }
           }
         },
@@ -636,7 +759,8 @@
             "diagnostic": {
               "code": "SANSA_RESOLVE_BINDING_LIMIT_EXCEEDED",
               "limit": 1,
-              "observed": 2
+              "observed": 2,
+              "selectorIndex": 0
             }
           }
         },
@@ -719,6 +843,101 @@
             "diagnostic": {
               "code": "SANSA_RESOLVE_PROPERTY_SCOPE_VIOLATION",
               "selectorIndex": 1
+            }
+          }
+        },
+        {
+          "id": "sansa-position-empty-repeated-group-cap",
+          "mode": "resolve",
+          "source": "$.catalog.*.absent&last",
+          "options": {
+            "maxPositionGroups": 6
+          },
+          "expect": {
+            "ok": false,
+            "bindings": [],
+            "addresses": [],
+            "calls": {
+              "views": 5,
+              "offers": 13,
+              "valueReads": 13
+            },
+            "diagnostic": {
+              "code": "SANSA_RESOLVE_POSITION_GROUP_LIMIT_EXCEEDED",
+              "budget": "maxPositionGroups",
+              "limit": 6,
+              "observed": 7,
+              "selectorIndex": 2
+            }
+          }
+        },
+        {
+          "id": "sansa-position-zero-candidate-absent-member",
+          "mode": "resolve",
+          "source": "$.absent&first",
+          "host": {
+            "memberLookup": true
+          },
+          "options": {
+            "maxPositionCandidates": 0
+          },
+          "expect": {
+            "ok": true,
+            "bindings": [],
+            "addresses": [],
+            "calls": {
+              "members": 1,
+              "offers": 0,
+              "valueReads": 0,
+              "views": 0
+            }
+          }
+        },
+        {
+          "id": "sansa-position-zero-candidate-absent-position",
+          "mode": "resolve",
+          "source": "$[9]&first",
+          "host": {
+            "positionLookup": true
+          },
+          "options": {
+            "maxPositionCandidates": 0
+          },
+          "expect": {
+            "ok": true,
+            "bindings": [],
+            "addresses": [],
+            "calls": {
+              "positions": 1,
+              "offers": 0,
+              "valueReads": 0,
+              "views": 0
+            }
+          }
+        },
+        {
+          "id": "sansa-position-zero-candidate-scan-offer",
+          "mode": "resolve",
+          "source": "$.absent&first",
+          "options": {
+            "maxPositionCandidates": 0
+          },
+          "expect": {
+            "ok": false,
+            "bindings": [],
+            "addresses": [],
+            "calls": {
+              "views": 1,
+              "offers": 1,
+              "valueReads": 0,
+              "closes": 1
+            },
+            "diagnostic": {
+              "code": "SANSA_RESOLVE_POSITION_CANDIDATE_LIMIT_EXCEEDED",
+              "selectorIndex": 0,
+              "budget": "maxPositionCandidates",
+              "limit": 0,
+              "observed": 1
             }
           }
         }
@@ -915,14 +1134,22 @@
               "views": 0,
               "legacyViews": 0,
               "scope": 0,
-              "tags": 0
-            }
+              "tags": 0,
+              "propertyFacets": 0,
+              "kinds": 0,
+              "types": 0
+            },
+            "diagnostic": {
+              "code": "SANSA_UNKNOWN_PROPERTY_SELECTOR",
+              "phase": "parse"
+            },
+            "results": []
           }
         },
         {
           "id": "sansa-position-denied-mutate",
           "mode": "mutate",
-          "source": "$.*&first",
+          "source": "$.catalog&first",
           "expect": {
             "ok": false,
             "calls": {
@@ -931,8 +1158,19 @@
               "views": 0,
               "legacyViews": 0,
               "scope": 0,
-              "tags": 0
-            }
+              "tags": 0,
+              "propertyFacets": 0,
+              "kinds": 0,
+              "types": 0
+            },
+            "diagnostic": {
+              "code": "SANSA_MUTATE_INVALID_TARGET",
+              "phase": "policy",
+              "cause": {
+                "code": "SANSA_UNKNOWN_PROPERTY_SELECTOR"
+              }
+            },
+            "planExposed": false
           }
         }
       ]

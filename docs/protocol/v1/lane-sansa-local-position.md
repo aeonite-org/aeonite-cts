@@ -34,12 +34,14 @@ path in this lane.
 
 Call witnesses count root and capability acquisition, ordinary and
 positional child views, member callbacks, iterator offers and value
-access, early closes, scope and tag callbacks, and caller AST accessors.
-Each present expected field is checked. Named counters and diagnostics
-may be asserted partially. Arrays, including bindings and addresses,
+access, early closes, property capability and metadata callbacks, and
+caller AST accessors. Each present expected field is checked. Named
+counters and diagnostic details may be asserted partially. Failure cases
+require a diagnostic code. Arrays, including bindings and addresses,
 are compared in full and in order. Resolve cases require both result
-witnesses. A missing observation or unsupported expected field fails
-the case.
+witnesses. Query and Mutate denial cases check the empty results or
+absence of a plan. A missing observation or unsupported expected field
+fails the case.
 
 ## Explicit execution
 
@@ -52,9 +54,11 @@ node runners/run_sansa_local_positions.mjs \
   --sansa-root ../sansa
 ```
 
-The runner prints a JSON pass/fail receipt and exits nonzero for a failed
-case or invalid pin. To verify assertion sensitivity, run the optional
-Node tests against the same source trees.
+An executed suite prints a JSON receipt with its manifest SHA-256, the
+manifest selection, and both pinned revisions. Failed cases exit nonzero.
+Invalid input or artifact pins fail before suite execution and report on
+standard error. To verify assertion sensitivity, run the optional Node
+tests against the same source trees.
 
 ```sh
 SANSA_POSITION_SPECS_ROOT=../aeonite-specs \
@@ -62,11 +66,12 @@ SANSA_POSITION_PROVIDER_ROOT=../sansa \
 node --test runners/test_sansa_local_positions.mjs
 ```
 
-The positive control executes the unchanged lane. Eight negative
-controls corrupt copies of a canonical rendering, binding list, address
-list, diagnostic code, limit witness, callback count, expected field,
-or required address witness. Each demands a nonzero runner exit and
-exactly one failed case. The committed manifest stays untouched.
+The positive control executes the committed lane. Negative controls
+change individual expectations, remove required assertions, reverse
+adjacent filters or substitute the exact rank-free mutation target.
+Those controls require a nonzero runner exit and exactly one failed case.
+Separate checks reject non-boolean parser outcomes and invalid pins, and
+identify a successful alternate manifest in its receipt.
 
 These results cover the pinned standalone JavaScript implementation.
 Released conformance, production AEON host admission, Rust, Python and
