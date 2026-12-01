@@ -5,7 +5,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { runCase } from './run_sansa_local_positions.mjs';
 
 const runner = fileURLToPath(new URL('./run_sansa_local_positions.mjs', import.meta.url));
@@ -30,7 +30,7 @@ function execute(path) {
 test('all authored local positional cases pass against the pinned provider', () => {
   const { status, report } = execute();
   assert.equal(status, 0, JSON.stringify(report.failures));
-  assert.deepEqual([report.status, report.passed, report.failed], ['passed', 57, 0]);
+  assert.deepEqual([report.status, report.passed, report.failed], ['passed', 59, 0]);
   assert.deepEqual(report.manifest, { selection: 'default', sha256: digest(readFileSync(manifest)) });
 });
 
@@ -79,7 +79,7 @@ for (const [suffix, message, corrupt] of corruptions) {
       const { status, report } = execute(altered);
       assert.equal(status, 1);
       assert.deepEqual(report.manifest, { selection: 'override', sha256: digest(readFileSync(altered)) });
-      assert.deepEqual([report.status, report.passed, report.failed], ['failed', 56, 1]);
+      assert.deepEqual([report.status, report.passed, report.failed], ['failed', 58, 1]);
       assert.equal(report.failures[0].id, id);
       assert(report.failures[0].message.includes(message), report.failures[0].message);
     } finally {
@@ -97,7 +97,7 @@ test('distinguishes an otherwise passing manifest override in the receipt', () =
     writeFileSync(altered, JSON.stringify(draft));
     const { status, report } = execute(altered);
     assert.equal(status, 0);
-    assert.equal(report.passed, 56);
+    assert.equal(report.passed, 58);
     assert.deepEqual(report.manifest, { selection: 'override', sha256: digest(readFileSync(altered)) });
     assert.notEqual(report.manifest.sha256, digest(readFileSync(manifest)));
   } finally {
@@ -119,4 +119,12 @@ test('rejects an invalid pin before reporting executed cases', () => {
   } finally {
     rmSync(folder, { recursive: true, force: true });
   }
+});
+
+test('imports the case helper from standard input without running the CLI', () => {
+  const source = 'import { runCase } from ' + JSON.stringify(pathToFileURL(runner).href) + ';';
+  const child = spawnSync(process.execPath, ['--input-type=module', '-'], { input: source, encoding: 'utf8' });
+  assert.ifError(child.error);
+  assert.equal(child.status, 0, child.stderr);
+  assert.equal(child.stdout, '');
 });

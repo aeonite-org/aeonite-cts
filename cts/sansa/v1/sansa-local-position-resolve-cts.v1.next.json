@@ -535,6 +535,51 @@
               "headCalls": 0
             }
           }
+        },
+        {
+          "id": "sansa-position-index-prefers-explicit-scan",
+          "mode": "resolve",
+          "source": "$[0]&first",
+          "host": {},
+          "expect": {
+            "ok": true,
+            "bindings": [
+              "dup-left"
+            ],
+            "addresses": [
+              "$[0]"
+            ],
+            "calls": {
+              "positions": 0,
+              "views": 1,
+              "offers": 2,
+              "valueReads": 2,
+              "closes": 1
+            }
+          }
+        },
+        {
+          "id": "sansa-position-index-prefers-explicit-lookup",
+          "mode": "resolve",
+          "source": "$[0]&first",
+          "host": {
+            "positionLookup": true
+          },
+          "expect": {
+            "ok": true,
+            "bindings": [
+              "dup-left"
+            ],
+            "addresses": [
+              "$[0]"
+            ],
+            "calls": {
+              "positions": 1,
+              "views": 0,
+              "offers": 0,
+              "valueReads": 0
+            }
+          }
         }
       ]
     },

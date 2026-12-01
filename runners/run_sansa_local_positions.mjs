@@ -113,9 +113,17 @@ function namespaceFor(host = {}) {
     };
   }
   if (host.positionLookup) {
+    const positions = new WeakMap();
+    for (const binding of handles.values()) {
+      const indexes = new Map();
+      for (const child of binding.children) {
+        if (child.index !== undefined && !indexes.has(child.index)) indexes.set(child.index, child);
+      }
+      positions.set(binding, indexes);
+    }
     facet.position = (binding, index) => {
       calls.positions++;
-      return binding.children[index];
+      return positions.get(binding).get(index) ?? binding.children[index];
     };
   }
   const properties = {
@@ -302,4 +310,15 @@ async function main() {
   if (failures.length) process.exitCode = 1;
 }
 
-if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) await main();
+function isLegacyMain() {
+  const entry = process.argv[1];
+  if (!entry) return false;
+  try {
+    return realpathSync(entry) === fileURLToPath(import.meta.url);
+  } catch (error) {
+    if (error.code === 'ENOENT' || error.code === 'ENOTDIR') return false;
+    throw error;
+  }
+}
+
+if (import.meta.main ?? isLegacyMain()) await main();

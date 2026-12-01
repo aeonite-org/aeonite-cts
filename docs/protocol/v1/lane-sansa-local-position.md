@@ -11,8 +11,8 @@ trees archived or checked out at the recorded commits.
 
 The cases cover canonical rank spelling, numeric ceilings, authored
 filter order, text and AST resolution, repeated parent occurrences,
-single-result and scanned member paths, recursive regrouping, original
-binding identity, capability and root order, cumulative limits,
+single-result and scanned member paths, explicit-index lookup parity,
+recursive regrouping, original binding identity, capability and root order, cumulative limits,
 cooperative cancellation, iterator cleanup, and legacy consumer denial.
 
 ## Fixture behavior
