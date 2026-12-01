@@ -68,7 +68,7 @@
       "id": "film-newline-telex-roundtrip",
       "operation": "transcode",
       "input": {
-        "telex": "telex.aes=1\r\n\r\npath=$.bare\r\nkind=StringLiteral\r\nvalue=a\\rb\r\n\r\npath=$.crlf\r\nkind=StringLiteral\r\nvalue=a\\r\\nb\r\n\r\npath=$.lf\r\nkind=StringLiteral\r\nvalue=a\\nb\r\n\r\npath=$.literal\r\nkind=StringLiteral\r\nvalue=a\\\\r\\\\nb\r\n\r\npath=$.mixed\r\nkind=StringLiteral\r\nvalue=a\\nb\\r\\nc\\rd\r\n"
+        "telex": "telex.aes=1\n\npath=$.bare\nkind=StringLiteral\nvalue=a\\rb\n\npath=$.crlf\nkind=StringLiteral\nvalue=a\\r\\nb\n\npath=$.lf\nkind=StringLiteral\nvalue=a\\nb\n\npath=$.literal\nkind=StringLiteral\nvalue=a\\\\r\\\\nb\n\npath=$.mixed\nkind=StringLiteral\nvalue=a\\nb\\r\\nc\\rd\n"
       },
       "expected": {
         "ok": true,
@@ -79,7 +79,8 @@
         "development",
         "strings",
         "newlines"
-      ]
+      ],
+      "description": "Transcode canonical LF-framed Telex and preserve escaped CRLF, bare CR and LF in Film string payloads"
     }
   ]
 }
