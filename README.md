@@ -235,6 +235,15 @@ trimtick normalization. Every referenced suite is content-hash pinned. The
 historical 0.3 target remains unchanged at `aes-cts.v1.snapshot-0.3.json`;
 `aes-cts.v1.next.json` remains the mutable development target.
 
+## String newline development coverage
+
+The Core, canonical, AES projection, Telex and Film development manifests
+exercise distinct LF, CRLF and bare CR payloads, canonical replay, LF-based
+trimtick processing and carrier framing. The vectors include escaped
+backslashes and rejected physical newlines in single- or double-quoted
+strings. These suites test value and representation semantics. The optional
+formatter advisory is covered by implementation-level checks.
+
 ## Validation
 
 For a lightweight repository-integrity check of the published CTS assets, run:

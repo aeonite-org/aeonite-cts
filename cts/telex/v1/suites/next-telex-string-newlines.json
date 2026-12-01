@@ -1,0 +1,101 @@
+{
+  "meta": {
+    "suite_id": "next-telex-string-newlines",
+    "lane": "aes-telex",
+    "sut_protocol": "cts.protocol.v1",
+    "spec_refs": [
+      "aes/v1/telex-aes-v1",
+      "aes/v1/aes-events-v1"
+    ],
+    "event_contract": "aes.events.v1",
+    "format_version": "1",
+    "format": "telex.aes"
+  },
+  "id": "next-telex-string-newlines",
+  "title": "Telex Payload Newlines and Physical Framing",
+  "tests": [
+    {
+      "id": "telex-newline-distinct-payloads",
+      "operation": "parse",
+      "input": {
+        "telex": "telex.aes=1\n\npath=$.bare\nkind=StringLiteral\nvalue=a\\rb\n\npath=$.crlf\nkind=StringLiteral\nvalue=a\\r\\nb\n\npath=$.lf\nkind=StringLiteral\nvalue=a\\nb\n\npath=$.literal\nkind=StringLiteral\nvalue=a\\\\r\\\\nb\n\npath=$.mixed\nkind=StringLiteral\nvalue=a\\nb\\r\\nc\\rd\n"
+      },
+      "expected": {
+        "ok": true,
+        "version": "1",
+        "canonical": true,
+        "records": [
+          {
+            "path": "$.bare",
+            "kind": "StringLiteral",
+            "value": "a\rb"
+          },
+          {
+            "path": "$.crlf",
+            "kind": "StringLiteral",
+            "value": "a\r\nb"
+          },
+          {
+            "path": "$.lf",
+            "kind": "StringLiteral",
+            "value": "a\nb"
+          },
+          {
+            "path": "$.literal",
+            "kind": "StringLiteral",
+            "value": "a\\r\\nb"
+          },
+          {
+            "path": "$.mixed",
+            "kind": "StringLiteral",
+            "value": "a\nb\r\nc\rd"
+          }
+        ],
+        "profile": "aes.complete.v1",
+        "profile_explicit": false,
+        "projection": null,
+        "projection_explicit": false
+      },
+      "tags": [
+        "development",
+        "strings",
+        "newlines"
+      ]
+    },
+    {
+      "id": "telex-newline-physical-framing-crlf",
+      "operation": "canonicalize",
+      "input": {
+        "telex": "telex.aes=1\r\n\r\npath=$.bare\r\nkind=StringLiteral\r\nvalue=a\\rb\r\n\r\npath=$.crlf\r\nkind=StringLiteral\r\nvalue=a\\r\\nb\r\n\r\npath=$.lf\r\nkind=StringLiteral\r\nvalue=a\\nb\r\n\r\npath=$.literal\r\nkind=StringLiteral\r\nvalue=a\\\\r\\\\nb\r\n\r\npath=$.mixed\r\nkind=StringLiteral\r\nvalue=a\\nb\\r\\nc\\rd\r\n"
+      },
+      "expected": {
+        "ok": true,
+        "telex": "telex.aes=1\n\npath=$.bare\nkind=StringLiteral\nvalue=a\\rb\n\npath=$.crlf\nkind=StringLiteral\nvalue=a\\r\\nb\n\npath=$.lf\nkind=StringLiteral\nvalue=a\\nb\n\npath=$.literal\nkind=StringLiteral\nvalue=a\\\\r\\\\nb\n\npath=$.mixed\nkind=StringLiteral\nvalue=a\\nb\\r\\nc\\rd\n"
+      },
+      "tags": [
+        "development",
+        "strings",
+        "newlines"
+      ]
+    },
+    {
+      "id": "telex-newline-bare-cr-framing",
+      "operation": "parse",
+      "input": {
+        "telex": "telex.aes=1\n\npath=$.bare\rkind=StringLiteral\nvalue=a\\rb\n\npath=$.crlf\nkind=StringLiteral\nvalue=a\\r\\nb\n\npath=$.lf\nkind=StringLiteral\nvalue=a\\nb\n\npath=$.literal\nkind=StringLiteral\nvalue=a\\\\r\\\\nb\n\npath=$.mixed\nkind=StringLiteral\nvalue=a\\nb\\r\\nc\\rd\n"
+      },
+      "expected": {
+        "ok": false,
+        "error": {
+          "code": "TELEX_BARE_CR",
+          "line": null
+        }
+      },
+      "tags": [
+        "development",
+        "strings",
+        "newlines"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,101 @@
+{
+  "meta": {
+    "suite_id": "next-canonical-string-newlines",
+    "lane": "canonical",
+    "sut_protocol": "cts.protocol.v1",
+    "spec_refs": [
+      "aeon/v1/value-types-v1#string-2",
+      "aeon/v1/value-types-v1#trimtick-2",
+      "appendices/v1/appendix-canonical-form#strings",
+      "aeon/v1/string-newline-convention#canonical-output"
+    ]
+  },
+  "id": "next-canonical-string-newlines",
+  "title": "Canonical String Newline Preservation",
+  "tests": [
+    {
+      "id": "canonical-newline-ordinary",
+      "description": "Escape each decoded LF or CR while using LF for structural layout",
+      "input": {
+        "source": "bare = \"a\\rb\"\r\ncrlf = \"a\\r\\nb\"\r\nlf = \"a\\nb\"\r\nliteral = \"a\\\\r\\\\nb\"\r\nmixed = \"a\\nb\\r\\nc\\rd\"\r\nraw = `a\r\nb\rc`\r\nrawlf = `a\nb`",
+        "mode": "transport"
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "canonical_text": "aeon:header = {\n  encoding = \"utf-8\"\n  mode = \"transport\"\n  profile = \"core\"\n  version = \"1.0\"\n}\nbare = \"a\\rb\"\ncrlf = \"a\\r\\nb\"\nlf = \"a\\nb\"\nliteral = \"a\\\\r\\\\nb\"\nmixed = \"a\\nb\\r\\nc\\rd\"\nraw = \"a\\r\\nb\\rc\"\nrawlf = \"a\\nb\"\n"
+        }
+      },
+      "tags": [
+        "development",
+        "strings",
+        "newlines"
+      ]
+    },
+    {
+      "id": "canonical-newline-ordinary-replay",
+      "description": "Replay ordinary strings to their exact canonical fixed point",
+      "input": {
+        "source": "aeon:header = {\n  encoding = \"utf-8\"\n  mode = \"transport\"\n  profile = \"core\"\n  version = \"1.0\"\n}\nbare = \"a\\rb\"\ncrlf = \"a\\r\\nb\"\nlf = \"a\\nb\"\nliteral = \"a\\\\r\\\\nb\"\nmixed = \"a\\nb\\r\\nc\\rd\"\nraw = \"a\\r\\nb\\rc\"\nrawlf = \"a\\nb\"\n",
+        "mode": "transport"
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "canonical_text": "aeon:header = {\n  encoding = \"utf-8\"\n  mode = \"transport\"\n  profile = \"core\"\n  version = \"1.0\"\n}\nbare = \"a\\rb\"\ncrlf = \"a\\r\\nb\"\nlf = \"a\\nb\"\nliteral = \"a\\\\r\\\\nb\"\nmixed = \"a\\nb\\r\\nc\\rd\"\nraw = \"a\\r\\nb\\rc\"\nrawlf = \"a\\nb\"\n"
+        }
+      },
+      "tags": [
+        "development",
+        "strings",
+        "newlines"
+      ]
+    },
+    {
+      "id": "canonical-newline-trimticks",
+      "description": "Preserve trimmed values and the trimtick literal family",
+      "input": {
+        "source": "bare = >`\r    a\r    b\r`\ncrlf = >`\r\n    a\r\n    b\r\n`\nescaped = >`\\n    a\\n    b\\n`\nlf = >`\n    a\n    b\n`",
+        "mode": "transport"
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "canonical_text": "aeon:header = {\n  encoding = \"utf-8\"\n  mode = \"transport\"\n  profile = \"core\"\n  version = \"1.0\"\n}\nbare = >`\\r    a\\r    b\\r`\ncrlf = >`\n  \\r\n      a\\r\n      b\\r\n`\nescaped = >`\n  a\n  b\n`\nlf = >`\n  a\n  b\n`\n"
+        }
+      },
+      "tags": [
+        "development",
+        "strings",
+        "newlines"
+      ]
+    },
+    {
+      "id": "canonical-newline-trimticks-replay",
+      "description": "Replay trimticks to their canonical fixed point",
+      "input": {
+        "source": "aeon:header = {\n  encoding = \"utf-8\"\n  mode = \"transport\"\n  profile = \"core\"\n  version = \"1.0\"\n}\nbare = >`\\r    a\\r    b\\r`\ncrlf = >`\n  \\r\n      a\\r\n      b\\r\n`\nescaped = >`\n  a\n  b\n`\nlf = >`\n  a\n  b\n`\n",
+        "mode": "transport"
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "canonical_text": "aeon:header = {\n  encoding = \"utf-8\"\n  mode = \"transport\"\n  profile = \"core\"\n  version = \"1.0\"\n}\nbare = >`\\r    a\\r    b\\r`\ncrlf = >`\n  \\r\n      a\\r\n      b\\r\n`\nescaped = >`\n  a\n  b\n`\nlf = >`\n  a\n  b\n`\n"
+        }
+      },
+      "tags": [
+        "development",
+        "strings",
+        "newlines"
+      ]
+    }
+  ]
+}

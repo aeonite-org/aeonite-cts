@@ -1,0 +1,158 @@
+{
+  "meta": {
+    "suite_id": "next-string-newline-layout",
+    "lane": "core",
+    "sut_protocol": "cts.protocol.v1",
+    "spec_refs": [
+      "aeon/v1/value-types-v1#string-2",
+      "aeon/v1/structure-syntax-v1#newline-rules",
+      "aeon/v1/string-newline-convention#source-layout"
+    ]
+  },
+  "id": "next-string-newline-layout",
+  "title": "Physical Layout and Quoted String Admission",
+  "tests": [
+    {
+      "id": "core-newline-layout-lf",
+      "description": "LF separates document bindings",
+      "input": {
+        "source": "a = 1\nb = \"plain\"",
+        "mode": "transport"
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "parse_ok": true
+        }
+      },
+      "tags": [
+        "development",
+        "strings",
+        "newlines"
+      ]
+    },
+    {
+      "id": "core-newline-layout-crlf",
+      "description": "CRLF separates document bindings",
+      "input": {
+        "source": "a = 1\r\nb = \"plain\"",
+        "mode": "transport"
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "parse_ok": true
+        }
+      },
+      "tags": [
+        "development",
+        "strings",
+        "newlines"
+      ]
+    },
+    {
+      "id": "core-newline-layout-bare-cr",
+      "description": "Bare CR alone does not separate bindings",
+      "input": {
+        "source": "a = 1\rb = \"plain\"",
+        "mode": "transport"
+      },
+      "expected": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "SYNTAX_ERROR"
+          }
+        ],
+        "warnings": [],
+        "result": {
+          "parse_ok": false
+        }
+      },
+      "tags": [
+        "development",
+        "strings",
+        "newlines"
+      ]
+    },
+    {
+      "id": "core-newline-quoted-raw-lf",
+      "description": "Physical LF inside quotes is rejected",
+      "input": {
+        "source": "payload = \"a\nb\"",
+        "mode": "transport"
+      },
+      "expected": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "UNTERMINATED_STRING"
+          }
+        ],
+        "warnings": [],
+        "result": {
+          "parse_ok": false
+        }
+      },
+      "tags": [
+        "development",
+        "strings",
+        "newlines"
+      ]
+    },
+    {
+      "id": "core-newline-quoted-raw-crlf",
+      "description": "Physical CRLF inside quotes is rejected",
+      "input": {
+        "source": "payload = 'a\r\nb'",
+        "mode": "transport"
+      },
+      "expected": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "UNTERMINATED_STRING"
+          }
+        ],
+        "warnings": [],
+        "result": {
+          "parse_ok": false
+        }
+      },
+      "tags": [
+        "development",
+        "strings",
+        "newlines"
+      ]
+    },
+    {
+      "id": "core-newline-quoted-raw-bare-cr",
+      "description": "Physical BARE-CR inside quotes is rejected",
+      "input": {
+        "source": "payload = \"a\rb\"",
+        "mode": "transport"
+      },
+      "expected": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "UNTERMINATED_STRING"
+          }
+        ],
+        "warnings": [],
+        "result": {
+          "parse_ok": false
+        }
+      },
+      "tags": [
+        "development",
+        "strings",
+        "newlines"
+      ]
+    }
+  ]
+}
