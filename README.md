@@ -170,7 +170,7 @@ independent component/argument/clarifier/byte limits, malformed leaves and early
 rejection before further descent. Exactly one additional old expectation is
 excluded only in next: its original full optional-field bytes are retained in
 a new depth-zero acceptance case, while true depth exhaustion has new negative
-cases. Film next selects 130 operations; released Film 0.3 stays at 92, with
+cases. Film next selects 132 operations; released Film 0.3 stays at 92, with
 its manifests, suite bytes and hashes unchanged. These development expectations
 expose the pending codec correction, not a claim that existing readers pass.
 
@@ -234,6 +234,24 @@ portable projection and add symbolic-literal payloads plus single-marker
 trimtick normalization. Every referenced suite is content-hash pinned. The
 historical 0.3 target remains unchanged at `aes-cts.v1.snapshot-0.3.json`;
 `aes-cts.v1.next.json` remains the mutable development target.
+
+## String newline development coverage
+
+The Core, canonical, AES projection, Telex and Film development manifests
+exercise distinct LF, CRLF and bare CR payloads, canonical replay, LF-based
+trimtick processing, exact-source provenance and carrier framing. The vectors
+include escaped backslashes and rejected physical newlines in single- or
+double-quoted strings. Canonical replay uses the lane's normal text comparison,
+which normalizes physical line endings and trailing file-end whitespace.
+Implementation-level checks cover raw canonical bytes and the optional advisory.
+Run physical payload cases through a source API or adapter that preserves raw
+input. Pure Python's formatter translates line endings when it reads files.
+
+The Core suite retains a bare-CR layout case as an excluded compatibility
+probe. Core treats bare CR as layout whitespace and requires LF or a comma
+between bindings. The Rust tokenizer currently accepts bare CR in that
+position. The development manifest selects the shared LF and CRLF separator
+controls while Rust's bare-CR behavior remains under review.
 
 ## Validation
 

@@ -1,0 +1,87 @@
+{
+  "meta": {
+    "suite_id": "next-film-string-newlines",
+    "lane": "aes-film",
+    "sut_protocol": "cts.protocol.v1",
+    "spec_refs": [
+      "aes/v1/film-aes-v1",
+      "aes/v1/telex-aes-v1"
+    ],
+    "event_contract": "aes.events.v1",
+    "format_version": "1",
+    "format": "film.aes",
+    "byte_encoding": "lowercase-hex"
+  },
+  "id": "next-film-string-newlines",
+  "title": "Film Preservation of String Newlines",
+  "tests": [
+    {
+      "id": "film-newline-distinct-payloads",
+      "description": "Decode distinct LF, CRLF, bare CR and literal backslash string payloads from canonical Film bytes",
+      "operation": "decode",
+      "input": {
+        "film_hex": "4f5f5fff01000d000106242e6261726503610d620e000106242e63726c6604610d0a620b000104242e6c6603610a6213000109242e6c69746572616c06615c725c6e6213000107242e6d6978656408610a620d0a630d64"
+      },
+      "expected": {
+        "ok": true,
+        "canonical_hex": "4f5f5fff01000d000106242e6261726503610d620e000106242e63726c6604610d0a620b000104242e6c6603610a6213000109242e6c69746572616c06615c725c6e6213000107242e6d6978656408610a620d0a630d64",
+        "stream": {
+          "profile": "aes.complete.v1",
+          "profile_explicit": false,
+          "projection": null,
+          "projection_explicit": false,
+          "records": [
+            {
+              "path": "$.bare",
+              "kind": "StringLiteral",
+              "value": "a\rb"
+            },
+            {
+              "path": "$.crlf",
+              "kind": "StringLiteral",
+              "value": "a\r\nb"
+            },
+            {
+              "path": "$.lf",
+              "kind": "StringLiteral",
+              "value": "a\nb"
+            },
+            {
+              "path": "$.literal",
+              "kind": "StringLiteral",
+              "value": "a\\r\\nb"
+            },
+            {
+              "path": "$.mixed",
+              "kind": "StringLiteral",
+              "value": "a\nb\r\nc\rd"
+            }
+          ]
+        }
+      },
+      "tags": [
+        "development",
+        "strings",
+        "newlines"
+      ]
+    },
+    {
+      "id": "film-newline-telex-roundtrip",
+      "operation": "transcode",
+      "input": {
+        "telex": "telex.aes=1\n\npath=$.bare\nkind=StringLiteral\nvalue=a\\rb\n\npath=$.crlf\nkind=StringLiteral\nvalue=a\\r\\nb\n\npath=$.lf\nkind=StringLiteral\nvalue=a\\nb\n\npath=$.literal\nkind=StringLiteral\nvalue=a\\\\r\\\\nb\n\npath=$.mixed\nkind=StringLiteral\nvalue=a\\nb\\r\\nc\\rd\n"
+      },
+      "expected": {
+        "ok": true,
+        "film_hex": "4f5f5fff01000d000106242e6261726503610d620e000106242e63726c6604610d0a620b000104242e6c6603610a6213000109242e6c69746572616c06615c725c6e6213000107242e6d6978656408610a620d0a630d64",
+        "telex": "telex.aes=1\n\npath=$.bare\nkind=StringLiteral\nvalue=a\\rb\n\npath=$.crlf\nkind=StringLiteral\nvalue=a\\r\\nb\n\npath=$.lf\nkind=StringLiteral\nvalue=a\\nb\n\npath=$.literal\nkind=StringLiteral\nvalue=a\\\\r\\\\nb\n\npath=$.mixed\nkind=StringLiteral\nvalue=a\\nb\\r\\nc\\rd\n"
+      },
+      "tags": [
+        "development",
+        "strings",
+        "newlines"
+      ],
+      "description": "Transcode canonical LF-framed Telex and preserve escaped CRLF, bare CR and LF in Film string payloads"
+    }
+  ]
+}

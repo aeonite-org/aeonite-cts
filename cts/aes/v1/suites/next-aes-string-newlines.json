@@ -1,0 +1,311 @@
+{
+  "meta": {
+    "suite_id": "next-aes-string-newlines",
+    "lane": "aes",
+    "sut_protocol": "cts.protocol.v1",
+    "spec_refs": [
+      "aeon/v1/value-types-v1#string-2",
+      "aeon/v1/value-types-v1#trimtick-2",
+      "aes/v1/aes-events-v1",
+      "aeon/v1/string-newline-convention#string-values",
+      "aes/v1/aes-events-v1#7-provenance-and-spans"
+    ],
+    "profile": "aes.complete.v1"
+  },
+  "id": "next-aes-string-newlines",
+  "title": "Projection of Decoded String Newlines",
+  "tests": [
+    {
+      "id": "aes-projection-newline-ordinary",
+      "description": "Project the exact decoded ordinary string values",
+      "input": {
+        "source": "bare = \"a\\rb\"\r\ncrlf = \"a\\r\\nb\"\r\nlf = \"a\\nb\"\r\nliteral = \"a\\\\r\\\\nb\"\r\nmixed = \"a\\nb\\r\\nc\\rd\"\r\nraw = `a\r\nb\rc`\r\nrawlf = `a\nb`",
+        "mode": "transport",
+        "options": {
+          "portable_aes": true
+        }
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "events": [
+            {
+              "path": "$.bare",
+              "value_kind": "StringLiteral",
+              "value": "a\rb"
+            },
+            {
+              "path": "$.crlf",
+              "value_kind": "StringLiteral",
+              "value": "a\r\nb"
+            },
+            {
+              "path": "$.lf",
+              "value_kind": "StringLiteral",
+              "value": "a\nb"
+            },
+            {
+              "path": "$.literal",
+              "value_kind": "StringLiteral",
+              "value": "a\\r\\nb"
+            },
+            {
+              "path": "$.mixed",
+              "value_kind": "StringLiteral",
+              "value": "a\nb\r\nc\rd"
+            },
+            {
+              "path": "$.raw",
+              "value_kind": "StringLiteral",
+              "value": "a\r\nb\rc"
+            },
+            {
+              "path": "$.rawlf",
+              "value_kind": "StringLiteral",
+              "value": "a\nb"
+            }
+          ]
+        }
+      },
+      "tags": [
+        "development",
+        "strings",
+        "newlines"
+      ]
+    },
+    {
+      "id": "aes-projection-newline-ordinary-replay",
+      "description": "Project the exact decoded ordinary string values",
+      "input": {
+        "source": "aeon:header = {\n  encoding = \"utf-8\"\n  mode = \"transport\"\n  profile = \"core\"\n  version = \"1.0\"\n}\nbare = \"a\\rb\"\ncrlf = \"a\\r\\nb\"\nlf = \"a\\nb\"\nliteral = \"a\\\\r\\\\nb\"\nmixed = \"a\\nb\\r\\nc\\rd\"\nraw = \"a\\r\\nb\\rc\"\nrawlf = \"a\\nb\"\n",
+        "mode": "transport",
+        "options": {
+          "portable_aes": true
+        }
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "events": [
+            {
+              "path": "$.bare",
+              "value_kind": "StringLiteral",
+              "value": "a\rb"
+            },
+            {
+              "path": "$.crlf",
+              "value_kind": "StringLiteral",
+              "value": "a\r\nb"
+            },
+            {
+              "path": "$.lf",
+              "value_kind": "StringLiteral",
+              "value": "a\nb"
+            },
+            {
+              "path": "$.literal",
+              "value_kind": "StringLiteral",
+              "value": "a\\r\\nb"
+            },
+            {
+              "path": "$.mixed",
+              "value_kind": "StringLiteral",
+              "value": "a\nb\r\nc\rd"
+            },
+            {
+              "path": "$.raw",
+              "value_kind": "StringLiteral",
+              "value": "a\r\nb\rc"
+            },
+            {
+              "path": "$.rawlf",
+              "value_kind": "StringLiteral",
+              "value": "a\nb"
+            }
+          ]
+        }
+      },
+      "tags": [
+        "development",
+        "strings",
+        "newlines"
+      ]
+    },
+    {
+      "id": "aes-projection-newline-trimticks",
+      "description": "Project the exact decoded trimticks string values",
+      "input": {
+        "source": "bare = >`\r    a\r    b\r`\ncrlf = >`\r\n    a\r\n    b\r\n`\nescaped = >`\\n    a\\n    b\\n`\nlf = >`\n    a\n    b\n`",
+        "mode": "transport",
+        "options": {
+          "portable_aes": true
+        }
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "events": [
+            {
+              "path": "$.bare",
+              "value_kind": "StringLiteral",
+              "value": "\r    a\r    b\r"
+            },
+            {
+              "path": "$.crlf",
+              "value_kind": "StringLiteral",
+              "value": "\r\n    a\r\n    b\r"
+            },
+            {
+              "path": "$.escaped",
+              "value_kind": "StringLiteral",
+              "value": "a\nb"
+            },
+            {
+              "path": "$.lf",
+              "value_kind": "StringLiteral",
+              "value": "a\nb"
+            }
+          ]
+        }
+      },
+      "tags": [
+        "development",
+        "strings",
+        "newlines"
+      ]
+    },
+    {
+      "id": "aes-projection-newline-trimticks-replay",
+      "description": "Project the exact decoded trimticks string values",
+      "input": {
+        "source": "aeon:header = {\n  encoding = \"utf-8\"\n  mode = \"transport\"\n  profile = \"core\"\n  version = \"1.0\"\n}\nbare = >`\\r    a\\r    b\\r`\ncrlf = >`\n  \\r\n      a\\r\n      b\\r\n`\nescaped = >`\n  a\n  b\n`\nlf = >`\n  a\n  b\n`\n",
+        "mode": "transport",
+        "options": {
+          "portable_aes": true
+        }
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "events": [
+            {
+              "path": "$.bare",
+              "value_kind": "StringLiteral",
+              "value": "\r    a\r    b\r"
+            },
+            {
+              "path": "$.crlf",
+              "value_kind": "StringLiteral",
+              "value": "\r\n    a\r\n    b\r"
+            },
+            {
+              "path": "$.escaped",
+              "value_kind": "StringLiteral",
+              "value": "a\nb"
+            },
+            {
+              "path": "$.lf",
+              "value_kind": "StringLiteral",
+              "value": "a\nb"
+            }
+          ]
+        }
+      },
+      "tags": [
+        "development",
+        "strings",
+        "newlines"
+      ]
+    },
+    {
+      "id": "aes-projection-newline-source-lf",
+      "description": "LF layout preserves the decoded CRLF payload and changes source provenance as authored bytes",
+      "input": {
+        "source": "first = \"café\"\ntext = \"a\\r\\nb\"\n",
+        "mode": "transport",
+        "options": {
+          "portable_aes": true,
+          "source_provenance": true
+        }
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "events": [
+            {
+              "path": "$.first",
+              "value_kind": "StringLiteral",
+              "value": "café",
+              "origin": "sha256:b54aed9773545091fdae0f0e4978945bd2e044d28f380ca6c5e8c380695816ed",
+              "span": "0:15"
+            },
+            {
+              "path": "$.text",
+              "value_kind": "StringLiteral",
+              "value": "a\r\nb",
+              "origin": "sha256:b54aed9773545091fdae0f0e4978945bd2e044d28f380ca6c5e8c380695816ed",
+              "span": "16:31"
+            }
+          ]
+        }
+      },
+      "tags": [
+        "development",
+        "strings",
+        "newlines",
+        "source-provenance"
+      ]
+    },
+    {
+      "id": "aes-projection-newline-source-crlf",
+      "description": "CRLF layout preserves the decoded CRLF payload and changes source provenance as authored bytes",
+      "input": {
+        "source": "first = \"café\"\r\ntext = \"a\\r\\nb\"\r\n",
+        "mode": "transport",
+        "options": {
+          "portable_aes": true,
+          "source_provenance": true
+        }
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "events": [
+            {
+              "path": "$.first",
+              "value_kind": "StringLiteral",
+              "value": "café",
+              "origin": "sha256:da6ecbf843396b01602d85f1a620f1cebec42f1ba6a31d49e24e3629d4be553f",
+              "span": "0:15"
+            },
+            {
+              "path": "$.text",
+              "value_kind": "StringLiteral",
+              "value": "a\r\nb",
+              "origin": "sha256:da6ecbf843396b01602d85f1a620f1cebec42f1ba6a31d49e24e3629d4be553f",
+              "span": "17:32"
+            }
+          ]
+        }
+      },
+      "tags": [
+        "development",
+        "strings",
+        "newlines",
+        "source-provenance"
+      ]
+    }
+  ]
+}
