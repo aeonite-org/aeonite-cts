@@ -183,9 +183,10 @@ function inputOf(test, api, calls) {
   return address;
 }
 
-export function runCase(api, test) {
+export function runCase(api, test, directResolve = false) {
   knownKeys(test, ['id', 'mode', 'source', 'astSource', 'astMutation', 'host', 'options', 'cancelAfterOffers', 'expect']);
   assert.equal(typeof test.expect.ok, 'boolean', 'An outcome assertion is required');
+  if (directResolve) assert.notEqual(test.mode, 'legacy-resolve', 'Legacy denial does not belong in direct Resolve conformance');
   if (test.mode === 'parse') {
     assert.equal(typeof test.source, 'string');
     for (const field of ['astSource', 'astMutation', 'host', 'cancelAfterOffers']) assert.equal(test[field], undefined);
@@ -230,7 +231,9 @@ export function runCase(api, test) {
   }
   let result;
   switch (test.mode) {
-    case 'resolve': result = api.resolvePositionalAddress(input, namespace, options); break;
+    case 'resolve':
+      result = directResolve ? api.resolveAddress(input, namespace, options) : api.resolvePositionalAddress(input, namespace, options);
+      break;
     case 'legacy-resolve': result = api.resolveAddress(input, namespace, options); break;
     case 'query':
     case 'mutate':
@@ -269,9 +272,17 @@ async function main() {
   const manifestBytes = readFileSync(values.manifest ?? join(root, 'cts/sansa/v1/sansa-local-position-resolve-cts.v1.next.json'));
   const manifest = JSON.parse(manifestBytes);
   assert.equal(manifest.meta.lane, 'sansa-local-position');
-  assert.equal(manifest.meta.conformance.surface, 'experimental');
-  assert.equal(manifest.meta.conformance.experimental_default, 'exclude');
-  assert.equal(manifest.meta.sut_protocol, 'sansa-local-position-direct-v0.1');
+  const directResolve = manifest.meta.sut_protocol === 'sansa-local-rank-resolve-v1';
+  if (directResolve) {
+    assert.equal(manifest.meta.profile, 'sansa-local-rank-read-only-js');
+    assert.equal(manifest.meta.conformance.surface, 'stable');
+    assert(Number.isSafeInteger(manifest.meta.expected_test_count) && manifest.meta.expected_test_count > 0);
+    assert.equal(manifest.suites.reduce((count, suite) => count + suite.tests.length, 0), manifest.meta.expected_test_count);
+  } else {
+    assert.equal(manifest.meta.conformance.surface, 'experimental');
+    assert.equal(manifest.meta.conformance.experimental_default, 'exclude');
+    assert.equal(manifest.meta.sut_protocol, 'sansa-local-position-direct-v0.1');
+  }
   for (const revision of [manifest.meta.specification_revision, manifest.provider.revision]) {
     assert.match(revision, /^[0-9a-f]{40}$/, 'Expected a full pinned revision');
   }
@@ -292,7 +303,7 @@ async function main() {
       assert(!seen.has(test.id), 'Duplicate CTS case ' + test.id);
       seen.add(test.id);
       try {
-        compare(runCase(api, test), test.expect, 'expect');
+        compare(runCase(api, test, directResolve), test.expect, 'expect');
         passed++;
       } catch (error) {
         failures.push({ id: test.id, message: error.message });

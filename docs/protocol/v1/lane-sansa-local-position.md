@@ -1,4 +1,21 @@
-# SANSA local positional Resolve development lane
+# SANSA local ranks in Resolve
+
+The [direct Resolve snapshot](../../../cts/sansa/v1/sansa-local-rank-resolve-cts.v1.snapshot-0.1.json)
+qualifies the JavaScript direct Resolve profile with an ordered, bounded
+namespace. Select the snapshot via `--manifest`. The runner calls
+`resolveAddress` for every Resolve case in this profile. It covers text,
+validated positional ASTs, ordinary rank-free calls, scope and budget
+precedence, and denial at Query and Mutate ingress. Other hosts have their
+own admission and qualification contracts.
+
+```sh
+node runners/run_sansa_local_positions.mjs \
+  --manifest cts/sansa/v1/sansa-local-rank-resolve-cts.v1.snapshot-0.1.json \
+  --specs-root ../aeonite-specs \
+  --sansa-root ../sansa
+```
+
+## Historical development lane
 
 This mutable target is experimental and excluded by default. It exercises
 standalone opt-in Resolve against the unpublished

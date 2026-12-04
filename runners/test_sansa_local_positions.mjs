@@ -46,6 +46,19 @@ test('rejects a truthy or falsy non-boolean parser outcome', () => {
   }
 });
 
+test('direct Resolve conformance exercises the ordinary entry point', () => {
+  const fixture = { id: 'direct-rank', mode: 'resolve', source: '$.*&last', expect: { ok: true, bindings: [], addresses: [] } };
+  const api = {
+    resolveAddress(source, namespace) {
+      assert.equal(source, fixture.source);
+      return { ok: true, bindings: [namespace.root()] };
+    },
+    resolvePositionalAddress() { assert.fail('Expected the ordinary Resolve entry point'); },
+  };
+  assert.deepEqual(runCase(api, fixture, true).bindings, ['root']);
+  assert.throws(() => runCase(api, { ...fixture, mode: 'legacy-resolve' }, true), /does not belong/);
+});
+
 const corruptions = [
   ['parser-first-alias', 'expect.canonical', test => { test.expect.canonical = '$&last'; }],
   ['catalog-last', 'expect.bindings', test => { test.expect.bindings.shift(); }],
