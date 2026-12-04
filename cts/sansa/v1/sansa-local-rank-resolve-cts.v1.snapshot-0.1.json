@@ -1,0 +1,1263 @@
+{
+  "meta": {
+    "version": "0.1.0",
+    "lane": "sansa-local-position",
+    "capability": "SANSA.Resolve",
+    "profile": "sansa-local-rank-read-only-js",
+    "conformance": {
+      "surface": "stable"
+    },
+    "sut_protocol": "sansa-local-rank-resolve-v1",
+    "snapshot_id": "sansa-local-rank-resolve-cts-v1-snapshot-0.1",
+    "specification_revision": "0f2b046ce5f49ffe670533c8610848037df2db1e",
+    "description": "Direct read-only Resolve rank conformance for JavaScript with ordered, bounded traversal.",
+    "expected_test_count": 60
+  },
+  "specification": {
+    "file": "sources/sansa/v1/local-positional-resolve-v1.aeon",
+    "content_sha256": "bff327d73a58eded2d9c237536e8553de121887a35f8ead20784f5dfba9a2329"
+  },
+  "provider": {
+    "revision": "7b5c34c6806c7e7b1df4038b7ae77904f718b804",
+    "content_sha256": "0a1d81a3ab473bcbd894b5a1ce8093eb310db11d6bccb3bf5e19d268583ca9d4"
+  },
+  "suites": [
+    {
+      "id": "positional-parser",
+      "tests": [
+        {
+          "id": "sansa-position-parser-first-alias",
+          "mode": "parse",
+          "source": "$&fromFirst(1)",
+          "expect": {
+            "ok": true,
+            "type": "SansaPositionalAddress",
+            "canonical": "$&first",
+            "rendered": "$&first",
+            "exact": false,
+            "ranks": [
+              [
+                "first",
+                1
+              ]
+            ]
+          }
+        },
+        {
+          "id": "sansa-position-parser-last-alias",
+          "mode": "parse",
+          "source": "?&fromLast(1)",
+          "expect": {
+            "ok": true,
+            "type": "SansaPositionalAddress",
+            "canonical": "?&last",
+            "rendered": "?&last",
+            "exact": false,
+            "ranks": [
+              [
+                "last",
+                1
+              ]
+            ]
+          }
+        },
+        {
+          "id": "sansa-position-parser-upper-bound",
+          "mode": "parse",
+          "source": "$&fromLast(1000000)",
+          "expect": {
+            "ok": true,
+            "type": "SansaPositionalAddress",
+            "canonical": "$&fromLast(1000000)",
+            "rendered": "$&fromLast(1000000)",
+            "exact": false,
+            "ranks": [
+              [
+                "last",
+                1000000
+              ]
+            ]
+          }
+        },
+        {
+          "id": "sansa-position-parser-ordinary-index",
+          "mode": "parse",
+          "source": "$.catalog[0]",
+          "expect": {
+            "ok": true,
+            "type": "SansaPositionalAddress",
+            "canonical": "$.catalog[0]",
+            "rendered": "$.catalog[0]",
+            "exact": true,
+            "ranks": []
+          }
+        },
+        {
+          "id": "sansa-position-parser-configured-ceiling",
+          "mode": "parse",
+          "source": "$&fromFirst(9)",
+          "options": {
+            "maxPositionIndex": 8
+          },
+          "expect": {
+            "ok": true,
+            "type": "SansaPositionalAddress",
+            "canonical": "$&fromFirst(9)",
+            "rendered": "$&fromFirst(9)",
+            "exact": false,
+            "ranks": [
+              [
+                "first",
+                9
+              ]
+            ]
+          }
+        },
+        {
+          "id": "sansa-position-parser-configured-overflow",
+          "mode": "parse",
+          "source": "$&fromFirst(10)",
+          "options": {
+            "maxPositionIndex": 8
+          },
+          "expect": {
+            "ok": false,
+            "diagnostic": {
+              "code": "SANSA_POSITION_RANK_LIMIT_EXCEEDED"
+            }
+          }
+        },
+        {
+          "id": "sansa-position-parser-portable-overflow",
+          "mode": "parse",
+          "source": "$&fromLast(1000001)",
+          "expect": {
+            "ok": false,
+            "diagnostic": {
+              "code": "SANSA_POSITION_RANK_LIMIT_EXCEEDED"
+            }
+          }
+        },
+        {
+          "id": "sansa-position-parser-leading-zero",
+          "mode": "parse",
+          "source": "$&fromFirst(01)",
+          "expect": {
+            "ok": false,
+            "diagnostic": {
+              "code": "SANSA_POSITION_INVALID_RANK"
+            }
+          }
+        },
+        {
+          "id": "sansa-position-parser-zero",
+          "mode": "parse",
+          "source": "$&fromFirst(0)",
+          "expect": {
+            "ok": false,
+            "diagnostic": {
+              "code": "SANSA_POSITION_INVALID_RANK"
+            }
+          }
+        },
+        {
+          "id": "sansa-position-parser-layout",
+          "mode": "parse",
+          "source": "$&fromFirst( 2)",
+          "expect": {
+            "ok": false,
+            "diagnostic": {
+              "code": "SANSA_POSITION_INVALID_RANK"
+            }
+          }
+        },
+        {
+          "id": "sansa-position-parser-rank-then-filter",
+          "mode": "parse",
+          "source": "$&first%Widget",
+          "expect": {
+            "ok": false,
+            "diagnostic": {
+              "code": "SANSA_POSITION_INVALID_COMBINATION"
+            }
+          }
+        },
+        {
+          "id": "sansa-position-parser-duplicate-rank",
+          "mode": "parse",
+          "source": "$&first&last",
+          "expect": {
+            "ok": false,
+            "diagnostic": {
+              "code": "SANSA_POSITION_INVALID_COMBINATION"
+            }
+          }
+        },
+        {
+          "id": "sansa-position-parser-direct-recursive-rank",
+          "mode": "parse",
+          "source": "$.**&tag(\"category\")&last",
+          "expect": {
+            "ok": false,
+            "diagnostic": {
+              "code": "SANSA_POSITION_INVALID_COMBINATION"
+            }
+          }
+        },
+        {
+          "id": "sansa-position-head-tag-unadmitted",
+          "mode": "parse",
+          "source": "$&headTag(\"product\")&first",
+          "expect": {
+            "ok": false,
+            "diagnostic": {
+              "code": "SANSA_UNKNOWN_PROPERTY_SELECTOR"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "positional-resolve",
+      "tests": [
+        {
+          "id": "sansa-position-catalog-last",
+          "mode": "resolve",
+          "source": "$.catalog.*&tag(\"category\").*&tag(\"product\")&last",
+          "expect": {
+            "ok": true,
+            "bindings": [
+              "p01",
+              "p11",
+              "p01"
+            ],
+            "addresses": [
+              "$.catalog[0][2]",
+              "$.catalog[1][1]",
+              "$.catalog[0][2]"
+            ]
+          }
+        },
+        {
+          "id": "sansa-position-catalog-last-native",
+          "mode": "resolve",
+          "astSource": "$.catalog.*&tag(\"category\").*&tag(\"product\")&fromLast(1)",
+          "astMutation": "forged-flags",
+          "expect": {
+            "ok": true,
+            "bindings": [
+              "p01",
+              "p11",
+              "p01"
+            ],
+            "addresses": [
+              "$.catalog[0][2]",
+              "$.catalog[1][1]",
+              "$.catalog[0][2]"
+            ]
+          }
+        },
+        {
+          "id": "sansa-position-catalog-second",
+          "mode": "resolve",
+          "source": "$.catalog.*&tag(\"category\").*&tag(\"product\")&fromFirst(2)",
+          "expect": {
+            "ok": true,
+            "bindings": [
+              "p01",
+              "p11",
+              "p01"
+            ],
+            "addresses": [
+              "$.catalog[0][2]",
+              "$.catalog[1][1]",
+              "$.catalog[0][2]"
+            ]
+          }
+        },
+        {
+          "id": "sansa-position-catalog-second-from-end",
+          "mode": "resolve",
+          "source": "$.catalog.*&tag(\"category\").*&tag(\"product\")&fromLast(2)",
+          "expect": {
+            "ok": true,
+            "bindings": [
+              "p00",
+              "p10",
+              "p00"
+            ],
+            "addresses": [
+              "$.catalog[0][1]",
+              "$.catalog[1][0]",
+              "$.catalog[0][1]"
+            ]
+          }
+        },
+        {
+          "id": "sansa-position-catalog-empty-ranks",
+          "mode": "resolve",
+          "source": "$.catalog.*&tag(\"category\").*&tag(\"product\")&fromLast(3)",
+          "expect": {
+            "ok": true,
+            "bindings": [],
+            "addresses": []
+          }
+        },
+        {
+          "id": "sansa-position-root-singleton",
+          "mode": "resolve",
+          "source": "$&first",
+          "expect": {
+            "ok": true,
+            "bindings": [
+              "root"
+            ],
+            "addresses": [
+              "$"
+            ]
+          }
+        },
+        {
+          "id": "sansa-position-root-rank-miss",
+          "mode": "resolve",
+          "source": "$&fromFirst(2)",
+          "expect": {
+            "ok": true,
+            "bindings": [],
+            "addresses": []
+          }
+        },
+        {
+          "id": "sansa-position-duplicate-member-scan",
+          "mode": "resolve",
+          "source": "$.dup&fromFirst(2)",
+          "expect": {
+            "ok": true,
+            "bindings": [
+              "dup-right"
+            ],
+            "addresses": [
+              "$[1]"
+            ],
+            "calls": {
+              "members": 0,
+              "views": 1,
+              "offers": 3,
+              "valueReads": 3,
+              "legacyViews": 0
+            }
+          }
+        },
+        {
+          "id": "sansa-position-singleton-member-rank-one",
+          "mode": "resolve",
+          "source": "$.dup&first",
+          "host": {
+            "memberLookup": true
+          },
+          "expect": {
+            "ok": true,
+            "bindings": [
+              "dup-left"
+            ],
+            "addresses": [
+              "$[0]"
+            ],
+            "calls": {
+              "members": 1,
+              "views": 0,
+              "offers": 0
+            }
+          }
+        },
+        {
+          "id": "sansa-position-duplicate-member-lookup",
+          "mode": "resolve",
+          "host": {
+            "memberLookup": true
+          },
+          "source": "$.dup&fromFirst(2)",
+          "expect": {
+            "ok": true,
+            "bindings": [],
+            "addresses": [],
+            "calls": {
+              "members": 1,
+              "views": 0,
+              "offers": 0
+            }
+          }
+        },
+        {
+          "id": "sansa-position-ordinary-zero-based-index",
+          "mode": "resolve",
+          "source": "$.catalog[0][1]&first",
+          "expect": {
+            "ok": true,
+            "bindings": [
+              "p00"
+            ],
+            "addresses": [
+              "$.catalog[0][1]"
+            ]
+          }
+        },
+        {
+          "id": "sansa-position-regroup-after-recursion",
+          "mode": "resolve",
+          "source": "$.catalog.**.*&first",
+          "expect": {
+            "ok": true,
+            "bindings": [
+              "note-a",
+              "p10",
+              "note-c",
+              "note-a"
+            ],
+            "addresses": [
+              "$.catalog[0][0]",
+              "$.catalog[1][0]",
+              "$.catalog[2][0]",
+              "$.catalog[0][0]"
+            ]
+          }
+        },
+        {
+          "id": "sansa-position-rank-free-ignores-positional-options",
+          "mode": "resolve",
+          "options": {
+            "maxPositionCandidates": -1,
+            "shouldCancel": false
+          },
+          "source": "$.*",
+          "expect": {
+            "ok": true,
+            "bindings": [
+              "catalog",
+              "dup-left",
+              "dup-right"
+            ],
+            "addresses": [
+              "$.catalog",
+              "$[0]",
+              "$[1]"
+            ],
+            "calls": {
+              "roots": 1,
+              "facets": 0,
+              "legacyViews": 1
+            }
+          }
+        },
+        {
+          "id": "sansa-position-type-before-tag",
+          "mode": "resolve",
+          "source": "$.catalog.*&tag(\"category\").*#Sale&tag(\"product\")&first",
+          "expect": {
+            "ok": true,
+            "bindings": [
+              "p01",
+              "p10",
+              "p01"
+            ],
+            "addresses": [
+              "$.catalog[0][2]",
+              "$.catalog[1][0]",
+              "$.catalog[0][2]"
+            ],
+            "calls": {
+              "types": 9,
+              "scope": 9,
+              "kinds": 9,
+              "tags": 9
+            }
+          }
+        },
+        {
+          "id": "sansa-position-tag-before-type",
+          "mode": "resolve",
+          "source": "$.catalog.*&tag(\"category\").*&tag(\"product\")#Sale&first",
+          "expect": {
+            "ok": true,
+            "bindings": [
+              "p01",
+              "p10",
+              "p01"
+            ],
+            "addresses": [
+              "$.catalog[0][2]",
+              "$.catalog[1][0]",
+              "$.catalog[0][2]"
+            ],
+            "calls": {
+              "types": 6,
+              "scope": 13,
+              "kinds": 13,
+              "tags": 13
+            }
+          }
+        },
+        {
+          "id": "sansa-position-intrinsic-tag-ignores-head",
+          "mode": "resolve",
+          "source": "$.catalog[0]&tag(\"product\")&first",
+          "host": {
+            "exposeHeads": true
+          },
+          "expect": {
+            "ok": true,
+            "bindings": [],
+            "addresses": [],
+            "calls": {
+              "tags": 1,
+              "headReads": 0,
+              "headCalls": 0
+            }
+          }
+        },
+        {
+          "id": "sansa-position-intrinsic-tag-keeps-container",
+          "mode": "resolve",
+          "source": "$.catalog[0]&tag(\"category\")&first",
+          "host": {
+            "exposeHeads": true
+          },
+          "expect": {
+            "ok": true,
+            "bindings": [
+              "cat-a"
+            ],
+            "addresses": [
+              "$.catalog[0]"
+            ],
+            "calls": {
+              "tags": 1,
+              "headReads": 0,
+              "headCalls": 0
+            }
+          }
+        },
+        {
+          "id": "sansa-position-index-prefers-explicit-scan",
+          "mode": "resolve",
+          "source": "$[0]&first",
+          "host": {},
+          "expect": {
+            "ok": true,
+            "bindings": [
+              "dup-left"
+            ],
+            "addresses": [
+              "$[0]"
+            ],
+            "calls": {
+              "positions": 0,
+              "views": 1,
+              "offers": 2,
+              "valueReads": 2,
+              "closes": 1
+            }
+          }
+        },
+        {
+          "id": "sansa-position-index-prefers-explicit-lookup",
+          "mode": "resolve",
+          "source": "$[0]&first",
+          "host": {
+            "positionLookup": true
+          },
+          "expect": {
+            "ok": true,
+            "bindings": [
+              "dup-left"
+            ],
+            "addresses": [
+              "$[0]"
+            ],
+            "calls": {
+              "positions": 1,
+              "views": 0,
+              "offers": 0,
+              "valueReads": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "positional-bounds",
+      "tests": [
+        {
+          "id": "sansa-position-offer-cap-32",
+          "mode": "resolve",
+          "host": {
+            "width": 32
+          },
+          "options": {
+            "maxPositionCandidates": 8
+          },
+          "source": "$.*&tag(\"product\")&first",
+          "expect": {
+            "ok": false,
+            "bindings": [],
+            "addresses": [],
+            "calls": {
+              "views": 1,
+              "offers": 9,
+              "valueReads": 8,
+              "closes": 1,
+              "tags": 0,
+              "scope": 0
+            },
+            "diagnostic": {
+              "code": "SANSA_RESOLVE_POSITION_CANDIDATE_LIMIT_EXCEEDED",
+              "budget": "maxPositionCandidates",
+              "limit": 8,
+              "observed": 9,
+              "selectorIndex": 0
+            }
+          }
+        },
+        {
+          "id": "sansa-position-cancel-before-excess-32",
+          "mode": "resolve",
+          "host": {
+            "width": 32
+          },
+          "options": {
+            "maxPositionCandidates": 8
+          },
+          "cancelAfterOffers": 8,
+          "source": "$.*&tag(\"product\")&first",
+          "expect": {
+            "ok": false,
+            "bindings": [],
+            "addresses": [],
+            "calls": {
+              "views": 1,
+              "offers": 8,
+              "valueReads": 7,
+              "closes": 1,
+              "tags": 0,
+              "scope": 0
+            },
+            "diagnostic": {
+              "code": "SANSA_RESOLVE_POSITION_CANCELLED",
+              "selectorIndex": 0
+            }
+          }
+        },
+        {
+          "id": "sansa-position-offer-cap-96",
+          "mode": "resolve",
+          "host": {
+            "width": 96
+          },
+          "options": {
+            "maxPositionCandidates": 8
+          },
+          "source": "$.*&tag(\"product\")&first",
+          "expect": {
+            "ok": false,
+            "bindings": [],
+            "addresses": [],
+            "calls": {
+              "views": 1,
+              "offers": 9,
+              "valueReads": 8,
+              "closes": 1,
+              "tags": 0,
+              "scope": 0
+            },
+            "diagnostic": {
+              "code": "SANSA_RESOLVE_POSITION_CANDIDATE_LIMIT_EXCEEDED",
+              "budget": "maxPositionCandidates",
+              "limit": 8,
+              "observed": 9,
+              "selectorIndex": 0
+            }
+          }
+        },
+        {
+          "id": "sansa-position-cancel-before-excess-96",
+          "mode": "resolve",
+          "host": {
+            "width": 96
+          },
+          "options": {
+            "maxPositionCandidates": 8
+          },
+          "cancelAfterOffers": 8,
+          "source": "$.*&tag(\"product\")&first",
+          "expect": {
+            "ok": false,
+            "bindings": [],
+            "addresses": [],
+            "calls": {
+              "views": 1,
+              "offers": 8,
+              "valueReads": 7,
+              "closes": 1,
+              "tags": 0,
+              "scope": 0
+            },
+            "diagnostic": {
+              "code": "SANSA_RESOLVE_POSITION_CANCELLED",
+              "selectorIndex": 0
+            }
+          }
+        },
+        {
+          "id": "sansa-position-cleanup-preserves-limit",
+          "mode": "resolve",
+          "host": {
+            "width": 32,
+            "cleanupFault": true
+          },
+          "options": {
+            "maxPositionCandidates": 1
+          },
+          "source": "$.*&first",
+          "expect": {
+            "ok": false,
+            "bindings": [],
+            "addresses": [],
+            "calls": {
+              "offers": 2,
+              "valueReads": 1,
+              "closes": 1
+            },
+            "diagnostic": {
+              "code": "SANSA_RESOLVE_POSITION_CANDIDATE_LIMIT_EXCEEDED",
+              "budget": "maxPositionCandidates",
+              "limit": 1,
+              "observed": 2,
+              "selectorIndex": 0
+            }
+          }
+        },
+        {
+          "id": "sansa-position-group-cap-before-open",
+          "mode": "resolve",
+          "options": {
+            "maxPositionGroups": 1
+          },
+          "source": "$.*&first",
+          "expect": {
+            "ok": false,
+            "bindings": [],
+            "addresses": [],
+            "calls": {
+              "roots": 1,
+              "views": 0,
+              "offers": 0
+            },
+            "diagnostic": {
+              "code": "SANSA_RESOLVE_POSITION_GROUP_LIMIT_EXCEEDED",
+              "budget": "maxPositionGroups",
+              "limit": 1,
+              "observed": 2,
+              "selectorIndex": 0
+            }
+          }
+        },
+        {
+          "id": "sansa-position-live-stage-buffer-cap",
+          "mode": "resolve",
+          "options": {
+            "maxPositionBufferedBindings": 1
+          },
+          "source": "$.*&first",
+          "expect": {
+            "ok": false,
+            "bindings": [],
+            "addresses": [],
+            "calls": {
+              "offers": 1,
+              "valueReads": 1,
+              "closes": 1
+            },
+            "diagnostic": {
+              "code": "SANSA_RESOLVE_POSITION_BUFFER_LIMIT_EXCEEDED",
+              "budget": "maxPositionBufferedBindings",
+              "limit": 1,
+              "observed": 2,
+              "selectorIndex": 0
+            }
+          }
+        },
+        {
+          "id": "sansa-position-ordinary-intermediate-binding-cap",
+          "mode": "resolve",
+          "options": {
+            "maxBindings": 1
+          },
+          "source": "$.*&first",
+          "expect": {
+            "ok": false,
+            "bindings": [],
+            "addresses": [],
+            "calls": {
+              "offers": 2,
+              "valueReads": 2,
+              "closes": 1
+            },
+            "diagnostic": {
+              "code": "SANSA_RESOLVE_BINDING_LIMIT_EXCEEDED",
+              "limit": 1,
+              "observed": 2,
+              "selectorIndex": 0
+            }
+          }
+        },
+        {
+          "id": "sansa-position-property-cap-independent",
+          "mode": "resolve",
+          "host": {
+            "width": 32
+          },
+          "options": {
+            "maxPropertyInspections": 1
+          },
+          "source": "$.*&tag(\"product\")&first",
+          "expect": {
+            "ok": false,
+            "bindings": [],
+            "addresses": [],
+            "calls": {
+              "offers": 32,
+              "scope": 1,
+              "tags": 1,
+              "closes": 0
+            },
+            "diagnostic": {
+              "code": "SANSA_RESOLVE_PROPERTY_LIMIT_EXCEEDED",
+              "budget": "maxPropertyInspections",
+              "limit": 1,
+              "observed": 2,
+              "selectorIndex": 1
+            }
+          }
+        },
+        {
+          "id": "sansa-position-late-filter-candidate-cap",
+          "mode": "resolve",
+          "host": {
+            "width": 32
+          },
+          "options": {
+            "maxPositionCandidates": 34
+          },
+          "source": "$.*&tag(\"product\")&first",
+          "expect": {
+            "ok": false,
+            "bindings": [],
+            "addresses": [],
+            "calls": {
+              "offers": 32,
+              "valueReads": 32,
+              "tags": 2,
+              "scope": 2
+            },
+            "diagnostic": {
+              "code": "SANSA_RESOLVE_POSITION_CANDIDATE_LIMIT_EXCEEDED",
+              "budget": "maxPositionCandidates",
+              "limit": 34,
+              "observed": 35,
+              "selectorIndex": 1
+            }
+          }
+        },
+        {
+          "id": "sansa-position-late-scope-failure-with-front-rank",
+          "mode": "resolve",
+          "host": {
+            "width": 32,
+            "denyLast": true
+          },
+          "source": "$.*&tag(\"product\")&first",
+          "expect": {
+            "ok": false,
+            "bindings": [],
+            "addresses": [],
+            "calls": {
+              "offers": 32,
+              "scope": 32,
+              "tags": 31,
+              "closes": 0
+            },
+            "diagnostic": {
+              "code": "SANSA_RESOLVE_PROPERTY_SCOPE_VIOLATION",
+              "selectorIndex": 1
+            }
+          }
+        },
+        {
+          "id": "sansa-position-empty-repeated-group-cap",
+          "mode": "resolve",
+          "source": "$.catalog.*.absent&last",
+          "options": {
+            "maxPositionGroups": 6
+          },
+          "expect": {
+            "ok": false,
+            "bindings": [],
+            "addresses": [],
+            "calls": {
+              "views": 5,
+              "offers": 13,
+              "valueReads": 13
+            },
+            "diagnostic": {
+              "code": "SANSA_RESOLVE_POSITION_GROUP_LIMIT_EXCEEDED",
+              "budget": "maxPositionGroups",
+              "limit": 6,
+              "observed": 7,
+              "selectorIndex": 2
+            }
+          }
+        },
+        {
+          "id": "sansa-position-zero-candidate-absent-member",
+          "mode": "resolve",
+          "source": "$.absent&first",
+          "host": {
+            "memberLookup": true
+          },
+          "options": {
+            "maxPositionCandidates": 0
+          },
+          "expect": {
+            "ok": true,
+            "bindings": [],
+            "addresses": [],
+            "calls": {
+              "members": 1,
+              "offers": 0,
+              "valueReads": 0,
+              "views": 0
+            }
+          }
+        },
+        {
+          "id": "sansa-position-zero-candidate-absent-position",
+          "mode": "resolve",
+          "source": "$[9]&first",
+          "host": {
+            "positionLookup": true
+          },
+          "options": {
+            "maxPositionCandidates": 0
+          },
+          "expect": {
+            "ok": true,
+            "bindings": [],
+            "addresses": [],
+            "calls": {
+              "positions": 1,
+              "offers": 0,
+              "valueReads": 0,
+              "views": 0
+            }
+          }
+        },
+        {
+          "id": "sansa-position-zero-candidate-scan-offer",
+          "mode": "resolve",
+          "source": "$.absent&first",
+          "options": {
+            "maxPositionCandidates": 0
+          },
+          "expect": {
+            "ok": false,
+            "bindings": [],
+            "addresses": [],
+            "calls": {
+              "views": 1,
+              "offers": 1,
+              "valueReads": 0,
+              "closes": 1
+            },
+            "diagnostic": {
+              "code": "SANSA_RESOLVE_POSITION_CANDIDATE_LIMIT_EXCEEDED",
+              "selectorIndex": 0,
+              "budget": "maxPositionCandidates",
+              "limit": 0,
+              "observed": 1
+            }
+          }
+        },
+        {
+          "id": "sansa-position-ordered-adjacent-tags",
+          "mode": "resolve",
+          "source": "$.*&tag(\"missing\")&tag(\"product\")&first",
+          "host": {
+            "width": 32
+          },
+          "expect": {
+            "ok": true,
+            "bindings": [],
+            "addresses": [],
+            "calls": {
+              "scope": 32,
+              "kinds": 32,
+              "tags": 32
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "positional-denials",
+      "tests": [
+        {
+          "id": "sansa-position-missing-root-first",
+          "mode": "resolve",
+          "host": {
+            "missingRoot": true,
+            "disabled": true
+          },
+          "source": "$.*&first",
+          "expect": {
+            "ok": false,
+            "bindings": [],
+            "addresses": [],
+            "calls": {
+              "roots": 1,
+              "facets": 0,
+              "views": 0
+            },
+            "diagnostic": {
+              "code": "SANSA_RESOLVE_MISSING_ROOT"
+            }
+          }
+        },
+        {
+          "id": "sansa-position-disabled-facet",
+          "mode": "resolve",
+          "host": {
+            "disabled": true
+          },
+          "source": "$.*&first",
+          "expect": {
+            "ok": false,
+            "bindings": [],
+            "addresses": [],
+            "calls": {
+              "roots": 1,
+              "facets": 1,
+              "views": 0,
+              "legacyViews": 0
+            },
+            "diagnostic": {
+              "code": "SANSA_RESOLVE_UNSUPPORTED_POSITION"
+            }
+          }
+        },
+        {
+          "id": "sansa-position-unsupported-empty-prefix",
+          "mode": "resolve",
+          "source": "$.absent.^&first",
+          "expect": {
+            "ok": false,
+            "bindings": [],
+            "addresses": [],
+            "calls": {
+              "roots": 1,
+              "facets": 0,
+              "views": 0
+            },
+            "diagnostic": {
+              "code": "SANSA_RESOLVE_UNSUPPORTED_POSITION",
+              "selectorIndex": 1
+            }
+          }
+        },
+        {
+          "id": "sansa-position-ranked-invalid-option",
+          "mode": "resolve",
+          "options": {
+            "maxPositionCandidates": -1
+          },
+          "source": "$.*&first",
+          "expect": {
+            "ok": false,
+            "bindings": [],
+            "addresses": [],
+            "calls": {
+              "roots": 0,
+              "facets": 0,
+              "views": 0,
+              "legacyViews": 0,
+              "scope": 0,
+              "tags": 0
+            },
+            "diagnostic": {
+              "code": "SANSA_RESOLVE_INVALID_POSITION_LIMIT",
+              "budget": "maxPositionCandidates"
+            }
+          }
+        },
+        {
+          "id": "sansa-position-ranked-pre-cancelled",
+          "mode": "resolve",
+          "astSource": "$.*&first",
+          "cancelAfterOffers": 0,
+          "expect": {
+            "ok": false,
+            "bindings": [],
+            "addresses": [],
+            "calls": {
+              "roots": 0,
+              "facets": 0,
+              "views": 0,
+              "legacyViews": 0,
+              "scope": 0,
+              "tags": 0
+            },
+            "diagnostic": {
+              "code": "SANSA_RESOLVE_POSITION_CANCELLED"
+            }
+          }
+        },
+        {
+          "id": "sansa-position-invalid-qualifier-ast",
+          "mode": "resolve",
+          "astSource": "$&first",
+          "astMutation": "invalid-qualifier",
+          "expect": {
+            "ok": false,
+            "bindings": [],
+            "addresses": [],
+            "calls": {
+              "roots": 0,
+              "facets": 0,
+              "views": 0,
+              "legacyViews": 0,
+              "scope": 0,
+              "tags": 0
+            },
+            "diagnostic": {
+              "code": "SANSA_RESOLVE_INVALID_ADDRESS"
+            }
+          }
+        },
+        {
+          "id": "sansa-position-rank-accessor",
+          "mode": "resolve",
+          "astSource": "$&first",
+          "astMutation": "rank-accessor",
+          "expect": {
+            "ok": false,
+            "bindings": [],
+            "addresses": [],
+            "calls": {
+              "roots": 0,
+              "facets": 0,
+              "views": 0,
+              "legacyViews": 0,
+              "scope": 0,
+              "tags": 0,
+              "astReads": 0
+            },
+            "diagnostic": {
+              "code": "SANSA_RESOLVE_INVALID_ADDRESS"
+            }
+          }
+        },
+        {
+          "id": "sansa-position-direct-positional-ast",
+          "mode": "resolve",
+          "astSource": "$.*&first",
+          "expect": {
+            "ok": true,
+            "bindings": [
+              "catalog"
+            ],
+            "addresses": [
+              "$.catalog"
+            ],
+            "calls": {
+              "roots": 1,
+              "facets": 1,
+              "views": 1,
+              "legacyViews": 0,
+              "offers": 3,
+              "valueReads": 3,
+              "closes": 0
+            }
+          }
+        },
+        {
+          "id": "sansa-position-denied-query",
+          "mode": "query",
+          "source": "$.*&first",
+          "expect": {
+            "ok": false,
+            "calls": {
+              "roots": 0,
+              "facets": 0,
+              "views": 0,
+              "legacyViews": 0,
+              "scope": 0,
+              "tags": 0,
+              "propertyFacets": 0,
+              "kinds": 0,
+              "types": 0
+            },
+            "diagnostic": {
+              "code": "SANSA_UNKNOWN_PROPERTY_SELECTOR",
+              "phase": "parse"
+            },
+            "results": []
+          }
+        },
+        {
+          "id": "sansa-position-denied-mutate",
+          "mode": "mutate",
+          "source": "$.catalog&first",
+          "expect": {
+            "ok": false,
+            "calls": {
+              "roots": 0,
+              "facets": 0,
+              "views": 0,
+              "legacyViews": 0,
+              "scope": 0,
+              "tags": 0,
+              "propertyFacets": 0,
+              "kinds": 0,
+              "types": 0
+            },
+            "diagnostic": {
+              "code": "SANSA_MUTATE_INVALID_TARGET",
+              "phase": "policy",
+              "cause": {
+                "code": "SANSA_UNKNOWN_PROPERTY_SELECTOR"
+              }
+            },
+            "planExposed": false
+          }
+        },
+        {
+          "id": "sansa-position-quoted-rank-is-ordinary-property-data",
+          "mode": "resolve",
+          "source": "$.*&tag(\"&first\")",
+          "expect": {
+            "ok": true,
+            "bindings": [],
+            "addresses": [],
+            "calls": {
+              "roots": 1,
+              "facets": 0,
+              "views": 0,
+              "legacyViews": 1,
+              "scope": 3,
+              "tags": 0
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
