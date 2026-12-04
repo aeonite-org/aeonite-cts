@@ -7,6 +7,7 @@ import { parseArgs } from 'node:util';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
+const stableManifestSha256 = '5371288fa429925026023ff63953b3562cfe8a4cf5e7f7d12fbdc3af28817db9';
 
 function sourceFiles(directory, prefix) {
   return readdirSync(join(directory, prefix), { withFileTypes: true }).flatMap(entry => {
@@ -273,6 +274,8 @@ async function main() {
   const manifest = JSON.parse(manifestBytes);
   assert.equal(manifest.meta.lane, 'sansa-local-position');
   const directResolve = manifest.meta.sut_protocol === 'sansa-local-rank-resolve-v1';
+  const manifestSha256 = digest(manifestBytes);
+  const immutableMatch = directResolve && manifestSha256 === stableManifestSha256;
   if (directResolve) {
     assert.equal(manifest.meta.profile, 'sansa-local-rank-read-only-js');
     assert.equal(manifest.meta.conformance.surface, 'stable');
@@ -313,7 +316,9 @@ async function main() {
   assert(seen.size > 0, 'The CTS manifest contains no tests');
   console.log(JSON.stringify({
     status: failures.length ? 'failed' : 'passed',
-    manifest: { selection: values.manifest === undefined ? 'default' : 'override', sha256: digest(manifestBytes) },
+    manifest: { selection: values.manifest === undefined ? 'default' : 'override', sha256: manifestSha256 },
+    ...(directResolve ? { conformance: { snapshotId: immutableMatch ? manifest.meta.snapshot_id : null,
+      stable: immutableMatch && failures.length === 0 } } : {}),
     specificationRevision: manifest.meta.specification_revision,
     providerRevision: manifest.provider.revision,
     passed, failed: failures.length, failures,

@@ -8,6 +8,10 @@ validated positional ASTs, ordinary rank-free calls, scope and budget
 precedence, and denial at Query and Mutate ingress. Other hosts have their
 own admission and qualification contracts.
 
+A receipt sets `conformance.stable` only after the committed snapshot
+bytes pass. Altered manifests can exercise the runner and report case
+outcomes with `conformance.stable: false` and a null `snapshotId`.
+
 ```sh
 node runners/run_sansa_local_positions.mjs \
   --manifest cts/sansa/v1/sansa-local-rank-resolve-cts.v1.snapshot-0.1.json \
