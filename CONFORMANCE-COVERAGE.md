@@ -392,3 +392,12 @@ superseded rejection selections are replaced. All older target bytes and moving
 development manifests remain unchanged. Other experimental selector/transport
 profiles gain no stable claim. Independent QA and full implementation target runs
 are required before new implementation conformance claims.
+
+## Known-offset coordinate arithmetic
+
+The [mutable arithmetic lane](docs/protocol/v1/lane-aeonic-temporal-known-offset-arithmetic.md)
+covers one complete Arithmetic capability: frame-preserving exact shifts and
+singleton scalar differences, sticky histories/provenance, endpoint gaps, reduced
+date expansion, numerical/work/piece guards and deterministic no-value diagnostics.
+Artifact checks and response-double controls precede genuine provider verification;
+no immutable target or stable implementation claim is added.
