@@ -465,3 +465,12 @@ conformance: a stored-answer subprocess can pass the same protocol checks.
 The capture record separates controlled genuine-provider execution and reviewed
 source/report fingerprints from those raw results. Follow the lane guide's
 qualification boundary when adopting the immutable snapshot.
+
+## Known-offset coordinate arithmetic (mutable)
+
+The [arithmetic lane](docs/protocol/v1/lane-aeonic-temporal-known-offset-arithmetic.md)
+adds a separate explicit profile and complete `shiftClock`/`difference` capability.
+Its default target is mutable next; `python3 runners/run_aeonic_temporal_known_offset_arithmetic.py
+--specs-root ../aeonite-specs --check` validates artifacts only. Exact returned-value
+chains, numerical guards and non-vacuous difference laws are mandatory. Existing
+frozen lanes remain unchanged; no provider implementation or stable claim is implied.
