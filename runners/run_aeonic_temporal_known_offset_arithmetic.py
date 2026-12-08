@@ -19,7 +19,7 @@ from temporal_known_offset_arithmetic_checks import (PROFILE, CAPABILITIES, LIMI
 
 ROOT = Path(__file__).resolve().parents[1]
 LANE = 'aeonic-temporal-known-offset-arithmetic'
-NEXT_TARGET = LANE + '-cts-v1-next'
+NEXT_TARGET = LANE + '-cts-v1-snapshot-0.1'
 HELPERS = ['runners/run_aeonic_arithmetic.py', 'runners/run_aeonic_rational_arithmetic.py',
            'runners/run_aeonic_temporal_known_offset.py', 'runners/temporal_civil_date_checks.py',
            'runners/temporal_civil_datetime_checks.py', 'runners/temporal_known_offset_checks.py',

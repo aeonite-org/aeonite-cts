@@ -10,7 +10,9 @@ Conversion/Relations and all existing frozen targets/defaults remain unchanged.
 
 The default and only target is mutable:
 `cts/aeonic-temporal-known-offset-arithmetic/v1/aeonic-temporal-known-offset-arithmetic-cts.v1.next.json`.
-Its manifest pins an exact owning specification revision, source/schema hashes,
+The `snapshot_id` follows repository identity syntax; `conformance.stable` stays
+false and the `.next.json` target is not frozen. Its manifest pins an exact owning
+specification revision, source/schema hashes,
 binding schema, fixture suites and checker/report dependencies. The source/schema
 are owned by `aeonite-specs`; regenerate with the pinned source checkout, not an
 implementation's captured answers. Never edit an existing immutable target.
