@@ -1,0 +1,213 @@
+{
+  "verified_on": "2026-12-09",
+  "target": "aeonic-temporal-known-offset-arithmetic-cts-v1-snapshot-0.1",
+  "spec_snapshot_id": "aeonic-temporal-known-offset-arithmetic-specs-v1-snapshot-0.1",
+  "target_status": "immutable-local",
+  "specification_revision": "a7a77888d55b848e09f74ea64a28ba1c3ecc3529",
+  "provider_repository": "AltoPelago/aeonic",
+  "provider_revision": "d39743c976749df3bb7555f7b3291d66bea11ab9",
+  "reviewed_provider_revision": "a57140fa9d56d137fbeda48ec9831c0a4d472f83",
+  "implementation_qa": "Independent review REV-2026-0746 found no actionable defects at the reviewed provider head before merge; not a review of these snapshot/runner changes.",
+  "provider_tree": "17a9d1dda39254cfc74ca805e3e198950e467f80",
+  "implementation_files_sha256": {
+    "src/temporal-known-offset-arithmetic.js": "2f4dec70a12e79a26f00d5806331239d07d33d7b022ff796a08e80ceb0fcb8ec",
+    "src/json.js": "96f4a8dbfa8b3f2f6411dae87e9cec74f9f5268209f787c5aae5b60df5f0db1c",
+    "src/rational-json.js": "d0d094c3e4df3992f996cf3452879c8c342a10368e064109d6e4a7b86b6c909a",
+    "scripts/temporal-known-offset-arithmetic-cts-adapter.mjs": "cf3630bffe8134c94f666bedb25a0afc305ceb229b35c200fe432474b81c3bbe",
+    "implementations/python/temporal_known_offset_arithmetic.py": "b94f9013b3ea80313768618ccfa4e53f9ca40a51614d1d3fb5e8f38625b043cf",
+    "implementations/python/aeonic.py": "8d4c702c3d58272f3f9d653b949008f473a0a9ad0e1fd81b8527569c7ea15b27",
+    "implementations/python/arithmetic.py": "67aa7b2525dd9e001155946a7946a3f0741ca239a8c79d49697d6327a083f180",
+    "implementations/python/rational_json.py": "a55a04240e2df8152978fce1b357130572b3e508b3fbe54cbf657627b58aa6a4",
+    "scripts/calibrate-temporal-known-offset-arithmetic-capacity.py": "a6470d785ba98de2d7e9d773c9962c9248b98caad529c161f9aacb22e64fcc30"
+  },
+  "manifest_sha256": "a2ff4d290cbb4d561a9f8e9d7cca955cc1edc4f8a04926bf939d93a5220288b3",
+  "runner_sha256": "b4e03830a26131166daf1fb867c15db253f94a9a6c77c5dd5d5dad1e41928236",
+  "specification_source_sha256": "c69616e9422c3f744373a49e723c9e1f670e7ebf422af66823d44ec45e5e87f2",
+  "specification_schema_sha256": "a1b5586eb2a5d1c054a8dfcc8443352c2f77ce3acee6f877d18d0a23acfeec0a",
+  "binding_schema_sha256": "b088c1003743decea0a3a16e9194609eb1c613e50aa45f81ab0fd6acea8ee33a",
+  "helpers": {
+    "runners/run_aeonic_arithmetic.py": "4688056a3753d67dbaa03902d2b39e760b385153869a646cf75c6ae43bcfc5e2",
+    "runners/run_aeonic_rational_arithmetic.py": "e1c74ff3f46d6d6ff9bbefd81eee44d2eddd14a664b97cf62eb983e98d78de90",
+    "runners/run_aeonic_temporal_known_offset.py": "cee9aa6588aa5a4866c150be95152c3fb8933713fda296a8b3c0767461f1fae1",
+    "runners/temporal_civil_date_checks.py": "ff2f4a00155874eb5c0b546e934fb3320dbf2e4c18c69db89bdba14ec0968489",
+    "runners/temporal_civil_datetime_checks.py": "16eb93eb4664751ede5222286e283e4b4c6c87e6a3bbaa706cff5c8ec00d326f",
+    "runners/temporal_known_offset_checks.py": "9f9c14ed5ea0ec6cff8528443a42bdfbf2b3ef0eeae7748fdd286fab638ab4ae",
+    "runners/temporal_known_offset_arithmetic_checks.py": "8816ff96ddd759bca85519962d9b779916df1caad113e382f091fa440f96ada1"
+  },
+  "resource_limits": {
+    "maxRequestBytes": 65536,
+    "maxRequestDepth": 32,
+    "maxTemporalCharacters": 1024,
+    "maxInputPieces": 1024,
+    "maxIntermediatePieces": 1024,
+    "maxOutputPieces": 1024,
+    "maxWork": 2048,
+    "maxFractionDigits": 256,
+    "maxResultBytes": 262144,
+    "maxNumericCharacters": 4096,
+    "maxCoefficientDigits": 1024,
+    "maxExponentMagnitude": 1000000,
+    "maxWorkspaceDigits": 4096
+  },
+  "capture_semantics": {
+    "schema_projection_sha256": "03efe1a7439e33b69381ad841c5f39b31058f7d1f9e0355e02ec5ea88a7dd763",
+    "binding_projection_sha256": "e8e3640b3f6eaaacb602b8e370bca0ac984eded6bb020b27bc857d1c56a35c5d",
+    "resource_limits": {
+      "maxRequestBytes": 65536,
+      "maxRequestDepth": 32,
+      "maxTemporalCharacters": 1024,
+      "maxInputPieces": 1024,
+      "maxIntermediatePieces": 1024,
+      "maxOutputPieces": 1024,
+      "maxWork": 2048,
+      "maxFractionDigits": 256,
+      "maxResultBytes": 262144,
+      "maxNumericCharacters": 4096,
+      "maxCoefficientDigits": 1024,
+      "maxExponentMagnitude": 1000000,
+      "maxWorkspaceDigits": 4096
+    },
+    "helpers": {
+      "runners/run_aeonic_arithmetic.py": "4688056a3753d67dbaa03902d2b39e760b385153869a646cf75c6ae43bcfc5e2",
+      "runners/run_aeonic_rational_arithmetic.py": "e1c74ff3f46d6d6ff9bbefd81eee44d2eddd14a664b97cf62eb983e98d78de90",
+      "runners/run_aeonic_temporal_known_offset.py": "cee9aa6588aa5a4866c150be95152c3fb8933713fda296a8b3c0767461f1fae1",
+      "runners/temporal_civil_date_checks.py": "ff2f4a00155874eb5c0b546e934fb3320dbf2e4c18c69db89bdba14ec0968489",
+      "runners/temporal_civil_datetime_checks.py": "16eb93eb4664751ede5222286e283e4b4c6c87e6a3bbaa706cff5c8ec00d326f",
+      "runners/temporal_known_offset_checks.py": "9f9c14ed5ea0ec6cff8528443a42bdfbf2b3ef0eeae7748fdd286fab638ab4ae",
+      "runners/temporal_known_offset_arithmetic_checks.py": "8816ff96ddd759bca85519962d9b779916df1caad113e382f091fa440f96ada1"
+    },
+    "suite_sha256": {
+      "01-shifts": "64f4e388af5cdf43950f481274aa7a1f46a57f359bc8fff6a3a9928411fc8d72",
+      "02-differences": "caac58a5e41faea3fb0221e4b64678b3f67bc84e78f5eb6fac70101b479d9a14",
+      "03-operands": "3ede0dd8ed9b9863a976d73eed0e0dbee28ca2c04942242e46e1f8ea3929cff5",
+      "04-policy-precedence": "5db0de77f6e57e5d48d8dcc0ce1ccdc288fe11d541d464bff9c06db454602c51",
+      "05-resources-transport": "28ab2eccf0e1ad324b64cfc7a0edd881147ffb3cad6f3c1314dfc8b3a26f3c67",
+      "06-chains-laws": "dca1ea03695ed3089995bd4cabe42642231205da5576bd1878d54304e635d55a"
+    }
+  },
+  "implementations": {
+    "javascript": {
+      "runtime": "Node 24.22.2",
+      "frozen_reports": {
+        "all": "javascript-all-snapshot-0.1.json",
+        "arithmetic": "javascript-arithmetic-snapshot-0.1.json"
+      },
+      "mutable_report": "javascript-all-next-0.2.json",
+      "capacity_report": "javascript-defaults.json",
+      "qualification": {
+        "basis": "reviewed-source-and-controlled-provider-execution",
+        "assessment": "Author qualification of the genuine merged provider; independent capture/runner QA remains separate.",
+        "target": "aeonic-temporal-known-offset-arithmetic-cts-v1-snapshot-0.1",
+        "provider_revision": "d39743c976749df3bb7555f7b3291d66bea11ab9",
+        "reviewed_provider_revision": "a57140fa9d56d137fbeda48ec9831c0a4d472f83",
+        "provider_tree": "17a9d1dda39254cfc74ca805e3e198950e467f80",
+        "source_fingerprints": "implementation_files_sha256; checked before and after actual commands",
+        "report_sha256": {
+          "javascript-all-snapshot-0.1.json": "7f497f0cbd7659e1a6b5866c548617acd21ebb54de7bf1ae5af2a084c30fe176",
+          "javascript-arithmetic-snapshot-0.1.json": "f0e093ee7e95543dd10d9eaac3e50170665881f7ab812edd0d3f7174791663a8"
+        },
+        "semantic_execution": true,
+        "stable_conformance_claim": true,
+        "scope": "Only these genuine complete frozen runs against the recognized immutable target. Raw protocol/replay/artifact-only/next/capacity reports do not establish this assessment."
+      }
+    },
+    "python39": {
+      "runtime": "Python 3.9.6",
+      "frozen_reports": {
+        "all": "python39-all-snapshot-0.1.json",
+        "arithmetic": "python39-arithmetic-snapshot-0.1.json"
+      },
+      "mutable_report": "python39-all-next-0.2.json",
+      "capacity_report": "python39-defaults.json",
+      "qualification": {
+        "basis": "reviewed-source-and-controlled-provider-execution",
+        "assessment": "Author qualification of the genuine merged provider; independent capture/runner QA remains separate.",
+        "target": "aeonic-temporal-known-offset-arithmetic-cts-v1-snapshot-0.1",
+        "provider_revision": "d39743c976749df3bb7555f7b3291d66bea11ab9",
+        "reviewed_provider_revision": "a57140fa9d56d137fbeda48ec9831c0a4d472f83",
+        "provider_tree": "17a9d1dda39254cfc74ca805e3e198950e467f80",
+        "source_fingerprints": "implementation_files_sha256; checked before and after actual commands",
+        "report_sha256": {
+          "python39-all-snapshot-0.1.json": "9d482177d884cc0ed3d012e48e9bb600cc0e8e7dc6bd830f383793c17787ab37",
+          "python39-arithmetic-snapshot-0.1.json": "d370397e9b14b5da06b2fefa0faad632f611ff7ec82d352bfb02c55dac2c750b"
+        },
+        "semantic_execution": true,
+        "stable_conformance_claim": true,
+        "scope": "Only these genuine complete frozen runs against the recognized immutable target. Raw protocol/replay/artifact-only/next/capacity reports do not establish this assessment."
+      }
+    },
+    "python314": {
+      "runtime": "Python 3.14.3",
+      "frozen_reports": {
+        "all": "python314-all-snapshot-0.1.json",
+        "arithmetic": "python314-arithmetic-snapshot-0.1.json"
+      },
+      "mutable_report": "python314-all-next-0.2.json",
+      "capacity_report": "python314-defaults.json",
+      "qualification": {
+        "basis": "reviewed-source-and-controlled-provider-execution",
+        "assessment": "Author qualification of the genuine merged provider; independent capture/runner QA remains separate.",
+        "target": "aeonic-temporal-known-offset-arithmetic-cts-v1-snapshot-0.1",
+        "provider_revision": "d39743c976749df3bb7555f7b3291d66bea11ab9",
+        "reviewed_provider_revision": "a57140fa9d56d137fbeda48ec9831c0a4d472f83",
+        "provider_tree": "17a9d1dda39254cfc74ca805e3e198950e467f80",
+        "source_fingerprints": "implementation_files_sha256; checked before and after actual commands",
+        "report_sha256": {
+          "python314-all-snapshot-0.1.json": "9d482177d884cc0ed3d012e48e9bb600cc0e8e7dc6bd830f383793c17787ab37",
+          "python314-arithmetic-snapshot-0.1.json": "d370397e9b14b5da06b2fefa0faad632f611ff7ec82d352bfb02c55dac2c750b"
+        },
+        "semantic_execution": true,
+        "stable_conformance_claim": true,
+        "scope": "Only these genuine complete frozen runs against the recognized immutable target. Raw protocol/replay/artifact-only/next/capacity reports do not establish this assessment."
+      }
+    }
+  },
+  "report_sha256": {
+    "javascript-all-next-0.2.json": "69f0921ec55c5ee0ead9e0da25c179f0c9badf2e2df0068a187710e5f689546a",
+    "javascript-defaults.json": "81c64a3527e8e00f6ce49c43676d8af058685ff8aef7f5009beb4c9a29c92374",
+    "python314-all-next-0.2.json": "7d36ddabdf1c86f254bd6031c788f74ac858f867e1a6353d1aee5936cebb7155",
+    "python39-all-next-0.2.json": "7d36ddabdf1c86f254bd6031c788f74ac858f867e1a6353d1aee5936cebb7155",
+    "python314-defaults.json": "81c64a3527e8e00f6ce49c43676d8af058685ff8aef7f5009beb4c9a29c92374",
+    "python39-defaults.json": "81c64a3527e8e00f6ce49c43676d8af058685ff8aef7f5009beb4c9a29c92374",
+    "python39-all-snapshot-0.1.json": "9d482177d884cc0ed3d012e48e9bb600cc0e8e7dc6bd830f383793c17787ab37",
+    "python314-arithmetic-snapshot-0.1.json": "d370397e9b14b5da06b2fefa0faad632f611ff7ec82d352bfb02c55dac2c750b",
+    "javascript-arithmetic-snapshot-0.1.json": "f0e093ee7e95543dd10d9eaac3e50170665881f7ab812edd0d3f7174791663a8",
+    "python39-arithmetic-snapshot-0.1.json": "d370397e9b14b5da06b2fefa0faad632f611ff7ec82d352bfb02c55dac2c750b",
+    "javascript-all-snapshot-0.1.json": "7f497f0cbd7659e1a6b5866c548617acd21ebb54de7bf1ae5af2a084c30fe176",
+    "python314-all-snapshot-0.1.json": "9d482177d884cc0ed3d012e48e9bb600cc0e8e7dc6bd830f383793c17787ab37"
+  },
+  "commands": {
+    "frozen": "python3 runners/run_aeonic_temporal_known_offset_arithmetic.py --specs-root <exact snapshot checkout> --sut <actual provider adapter> --cwd <provider checkout> --capability-set all|arithmetic",
+    "mutable": "same with --manifest cts/aeonic-temporal-known-offset-arithmetic/v1/aeonic-temporal-known-offset-arithmetic-cts.v1.next.json",
+    "capacity": "python3 scripts/calibrate-temporal-known-offset-arithmetic-capacity.py --sut <actual provider adapter>",
+    "provider_cwd": "AltoPelago/aeonic",
+    "normalization": "Only executable/cwd paths normalized in retained protocol reports; counters, flags, values, limits, failures and artifact hashes unchanged."
+  },
+  "verification_limits": [
+    "Mutable0.2 retains false stable claims and evolves independently. No existing frozen asset is rewritten.",
+    "All303 operation cases,4 actual returned-value chains and1 non-vacuous law group execute for both all/arithmetic frozen selections and mutable next per runtime:328 calls/412 assertions,64 difference-law assertions.",
+    "29 default native probes per runtime isolate13 dimensions with recorded companions; no combined Cartesian capacity, VM-internal key enumeration, arbitrary caller object, OS process/heap/disk/framing/browser or whole-chain guarantee.",
+    "Node24.22.2,Python3.9.6 and3.14.3 execute locally. Capture/runner independent QA, hosted CTS Linux/macOS matrix and consumer snapshot adoption are separate facts.",
+    "Raw runner protocol/provider/semantic/stable flags remain conservative. External genuine-provider qualification is source-bound author evidence; it is not derived from fixture response doubles.",
+    "The frozen operational body, schema definitions, expectations and selected resource limits match the reviewed working contract; snapshot metadata/identity/references are deliberately different.",
+    "The malformed-native scalar/byte diagnostic ambiguity retained by implementation QA is not silently resolved by this metadata-only capture; no new universal native diagnostic claim is made."
+  ],
+  "author_checks": {
+    "full_runner_regressions": {
+      "python39": 300,
+      "python314": 300,
+      "result": "passed",
+      "layout": "Isolated CI-shaped dependency trees at each existing per-surface specification pin; new arithmetic source at the exact snapshot revision."
+    },
+    "additional_final_real_replay_test": {
+      "python39": 1,
+      "python314": 1,
+      "result": "passed",
+      "observation": "Actual stored-answer subprocess completes328 protocol calls/412 assertions; semantic/provider/stable flags stay false."
+    },
+    "frozen_mutable_cli": "Fresh all/arithmetic frozen plus all mutable executions per runtime; corresponding raw reports retained.",
+    "crlf_export": "Real Git core.autocrlf=true checkout-index export validates immutable arithmetic artifacts with exact helper/report bytes.",
+    "specification_publication": "109 canonical documents,92 published,1032 artifacts; build and check pass.",
+    "test_file_sha256": "330798e15fd72a6100ea40bf364223d7ecd912b09e96884f637faf74a7c2d4a6"
+  }
+}

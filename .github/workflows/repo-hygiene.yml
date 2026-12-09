@@ -96,11 +96,11 @@ jobs:
           ref: 3cf609130fd1f9fea719f7e1c01703c7e2a09271
           path: known-offset-specs
 
-      - name: Checkout known-offset arithmetic working specification dependency
+      - name: Checkout known-offset arithmetic snapshot and working specification dependency
         uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
         with:
           repository: aeonite-org/aeonite-specs
-          ref: 2464815c86ee576a678b799a18b5f3b46a3caccd
+          ref: a7a77888d55b848e09f74ea64a28ba1c3ecc3529
           path: known-offset-arithmetic-specs
 
       - name: Install semantic runner dependencies

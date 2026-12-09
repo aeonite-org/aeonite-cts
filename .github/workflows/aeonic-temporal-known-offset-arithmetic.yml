@@ -1,4 +1,4 @@
-name: Known-offset arithmetic working contract
+name: Known-offset arithmetic snapshots and next
 
 on:
   push:
@@ -34,7 +34,7 @@ jobs:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
         with:
           repository: aeonite-org/aeonite-specs
-          ref: 2464815c86ee576a678b799a18b5f3b46a3caccd
+          ref: a7a77888d55b848e09f74ea64a28ba1c3ecc3529
           path: aeonite-specs
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
@@ -43,9 +43,10 @@ jobs:
         run: python3 -m pip install -r runners/requirements-aeonic-operations.txt
       - name: Test arithmetic assertions and inherited report safety
         run: python3 -m unittest discover -s runners -p 'test_aeonic_temporal_known_offset*runner.py' -v
-      - name: Validate complete mutable Arithmetic target
+      - name: Validate frozen Arithmetic and independent mutable next
         run: |
           python3 runners/run_aeonic_temporal_known_offset_arithmetic.py --specs-root ../aeonite-specs --check
           python3 runners/run_aeonic_temporal_known_offset_arithmetic.py --specs-root ../aeonite-specs --capability-set arithmetic --check
+          python3 runners/run_aeonic_temporal_known_offset_arithmetic.py --manifest cts/aeonic-temporal-known-offset-arithmetic/v1/aeonic-temporal-known-offset-arithmetic-cts.v1.next.json --specs-root ../aeonite-specs --check
       - name: Confirm existing frozen known-offset target still validates
         run: python3 runners/run_aeonic_temporal_known_offset.py --specs-root ../aeonite-specs --check

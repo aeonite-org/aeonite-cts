@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Mutable known-offset arithmetic CTS, Python 3.9+; never a stable snapshot claim."""
+"""Pinned known-offset coordinate arithmetic snapshot and mutable CTS, Python 3.9+."""
 import argparse
 import copy
 import hashlib
@@ -19,7 +19,8 @@ from temporal_known_offset_arithmetic_checks import (PROFILE, CAPABILITIES, LIMI
 
 ROOT = Path(__file__).resolve().parents[1]
 LANE = 'aeonic-temporal-known-offset-arithmetic'
-NEXT_TARGET = LANE + '-cts-v1-snapshot-0.1'
+NEXT_TARGET = LANE + '-cts-v1-snapshot-0.2'
+IMMUTABLE_TARGETS = {LANE + '-cts-v1-snapshot-0.1': 'a2ff4d290cbb4d561a9f8e9d7cca955cc1edc4f8a04926bf939d93a5220288b3'}  # Exact recognized manifest bytes.
 HELPERS = ['runners/run_aeonic_arithmetic.py', 'runners/run_aeonic_rational_arithmetic.py',
            'runners/run_aeonic_temporal_known_offset.py', 'runners/temporal_civil_date_checks.py',
            'runners/temporal_civil_datetime_checks.py', 'runners/temporal_known_offset_checks.py',
@@ -35,17 +36,21 @@ class Runner(SafeReportRunner):
         self.manifest_path = args.manifest.resolve()
         self.manifest = self.read(self.manifest_path)
         meta = self.manifest['meta']
-        self.immutable = False
-        require(meta['conformance'] == dict(surface='working-next', stable=False) and meta['conformance']['stable'] is False,
-                'Only mutable arithmetic targets are accepted')
+        self.immutable = meta['conformance'] == dict(surface='known-offset-arithmetic', stable=True, publication='local-only')
+        if self.immutable:
+            require(IMMUTABLE_TARGETS.get(meta['snapshot_id']) == self.artifacts[self.manifest_path],
+                    'Unrecognized or modified immutable arithmetic target')
+        else:
+            require(meta['conformance'] == dict(surface='working-next', stable=False) and meta['conformance']['stable'] is False,
+                    'Expected mutable next or recognized immutable arithmetic target')
         require(set(self.manifest) == {'meta', 'suites'}, 'Unknown manifest fields')
         require(set(meta) == {'version', 'lane', 'profile', 'capabilities', 'sut_protocol',
                 'conformance', 'description', 'snapshot_id', 'specification_schema',
                 'specification_source', 'binding_schema', 'helpers', 'resource_limits',
                 'specification_schema_sha256', 'specification_source_sha256',
-                'binding_schema_sha256', 'specification_revision'}, 'Unknown or missing target metadata')
-        require(meta['version'] == '0.1.0-dev.0' and meta['sut_protocol'] == 'cts.protocol.v1', 'Wrong target version/protocol')
-        require(meta['lane'] == LANE and meta['profile'] == PROFILE and meta['snapshot_id'] == NEXT_TARGET,
+                'binding_schema_sha256', 'specification_revision'} | ({'spec_snapshot_id'} if self.immutable else set()), 'Unknown or missing target metadata')
+        require(meta['version'] == ('0.1.0' if self.immutable else '0.2.0-dev.0') and meta['sut_protocol'] == 'cts.protocol.v1', 'Wrong target version/protocol')
+        require(meta['lane'] == LANE and meta['profile'] == PROFILE and (self.immutable or meta['snapshot_id'] == NEXT_TARGET),
                 'Wrong known-offset target identity')
         require(meta['capabilities'] == {k: dict(id=v[0], operations=list(v[1])) for k, v in CAPABILITIES.items()},
                 'Capability boundaries differ from the working contract')
@@ -255,8 +260,8 @@ class Runner(SafeReportRunner):
         if not check_only and not complete: failures.append(dict(id='execution-completeness',failure='All cases, chains and non-vacuous laws must execute'))
         for path,sha in self.artifacts.items():
             if not path.exists() or digest(path)!=sha: failures.append(dict(id='artifact-integrity',failure='Artifact changed: '+path.name))
-        return dict(status='failed' if failures else 'artifacts-validated' if check_only else 'passed',target=NEXT_TARGET,
-            target_status='mutable-working',stable_conformance_claim=False,semantic_execution=False,
+        return dict(status='failed' if failures else 'artifacts-validated' if check_only else 'passed',target=self.manifest['meta']['snapshot_id'],
+            target_status='immutable-local' if self.immutable else 'mutable-working',stable_conformance_claim=False,semantic_execution=False,
             protocol_execution=executions>0,provider_execution_verified=False,complete_passing_execution=complete and not failures,
             capabilities=['arithmetic'],excluded_unclaimed_capability_cases=0,**counts,
             sut_attempts=attempts,sut_executions=executions,assertions=assertions,
@@ -303,7 +308,7 @@ class Runner(SafeReportRunner):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--manifest', type=Path, default=ROOT / 'cts' / LANE / 'v1' / (LANE + '-cts.v1.next.json'))
+    parser.add_argument('--manifest', type=Path, default=ROOT / 'cts' / LANE / 'v1' / (LANE + '-cts.v1.snapshot-0.1.json'))
     parser.add_argument('--specs-root', type=Path, required=True)
     parser.add_argument('--capability-set', choices=['arithmetic', 'all'], default='all')
     parser.add_argument('--check', action='store_true')
