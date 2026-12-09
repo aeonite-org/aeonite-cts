@@ -32,6 +32,10 @@ by default and unimplemented. Its explicit `--check` command validates artifacts
 without executing a SUT or establishing conformance; existing targets and claims
 are unchanged.
 
+## Archival releases
+
+See [Archival releases](docs/archival-releases.md) for repository editions and Zenodo citations.
+
 ## Authority
 
 This repo is conformance-authoritative.
