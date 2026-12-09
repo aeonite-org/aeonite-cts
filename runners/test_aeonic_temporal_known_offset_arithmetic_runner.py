@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import shlex
 import subprocess
 import sys
 import tempfile
@@ -275,6 +276,160 @@ class ArithmeticRunnerTests(unittest.TestCase):
             if d['id']=='01-shifts':
                 t=copy.deepcopy(d['tests'][0]);t['id']='valid-next-only-extra';d['tests'].append(t)
         self.assertEqual(Runner(self.disposable(extend)).run(True)['status'],'artifacts-validated')
+
+
+    def frozen_args(self, choice='all'):
+        args=copy.copy(self.args);args.capability_set=choice
+        args.manifest=args.manifest.with_name(LANE+'-cts.v1.snapshot-0.1.json')
+        return args
+
+    def test_frozen_artifact_checks_are_not_provider_qualification(self):
+        for choice in ('all','arithmetic'):
+            r=Runner(self.frozen_args(choice))
+            with patch.object(r,'execute') as execute:report=r.run(True)
+            execute.assert_not_called();self.assertTrue(r.immutable)
+            self.assertEqual(report['status'],'artifacts-validated');self.assertEqual(report['target_status'],'immutable-local')
+            self.assertEqual((report['operation_cases'],report['chains'],report['law_groups']),(303,4,1))
+            self.assertEqual(r.manifest['meta']['spec_snapshot_id'],LANE+'-specs-v1-snapshot-0.1')
+            self.assertEqual(report['sut_executions'],0)
+            for key in ('protocol_execution','semantic_execution','stable_conformance_claim','provider_execution_verified','complete_passing_execution'):self.assertFalse(report[key])
+        self.assertFalse(self.r.immutable);self.assertTrue(self.r.manifest['meta']['snapshot_id'].endswith('0.2'))
+
+    def test_frozen_reencoding_relabel_and_metadata_mutations_reject(self):
+        with tempfile.TemporaryDirectory() as temp:
+            args=self.frozen_args();target=Path(temp)/'target';shutil.copytree(args.manifest.parent,target);args.manifest=target/args.manifest.name
+            original=args.manifest.read_bytes();m=json.loads(original)
+            variants=[original+b'\n',json.dumps(m,separators=(',',':')).encode()]
+            for field,value in [('snapshot_id',LANE+'-cts-v1-snapshot-9.9'),('spec_snapshot_id','other'),('description','changed')]:
+                bad=copy.deepcopy(m);bad['meta'][field]=value;variants.append(json.dumps(bad).encode())
+            moving=json.loads(self.args.manifest.read_text());moving['meta']['conformance']=m['meta']['conformance'];moving['meta']['snapshot_id']=m['meta']['snapshot_id'];variants.append(json.dumps(moving).encode())
+            for content in variants:
+                args.manifest.write_bytes(content)
+                with self.assertRaisesRegex(ValueError,'immutable'):Runner(args)
+
+    def test_frozen_artifacts_are_isolated_and_rechecked_after_execution(self):
+        with tempfile.TemporaryDirectory() as temp:
+            args=self.frozen_args();target=Path(temp)/'target';shutil.copytree(args.manifest.parent,target);args.manifest=target/args.manifest.name
+            r=Runner(args)
+            self.assertTrue(all(x['file'].startswith('snapshots/0.1/suites/') for x in r.manifest['suites']))
+            self.assertEqual(r.manifest['meta']['binding_schema'],'snapshots/0.1/cts-binding.schema.json')
+            frozen=target/r.manifest['suites'][0]['file'];frozen.write_bytes(frozen.read_bytes()+b'\n')
+            report=r.run(True);self.assertEqual(report['status'],'failed')
+            self.assertTrue(any(x['id']=='artifact-integrity' for x in report['failures']))
+            with self.assertRaisesRegex(ValueError,'digest mismatch'):Runner(args)
+
+    def test_frozen_does_not_read_working_specification_assets(self):
+        with tempfile.TemporaryDirectory() as temp:
+            args=self.frozen_args();args.specs_root=Path(temp);meta=Runner(self.frozen_args()).manifest['meta']
+            for field in ('specification_source','specification_schema'):
+                dest=args.specs_root/meta[field];dest.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(SPECS/meta[field],dest)
+            work=args.specs_root/'resources/aeonic-operations/v1/known-offset-arithmetic-contract.schema.json';work.write_text('{}')
+            source=args.specs_root/'sources/aes/v1/aeonic-temporal-known-offset-arithmetic-v1.aeon';source.parent.mkdir(parents=True);source.write_text('bad')
+            self.assertEqual(Runner(args).run(True)['status'],'artifacts-validated')
+            (args.specs_root/meta['specification_schema']).write_text('{}')
+            with self.assertRaisesRegex(ValueError,'digest mismatch'):Runner(args)
+
+    def test_frozen_response_replay_is_not_semantic_qualification(self):
+        r=Runner(self.frozen_args())
+        def respond(envelope):
+            if envelope['case_id'] in self.operations:result=self.operations[envelope['case_id']]['expected']
+            else:result=expected_positive(envelope['fixture']['request'],envelope['policy']['resourceLimits'])
+            return self.output(result)
+        with patch.object(r,'execute',side_effect=respond):report=r.run()
+        self.assertEqual(report['status'],'passed',report['failures']);self.assertTrue(report['complete_passing_execution'])
+        self.assertEqual((report['sut_executions'],report['assertions'],report['arithmetic_law_assertions']),(328,412,64))
+        for field in ('semantic_execution','provider_execution_verified','stable_conformance_claim'):self.assertFalse(report[field])
+
+    def test_frozen_real_replay_process_is_only_protocol_evidence(self):
+        r=Runner(self.frozen_args());lookup={}
+        for t in r.tests:
+            kind=t.get('kind','operation')
+            if kind=='operation':lookup[t['id']]=t['expected']
+            elif kind=='chain':
+                for i,step in enumerate(t['steps']):lookup[t['id']+'/'+str(i)]=step['expected']
+            else:
+                for i,a in enumerate(t['values']):
+                    for j,b in enumerate(t['values']):lookup[t['id']+'/%d-%d'%(i,j)]=expected_positive(dict(operation='difference',input=dict(left=a,right=b,context=dict(profile=PROFILE))),r.resource_limits)
+        with tempfile.TemporaryDirectory() as temp:
+            root=Path(temp);answers=root/'answers.json';answers.write_text(json.dumps(lookup));adapter=root/'replay.py'
+            adapter.write_text('import json,sys\nfrom pathlib import Path\ne=json.load(sys.stdin);r=json.loads(Path(__file__).with_name("answers.json").read_text())[e["case_id"]];ok=r["outcome"]=="value"\nprint(json.dumps(dict(ok=ok,result=r,warnings=[],errors=[] if ok else [dict(code=r["reason"],path=None,span=None,phase=None)])))\n')
+            r.args=copy.copy(r.args);r.args.sut=shlex.quote(sys.executable)+' '+shlex.quote(str(adapter));report=r.run()
+        self.assertEqual(report['status'],'passed',report['failures']);self.assertEqual((report['sut_executions'],report['assertions']),(328,412));self.assertTrue(report['protocol_execution'])
+        for field in ('stable_conformance_claim','semantic_execution','provider_execution_verified'):self.assertFalse(report[field])
+
+    def test_frozen_missing_calls_filtered_cases_and_wrong_responses_fail(self):
+        for variant in ('noop','filtered','wrong'):
+            r=Runner(self.frozen_args())
+            if variant=='filtered':r.tests=r.tests[1:]
+            if variant=='noop':
+                with patch.object(r,'operation'),patch.object(r,'chain'),patch.object(r,'laws'):report=r.run()
+            elif variant=='filtered':
+                def respond(envelope):
+                    if envelope['case_id'] in self.operations:result=self.operations[envelope['case_id']]['expected']
+                    else:result=expected_positive(envelope['fixture']['request'],envelope['policy']['resourceLimits'])
+                    return self.output(result)
+                with patch.object(r,'execute',side_effect=respond):report=r.run()
+                self.assertEqual(report['sut_executions'],327)
+                self.assertEqual([x['id'] for x in report['failures']],['execution-completeness'])
+            else:
+                wrong=self.output(dict(outcome='diagnostic',reason='invalid_operand',context=dict(stage=2,path=None)))
+                with patch.object(r,'execute',return_value=wrong):report=r.run()
+            self.assertEqual(report['status'],'failed');self.assertFalse(report['complete_passing_execution']);self.assertFalse(report['stable_conformance_claim'])
+
+    def test_frozen_cli_default_and_explicit_mutable_target(self):
+        for manifest,version in ((None,'0.1'),(self.args.manifest,'0.2')):
+            command=[sys.executable,str(ROOT/'runners/run_aeonic_temporal_known_offset_arithmetic.py'),'--specs-root',str(SPECS),'--check']
+            if manifest:command+=['--manifest',str(manifest)]
+            p=subprocess.run(command,text=True,capture_output=True,timeout=20);self.assertEqual(p.returncode,0,p.stderr+p.stdout)
+            report=json.loads(p.stdout);self.assertTrue(report['target'].endswith(version));self.assertFalse(report['stable_conformance_claim']);self.assertEqual(report['sut_executions'],0)
+
+    def capture_projection(self):
+        r=Runner(self.frozen_args());root=r.manifest_path.parent;meta=r.manifest['meta']
+        capture=json.loads((ROOT/'docs/conformance/known-offset-arithmetic-snapshot-0.1/verification.json').read_text())['capture_semantics']
+        def projection(value,ignored):return hashlib.sha256(json.dumps({k:v for k,v in value.items() if k not in ignored},sort_keys=True,separators=(',',':')).encode()).hexdigest()
+        schema=json.loads((SPECS/meta['specification_schema']).read_text());binding=json.loads((root/meta['binding_schema']).read_text())
+        self.assertEqual(projection(schema,{'$id','title','description'}),capture['schema_projection_sha256'])
+        self.assertEqual(projection(binding,{'$id'}),capture['binding_projection_sha256'])
+        self.assertEqual(meta['resource_limits'],capture['resource_limits']);self.assertEqual(meta['helpers'],capture['helpers'])
+        self.assertEqual({x['id']:x['content_sha256'] for x in r.manifest['suites']},capture['suite_sha256'])
+        return r
+
+    def test_capture_projection_is_fixed_without_live_fixture_equality(self):
+        self.capture_projection()
+        def extend(m,d):
+            if d['id']=='01-shifts':
+                t=copy.deepcopy(d['tests'][0]);t['id']='independent-next-addition';d['tests'].append(t)
+        args=self.disposable(extend);self.assertEqual(Runner(args).run(True)['operation_cases'],304)
+        self.capture_projection()
+
+    def test_generator_preserves_every_frozen_byte(self):
+        import generate_temporal_known_offset_arithmetic as generator
+        with tempfile.TemporaryDirectory() as temp:
+            root=Path(temp);target=root/'cts'/LANE/'v1';shutil.copytree(self.args.manifest.parent,target)
+            dependency=root/'cts/aeonic-temporal-known-offset/v1';shutil.copytree(ROOT/'cts/aeonic-temporal-known-offset/v1',dependency)
+            for relative in self.r.manifest['meta']['helpers']:
+                dest=root/relative;dest.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(ROOT/relative,dest)
+            files=[target/(LANE+'-cts.v1.snapshot-0.1.json'),*(target/'snapshots').rglob('*')];before={p:hashlib.sha256(p.read_bytes()).hexdigest() for p in files if p.is_file()}
+            with patch.object(generator,'ROOT',root),patch.object(generator,'TARGET',target):generator.generate(SPECS)
+            self.assertEqual({p:hashlib.sha256(p.read_bytes()).hexdigest() for p in before},before)
+            meta=json.loads((target/(LANE+'-cts.v1.next.json')).read_text())['meta']
+            self.assertEqual(meta['version'],'0.2.0-dev.0');self.assertTrue(meta['snapshot_id'].endswith('0.2'));self.assertFalse(meta['conformance']['stable'])
+
+    def test_retained_provider_evidence_is_source_bound_and_separate(self):
+        root=ROOT/'docs/conformance/known-offset-arithmetic-snapshot-0.1';verification=json.loads((root/'verification.json').read_text());r=self.capture_projection()
+        self.assertEqual(verification['manifest_sha256'],r.artifacts[r.manifest_path]);self.assertEqual(verification['runner_sha256'],hashlib.sha256((ROOT/'runners/run_aeonic_temporal_known_offset_arithmetic.py').read_bytes()).hexdigest())
+        self.assertEqual(set(verification['implementations']),{'javascript','python39','python314'})
+        for impl in verification['implementations'].values():
+            q=impl['qualification'];self.assertEqual(q['basis'],'reviewed-source-and-controlled-provider-execution');self.assertTrue(q['stable_conformance_claim']);self.assertEqual(q['provider_revision'],verification['provider_revision'])
+            self.assertEqual(q['report_sha256'],{f:verification['report_sha256'][f] for f in impl['frozen_reports'].values()})
+            self.assertEqual(set(impl['frozen_reports']),{'all','arithmetic'})
+            for file in list(impl['frozen_reports'].values())+[impl['mutable_report'],impl['capacity_report']]:
+                p=root/file;self.assertEqual(hashlib.sha256(p.read_bytes()).hexdigest(),verification['report_sha256'][file]);report=json.loads(p.read_text());self.assertEqual(report['status'],'passed');self.assertFalse(report['stable_conformance_claim'])
+                if file!=impl['capacity_report']:
+                    self.assertTrue(report['complete_passing_execution']);self.assertEqual((report['sut_executions'],report['assertions']),(328,412));self.assertFalse(report['provider_execution_verified']);self.assertFalse(report['semantic_execution']);self.assertEqual(report['helper_hashes'],verification['helpers'])
+                else:self.assertEqual(report['checks'],29);self.assertEqual(len(report['covered_dimensions']),13)
+            for file in impl['frozen_reports'].values():
+                report=json.loads((root/file).read_text());self.assertEqual(report['target_status'],'immutable-local');self.assertEqual(report['target'],verification['target']);self.assertEqual(report['manifest_sha256'],verification['manifest_sha256'])
 
 
 if __name__=='__main__':unittest.main()

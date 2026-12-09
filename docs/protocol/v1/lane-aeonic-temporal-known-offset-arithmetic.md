@@ -1,4 +1,4 @@
-# Known-offset coordinate arithmetic (mutable)
+# Known-offset coordinate arithmetic snapshots and next
 
 Profile: `aeonic.operations.temporal.known-offset-arithmetic.v1`.
 One complete capability, `Aeonic.Operations.Temporal.KnownOffset.Arithmetic`,
@@ -8,12 +8,12 @@ exact-number/history value bundle in coordinate seconds. This is the ordinary
 86,400-second coordinate model, with no physical elapsed-time or UTC-authority claim.
 Conversion/Relations and all existing frozen targets/defaults remain unchanged.
 
-The default and only target is mutable:
-`cts/aeonic-temporal-known-offset-arithmetic/v1/aeonic-temporal-known-offset-arithmetic-cts.v1.next.json`.
-The `snapshot_id` follows repository identity syntax; `conformance.stable` stays
-false and the `.next.json` target is not frozen. Its manifest pins an exact owning
-specification revision, source/schema hashes,
-binding schema, fixture suites and checker/report dependencies. The source/schema
+The default target is immutable snapshot 0.1:
+`cts/aeonic-temporal-known-offset-arithmetic/v1/aeonic-temporal-known-offset-arithmetic-cts.v1.snapshot-0.1.json`.
+The explicitly selected `.next.json` target advances to mutable 0.2 and keeps
+`conformance.stable: false`. Each manifest pins an exact owning revision,
+source/schema hashes, binding, fixture suites and checker/report dependencies.
+The source/schema
 are owned by `aeonite-specs`; regenerate with the pinned source checkout, not an
 implementation's captured answers. Never edit an existing immutable target.
 
@@ -83,5 +83,41 @@ Unit controls deliberately mutate outputs and remove coverage; response doubles
 exercise the runner, not implementation conformance. Reports always set
 `stable_conformance_claim`, `semantic_execution` and `provider_execution_verified`
 to false. A full protocol pass is not evidence that a provider genuinely computed
-answers. Genuine implementation verification, native capacity, any later freeze
+answers. Genuine implementation qualification, native capacity, consumer adoption
 and SANSA adoption remain separate work.
+
+## Immutable 0.1 and mutable next 0.2
+
+The default manifest is
+`cts/aeonic-temporal-known-offset-arithmetic/v1/aeonic-temporal-known-offset-arithmetic-cts.v1.snapshot-0.1.json`.
+Its exact bytes are recognized in the runner. It pins a separate frozen owning
+source/schema, binding, six suites and seven unchanged checker helpers. Mutating
+or merely re-encoding a recognized manifest rejects, as does relabeling next as
+frozen. Every pinned input is checked again after execution. Checkout attributes
+preserve these bytes on CRLF-configured clients.
+
+To validate mutable next instead, pass it explicitly:
+
+```sh
+python3 runners/run_aeonic_temporal_known_offset_arithmetic.py --specs-root ../aeonite-specs --manifest cts/aeonic-temporal-known-offset-arithmetic/v1/aeonic-temporal-known-offset-arithmetic-cts.v1.next.json --check
+```
+
+The mutable generator writes only live suites/binding/manifest. Next may evolve
+independently; capture-time semantic projections and fixed suite hashes test the
+frozen target without requiring equality with future next fixtures.
+
+A stable implementation claim needs separately established genuine computation
+at the source-bound provider revision and complete successful frozen execution:
+all 303 operation vectors,4 returned-value chains and 1 non-vacuous difference-law
+group (328 provider calls and412 assertions). `all` and `arithmetic` select the
+same complete singleton capability; neither is a semantic subset or case opt-out.
+Artifact-only, failed, incomplete, filtered, replay and mutable executions cannot
+establish that claim. In particular, even a stored-answer subprocess can pass
+protocol checks; raw `stable_conformance_claim`, `semantic_execution` and
+`provider_execution_verified` therefore remain false.
+
+The [capture record](../../conformance/known-offset-arithmetic-snapshot-0.1.md)
+retains actual provider reports, source fingerprints and the separate author
+qualification. It also retains native-capacity evidence as a distinct fact.
+Consumer command/claim adoption follows owning snapshot merge; this capture does
+not release a package or change existing profile defaults.

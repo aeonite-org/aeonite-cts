@@ -1,0 +1,3556 @@
+{
+  "id": "03-operands",
+  "tests": [
+    {
+      "id": "inherited-malformed-'2024-02-30T09:00Z'",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "shiftClock",
+          "input": {
+            "value": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-02-30T09:00Z"
+              }
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            },
+            "amount": {
+              "number": {
+                "category": "finiteNumber",
+                "value": "0"
+              }
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "invalid_operand",
+        "context": {
+          "stage": 4,
+          "path": "/input/value/temporal/value"
+        }
+      }
+    },
+    {
+      "id": "inherited-malformed-'0000-01-01T09:00Z'",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "shiftClock",
+          "input": {
+            "value": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "0000-01-01T09:00Z"
+              }
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            },
+            "amount": {
+              "number": {
+                "category": "finiteNumber",
+                "value": "0"
+              }
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "invalid_operand",
+        "context": {
+          "stage": 4,
+          "path": "/input/value/temporal/value"
+        }
+      }
+    },
+    {
+      "id": "inherited-malformed-'2024-01-01T24:00Z'",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "shiftClock",
+          "input": {
+            "value": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-01-01T24:00Z"
+              }
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            },
+            "amount": {
+              "number": {
+                "category": "finiteNumber",
+                "value": "0"
+              }
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "invalid_operand",
+        "context": {
+          "stage": 4,
+          "path": "/input/value/temporal/value"
+        }
+      }
+    },
+    {
+      "id": "inherited-malformed-'2024-01-01T09:60Z'",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "shiftClock",
+          "input": {
+            "value": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-01-01T09:60Z"
+              }
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            },
+            "amount": {
+              "number": {
+                "category": "finiteNumber",
+                "value": "0"
+              }
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "invalid_operand",
+        "context": {
+          "stage": 4,
+          "path": "/input/value/temporal/value"
+        }
+      }
+    },
+    {
+      "id": "inherited-malformed-'2024-01-01T09:00:61Z'",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "shiftClock",
+          "input": {
+            "value": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-01-01T09:00:61Z"
+              }
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            },
+            "amount": {
+              "number": {
+                "category": "finiteNumber",
+                "value": "0"
+              }
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "invalid_operand",
+        "context": {
+          "stage": 4,
+          "path": "/input/value/temporal/value"
+        }
+      }
+    },
+    {
+      "id": "inherited-malformed-'2024-01-01T09:00:00,1Z'",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "shiftClock",
+          "input": {
+            "value": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-01-01T09:00:00,1Z"
+              }
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            },
+            "amount": {
+              "number": {
+                "category": "finiteNumber",
+                "value": "0"
+              }
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "invalid_operand",
+        "context": {
+          "stage": 4,
+          "path": "/input/value/temporal/value"
+        }
+      }
+    },
+    {
+      "id": "inherited-malformed-'2024-01-01T09:00+24:00'",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "shiftClock",
+          "input": {
+            "value": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-01-01T09:00+24:00"
+              }
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            },
+            "amount": {
+              "number": {
+                "category": "finiteNumber",
+                "value": "0"
+              }
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "invalid_operand",
+        "context": {
+          "stage": 4,
+          "path": "/input/value/temporal/value"
+        }
+      }
+    },
+    {
+      "id": "inherited-malformed-'2024-01-01T09:00+01:00:01'",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "shiftClock",
+          "input": {
+            "value": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-01-01T09:00+01:00:01"
+              }
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            },
+            "amount": {
+              "number": {
+                "category": "finiteNumber",
+                "value": "0"
+              }
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "invalid_operand",
+        "context": {
+          "stage": 4,
+          "path": "/input/value/temporal/value"
+        }
+      }
+    },
+    {
+      "id": "inherited-malformed-'2024-01-01T09:00Z&'",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "shiftClock",
+          "input": {
+            "value": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-01-01T09:00Z&"
+              }
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            },
+            "amount": {
+              "number": {
+                "category": "finiteNumber",
+                "value": "0"
+              }
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "invalid_operand",
+        "context": {
+          "stage": 4,
+          "path": "/input/value/temporal/value"
+        }
+      }
+    },
+    {
+      "id": "inherited-malformed-'2024-01-01T09:00Z\\n'",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "shiftClock",
+          "input": {
+            "value": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-01-01T09:00Z\n"
+              }
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            },
+            "amount": {
+              "number": {
+                "category": "finiteNumber",
+                "value": "0"
+              }
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "invalid_operand",
+        "context": {
+          "stage": 4,
+          "path": "/input/value/temporal/value"
+        }
+      }
+    },
+    {
+      "id": "inherited-malformed-'T09:30Z'",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "shiftClock",
+          "input": {
+            "value": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "T09:30Z"
+              }
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            },
+            "amount": {
+              "number": {
+                "category": "finiteNumber",
+                "value": "0"
+              }
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "invalid_operand",
+        "context": {
+          "stage": 4,
+          "path": "/input/value/temporal/value"
+        }
+      }
+    },
+    {
+      "id": "inherited-deferred-2024-03-01T09:00",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "shiftClock",
+          "input": {
+            "value": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-03-01T09:00"
+              }
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            },
+            "amount": {
+              "number": {
+                "category": "finiteNumber",
+                "value": "0"
+              }
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "unsupported_domain",
+        "context": {
+          "stage": 5,
+          "path": "/input/value/temporal/category"
+        }
+      }
+    },
+    {
+      "id": "inherited-deferred-2024-03-01T09:00-00:00",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "shiftClock",
+          "input": {
+            "value": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-03-01T09:00-00:00"
+              }
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            },
+            "amount": {
+              "number": {
+                "category": "finiteNumber",
+                "value": "0"
+              }
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "unsupported_domain",
+        "context": {
+          "stage": 5,
+          "path": "/input/value/temporal/category"
+        }
+      }
+    },
+    {
+      "id": "inherited-deferred-09:30Z",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "shiftClock",
+          "input": {
+            "value": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "09:30Z"
+              }
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            },
+            "amount": {
+              "number": {
+                "category": "finiteNumber",
+                "value": "0"
+              }
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "unsupported_domain",
+        "context": {
+          "stage": 5,
+          "path": "/input/value/temporal/category"
+        }
+      }
+    },
+    {
+      "id": "inherited-deferred-09:+01:00",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "shiftClock",
+          "input": {
+            "value": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "09:+01:00"
+              }
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            },
+            "amount": {
+              "number": {
+                "category": "finiteNumber",
+                "value": "0"
+              }
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "unsupported_domain",
+        "context": {
+          "stage": 5,
+          "path": "/input/value/temporal/category"
+        }
+      }
+    },
+    {
+      "id": "inherited-deferred-2024-03-01T09:00:60Z",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "shiftClock",
+          "input": {
+            "value": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-03-01T09:00:60Z"
+              }
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            },
+            "amount": {
+              "number": {
+                "category": "finiteNumber",
+                "value": "0"
+              }
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "unsupported_domain",
+        "context": {
+          "stage": 5,
+          "path": "/input/value/temporal/category"
+        }
+      }
+    },
+    {
+      "id": "inherited-deferred-2024-03-01T23:59:60.1+01:00",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "shiftClock",
+          "input": {
+            "value": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-03-01T23:59:60.1+01:00"
+              }
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            },
+            "amount": {
+              "number": {
+                "category": "finiteNumber",
+                "value": "0"
+              }
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "unsupported_domain",
+        "context": {
+          "stage": 5,
+          "path": "/input/value/temporal/category"
+        }
+      }
+    },
+    {
+      "id": "inherited-deferred-2024-03-01T09:00Z&Europe/Paris",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "shiftClock",
+          "input": {
+            "value": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-03-01T09:00Z&Europe/Paris"
+              }
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            },
+            "amount": {
+              "number": {
+                "category": "finiteNumber",
+                "value": "0"
+              }
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "unsupported_domain",
+        "context": {
+          "stage": 5,
+          "path": "/input/value/temporal/category"
+        }
+      }
+    },
+    {
+      "id": "inherited-deferred-2024-03-01T09:00+01:00&local",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "shiftClock",
+          "input": {
+            "value": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-03-01T09:00+01:00&local"
+              }
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            },
+            "amount": {
+              "number": {
+                "category": "finiteNumber",
+                "value": "0"
+              }
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "unsupported_domain",
+        "context": {
+          "stage": 5,
+          "path": "/input/value/temporal/category"
+        }
+      }
+    },
+    {
+      "id": "inherited-deferred-claim-direct",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "shiftClock",
+          "input": {
+            "value": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-03-01T09:00Z"
+              },
+              "clockModel": "direct"
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            },
+            "amount": {
+              "number": {
+                "category": "finiteNumber",
+                "value": "0"
+              }
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "unsupported_domain",
+        "context": {
+          "stage": 5,
+          "path": "/input/value/temporal/category"
+        }
+      }
+    },
+    {
+      "id": "inherited-deferred-claim-smear",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "shiftClock",
+          "input": {
+            "value": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-03-01T09:00Z"
+              },
+              "clockModel": "smear"
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            },
+            "amount": {
+              "number": {
+                "category": "finiteNumber",
+                "value": "0"
+              }
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "unsupported_domain",
+        "context": {
+          "stage": 5,
+          "path": "/input/value/temporal/category"
+        }
+      }
+    },
+    {
+      "id": "inherited-deferred-claim-TAI",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "shiftClock",
+          "input": {
+            "value": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-03-01T09:00Z"
+              },
+              "timescale": "TAI"
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            },
+            "amount": {
+              "number": {
+                "category": "finiteNumber",
+                "value": "0"
+              }
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "unsupported_domain",
+        "context": {
+          "stage": 5,
+          "path": "/input/value/temporal/category"
+        }
+      }
+    },
+    {
+      "id": "inherited-invalid-marker-clockModel",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "shiftClock",
+          "input": {
+            "value": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-03-01T09:00Z"
+              },
+              "clockModel": ""
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            },
+            "amount": {
+              "number": {
+                "category": "finiteNumber",
+                "value": "0"
+              }
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "invalid_operand",
+        "context": {
+          "stage": 4,
+          "path": "/input/value/clockModel"
+        }
+      }
+    },
+    {
+      "id": "inherited-invalid-marker-timescale",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "shiftClock",
+          "input": {
+            "value": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-03-01T09:00Z"
+              },
+              "timescale": null
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            },
+            "amount": {
+              "number": {
+                "category": "finiteNumber",
+                "value": "0"
+              }
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "invalid_operand",
+        "context": {
+          "stage": 4,
+          "path": "/input/value/timescale"
+        }
+      }
+    },
+    {
+      "id": "inherited-invalid-marker-history",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "shiftClock",
+          "input": {
+            "value": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-03-01T09:00Z"
+              },
+              "history": {}
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            },
+            "amount": {
+              "number": {
+                "category": "finiteNumber",
+                "value": "0"
+              }
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "invalid_operand",
+        "context": {
+          "stage": 4,
+          "path": "/input/value/history/clamping"
+        }
+      }
+    },
+    {
+      "id": "inherited-invalid-marker-originClockForm",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "shiftClock",
+          "input": {
+            "value": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-03-01T09:00Z"
+              },
+              "originClockForm": "nano"
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            },
+            "amount": {
+              "number": {
+                "category": "finiteNumber",
+                "value": "0"
+              }
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "invalid_operand",
+        "context": {
+          "stage": 4,
+          "path": "/input/value/originClockForm"
+        }
+      }
+    },
+    {
+      "id": "inherited-invalid-marker-originDateGranularity",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "shiftClock",
+          "input": {
+            "value": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-03-01T09:00Z"
+              },
+              "originDateGranularity": "week"
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            },
+            "amount": {
+              "number": {
+                "category": "finiteNumber",
+                "value": "0"
+              }
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "invalid_operand",
+        "context": {
+          "stage": 4,
+          "path": "/input/value/originDateGranularity"
+        }
+      }
+    },
+    {
+      "id": "inherited-invalid-marker-originalOffset",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "shiftClock",
+          "input": {
+            "value": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-03-01T09:00Z"
+              },
+              "originalOffset": "Z"
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            },
+            "amount": {
+              "number": {
+                "category": "finiteNumber",
+                "value": "0"
+              }
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "invalid_operand",
+        "context": {
+          "stage": 4,
+          "path": "/input/value/originalOffset"
+        }
+      }
+    },
+    {
+      "id": "inherited-missing-derived-originDateGranularity",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "shiftClock",
+          "input": {
+            "value": {
+              "temporal": {
+                "category": "knownOffsetDateTimeSet",
+                "offset": "Z",
+                "pieces": [
+                  {
+                    "kind": "point",
+                    "at": "2024-03-01T09:00:00"
+                  }
+                ]
+              },
+              "originClockForm": "undeclared",
+              "history": {
+                "clamping": "none-declared",
+                "approximation": "none-declared"
+              },
+              "originalOffset": "undeclared"
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            },
+            "amount": {
+              "number": {
+                "category": "finiteNumber",
+                "value": "0"
+              }
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "invalid_operand",
+        "context": {
+          "stage": 4,
+          "path": "/input/value/originDateGranularity"
+        }
+      }
+    },
+    {
+      "id": "inherited-missing-derived-originClockForm",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "shiftClock",
+          "input": {
+            "value": {
+              "temporal": {
+                "category": "knownOffsetDateTimeSet",
+                "offset": "Z",
+                "pieces": [
+                  {
+                    "kind": "point",
+                    "at": "2024-03-01T09:00:00"
+                  }
+                ]
+              },
+              "originDateGranularity": "undeclared",
+              "history": {
+                "clamping": "none-declared",
+                "approximation": "none-declared"
+              },
+              "originalOffset": "undeclared"
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            },
+            "amount": {
+              "number": {
+                "category": "finiteNumber",
+                "value": "0"
+              }
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "invalid_operand",
+        "context": {
+          "stage": 4,
+          "path": "/input/value/originClockForm"
+        }
+      }
+    },
+    {
+      "id": "inherited-missing-derived-history",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "shiftClock",
+          "input": {
+            "value": {
+              "temporal": {
+                "category": "knownOffsetDateTimeSet",
+                "offset": "Z",
+                "pieces": [
+                  {
+                    "kind": "point",
+                    "at": "2024-03-01T09:00:00"
+                  }
+                ]
+              },
+              "originDateGranularity": "undeclared",
+              "originClockForm": "undeclared",
+              "originalOffset": "undeclared"
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            },
+            "amount": {
+              "number": {
+                "category": "finiteNumber",
+                "value": "0"
+              }
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "invalid_operand",
+        "context": {
+          "stage": 4,
+          "path": "/input/value/history"
+        }
+      }
+    },
+    {
+      "id": "inherited-missing-derived-originalOffset",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "shiftClock",
+          "input": {
+            "value": {
+              "temporal": {
+                "category": "knownOffsetDateTimeSet",
+                "offset": "Z",
+                "pieces": [
+                  {
+                    "kind": "point",
+                    "at": "2024-03-01T09:00:00"
+                  }
+                ]
+              },
+              "originDateGranularity": "undeclared",
+              "originClockForm": "undeclared",
+              "history": {
+                "clamping": "none-declared",
+                "approximation": "none-declared"
+              }
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            },
+            "amount": {
+              "number": {
+                "category": "finiteNumber",
+                "value": "0"
+              }
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "invalid_operand",
+        "context": {
+          "stage": 4,
+          "path": "/input/value/originalOffset"
+        }
+      }
+    },
+    {
+      "id": "inherited-empty-derived",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "shiftClock",
+          "input": {
+            "value": {
+              "temporal": {
+                "category": "knownOffsetDateTimeSet",
+                "offset": "Z",
+                "pieces": []
+              },
+              "originDateGranularity": "undeclared",
+              "originClockForm": "undeclared",
+              "history": {
+                "clamping": "none-declared",
+                "approximation": "none-declared"
+              },
+              "originalOffset": "undeclared"
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            },
+            "amount": {
+              "number": {
+                "category": "finiteNumber",
+                "value": "0"
+              }
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "invalid_operand",
+        "context": {
+          "stage": 4,
+          "path": "/input/value/temporal/pieces"
+        }
+      }
+    },
+    {
+      "id": "inherited-unknown-derived-frame",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "shiftClock",
+          "input": {
+            "value": {
+              "temporal": {
+                "category": "knownOffsetDateTimeSet",
+                "offset": "-00:00",
+                "pieces": [
+                  {
+                    "kind": "point",
+                    "at": "2024-03-01T09:00:00"
+                  }
+                ]
+              },
+              "originDateGranularity": "undeclared",
+              "originClockForm": "undeclared",
+              "history": {
+                "clamping": "none-declared",
+                "approximation": "none-declared"
+              },
+              "originalOffset": "undeclared"
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            },
+            "amount": {
+              "number": {
+                "category": "finiteNumber",
+                "value": "0"
+              }
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "unsupported_domain",
+        "context": {
+          "stage": 5,
+          "path": "/input/value/temporal/category"
+        }
+      }
+    },
+    {
+      "id": "inherited-bad-derived-coordinate-2024-03-01T09:00:00.10",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "shiftClock",
+          "input": {
+            "value": {
+              "temporal": {
+                "category": "knownOffsetDateTimeSet",
+                "offset": "Z",
+                "pieces": [
+                  {
+                    "kind": "point",
+                    "at": "2024-03-01T09:00:00.10"
+                  }
+                ]
+              },
+              "originDateGranularity": "undeclared",
+              "originClockForm": "undeclared",
+              "history": {
+                "clamping": "none-declared",
+                "approximation": "none-declared"
+              },
+              "originalOffset": "undeclared"
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            },
+            "amount": {
+              "number": {
+                "category": "finiteNumber",
+                "value": "0"
+              }
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "invalid_operand",
+        "context": {
+          "stage": 4,
+          "path": "/input/value/temporal/pieces/0/at"
+        }
+      }
+    },
+    {
+      "id": "inherited-bad-derived-coordinate-2024-03-01T09:00:00.0",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "shiftClock",
+          "input": {
+            "value": {
+              "temporal": {
+                "category": "knownOffsetDateTimeSet",
+                "offset": "Z",
+                "pieces": [
+                  {
+                    "kind": "point",
+                    "at": "2024-03-01T09:00:00.0"
+                  }
+                ]
+              },
+              "originDateGranularity": "undeclared",
+              "originClockForm": "undeclared",
+              "history": {
+                "clamping": "none-declared",
+                "approximation": "none-declared"
+              },
+              "originalOffset": "undeclared"
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            },
+            "amount": {
+              "number": {
+                "category": "finiteNumber",
+                "value": "0"
+              }
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "invalid_operand",
+        "context": {
+          "stage": 4,
+          "path": "/input/value/temporal/pieces/0/at"
+        }
+      }
+    },
+    {
+      "id": "inherited-bad-derived-coordinate-2024-03-01T09:00:60",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "shiftClock",
+          "input": {
+            "value": {
+              "temporal": {
+                "category": "knownOffsetDateTimeSet",
+                "offset": "Z",
+                "pieces": [
+                  {
+                    "kind": "point",
+                    "at": "2024-03-01T09:00:60"
+                  }
+                ]
+              },
+              "originDateGranularity": "undeclared",
+              "originClockForm": "undeclared",
+              "history": {
+                "clamping": "none-declared",
+                "approximation": "none-declared"
+              },
+              "originalOffset": "undeclared"
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            },
+            "amount": {
+              "number": {
+                "category": "finiteNumber",
+                "value": "0"
+              }
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "invalid_operand",
+        "context": {
+          "stage": 4,
+          "path": "/input/value/temporal/pieces/0/at"
+        }
+      }
+    },
+    {
+      "id": "inherited-bad-derived-coordinate-2024-03-01T09:00",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "shiftClock",
+          "input": {
+            "value": {
+              "temporal": {
+                "category": "knownOffsetDateTimeSet",
+                "offset": "Z",
+                "pieces": [
+                  {
+                    "kind": "point",
+                    "at": "2024-03-01T09:00"
+                  }
+                ]
+              },
+              "originDateGranularity": "undeclared",
+              "originClockForm": "undeclared",
+              "history": {
+                "clamping": "none-declared",
+                "approximation": "none-declared"
+              },
+              "originalOffset": "undeclared"
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            },
+            "amount": {
+              "number": {
+                "category": "finiteNumber",
+                "value": "0"
+              }
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "invalid_operand",
+        "context": {
+          "stage": 4,
+          "path": "/input/value/temporal/pieces/0/at"
+        }
+      }
+    },
+    {
+      "id": "inherited-bad-derived-coordinate-2024-03-01T09:00:00Z",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "shiftClock",
+          "input": {
+            "value": {
+              "temporal": {
+                "category": "knownOffsetDateTimeSet",
+                "offset": "Z",
+                "pieces": [
+                  {
+                    "kind": "point",
+                    "at": "2024-03-01T09:00:00Z"
+                  }
+                ]
+              },
+              "originDateGranularity": "undeclared",
+              "originClockForm": "undeclared",
+              "history": {
+                "clamping": "none-declared",
+                "approximation": "none-declared"
+              },
+              "originalOffset": "undeclared"
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            },
+            "amount": {
+              "number": {
+                "category": "finiteNumber",
+                "value": "0"
+              }
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "invalid_operand",
+        "context": {
+          "stage": 4,
+          "path": "/input/value/temporal/pieces/0/at"
+        }
+      }
+    },
+    {
+      "id": "inherited-noncanonical-zero",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "shiftClock",
+          "input": {
+            "value": {
+              "temporal": {
+                "category": "knownOffsetDateTimeSet",
+                "offset": "Z",
+                "pieces": [
+                  {
+                    "kind": "interval",
+                    "start": "2024-03-01T09:00:00",
+                    "end": "2024-03-01T09:00:00",
+                    "includeStart": true,
+                    "includeEnd": true
+                  }
+                ]
+              },
+              "originDateGranularity": "undeclared",
+              "originClockForm": "undeclared",
+              "history": {
+                "clamping": "none-declared",
+                "approximation": "none-declared"
+              },
+              "originalOffset": "undeclared"
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            },
+            "amount": {
+              "number": {
+                "category": "finiteNumber",
+                "value": "0"
+              }
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "invalid_operand",
+        "context": {
+          "stage": 4,
+          "path": "/input/value/temporal/pieces/0/end"
+        }
+      }
+    },
+    {
+      "id": "inherited-noncanonical-reversed",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "shiftClock",
+          "input": {
+            "value": {
+              "temporal": {
+                "category": "knownOffsetDateTimeSet",
+                "offset": "Z",
+                "pieces": [
+                  {
+                    "kind": "interval",
+                    "start": "2024-03-01T10:00:00",
+                    "end": "2024-03-01T09:00:00",
+                    "includeStart": true,
+                    "includeEnd": false
+                  }
+                ]
+              },
+              "originDateGranularity": "undeclared",
+              "originClockForm": "undeclared",
+              "history": {
+                "clamping": "none-declared",
+                "approximation": "none-declared"
+              },
+              "originalOffset": "undeclared"
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            },
+            "amount": {
+              "number": {
+                "category": "finiteNumber",
+                "value": "0"
+              }
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "invalid_operand",
+        "context": {
+          "stage": 4,
+          "path": "/input/value/temporal/pieces/0/end"
+        }
+      }
+    },
+    {
+      "id": "inherited-noncanonical-overlap",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "shiftClock",
+          "input": {
+            "value": {
+              "temporal": {
+                "category": "knownOffsetDateTimeSet",
+                "offset": "Z",
+                "pieces": [
+                  {
+                    "kind": "interval",
+                    "start": "2024-03-01T09:00:00",
+                    "end": "2024-03-01T10:00:00",
+                    "includeStart": true,
+                    "includeEnd": false
+                  },
+                  {
+                    "kind": "point",
+                    "at": "2024-03-01T09:30:00"
+                  }
+                ]
+              },
+              "originDateGranularity": "undeclared",
+              "originClockForm": "undeclared",
+              "history": {
+                "clamping": "none-declared",
+                "approximation": "none-declared"
+              },
+              "originalOffset": "undeclared"
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            },
+            "amount": {
+              "number": {
+                "category": "finiteNumber",
+                "value": "0"
+              }
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "invalid_operand",
+        "context": {
+          "stage": 4,
+          "path": "/input/value/temporal/pieces/1/at"
+        }
+      }
+    },
+    {
+      "id": "inherited-noncanonical-unsorted",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "shiftClock",
+          "input": {
+            "value": {
+              "temporal": {
+                "category": "knownOffsetDateTimeSet",
+                "offset": "Z",
+                "pieces": [
+                  {
+                    "kind": "point",
+                    "at": "2024-03-01T10:00:00"
+                  },
+                  {
+                    "kind": "point",
+                    "at": "2024-03-01T09:00:00"
+                  }
+                ]
+              },
+              "originDateGranularity": "undeclared",
+              "originClockForm": "undeclared",
+              "history": {
+                "clamping": "none-declared",
+                "approximation": "none-declared"
+              },
+              "originalOffset": "undeclared"
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            },
+            "amount": {
+              "number": {
+                "category": "finiteNumber",
+                "value": "0"
+              }
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "invalid_operand",
+        "context": {
+          "stage": 4,
+          "path": "/input/value/temporal/pieces/1/at"
+        }
+      }
+    },
+    {
+      "id": "inherited-noncanonical-mergeable",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "shiftClock",
+          "input": {
+            "value": {
+              "temporal": {
+                "category": "knownOffsetDateTimeSet",
+                "offset": "Z",
+                "pieces": [
+                  {
+                    "kind": "interval",
+                    "start": "2024-03-01T09:00:00",
+                    "end": "2024-03-01T10:00:00",
+                    "includeStart": true,
+                    "includeEnd": false
+                  },
+                  {
+                    "kind": "interval",
+                    "start": "2024-03-01T10:00:00",
+                    "end": "2024-03-01T11:00:00",
+                    "includeStart": true,
+                    "includeEnd": false
+                  }
+                ]
+              },
+              "originDateGranularity": "undeclared",
+              "originClockForm": "undeclared",
+              "history": {
+                "clamping": "none-declared",
+                "approximation": "none-declared"
+              },
+              "originalOffset": "undeclared"
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            },
+            "amount": {
+              "number": {
+                "category": "finiteNumber",
+                "value": "0"
+              }
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "invalid_operand",
+        "context": {
+          "stage": 4,
+          "path": "/input/value/temporal/pieces/1/start"
+        }
+      }
+    },
+    {
+      "id": "inherited-invalid-boundary-point",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "shiftClock",
+          "input": {
+            "value": {
+              "temporal": {
+                "category": "knownOffsetDateTimeSet",
+                "offset": "Z",
+                "pieces": [
+                  {
+                    "kind": "point",
+                    "at": {
+                      "boundary": "endOfDomain"
+                    }
+                  }
+                ]
+              },
+              "originDateGranularity": "undeclared",
+              "originClockForm": "undeclared",
+              "history": {
+                "clamping": "none-declared",
+                "approximation": "none-declared"
+              },
+              "originalOffset": "undeclared"
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            },
+            "amount": {
+              "number": {
+                "category": "finiteNumber",
+                "value": "0"
+              }
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "invalid_operand",
+        "context": {
+          "stage": 4,
+          "path": "/input/value/temporal/pieces/0/at"
+        }
+      }
+    },
+    {
+      "id": "inherited-invalid-boundary-start",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "shiftClock",
+          "input": {
+            "value": {
+              "temporal": {
+                "category": "knownOffsetDateTimeSet",
+                "offset": "Z",
+                "pieces": [
+                  {
+                    "kind": "interval",
+                    "start": {
+                      "boundary": "endOfDomain"
+                    },
+                    "end": "2024-03-01T10:00:00",
+                    "includeStart": true,
+                    "includeEnd": false
+                  }
+                ]
+              },
+              "originDateGranularity": "undeclared",
+              "originClockForm": "undeclared",
+              "history": {
+                "clamping": "none-declared",
+                "approximation": "none-declared"
+              },
+              "originalOffset": "undeclared"
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            },
+            "amount": {
+              "number": {
+                "category": "finiteNumber",
+                "value": "0"
+              }
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "invalid_operand",
+        "context": {
+          "stage": 4,
+          "path": "/input/value/temporal/pieces/0/start"
+        }
+      }
+    },
+    {
+      "id": "inherited-invalid-boundary-included",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "shiftClock",
+          "input": {
+            "value": {
+              "temporal": {
+                "category": "knownOffsetDateTimeSet",
+                "offset": "Z",
+                "pieces": [
+                  {
+                    "kind": "interval",
+                    "start": "2024-03-01T09:00:00",
+                    "end": {
+                      "boundary": "endOfDomain"
+                    },
+                    "includeStart": true,
+                    "includeEnd": true
+                  }
+                ]
+              },
+              "originDateGranularity": "undeclared",
+              "originClockForm": "undeclared",
+              "history": {
+                "clamping": "none-declared",
+                "approximation": "none-declared"
+              },
+              "originalOffset": "undeclared"
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            },
+            "amount": {
+              "number": {
+                "category": "finiteNumber",
+                "value": "0"
+              }
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "invalid_operand",
+        "context": {
+          "stage": 4,
+          "path": "/input/value/temporal/pieces/0/includeEnd"
+        }
+      }
+    },
+    {
+      "id": "inherited-opaque-civilDate",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "shiftClock",
+          "input": {
+            "value": {
+              "temporal": {
+                "category": "civilDate",
+                "payload": {
+                  "anything": [
+                    1,
+                    2,
+                    3
+                  ]
+                }
+              }
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            },
+            "amount": {
+              "number": {
+                "category": "finiteNumber",
+                "value": "0"
+              }
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "unsupported_domain",
+        "context": {
+          "stage": 5,
+          "path": "/input/value/temporal/category"
+        }
+      }
+    },
+    {
+      "id": "inherited-opaque-civilClockSet",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "shiftClock",
+          "input": {
+            "value": {
+              "temporal": {
+                "category": "civilClockSet",
+                "payload": {
+                  "anything": [
+                    1,
+                    2,
+                    3
+                  ]
+                }
+              }
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            },
+            "amount": {
+              "number": {
+                "category": "finiteNumber",
+                "value": "0"
+              }
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "unsupported_domain",
+        "context": {
+          "stage": 5,
+          "path": "/input/value/temporal/category"
+        }
+      }
+    },
+    {
+      "id": "inherited-opaque-exactRational",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "shiftClock",
+          "input": {
+            "value": {
+              "temporal": {
+                "category": "exactRational",
+                "payload": {
+                  "anything": [
+                    1,
+                    2,
+                    3
+                  ]
+                }
+              }
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            },
+            "amount": {
+              "number": {
+                "category": "finiteNumber",
+                "value": "0"
+              }
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "unsupported_domain",
+        "context": {
+          "stage": 5,
+          "path": "/input/value/temporal/category"
+        }
+      }
+    },
+    {
+      "id": "inherited-opaque-container",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "shiftClock",
+          "input": {
+            "value": {
+              "temporal": {
+                "category": "container",
+                "payload": {
+                  "anything": [
+                    1,
+                    2,
+                    3
+                  ]
+                }
+              }
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            },
+            "amount": {
+              "number": {
+                "category": "finiteNumber",
+                "value": "0"
+              }
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "unsupported_domain",
+        "context": {
+          "stage": 5,
+          "path": "/input/value/temporal/category"
+        }
+      }
+    },
+    {
+      "id": "inherited-opaque-temporal",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "shiftClock",
+          "input": {
+            "value": {
+              "temporal": {
+                "category": "temporal",
+                "payload": {
+                  "anything": [
+                    1,
+                    2,
+                    3
+                  ]
+                }
+              }
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            },
+            "amount": {
+              "number": {
+                "category": "finiteNumber",
+                "value": "0"
+              }
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "unsupported_domain",
+        "context": {
+          "stage": 5,
+          "path": "/input/value/temporal/category"
+        }
+      }
+    },
+    {
+      "id": "inherited-unknown-category",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "shiftClock",
+          "input": {
+            "value": {
+              "temporal": {
+                "category": "typo"
+              }
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            },
+            "amount": {
+              "number": {
+                "category": "finiteNumber",
+                "value": "0"
+              }
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "invalid_operand",
+        "context": {
+          "stage": 4,
+          "path": "/input/value/temporal/category"
+        }
+      }
+    },
+    {
+      "id": "bad-amount-'NaN'",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "shiftClock",
+          "input": {
+            "value": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-03-01T09:00:00.125+01:00"
+              }
+            },
+            "amount": {
+              "number": {
+                "category": "finiteNumber",
+                "value": "NaN"
+              }
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "invalid_operand",
+        "context": {
+          "stage": 4,
+          "path": "/input/amount/number/value"
+        }
+      }
+    },
+    {
+      "id": "bad-amount-'Infinity'",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "shiftClock",
+          "input": {
+            "value": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-03-01T09:00:00.125+01:00"
+              }
+            },
+            "amount": {
+              "number": {
+                "category": "finiteNumber",
+                "value": "Infinity"
+              }
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "invalid_operand",
+        "context": {
+          "stage": 4,
+          "path": "/input/amount/number/value"
+        }
+      }
+    },
+    {
+      "id": "bad-amount-'1/3'",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "shiftClock",
+          "input": {
+            "value": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-03-01T09:00:00.125+01:00"
+              }
+            },
+            "amount": {
+              "number": {
+                "category": "finiteNumber",
+                "value": "1/3"
+              }
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "invalid_operand",
+        "context": {
+          "stage": 4,
+          "path": "/input/amount/number/value"
+        }
+      }
+    },
+    {
+      "id": "bad-amount-'01'",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "shiftClock",
+          "input": {
+            "value": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-03-01T09:00:00.125+01:00"
+              }
+            },
+            "amount": {
+              "number": {
+                "category": "finiteNumber",
+                "value": "01"
+              }
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "invalid_operand",
+        "context": {
+          "stage": 4,
+          "path": "/input/amount/number/value"
+        }
+      }
+    },
+    {
+      "id": "bad-amount-'1.'",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "shiftClock",
+          "input": {
+            "value": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-03-01T09:00:00.125+01:00"
+              }
+            },
+            "amount": {
+              "number": {
+                "category": "finiteNumber",
+                "value": "1."
+              }
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "invalid_operand",
+        "context": {
+          "stage": 4,
+          "path": "/input/amount/number/value"
+        }
+      }
+    },
+    {
+      "id": "bad-amount-' 1'",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "shiftClock",
+          "input": {
+            "value": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-03-01T09:00:00.125+01:00"
+              }
+            },
+            "amount": {
+              "number": {
+                "category": "finiteNumber",
+                "value": " 1"
+              }
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "invalid_operand",
+        "context": {
+          "stage": 4,
+          "path": "/input/amount/number/value"
+        }
+      }
+    },
+    {
+      "id": "bad-amount-'1\\n'",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "shiftClock",
+          "input": {
+            "value": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-03-01T09:00:00.125+01:00"
+              }
+            },
+            "amount": {
+              "number": {
+                "category": "finiteNumber",
+                "value": "1\n"
+              }
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "invalid_operand",
+        "context": {
+          "stage": 4,
+          "path": "/input/amount/number/value"
+        }
+      }
+    },
+    {
+      "id": "bad-amount-'0x1'",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "shiftClock",
+          "input": {
+            "value": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-03-01T09:00:00.125+01:00"
+              }
+            },
+            "amount": {
+              "number": {
+                "category": "finiteNumber",
+                "value": "0x1"
+              }
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "invalid_operand",
+        "context": {
+          "stage": 4,
+          "path": "/input/amount/number/value"
+        }
+      }
+    },
+    {
+      "id": "bad-amount-''",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "shiftClock",
+          "input": {
+            "value": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-03-01T09:00:00.125+01:00"
+              }
+            },
+            "amount": {
+              "number": {
+                "category": "finiteNumber",
+                "value": ""
+              }
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "invalid_operand",
+        "context": {
+          "stage": 4,
+          "path": "/input/amount/number/value"
+        }
+      }
+    },
+    {
+      "id": "bad-derived-62",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "shiftClock",
+          "input": {
+            "value": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-03-01T09:00:00.125+01:00"
+              }
+            },
+            "amount": {
+              "number": {
+                "category": "exactNumber",
+                "coefficient": "20",
+                "exponent": "-2"
+              },
+              "history": "none-declared"
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "invalid_operand",
+        "context": {
+          "stage": 4,
+          "path": "/input/amount/number/coefficient"
+        }
+      }
+    },
+    {
+      "id": "bad-derived-63",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "shiftClock",
+          "input": {
+            "value": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-03-01T09:00:00.125+01:00"
+              }
+            },
+            "amount": {
+              "number": {
+                "category": "exactNumber",
+                "coefficient": "01",
+                "exponent": "0"
+              },
+              "history": "none-declared"
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "invalid_operand",
+        "context": {
+          "stage": 4,
+          "path": "/input/amount/number/coefficient"
+        }
+      }
+    },
+    {
+      "id": "bad-derived-64",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "shiftClock",
+          "input": {
+            "value": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-03-01T09:00:00.125+01:00"
+              }
+            },
+            "amount": {
+              "number": {
+                "category": "exactNumber",
+                "coefficient": "-0",
+                "exponent": "0"
+              },
+              "history": "none-declared"
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "invalid_operand",
+        "context": {
+          "stage": 4,
+          "path": "/input/amount/number/coefficient"
+        }
+      }
+    },
+    {
+      "id": "bad-derived-65",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "shiftClock",
+          "input": {
+            "value": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-03-01T09:00:00.125+01:00"
+              }
+            },
+            "amount": {
+              "number": {
+                "category": "exactNumber",
+                "coefficient": "1",
+                "exponent": "+0"
+              },
+              "history": "none-declared"
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "invalid_operand",
+        "context": {
+          "stage": 4,
+          "path": "/input/amount/number/exponent"
+        }
+      }
+    },
+    {
+      "id": "bad-derived-66",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "shiftClock",
+          "input": {
+            "value": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-03-01T09:00:00.125+01:00"
+              }
+            },
+            "amount": {
+              "number": {
+                "category": "exactNumber",
+                "coefficient": "0",
+                "exponent": "1"
+              },
+              "history": "none-declared"
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "invalid_operand",
+        "context": {
+          "stage": 4,
+          "path": "/input/amount/number/exponent"
+        }
+      }
+    },
+    {
+      "id": "bad-derived-67",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "shiftClock",
+          "input": {
+            "value": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-03-01T09:00:00.125+01:00"
+              }
+            },
+            "amount": {
+              "number": {
+                "category": "exactNumber",
+                "coefficient": "1",
+                "exponent": "0"
+              }
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "invalid_operand",
+        "context": {
+          "stage": 4,
+          "path": "/input/amount/history"
+        }
+      }
+    },
+    {
+      "id": "bad-derived-68",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "shiftClock",
+          "input": {
+            "value": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-03-01T09:00:00.125+01:00"
+              }
+            },
+            "amount": {
+              "number": {
+                "category": "finiteNumber",
+                "value": "1"
+              },
+              "history": null
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "invalid_operand",
+        "context": {
+          "stage": 4,
+          "path": "/input/amount/history"
+        }
+      }
+    },
+    {
+      "id": "deferred-amount-exactRational",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "shiftClock",
+          "input": {
+            "value": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-03-01T09:00:00.125+01:00"
+              }
+            },
+            "amount": {
+              "number": {
+                "category": "exactRational",
+                "payload": {
+                  "opaque": [
+                    1,
+                    2,
+                    3
+                  ]
+                }
+              }
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "unsupported_domain",
+        "context": {
+          "stage": 5,
+          "path": "/input/amount/number/category"
+        }
+      }
+    },
+    {
+      "id": "deferred-amount-positiveInfinity",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "shiftClock",
+          "input": {
+            "value": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-03-01T09:00:00.125+01:00"
+              }
+            },
+            "amount": {
+              "number": {
+                "category": "positiveInfinity",
+                "payload": {
+                  "opaque": [
+                    1,
+                    2,
+                    3
+                  ]
+                }
+              }
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "unsupported_domain",
+        "context": {
+          "stage": 5,
+          "path": "/input/amount/number/category"
+        }
+      }
+    },
+    {
+      "id": "deferred-amount-nan",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "shiftClock",
+          "input": {
+            "value": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-03-01T09:00:00.125+01:00"
+              }
+            },
+            "amount": {
+              "number": {
+                "category": "nan",
+                "payload": {
+                  "opaque": [
+                    1,
+                    2,
+                    3
+                  ]
+                }
+              }
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "unsupported_domain",
+        "context": {
+          "stage": 5,
+          "path": "/input/amount/number/category"
+        }
+      }
+    },
+    {
+      "id": "deferred-amount-civilClock",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "shiftClock",
+          "input": {
+            "value": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-03-01T09:00:00.125+01:00"
+              }
+            },
+            "amount": {
+              "number": {
+                "category": "civilClock",
+                "payload": {
+                  "opaque": [
+                    1,
+                    2,
+                    3
+                  ]
+                }
+              }
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "unsupported_domain",
+        "context": {
+          "stage": 5,
+          "path": "/input/amount/number/category"
+        }
+      }
+    },
+    {
+      "id": "deferred-amount-knownOffsetDateTimeSet",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "shiftClock",
+          "input": {
+            "value": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-03-01T09:00:00.125+01:00"
+              }
+            },
+            "amount": {
+              "number": {
+                "category": "knownOffsetDateTimeSet",
+                "payload": {
+                  "opaque": [
+                    1,
+                    2,
+                    3
+                  ]
+                }
+              }
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "unsupported_domain",
+        "context": {
+          "stage": 5,
+          "path": "/input/amount/number/category"
+        }
+      }
+    },
+    {
+      "id": "non-singleton-minute-left",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "difference",
+          "input": {
+            "left": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-03-01T09:00Z"
+              }
+            },
+            "right": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-03-01T09:00:00.125+01:00"
+              }
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "incompatible_operand",
+        "context": {
+          "stage": 6,
+          "path": "/input/left/temporal"
+        }
+      }
+    },
+    {
+      "id": "non-singleton-minute-right",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "difference",
+          "input": {
+            "left": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-03-01T09:00:00.125+01:00"
+              }
+            },
+            "right": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-03-01T09:00Z"
+              }
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "incompatible_operand",
+        "context": {
+          "stage": 6,
+          "path": "/input/right/temporal"
+        }
+      }
+    },
+    {
+      "id": "non-singleton-month-points-left",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "difference",
+          "input": {
+            "left": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-03T09:00:00Z"
+              }
+            },
+            "right": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-03-01T09:00:00.125+01:00"
+              }
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "incompatible_operand",
+        "context": {
+          "stage": 6,
+          "path": "/input/left/temporal"
+        }
+      }
+    },
+    {
+      "id": "non-singleton-month-points-right",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "difference",
+          "input": {
+            "left": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-03-01T09:00:00.125+01:00"
+              }
+            },
+            "right": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-03T09:00:00Z"
+              }
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "incompatible_operand",
+        "context": {
+          "stage": 6,
+          "path": "/input/right/temporal"
+        }
+      }
+    },
+    {
+      "id": "non-singleton-interval-left",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "difference",
+          "input": {
+            "left": {
+              "temporal": {
+                "category": "knownOffsetDateTimeSet",
+                "offset": "Z",
+                "pieces": [
+                  {
+                    "kind": "interval",
+                    "start": "2024-01-01T00:00:00",
+                    "end": "2025-01-01T00:00:00",
+                    "includeStart": true,
+                    "includeEnd": false
+                  }
+                ]
+              },
+              "originDateGranularity": "undeclared",
+              "originClockForm": "undeclared",
+              "history": {
+                "clamping": "none-declared",
+                "approximation": "none-declared"
+              },
+              "originalOffset": "undeclared"
+            },
+            "right": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-03-01T09:00:00.125+01:00"
+              }
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "incompatible_operand",
+        "context": {
+          "stage": 6,
+          "path": "/input/left/temporal"
+        }
+      }
+    },
+    {
+      "id": "non-singleton-interval-right",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "difference",
+          "input": {
+            "left": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-03-01T09:00:00.125+01:00"
+              }
+            },
+            "right": {
+              "temporal": {
+                "category": "knownOffsetDateTimeSet",
+                "offset": "Z",
+                "pieces": [
+                  {
+                    "kind": "interval",
+                    "start": "2024-01-01T00:00:00",
+                    "end": "2025-01-01T00:00:00",
+                    "includeStart": true,
+                    "includeEnd": false
+                  }
+                ]
+              },
+              "originDateGranularity": "undeclared",
+              "originClockForm": "undeclared",
+              "history": {
+                "clamping": "none-declared",
+                "approximation": "none-declared"
+              },
+              "originalOffset": "undeclared"
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "incompatible_operand",
+        "context": {
+          "stage": 6,
+          "path": "/input/right/temporal"
+        }
+      }
+    },
+    {
+      "id": "non-singleton-two-points-left",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "difference",
+          "input": {
+            "left": {
+              "temporal": {
+                "category": "knownOffsetDateTimeSet",
+                "offset": "Z",
+                "pieces": [
+                  {
+                    "kind": "point",
+                    "at": "2024-03-01T00:00:00"
+                  },
+                  {
+                    "kind": "point",
+                    "at": "2024-03-02T00:00:00"
+                  }
+                ]
+              },
+              "originDateGranularity": "undeclared",
+              "originClockForm": "undeclared",
+              "history": {
+                "clamping": "none-declared",
+                "approximation": "none-declared"
+              },
+              "originalOffset": "undeclared"
+            },
+            "right": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-03-01T09:00:00.125+01:00"
+              }
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "incompatible_operand",
+        "context": {
+          "stage": 6,
+          "path": "/input/left/temporal"
+        }
+      }
+    },
+    {
+      "id": "non-singleton-two-points-right",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "difference",
+          "input": {
+            "left": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-03-01T09:00:00.125+01:00"
+              }
+            },
+            "right": {
+              "temporal": {
+                "category": "knownOffsetDateTimeSet",
+                "offset": "Z",
+                "pieces": [
+                  {
+                    "kind": "point",
+                    "at": "2024-03-01T00:00:00"
+                  },
+                  {
+                    "kind": "point",
+                    "at": "2024-03-02T00:00:00"
+                  }
+                ]
+              },
+              "originDateGranularity": "undeclared",
+              "originClockForm": "undeclared",
+              "history": {
+                "clamping": "none-declared",
+                "approximation": "none-declared"
+              },
+              "originalOffset": "undeclared"
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "incompatible_operand",
+        "context": {
+          "stage": 6,
+          "path": "/input/right/temporal"
+        }
+      }
+    },
+    {
+      "id": "outside-low",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "shiftClock",
+          "input": {
+            "value": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "0001-01-01T00:00:00Z"
+              }
+            },
+            "amount": {
+              "number": {
+                "category": "finiteNumber",
+                "value": "-0.1"
+              }
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "unrepresentable_result",
+        "context": {
+          "stage": 6,
+          "path": null
+        }
+      }
+    },
+    {
+      "id": "outside-high",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "shiftClock",
+          "input": {
+            "value": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "9999-12-31T23:59:59Z"
+              }
+            },
+            "amount": {
+              "number": {
+                "category": "finiteNumber",
+                "value": "1"
+              }
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "unrepresentable_result",
+        "context": {
+          "stage": 6,
+          "path": null
+        }
+      }
+    },
+    {
+      "id": "outside-upper-interval",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "shiftClock",
+          "input": {
+            "value": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "9999-12-31T23:59Z"
+              }
+            },
+            "amount": {
+              "number": {
+                "category": "finiteNumber",
+                "value": "0.1"
+              }
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "unrepresentable_result",
+        "context": {
+          "stage": 6,
+          "path": null
+        }
+      }
+    },
+    {
+      "id": "numeric-shape-85",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "shiftClock",
+          "input": {
+            "value": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-03-01T09:00:00.125+01:00"
+              }
+            },
+            "amount": {
+              "number": {
+                "category": "wat"
+              }
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "invalid_operand",
+        "context": {
+          "stage": 4,
+          "path": "/input/amount/number/category"
+        }
+      }
+    },
+    {
+      "id": "numeric-shape-86",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "shiftClock",
+          "input": {
+            "value": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-03-01T09:00:00.125+01:00"
+              }
+            },
+            "amount": {
+              "number": {
+                "category": "finiteNumber",
+                "value": 1
+              }
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "invalid_operand",
+        "context": {
+          "stage": 4,
+          "path": "/input/amount/number/value"
+        }
+      }
+    }
+  ]
+}

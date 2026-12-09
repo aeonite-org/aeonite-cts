@@ -1,0 +1,1617 @@
+{
+  "id": "02-differences",
+  "tests": [
+    {
+      "id": "difference-history-none-declared-none-declared",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "difference",
+          "input": {
+            "left": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-03-01T09:00:00Z"
+              },
+              "originDateGranularity": "year",
+              "originClockForm": "hour",
+              "history": {
+                "clamping": "clamping-declared",
+                "approximation": "none-declared"
+              }
+            },
+            "right": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-03-01T09:00:00Z"
+              },
+              "history": {
+                "clamping": "none-declared",
+                "approximation": "none-declared"
+              }
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "value",
+        "value": {
+          "number": {
+            "category": "exactNumber",
+            "coefficient": "0",
+            "exponent": "0"
+          },
+          "history": "none-declared"
+        },
+        "metadata": {
+          "evaluation": "exact-for-policy",
+          "clamping": "not-applied",
+          "effectivePolicy": {
+            "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+          },
+          "operandHistory": {
+            "left": {
+              "clamping": "clamping-declared",
+              "approximation": "none-declared"
+            },
+            "right": {
+              "clamping": "none-declared",
+              "approximation": "none-declared"
+            }
+          },
+          "operandOrigin": {
+            "left": {
+              "dateGranularity": "year",
+              "clockForm": "hour"
+            },
+            "right": {
+              "dateGranularity": "day",
+              "clockForm": "second"
+            }
+          },
+          "operandOffset": {
+            "left": "Z",
+            "right": "Z"
+          },
+          "operandOriginalOffset": {
+            "left": "Z",
+            "right": "Z"
+          }
+        }
+      }
+    },
+    {
+      "id": "difference-history-none-declared-approximation-declared",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "difference",
+          "input": {
+            "left": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-03-01T09:00:00Z"
+              },
+              "originDateGranularity": "year",
+              "originClockForm": "hour",
+              "history": {
+                "clamping": "clamping-declared",
+                "approximation": "none-declared"
+              }
+            },
+            "right": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-03-01T09:00:00Z"
+              },
+              "history": {
+                "clamping": "none-declared",
+                "approximation": "approximation-declared"
+              }
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "value",
+        "value": {
+          "number": {
+            "category": "exactNumber",
+            "coefficient": "0",
+            "exponent": "0"
+          },
+          "history": "approximation-declared"
+        },
+        "metadata": {
+          "evaluation": "exact-for-policy",
+          "clamping": "not-applied",
+          "effectivePolicy": {
+            "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+          },
+          "operandHistory": {
+            "left": {
+              "clamping": "clamping-declared",
+              "approximation": "none-declared"
+            },
+            "right": {
+              "clamping": "none-declared",
+              "approximation": "approximation-declared"
+            }
+          },
+          "operandOrigin": {
+            "left": {
+              "dateGranularity": "year",
+              "clockForm": "hour"
+            },
+            "right": {
+              "dateGranularity": "day",
+              "clockForm": "second"
+            }
+          },
+          "operandOffset": {
+            "left": "Z",
+            "right": "Z"
+          },
+          "operandOriginalOffset": {
+            "left": "Z",
+            "right": "Z"
+          }
+        }
+      }
+    },
+    {
+      "id": "difference-history-approximation-declared-none-declared",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "difference",
+          "input": {
+            "left": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-03-01T09:00:00Z"
+              },
+              "originDateGranularity": "year",
+              "originClockForm": "hour",
+              "history": {
+                "clamping": "clamping-declared",
+                "approximation": "approximation-declared"
+              }
+            },
+            "right": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-03-01T09:00:00Z"
+              },
+              "history": {
+                "clamping": "none-declared",
+                "approximation": "none-declared"
+              }
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "value",
+        "value": {
+          "number": {
+            "category": "exactNumber",
+            "coefficient": "0",
+            "exponent": "0"
+          },
+          "history": "approximation-declared"
+        },
+        "metadata": {
+          "evaluation": "exact-for-policy",
+          "clamping": "not-applied",
+          "effectivePolicy": {
+            "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+          },
+          "operandHistory": {
+            "left": {
+              "clamping": "clamping-declared",
+              "approximation": "approximation-declared"
+            },
+            "right": {
+              "clamping": "none-declared",
+              "approximation": "none-declared"
+            }
+          },
+          "operandOrigin": {
+            "left": {
+              "dateGranularity": "year",
+              "clockForm": "hour"
+            },
+            "right": {
+              "dateGranularity": "day",
+              "clockForm": "second"
+            }
+          },
+          "operandOffset": {
+            "left": "Z",
+            "right": "Z"
+          },
+          "operandOriginalOffset": {
+            "left": "Z",
+            "right": "Z"
+          }
+        }
+      }
+    },
+    {
+      "id": "difference-history-approximation-declared-approximation-declared",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "difference",
+          "input": {
+            "left": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-03-01T09:00:00Z"
+              },
+              "originDateGranularity": "year",
+              "originClockForm": "hour",
+              "history": {
+                "clamping": "clamping-declared",
+                "approximation": "approximation-declared"
+              }
+            },
+            "right": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-03-01T09:00:00Z"
+              },
+              "history": {
+                "clamping": "none-declared",
+                "approximation": "approximation-declared"
+              }
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "value",
+        "value": {
+          "number": {
+            "category": "exactNumber",
+            "coefficient": "0",
+            "exponent": "0"
+          },
+          "history": "approximation-declared"
+        },
+        "metadata": {
+          "evaluation": "exact-for-policy",
+          "clamping": "not-applied",
+          "effectivePolicy": {
+            "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+          },
+          "operandHistory": {
+            "left": {
+              "clamping": "clamping-declared",
+              "approximation": "approximation-declared"
+            },
+            "right": {
+              "clamping": "none-declared",
+              "approximation": "approximation-declared"
+            }
+          },
+          "operandOrigin": {
+            "left": {
+              "dateGranularity": "year",
+              "clockForm": "hour"
+            },
+            "right": {
+              "dateGranularity": "day",
+              "clockForm": "second"
+            }
+          },
+          "operandOffset": {
+            "left": "Z",
+            "right": "Z"
+          },
+          "operandOriginalOffset": {
+            "left": "Z",
+            "right": "Z"
+          }
+        }
+      }
+    },
+    {
+      "id": "cross-offset-zero",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "difference",
+          "input": {
+            "left": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-03-01T09:00:00.125+01:00"
+              }
+            },
+            "right": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-03-01T08:00:00.125Z"
+              }
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "value",
+        "value": {
+          "number": {
+            "category": "exactNumber",
+            "coefficient": "0",
+            "exponent": "0"
+          },
+          "history": "none-declared"
+        },
+        "metadata": {
+          "evaluation": "exact-for-policy",
+          "clamping": "not-applied",
+          "effectivePolicy": {
+            "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+          },
+          "operandHistory": {
+            "left": {
+              "clamping": "none-declared",
+              "approximation": "none-declared"
+            },
+            "right": {
+              "clamping": "none-declared",
+              "approximation": "none-declared"
+            }
+          },
+          "operandOrigin": {
+            "left": {
+              "dateGranularity": "day",
+              "clockForm": "second"
+            },
+            "right": {
+              "dateGranularity": "day",
+              "clockForm": "second"
+            }
+          },
+          "operandOffset": {
+            "left": "+01:00",
+            "right": "Z"
+          },
+          "operandOriginalOffset": {
+            "left": "+01:00",
+            "right": "Z"
+          }
+        }
+      }
+    },
+    {
+      "id": "cross-offset-zero-reverse",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "difference",
+          "input": {
+            "left": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-03-01T08:00:00.125Z"
+              }
+            },
+            "right": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-03-01T09:00:00.125+01:00"
+              }
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "value",
+        "value": {
+          "number": {
+            "category": "exactNumber",
+            "coefficient": "0",
+            "exponent": "0"
+          },
+          "history": "none-declared"
+        },
+        "metadata": {
+          "evaluation": "exact-for-policy",
+          "clamping": "not-applied",
+          "effectivePolicy": {
+            "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+          },
+          "operandHistory": {
+            "left": {
+              "clamping": "none-declared",
+              "approximation": "none-declared"
+            },
+            "right": {
+              "clamping": "none-declared",
+              "approximation": "none-declared"
+            }
+          },
+          "operandOrigin": {
+            "left": {
+              "dateGranularity": "day",
+              "clockForm": "second"
+            },
+            "right": {
+              "dateGranularity": "day",
+              "clockForm": "second"
+            }
+          },
+          "operandOffset": {
+            "left": "Z",
+            "right": "+01:00"
+          },
+          "operandOriginalOffset": {
+            "left": "Z",
+            "right": "+01:00"
+          }
+        }
+      }
+    },
+    {
+      "id": "positive",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "difference",
+          "input": {
+            "left": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-03-01T09:00:00.125+01:00"
+              }
+            },
+            "right": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-03-01T07:00:00Z"
+              }
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "value",
+        "value": {
+          "number": {
+            "category": "exactNumber",
+            "coefficient": "3600125",
+            "exponent": "-3"
+          },
+          "history": "none-declared"
+        },
+        "metadata": {
+          "evaluation": "exact-for-policy",
+          "clamping": "not-applied",
+          "effectivePolicy": {
+            "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+          },
+          "operandHistory": {
+            "left": {
+              "clamping": "none-declared",
+              "approximation": "none-declared"
+            },
+            "right": {
+              "clamping": "none-declared",
+              "approximation": "none-declared"
+            }
+          },
+          "operandOrigin": {
+            "left": {
+              "dateGranularity": "day",
+              "clockForm": "second"
+            },
+            "right": {
+              "dateGranularity": "day",
+              "clockForm": "second"
+            }
+          },
+          "operandOffset": {
+            "left": "+01:00",
+            "right": "Z"
+          },
+          "operandOriginalOffset": {
+            "left": "+01:00",
+            "right": "Z"
+          }
+        }
+      }
+    },
+    {
+      "id": "positive-reverse",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "difference",
+          "input": {
+            "left": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-03-01T07:00:00Z"
+              }
+            },
+            "right": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-03-01T09:00:00.125+01:00"
+              }
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "value",
+        "value": {
+          "number": {
+            "category": "exactNumber",
+            "coefficient": "-3600125",
+            "exponent": "-3"
+          },
+          "history": "none-declared"
+        },
+        "metadata": {
+          "evaluation": "exact-for-policy",
+          "clamping": "not-applied",
+          "effectivePolicy": {
+            "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+          },
+          "operandHistory": {
+            "left": {
+              "clamping": "none-declared",
+              "approximation": "none-declared"
+            },
+            "right": {
+              "clamping": "none-declared",
+              "approximation": "none-declared"
+            }
+          },
+          "operandOrigin": {
+            "left": {
+              "dateGranularity": "day",
+              "clockForm": "second"
+            },
+            "right": {
+              "dateGranularity": "day",
+              "clockForm": "second"
+            }
+          },
+          "operandOffset": {
+            "left": "Z",
+            "right": "+01:00"
+          },
+          "operandOriginalOffset": {
+            "left": "Z",
+            "right": "+01:00"
+          }
+        }
+      }
+    },
+    {
+      "id": "fraction",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "difference",
+          "input": {
+            "left": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-03-01T00:00:00.125Z"
+              }
+            },
+            "right": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-03-01T00:00:00Z"
+              }
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "value",
+        "value": {
+          "number": {
+            "category": "exactNumber",
+            "coefficient": "125",
+            "exponent": "-3"
+          },
+          "history": "none-declared"
+        },
+        "metadata": {
+          "evaluation": "exact-for-policy",
+          "clamping": "not-applied",
+          "effectivePolicy": {
+            "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+          },
+          "operandHistory": {
+            "left": {
+              "clamping": "none-declared",
+              "approximation": "none-declared"
+            },
+            "right": {
+              "clamping": "none-declared",
+              "approximation": "none-declared"
+            }
+          },
+          "operandOrigin": {
+            "left": {
+              "dateGranularity": "day",
+              "clockForm": "second"
+            },
+            "right": {
+              "dateGranularity": "day",
+              "clockForm": "second"
+            }
+          },
+          "operandOffset": {
+            "left": "Z",
+            "right": "Z"
+          },
+          "operandOriginalOffset": {
+            "left": "Z",
+            "right": "Z"
+          }
+        }
+      }
+    },
+    {
+      "id": "fraction-reverse",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "difference",
+          "input": {
+            "left": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-03-01T00:00:00Z"
+              }
+            },
+            "right": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-03-01T00:00:00.125Z"
+              }
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "value",
+        "value": {
+          "number": {
+            "category": "exactNumber",
+            "coefficient": "-125",
+            "exponent": "-3"
+          },
+          "history": "none-declared"
+        },
+        "metadata": {
+          "evaluation": "exact-for-policy",
+          "clamping": "not-applied",
+          "effectivePolicy": {
+            "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+          },
+          "operandHistory": {
+            "left": {
+              "clamping": "none-declared",
+              "approximation": "none-declared"
+            },
+            "right": {
+              "clamping": "none-declared",
+              "approximation": "none-declared"
+            }
+          },
+          "operandOrigin": {
+            "left": {
+              "dateGranularity": "day",
+              "clockForm": "second"
+            },
+            "right": {
+              "dateGranularity": "day",
+              "clockForm": "second"
+            }
+          },
+          "operandOffset": {
+            "left": "Z",
+            "right": "Z"
+          },
+          "operandOriginalOffset": {
+            "left": "Z",
+            "right": "Z"
+          }
+        }
+      }
+    },
+    {
+      "id": "full-span",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "difference",
+          "input": {
+            "left": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "9999-12-31T23:59:59-23:59"
+              }
+            },
+            "right": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "0001-01-01T00:00:00+23:59"
+              }
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "value",
+        "value": {
+          "number": {
+            "category": "exactNumber",
+            "coefficient": "315538070279",
+            "exponent": "0"
+          },
+          "history": "none-declared"
+        },
+        "metadata": {
+          "evaluation": "exact-for-policy",
+          "clamping": "not-applied",
+          "effectivePolicy": {
+            "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+          },
+          "operandHistory": {
+            "left": {
+              "clamping": "none-declared",
+              "approximation": "none-declared"
+            },
+            "right": {
+              "clamping": "none-declared",
+              "approximation": "none-declared"
+            }
+          },
+          "operandOrigin": {
+            "left": {
+              "dateGranularity": "day",
+              "clockForm": "second"
+            },
+            "right": {
+              "dateGranularity": "day",
+              "clockForm": "second"
+            }
+          },
+          "operandOffset": {
+            "left": "-23:59",
+            "right": "+23:59"
+          },
+          "operandOriginalOffset": {
+            "left": "-23:59",
+            "right": "+23:59"
+          }
+        }
+      }
+    },
+    {
+      "id": "full-span-reverse",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "difference",
+          "input": {
+            "left": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "0001-01-01T00:00:00+23:59"
+              }
+            },
+            "right": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "9999-12-31T23:59:59-23:59"
+              }
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "value",
+        "value": {
+          "number": {
+            "category": "exactNumber",
+            "coefficient": "-315538070279",
+            "exponent": "0"
+          },
+          "history": "none-declared"
+        },
+        "metadata": {
+          "evaluation": "exact-for-policy",
+          "clamping": "not-applied",
+          "effectivePolicy": {
+            "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+          },
+          "operandHistory": {
+            "left": {
+              "clamping": "none-declared",
+              "approximation": "none-declared"
+            },
+            "right": {
+              "clamping": "none-declared",
+              "approximation": "none-declared"
+            }
+          },
+          "operandOrigin": {
+            "left": {
+              "dateGranularity": "day",
+              "clockForm": "second"
+            },
+            "right": {
+              "dateGranularity": "day",
+              "clockForm": "second"
+            }
+          },
+          "operandOffset": {
+            "left": "+23:59",
+            "right": "-23:59"
+          },
+          "operandOriginalOffset": {
+            "left": "+23:59",
+            "right": "-23:59"
+          }
+        }
+      }
+    },
+    {
+      "id": "common-outside-low",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "difference",
+          "input": {
+            "left": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "0001-01-01T00:00:00+23:59"
+              }
+            },
+            "right": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "0001-01-01T00:00:00Z"
+              }
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "value",
+        "value": {
+          "number": {
+            "category": "exactNumber",
+            "coefficient": "-8634",
+            "exponent": "1"
+          },
+          "history": "none-declared"
+        },
+        "metadata": {
+          "evaluation": "exact-for-policy",
+          "clamping": "not-applied",
+          "effectivePolicy": {
+            "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+          },
+          "operandHistory": {
+            "left": {
+              "clamping": "none-declared",
+              "approximation": "none-declared"
+            },
+            "right": {
+              "clamping": "none-declared",
+              "approximation": "none-declared"
+            }
+          },
+          "operandOrigin": {
+            "left": {
+              "dateGranularity": "day",
+              "clockForm": "second"
+            },
+            "right": {
+              "dateGranularity": "day",
+              "clockForm": "second"
+            }
+          },
+          "operandOffset": {
+            "left": "+23:59",
+            "right": "Z"
+          },
+          "operandOriginalOffset": {
+            "left": "+23:59",
+            "right": "Z"
+          }
+        }
+      }
+    },
+    {
+      "id": "common-outside-low-reverse",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "difference",
+          "input": {
+            "left": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "0001-01-01T00:00:00Z"
+              }
+            },
+            "right": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "0001-01-01T00:00:00+23:59"
+              }
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "value",
+        "value": {
+          "number": {
+            "category": "exactNumber",
+            "coefficient": "8634",
+            "exponent": "1"
+          },
+          "history": "none-declared"
+        },
+        "metadata": {
+          "evaluation": "exact-for-policy",
+          "clamping": "not-applied",
+          "effectivePolicy": {
+            "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+          },
+          "operandHistory": {
+            "left": {
+              "clamping": "none-declared",
+              "approximation": "none-declared"
+            },
+            "right": {
+              "clamping": "none-declared",
+              "approximation": "none-declared"
+            }
+          },
+          "operandOrigin": {
+            "left": {
+              "dateGranularity": "day",
+              "clockForm": "second"
+            },
+            "right": {
+              "dateGranularity": "day",
+              "clockForm": "second"
+            }
+          },
+          "operandOffset": {
+            "left": "Z",
+            "right": "+23:59"
+          },
+          "operandOriginalOffset": {
+            "left": "Z",
+            "right": "+23:59"
+          }
+        }
+      }
+    },
+    {
+      "id": "common-outside-high",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "difference",
+          "input": {
+            "left": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "9999-12-31T23:59:59-23:59"
+              }
+            },
+            "right": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "9999-12-31T23:59:59Z"
+              }
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "value",
+        "value": {
+          "number": {
+            "category": "exactNumber",
+            "coefficient": "8634",
+            "exponent": "1"
+          },
+          "history": "none-declared"
+        },
+        "metadata": {
+          "evaluation": "exact-for-policy",
+          "clamping": "not-applied",
+          "effectivePolicy": {
+            "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+          },
+          "operandHistory": {
+            "left": {
+              "clamping": "none-declared",
+              "approximation": "none-declared"
+            },
+            "right": {
+              "clamping": "none-declared",
+              "approximation": "none-declared"
+            }
+          },
+          "operandOrigin": {
+            "left": {
+              "dateGranularity": "day",
+              "clockForm": "second"
+            },
+            "right": {
+              "dateGranularity": "day",
+              "clockForm": "second"
+            }
+          },
+          "operandOffset": {
+            "left": "-23:59",
+            "right": "Z"
+          },
+          "operandOriginalOffset": {
+            "left": "-23:59",
+            "right": "Z"
+          }
+        }
+      }
+    },
+    {
+      "id": "common-outside-high-reverse",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "difference",
+          "input": {
+            "left": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "9999-12-31T23:59:59Z"
+              }
+            },
+            "right": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "9999-12-31T23:59:59-23:59"
+              }
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "value",
+        "value": {
+          "number": {
+            "category": "exactNumber",
+            "coefficient": "-8634",
+            "exponent": "1"
+          },
+          "history": "none-declared"
+        },
+        "metadata": {
+          "evaluation": "exact-for-policy",
+          "clamping": "not-applied",
+          "effectivePolicy": {
+            "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+          },
+          "operandHistory": {
+            "left": {
+              "clamping": "none-declared",
+              "approximation": "none-declared"
+            },
+            "right": {
+              "clamping": "none-declared",
+              "approximation": "none-declared"
+            }
+          },
+          "operandOrigin": {
+            "left": {
+              "dateGranularity": "day",
+              "clockForm": "second"
+            },
+            "right": {
+              "dateGranularity": "day",
+              "clockForm": "second"
+            }
+          },
+          "operandOffset": {
+            "left": "Z",
+            "right": "-23:59"
+          },
+          "operandOriginalOffset": {
+            "left": "Z",
+            "right": "-23:59"
+          }
+        }
+      }
+    },
+    {
+      "id": "derived-singleton",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "difference",
+          "input": {
+            "left": {
+              "temporal": {
+                "category": "knownOffsetDateTimeSet",
+                "offset": "Z",
+                "pieces": [
+                  {
+                    "kind": "point",
+                    "at": "2024-03-01T08:00:00.125"
+                  }
+                ]
+              },
+              "originDateGranularity": "undeclared",
+              "originClockForm": "undeclared",
+              "history": {
+                "clamping": "none-declared",
+                "approximation": "none-declared"
+              },
+              "originalOffset": "+02:00"
+            },
+            "right": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-03-01T09:00:00.125+01:00"
+              }
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "value",
+        "value": {
+          "number": {
+            "category": "exactNumber",
+            "coefficient": "0",
+            "exponent": "0"
+          },
+          "history": "none-declared"
+        },
+        "metadata": {
+          "evaluation": "exact-for-policy",
+          "clamping": "not-applied",
+          "effectivePolicy": {
+            "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+          },
+          "operandHistory": {
+            "left": {
+              "clamping": "none-declared",
+              "approximation": "none-declared"
+            },
+            "right": {
+              "clamping": "none-declared",
+              "approximation": "none-declared"
+            }
+          },
+          "operandOrigin": {
+            "left": {
+              "dateGranularity": "undeclared",
+              "clockForm": "undeclared"
+            },
+            "right": {
+              "dateGranularity": "day",
+              "clockForm": "second"
+            }
+          },
+          "operandOffset": {
+            "left": "Z",
+            "right": "+01:00"
+          },
+          "operandOriginalOffset": {
+            "left": "+02:00",
+            "right": "+01:00"
+          }
+        }
+      }
+    },
+    {
+      "id": "derived-singleton-reverse",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "difference",
+          "input": {
+            "left": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-03-01T09:00:00.125+01:00"
+              }
+            },
+            "right": {
+              "temporal": {
+                "category": "knownOffsetDateTimeSet",
+                "offset": "Z",
+                "pieces": [
+                  {
+                    "kind": "point",
+                    "at": "2024-03-01T08:00:00.125"
+                  }
+                ]
+              },
+              "originDateGranularity": "undeclared",
+              "originClockForm": "undeclared",
+              "history": {
+                "clamping": "none-declared",
+                "approximation": "none-declared"
+              },
+              "originalOffset": "+02:00"
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "value",
+        "value": {
+          "number": {
+            "category": "exactNumber",
+            "coefficient": "0",
+            "exponent": "0"
+          },
+          "history": "none-declared"
+        },
+        "metadata": {
+          "evaluation": "exact-for-policy",
+          "clamping": "not-applied",
+          "effectivePolicy": {
+            "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+          },
+          "operandHistory": {
+            "left": {
+              "clamping": "none-declared",
+              "approximation": "none-declared"
+            },
+            "right": {
+              "clamping": "none-declared",
+              "approximation": "none-declared"
+            }
+          },
+          "operandOrigin": {
+            "left": {
+              "dateGranularity": "day",
+              "clockForm": "second"
+            },
+            "right": {
+              "dateGranularity": "undeclared",
+              "clockForm": "undeclared"
+            }
+          },
+          "operandOffset": {
+            "left": "+01:00",
+            "right": "Z"
+          },
+          "operandOriginalOffset": {
+            "left": "+01:00",
+            "right": "+02:00"
+          }
+        }
+      }
+    },
+    {
+      "id": "difference-no-temporal-output-capacity",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "difference",
+          "input": {
+            "left": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-03-01T09:00:00.125+01:00"
+              }
+            },
+            "right": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-03-01T08:00:00.125Z"
+              }
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "value",
+        "value": {
+          "number": {
+            "category": "exactNumber",
+            "coefficient": "0",
+            "exponent": "0"
+          },
+          "history": "none-declared"
+        },
+        "metadata": {
+          "evaluation": "exact-for-policy",
+          "clamping": "not-applied",
+          "effectivePolicy": {
+            "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+          },
+          "operandHistory": {
+            "left": {
+              "clamping": "none-declared",
+              "approximation": "none-declared"
+            },
+            "right": {
+              "clamping": "none-declared",
+              "approximation": "none-declared"
+            }
+          },
+          "operandOrigin": {
+            "left": {
+              "dateGranularity": "day",
+              "clockForm": "second"
+            },
+            "right": {
+              "dateGranularity": "day",
+              "clockForm": "second"
+            }
+          },
+          "operandOffset": {
+            "left": "+01:00",
+            "right": "Z"
+          },
+          "operandOriginalOffset": {
+            "left": "+01:00",
+            "right": "Z"
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {
+          "maxIntermediatePieces": 0,
+          "maxOutputPieces": 0
+        }
+      }
+    },
+    {
+      "id": "positive-raw-difference",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "requestText": "{\"operation\":\"difference\",\"input\":{\"left\":{\"temporal\":{\"category\":\"knownOffsetDateTime\",\"value\":\"2024-03-01T09:00:00.125+01:00\"}},\"right\":{\"temporal\":{\"category\":\"knownOffsetDateTime\",\"value\":\"2024-03-01T08:00:00.125Z\"}},\"context\":{\"profile\":\"aeonic.operations.temporal.known-offset-arithmetic.v1\"}}}"
+      },
+      "expected": {
+        "outcome": "value",
+        "value": {
+          "number": {
+            "category": "exactNumber",
+            "coefficient": "0",
+            "exponent": "0"
+          },
+          "history": "none-declared"
+        },
+        "metadata": {
+          "evaluation": "exact-for-policy",
+          "clamping": "not-applied",
+          "effectivePolicy": {
+            "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+          },
+          "operandHistory": {
+            "left": {
+              "clamping": "none-declared",
+              "approximation": "none-declared"
+            },
+            "right": {
+              "clamping": "none-declared",
+              "approximation": "none-declared"
+            }
+          },
+          "operandOrigin": {
+            "left": {
+              "dateGranularity": "day",
+              "clockForm": "second"
+            },
+            "right": {
+              "dateGranularity": "day",
+              "clockForm": "second"
+            }
+          },
+          "operandOffset": {
+            "left": "+01:00",
+            "right": "Z"
+          },
+          "operandOriginalOffset": {
+            "left": "+01:00",
+            "right": "Z"
+          }
+        }
+      }
+    },
+    {
+      "id": "raised-precision-difference",
+      "requires": [
+        "arithmetic"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "difference",
+          "input": {
+            "left": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-03-01T00:00:00.0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001Z"
+              }
+            },
+            "right": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-03-01T00:00:00Z"
+              }
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "value",
+        "value": {
+          "number": {
+            "category": "exactNumber",
+            "coefficient": "1",
+            "exponent": "-301"
+          },
+          "history": "none-declared"
+        },
+        "metadata": {
+          "evaluation": "exact-for-policy",
+          "clamping": "not-applied",
+          "effectivePolicy": {
+            "profile": "aeonic.operations.temporal.known-offset-arithmetic.v1"
+          },
+          "operandHistory": {
+            "left": {
+              "clamping": "none-declared",
+              "approximation": "none-declared"
+            },
+            "right": {
+              "clamping": "none-declared",
+              "approximation": "none-declared"
+            }
+          },
+          "operandOrigin": {
+            "left": {
+              "dateGranularity": "day",
+              "clockForm": "second"
+            },
+            "right": {
+              "dateGranularity": "day",
+              "clockForm": "second"
+            }
+          },
+          "operandOffset": {
+            "left": "Z",
+            "right": "Z"
+          },
+          "operandOriginalOffset": {
+            "left": "Z",
+            "right": "Z"
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {
+          "maxFractionDigits": 301
+        }
+      }
+    }
+  ]
+}

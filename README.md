@@ -466,11 +466,25 @@ The capture record separates controlled genuine-provider execution and reviewed
 source/report fingerprints from those raw results. Follow the lane guide's
 qualification boundary when adopting the immutable snapshot.
 
-## Known-offset coordinate arithmetic (mutable)
+## Known-offset coordinate arithmetic snapshot 0.1
 
 The [arithmetic lane](docs/protocol/v1/lane-aeonic-temporal-known-offset-arithmetic.md)
-adds a separate explicit profile and complete `shiftClock`/`difference` capability.
-Its default target is mutable next; `python3 runners/run_aeonic_temporal_known_offset_arithmetic.py
---specs-root ../aeonite-specs --check` validates artifacts only. Exact returned-value
-chains, numerical guards and non-vacuous difference laws are mandatory. Existing
-frozen lanes remain unchanged; no provider implementation or stable claim is implied.
+provides the separately selected complete `shiftClock`/`difference` capability.
+The runner defaults to recognized immutable
+`aeonic-temporal-known-offset-arithmetic-cts-v1-snapshot-0.1`, aligned with the
+matching owning specification snapshot. The [capture record](docs/conformance/known-offset-arithmetic-snapshot-0.1.md)
+keeps genuine-provider qualification, raw protocol reports and native capacities
+separate. Reviewed operational semantics, fixture expectations, checker helpers
+and explicit allowances retain their bytes or meanings.
+
+```sh
+python3 runners/run_aeonic_temporal_known_offset_arithmetic.py --specs-root ../aeonite-specs --check
+python3 runners/run_aeonic_temporal_known_offset_arithmetic.py --specs-root ../aeonite-specs --manifest cts/aeonic-temporal-known-offset-arithmetic/v1/aeonic-temporal-known-offset-arithmetic-cts.v1.next.json --check
+```
+
+The first checks immutable artifacts; the second checks independently mutable next
+0.2. Neither executes a provider. Replace `--check` with `--sut '<adapter command>'`
+and set `--cwd` for real execution. Raw reports never automatically claim genuine
+computation or stable conformance. Returned-value chains and non-vacuous difference
+laws are mandatory. Existing frozen targets and defaults remain unchanged;
+consumer snapshot adoption and releases follow owning merge.
