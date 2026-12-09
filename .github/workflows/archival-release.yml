@@ -1,0 +1,74 @@
+name: Prepare archival release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Repository release tag (for example, v0.1.0)'
+        required: true
+        type: string
+      dry_run:
+        description: 'Check release readiness without creating a draft'
+        default: true
+        type: boolean
+
+permissions:
+  actions: read
+  contents: write
+
+concurrency:
+  group: prepare-archival-release-${{ inputs.tag }}
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RELEASE_TAG: ${{ inputs.tag }}
+      DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+    steps:
+      - name: Check the source revision and release tag
+        shell: bash
+        run: |
+          if [[ "$GITHUB_REF" != "refs/heads/$DEFAULT_BRANCH" ]]; then
+            echo "::error::Run this workflow from $DEFAULT_BRANCH."
+            exit 1
+          fi
+
+          if [[ ! "$RELEASE_TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            echo "::error::Use a repository release tag of the form vMAJOR.MINOR.PATCH."
+            exit 1
+          fi
+
+          validation=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow repo-hygiene.yml \
+            --branch "$DEFAULT_BRANCH" --commit "$GITHUB_SHA" --event push --status success \
+            --limit 1 --json url --jq '.[0].url // empty')
+          if [[ -z "$validation" ]]; then
+            echo "::error::Wait for the repository validation workflow to pass for $GITHUB_SHA."
+            exit 1
+          fi
+
+          existing_tag=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/$RELEASE_TAG" \
+            --jq ".[] | select(.ref == \"refs/tags/$RELEASE_TAG\") | .ref")
+          existing_release=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
+            --jq ".[] | select(.tag_name == \"$RELEASE_TAG\") | .html_url")
+          if [[ -n "$existing_tag" || -n "$existing_release" ]]; then
+            echo "::error::$RELEASE_TAG already has a Git tag or GitHub release."
+            exit 1
+          fi
+
+          {
+            printf 'Proposed release: `%s`\n\n' "$RELEASE_TAG"
+            printf 'Source commit: `%s`\n\n' "$GITHUB_SHA"
+            printf '[Repository validation](%s)\n' "$validation"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Create the GitHub release draft
+        if: ${{ !inputs.dry_run }}
+        shell: bash
+        run: |
+          draft=$(gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --draft \
+            --target "$GITHUB_SHA" --title "$RELEASE_TAG" --generate-notes \
+            --notes "Source commit: \`$GITHUB_SHA\`.")
+          printf '\n[Review the GitHub release draft](%s)\n' "$draft" >> "$GITHUB_STEP_SUMMARY"
