@@ -43,7 +43,10 @@ jobs:
       - name: Install declared CTS dependencies
         run: python3 -m pip install -r runners/requirements-aeonic-operations.txt
       - name: Test materialization and predecessor runner/report controls
-        run: python3 -m unittest discover -s runners -p 'test_aeonic_temporal_known_offset*runner.py' -v
+        run: |
+          python3 -m unittest discover -s runners -p test_aeonic_temporal_known_offset_runner.py -v
+          python3 -m unittest discover -s runners -p test_aeonic_temporal_known_offset_arithmetic_runner.py -v
+          python3 -m unittest discover -s runners -p test_aeonic_temporal_known_offset_materialization_runner.py -v
       - name: Validate mutable complete Materialization target
         run: |
           python3 runners/run_aeonic_temporal_known_offset_materialization.py --specs-root ../aeonite-specs --check
