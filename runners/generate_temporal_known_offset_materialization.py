@@ -229,13 +229,13 @@ def generate(specs):
     binding['$id']='urn:'+LANE+':cts-binding:v1:working';binding['properties']['lane']['const']=LANE
     binding['properties']['policy']['properties']['resourceLimits']['properties']=schema['$defs']['resourceLimits']['properties']
     write(TARGET/'binding.schema.json',binding)
-    manifest=dict(meta=dict(version='0.1.0-dev.0',lane=LANE,profile=PROFILE,capabilities={k:dict(id=v[0],operations=list(v[1])) for k,v in CAPABILITIES.items()},sut_protocol='cts.protocol.v1',conformance=dict(surface='working-next',stable=False),description='Mutable exact known-offset materialization; no stable claim.',snapshot_id=NEXT_TARGET,
+    manifest=dict(meta=dict(version='0.2.0-dev.0',lane=LANE,profile=PROFILE,capabilities={k:dict(id=v[0],operations=list(v[1])) for k,v in CAPABILITIES.items()},sut_protocol='cts.protocol.v1',conformance=dict(surface='working-next',stable=False),description='Mutable next 0.2 exact known-offset materialization; no stable claim.',snapshot_id=NEXT_TARGET,
         specification_revision=subprocess.check_output(['git','rev-parse','HEAD'],cwd=specs,text=True).strip(),specification_source='sources/aes/v1/aeonic-temporal-known-offset-materialization-v1.aeon',specification_schema='resources/aeonic-operations/v1/known-offset-materialization-contract.schema.json',binding_schema='binding.schema.json',helpers={p:sha(ROOT/p) for p in HELPERS},resource_limits=LIMITS),suites=[])
     meta=manifest['meta'];meta['specification_source_sha256']=sha(specs/meta['specification_source']);meta['specification_schema_sha256']=sha(specs/meta['specification_schema']);meta['binding_schema_sha256']=sha(TARGET/'binding.schema.json')
     for key,tests in suites.items():
         path=TARGET/'suites'/(key+'.json');write(path,dict(id=key,tests=tests));manifest['suites'].append(dict(id=key,file='suites/'+key+'.json',content_sha256=sha(path)))
     write(TARGET/(LANE+'-cts.v1.next.json'),manifest)
-    (TARGET/'.gitattributes').write_text('*.json -text\nsuites/*.json -text\n')
+    (TARGET/'.gitattributes').write_text('*.json -text\nsuites/*.json -text\nsnapshots/** -text\n')
     print('Generated',sum(map(len,suites.values())),'mutable cases')
 
 

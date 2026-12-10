@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Mutable exact known-offset materialization CTS; Python 3.9+, no stable claim."""
+"""Pinned exact known-offset materialization snapshot and mutable CTS; Python 3.9+."""
 import argparse
 import copy
 import hashlib
@@ -18,7 +18,8 @@ from temporal_known_offset_materialization_checks import (PROFILE,CAPABILITIES,L
 
 ROOT=Path(__file__).resolve().parents[1]
 LANE='aeonic-temporal-known-offset-materialization'
-NEXT_TARGET=LANE+'-cts-v1-snapshot-0.1'
+NEXT_TARGET=LANE+'-cts-v1-snapshot-0.2'
+IMMUTABLE_TARGETS = {LANE+'-cts-v1-snapshot-0.1': 'faf69df91a86f048f5291f7c5018322838606c95d413b762705e95121bf31a67'}  # Exact recognized bytes.
 HELPERS=['runners/run_aeonic_arithmetic.py','runners/run_aeonic_rational_arithmetic.py',
     'runners/run_aeonic_temporal_known_offset.py','runners/temporal_civil_date_checks.py',
     'runners/temporal_civil_datetime_checks.py','runners/temporal_known_offset_checks.py',
@@ -30,18 +31,23 @@ class Runner(SafeReportRunner):
         self.args=args;self.artifacts={};self.attempts=self.executions=self.assertions=0
         choice=getattr(args,'capability_set','all')
         require(choice in {'all','materialization'}, 'Unknown capability selection')
-        self.selected={'materialization'};self.immutable=False
+        self.selected={'materialization'}
         self.manifest_path=args.manifest.resolve();self.manifest=self.read(self.manifest_path)
         require(set(self.manifest)=={'meta','suites'}, 'Unknown manifest fields')
         meta=self.manifest['meta']
+        self.immutable=meta['conformance']==dict(surface='known-offset-materialization',stable=True,publication='local-only')
+        if self.immutable:
+            require(IMMUTABLE_TARGETS.get(meta['snapshot_id'])==self.artifacts[self.manifest_path],
+                    'Unrecognized or modified immutable materialization target')
+        else:
+            require(meta['conformance']==dict(surface='working-next',stable=False) and meta['conformance']['stable'] is False,
+                    'Expected mutable next or recognized immutable materialization target')
         require(set(meta)=={'version','lane','profile','capabilities','sut_protocol','conformance',
             'description','snapshot_id','specification_schema','specification_source','binding_schema',
             'helpers','resource_limits','specification_schema_sha256','specification_source_sha256',
-            'binding_schema_sha256','specification_revision'}, 'Unknown or missing target metadata')
-        require(meta['conformance']==dict(surface='working-next',stable=False) and meta['conformance']['stable'] is False,
-                'Only a mutable working target is recognized')
-        require(meta['version']=='0.1.0-dev.0' and meta['sut_protocol']=='cts.protocol.v1', 'Wrong version/protocol')
-        require(meta['lane']==LANE and meta['profile']==PROFILE and meta['snapshot_id']==NEXT_TARGET, 'Wrong target identity')
+            'binding_schema_sha256','specification_revision'} | ({'spec_snapshot_id'} if self.immutable else set()), 'Unknown or missing target metadata')
+        require(meta['version']==('0.1.0' if self.immutable else '0.2.0-dev.0') and meta['sut_protocol']=='cts.protocol.v1', 'Wrong version/protocol')
+        require(meta['lane']==LANE and meta['profile']==PROFILE and (self.immutable or meta['snapshot_id']==NEXT_TARGET), 'Wrong target identity')
         require(meta['capabilities']=={k:dict(id=v[0],operations=list(v[1])) for k,v in CAPABILITIES.items()}, 'Capability boundary mismatch')
         require(isinstance(meta['specification_revision'],str) and re.fullmatch('[0-9a-f]{40}',meta['specification_revision']), 'Exact specification revision required')
         def pinned(base,relative,sha,json_content=True):
@@ -189,7 +195,7 @@ class Runner(SafeReportRunner):
         for path,sha in self.artifacts.items():
             if not path.exists() or digest(path)!=sha:failures.append(dict(id='artifact-integrity',failure='Artifact changed: '+path.name))
         return dict(status='failed' if failures else 'artifacts-validated' if check_only else 'passed',
-            target=self.manifest['meta']['snapshot_id'],target_status='mutable-working',stable_conformance_claim=False,
+            target=self.manifest['meta']['snapshot_id'],target_status='immutable-local' if self.immutable else 'mutable-working',stable_conformance_claim=False,
             semantic_execution=False,protocol_execution=executions>0,provider_execution_verified=False,
             complete_passing_execution=complete and not failures,capabilities=['materialization'],
             excluded_unclaimed_capability_cases=0,selector_combinations=9,**counts,sut_attempts=attempts,
@@ -237,7 +243,7 @@ class Runner(SafeReportRunner):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--manifest', type=Path, default=ROOT / 'cts' / LANE / 'v1' / (LANE + '-cts.v1.next.json'))
+    parser.add_argument('--manifest', type=Path, default=ROOT / 'cts' / LANE / 'v1' / (LANE + '-cts.v1.snapshot-0.1.json'))
     parser.add_argument('--specs-root', type=Path, required=True)
     parser.add_argument('--capability-set', choices=['materialization', 'all'], default='all')
     parser.add_argument('--check', action='store_true')
