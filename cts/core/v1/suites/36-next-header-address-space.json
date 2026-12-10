@@ -1,0 +1,696 @@
+{
+  "meta": {
+    "suite_id": "next-header-address-space",
+    "lane": "core",
+    "sut_protocol": "cts.protocol.v1",
+    "spec_refs": [
+      "aeonite-specs/sources/aeon/v1/header-address-space-candidate.aeon#header-identity",
+      "aeonite-specs/sources/aeon/v1/header-address-space-candidate.aeon#source-reference-legality"
+    ]
+  },
+  "id": "next-header-address-space",
+  "title": "Header Address Space and Reference Isolation",
+  "tests": [
+    {
+      "id": "core-header-space-body-object-header-only",
+      "description": "With the header present, this spelling still requires an ordinary body object member.",
+      "input": {
+        "source": "aeon:header = { version = \"header\" }\nheaderPresent = ~aeon.version\npointer = ~>aeon.version",
+        "mode": "transport",
+        "options": { "effective_mode": "transport" }
+      },
+      "expected": {
+        "ok": false,
+        "errors": [
+          { "code": "MISSING_REFERENCE_TARGET" },
+          { "code": "MISSING_REFERENCE_TARGET" }
+        ],
+        "warnings": [],
+        "result": {
+          "parse_ok": false,
+          "bindings": []
+        }
+      },
+      "tags": ["header", "addressing", "references"]
+    },
+    {
+      "id": "core-header-space-body-object-header-absent",
+      "description": "With the header absent, the same spelling still requires an ordinary body object member.",
+      "input": {
+        "source": "headerPresent = ~aeon.version\npointer = ~>aeon.version",
+        "mode": "transport",
+        "options": { "effective_mode": "transport" }
+      },
+      "expected": {
+        "ok": false,
+        "errors": [
+          { "code": "MISSING_REFERENCE_TARGET" },
+          { "code": "MISSING_REFERENCE_TARGET" }
+        ],
+        "warnings": [],
+        "result": {
+          "parse_ok": false,
+          "bindings": []
+        }
+      },
+      "tags": ["header", "addressing", "references"]
+    },
+    {
+      "id": "core-header-space-quoted-envelope-header-only",
+      "description": "With the header present, this spelling still requires a quoted body object key and member.",
+      "input": {
+        "source": "aeon:header = { version = \"header\" }\nheaderPresent = ~[\"aeon:header\"].version\npointer = ~>[\"aeon:header\"].version",
+        "mode": "transport",
+        "options": { "effective_mode": "transport" }
+      },
+      "expected": {
+        "ok": false,
+        "errors": [
+          { "code": "MISSING_REFERENCE_TARGET" },
+          { "code": "MISSING_REFERENCE_TARGET" }
+        ],
+        "warnings": [],
+        "result": {
+          "parse_ok": false,
+          "bindings": []
+        }
+      },
+      "tags": ["header", "addressing", "references"]
+    },
+    {
+      "id": "core-header-space-quoted-envelope-header-absent",
+      "description": "With the header absent, the same spelling still requires a quoted body object key and member.",
+      "input": {
+        "source": "headerPresent = ~[\"aeon:header\"].version\npointer = ~>[\"aeon:header\"].version",
+        "mode": "transport",
+        "options": { "effective_mode": "transport" }
+      },
+      "expected": {
+        "ok": false,
+        "errors": [
+          { "code": "MISSING_REFERENCE_TARGET" },
+          { "code": "MISSING_REFERENCE_TARGET" }
+        ],
+        "warnings": [],
+        "result": {
+          "parse_ok": false,
+          "bindings": []
+        }
+      },
+      "tags": ["header", "addressing", "references"]
+    },
+    {
+      "id": "core-header-space-quoted-field-header-only",
+      "description": "With the header present, this spelling still requires a quoted body scalar key.",
+      "input": {
+        "source": "aeon:header = { version = \"header\" }\nheaderPresent = ~[\"aeon:version\"]\npointer = ~>[\"aeon:version\"]",
+        "mode": "transport",
+        "options": { "effective_mode": "transport" }
+      },
+      "expected": {
+        "ok": false,
+        "errors": [
+          { "code": "MISSING_REFERENCE_TARGET" },
+          { "code": "MISSING_REFERENCE_TARGET" }
+        ],
+        "warnings": [],
+        "result": {
+          "parse_ok": false,
+          "bindings": []
+        }
+      },
+      "tags": ["header", "addressing", "references"]
+    },
+    {
+      "id": "core-header-space-quoted-field-header-absent",
+      "description": "With the header absent, the same spelling still requires a quoted body scalar key.",
+      "input": {
+        "source": "headerPresent = ~[\"aeon:version\"]\npointer = ~>[\"aeon:version\"]",
+        "mode": "transport",
+        "options": { "effective_mode": "transport" }
+      },
+      "expected": {
+        "ok": false,
+        "errors": [
+          { "code": "MISSING_REFERENCE_TARGET" },
+          { "code": "MISSING_REFERENCE_TARGET" }
+        ],
+        "warnings": [],
+        "result": {
+          "parse_ok": false,
+          "bindings": []
+        }
+      },
+      "tags": ["header", "addressing", "references"]
+    },
+    {
+      "id": "core-header-space-bare-field-header-only",
+      "description": "With the header present, this spelling still requires an ordinary body scalar key.",
+      "input": {
+        "source": "aeon:header = { version = \"header\" }\nheaderPresent = ~version\npointer = ~>version",
+        "mode": "transport",
+        "options": { "effective_mode": "transport" }
+      },
+      "expected": {
+        "ok": false,
+        "errors": [
+          { "code": "MISSING_REFERENCE_TARGET" },
+          { "code": "MISSING_REFERENCE_TARGET" }
+        ],
+        "warnings": [],
+        "result": {
+          "parse_ok": false,
+          "bindings": []
+        }
+      },
+      "tags": ["header", "addressing", "references"]
+    },
+    {
+      "id": "core-header-space-bare-field-header-absent",
+      "description": "With the header absent, the same spelling still requires an ordinary body scalar key.",
+      "input": {
+        "source": "headerPresent = ~version\npointer = ~>version",
+        "mode": "transport",
+        "options": { "effective_mode": "transport" }
+      },
+      "expected": {
+        "ok": false,
+        "errors": [
+          { "code": "MISSING_REFERENCE_TARGET" },
+          { "code": "MISSING_REFERENCE_TARGET" }
+        ],
+        "warnings": [],
+        "result": {
+          "parse_ok": false,
+          "bindings": []
+        }
+      },
+      "tags": ["header", "addressing", "references"]
+    },
+    {
+      "id": "core-header-space-finalize-header-header-only",
+      "description": "With the header present, this spelling still requires an ordinary member of a body object named header.",
+      "input": {
+        "source": "aeon:header = { version = \"header\" }\nheaderPresent = ~header.version\npointer = ~>header.version",
+        "mode": "transport",
+        "options": { "effective_mode": "transport" }
+      },
+      "expected": {
+        "ok": false,
+        "errors": [
+          { "code": "MISSING_REFERENCE_TARGET" },
+          { "code": "MISSING_REFERENCE_TARGET" }
+        ],
+        "warnings": [],
+        "result": {
+          "parse_ok": false,
+          "bindings": []
+        }
+      },
+      "tags": ["header", "addressing", "references"]
+    },
+    {
+      "id": "core-header-space-finalize-header-header-absent",
+      "description": "With the header absent, the same spelling still requires an ordinary member of a body object named header.",
+      "input": {
+        "source": "headerPresent = ~header.version\npointer = ~>header.version",
+        "mode": "transport",
+        "options": { "effective_mode": "transport" }
+      },
+      "expected": {
+        "ok": false,
+        "errors": [
+          { "code": "MISSING_REFERENCE_TARGET" },
+          { "code": "MISSING_REFERENCE_TARGET" }
+        ],
+        "warnings": [],
+        "result": {
+          "parse_ok": false,
+          "bindings": []
+        }
+      },
+      "tags": ["header", "addressing", "references"]
+    },
+    {
+      "id": "core-header-space-quoted-space-marker-header-only",
+      "description": "With the header present, this spelling still requires an ordinary member of a quoted body object key.",
+      "input": {
+        "source": "aeon:header = { version = \"header\" }\nheaderPresent = ~[\"<\\\"aeon\\\">\"].version\npointer = ~>[\"<\\\"aeon\\\">\"].version",
+        "mode": "transport",
+        "options": { "effective_mode": "transport" }
+      },
+      "expected": {
+        "ok": false,
+        "errors": [
+          { "code": "MISSING_REFERENCE_TARGET" },
+          { "code": "MISSING_REFERENCE_TARGET" }
+        ],
+        "warnings": [],
+        "result": {
+          "parse_ok": false,
+          "bindings": []
+        }
+      },
+      "tags": ["header", "addressing", "references"]
+    },
+    {
+      "id": "core-header-space-quoted-space-marker-header-absent",
+      "description": "With the header absent, the same spelling still requires an ordinary member of a quoted body object key.",
+      "input": {
+        "source": "headerPresent = ~[\"<\\\"aeon\\\">\"].version\npointer = ~>[\"<\\\"aeon\\\">\"].version",
+        "mode": "transport",
+        "options": { "effective_mode": "transport" }
+      },
+      "expected": {
+        "ok": false,
+        "errors": [
+          { "code": "MISSING_REFERENCE_TARGET" },
+          { "code": "MISSING_REFERENCE_TARGET" }
+        ],
+        "warnings": [],
+        "result": {
+          "parse_ok": false,
+          "bindings": []
+        }
+      },
+      "tags": ["header", "addressing", "references"]
+    },
+    {
+      "id": "core-header-space-ordinary-body-targets-header-present",
+      "description": "The tested spellings resolve to authored numeric body targets with the header present.",
+      "input": {
+        "source": "aeon:header = { version = \"header\" }\naeon = { version = 4 }\n\"aeon:header\" = { version = 5 }\n\"aeon:version\" = 6\nversion = 7\nheader = { version = 8 }\n\"<\\\"aeon\\\">\" = { version = 9 }\ncopy1:number = ~aeon.version\npointer1:number = ~>aeon.version\ncopy2:number = ~[\"aeon:header\"].version\npointer2:number = ~>[\"aeon:header\"].version\ncopy3:number = ~[\"aeon:version\"]\npointer3:number = ~>[\"aeon:version\"]\ncopy4:number = ~version\npointer4:number = ~>version\ncopy5:number = ~header.version\npointer5:number = ~>header.version\ncopy6:number = ~[\"<\\\"aeon\\\">\"].version\npointer6:number = ~>[\"<\\\"aeon\\\">\"].version",
+        "mode": "transport",
+        "options": { "effective_mode": "transport" }
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "parse_ok": true,
+          "bindings": [
+            { "path": "$.aeon", "datatype": null, "kind": "binding" },
+            { "path": "$.aeon.version", "datatype": null, "kind": "binding" },
+            { "path": "$.[\"aeon:header\"]", "datatype": null, "kind": "binding" },
+            { "path": "$.[\"aeon:header\"].version", "datatype": null, "kind": "binding" },
+            { "path": "$.[\"aeon:version\"]", "datatype": null, "kind": "binding" },
+            { "path": "$.version", "datatype": null, "kind": "binding" },
+            { "path": "$.header", "datatype": null, "kind": "binding" },
+            { "path": "$.header.version", "datatype": null, "kind": "binding" },
+            { "path": "$.[\"<\\\"aeon\\\">\"]", "datatype": null, "kind": "binding" },
+            { "path": "$.[\"<\\\"aeon\\\">\"].version", "datatype": null, "kind": "binding" },
+            { "path": "$.copy1", "datatype": "number", "kind": "binding" },
+            { "path": "$.pointer1", "datatype": "number", "kind": "binding" },
+            { "path": "$.copy2", "datatype": "number", "kind": "binding" },
+            { "path": "$.pointer2", "datatype": "number", "kind": "binding" },
+            { "path": "$.copy3", "datatype": "number", "kind": "binding" },
+            { "path": "$.pointer3", "datatype": "number", "kind": "binding" },
+            { "path": "$.copy4", "datatype": "number", "kind": "binding" },
+            { "path": "$.pointer4", "datatype": "number", "kind": "binding" },
+            { "path": "$.copy5", "datatype": "number", "kind": "binding" },
+            { "path": "$.pointer5", "datatype": "number", "kind": "binding" },
+            { "path": "$.copy6", "datatype": "number", "kind": "binding" },
+            { "path": "$.pointer6", "datatype": "number", "kind": "binding" }
+          ]
+        }
+      },
+      "tags": ["header", "addressing", "references"]
+    },
+    {
+      "id": "core-header-space-ordinary-body-targets-header-absent",
+      "description": "The tested spellings resolve to authored numeric body targets with the header absent.",
+      "input": {
+        "source": "aeon = { version = 4 }\n\"aeon:header\" = { version = 5 }\n\"aeon:version\" = 6\nversion = 7\nheader = { version = 8 }\n\"<\\\"aeon\\\">\" = { version = 9 }\ncopy1:number = ~aeon.version\npointer1:number = ~>aeon.version\ncopy2:number = ~[\"aeon:header\"].version\npointer2:number = ~>[\"aeon:header\"].version\ncopy3:number = ~[\"aeon:version\"]\npointer3:number = ~>[\"aeon:version\"]\ncopy4:number = ~version\npointer4:number = ~>version\ncopy5:number = ~header.version\npointer5:number = ~>header.version\ncopy6:number = ~[\"<\\\"aeon\\\">\"].version\npointer6:number = ~>[\"<\\\"aeon\\\">\"].version",
+        "mode": "transport",
+        "options": { "effective_mode": "transport" }
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "parse_ok": true,
+          "bindings": [
+            { "path": "$.aeon", "datatype": null, "kind": "binding" },
+            { "path": "$.aeon.version", "datatype": null, "kind": "binding" },
+            { "path": "$.[\"aeon:header\"]", "datatype": null, "kind": "binding" },
+            { "path": "$.[\"aeon:header\"].version", "datatype": null, "kind": "binding" },
+            { "path": "$.[\"aeon:version\"]", "datatype": null, "kind": "binding" },
+            { "path": "$.version", "datatype": null, "kind": "binding" },
+            { "path": "$.header", "datatype": null, "kind": "binding" },
+            { "path": "$.header.version", "datatype": null, "kind": "binding" },
+            { "path": "$.[\"<\\\"aeon\\\">\"]", "datatype": null, "kind": "binding" },
+            { "path": "$.[\"<\\\"aeon\\\">\"].version", "datatype": null, "kind": "binding" },
+            { "path": "$.copy1", "datatype": "number", "kind": "binding" },
+            { "path": "$.pointer1", "datatype": "number", "kind": "binding" },
+            { "path": "$.copy2", "datatype": "number", "kind": "binding" },
+            { "path": "$.pointer2", "datatype": "number", "kind": "binding" },
+            { "path": "$.copy3", "datatype": "number", "kind": "binding" },
+            { "path": "$.pointer3", "datatype": "number", "kind": "binding" },
+            { "path": "$.copy4", "datatype": "number", "kind": "binding" },
+            { "path": "$.pointer4", "datatype": "number", "kind": "binding" },
+            { "path": "$.copy5", "datatype": "number", "kind": "binding" },
+            { "path": "$.pointer5", "datatype": "number", "kind": "binding" },
+            { "path": "$.copy6", "datatype": "number", "kind": "binding" },
+            { "path": "$.pointer6", "datatype": "number", "kind": "binding" }
+          ]
+        }
+      },
+      "tags": ["header", "addressing", "references"]
+    },
+    {
+      "id": "core-header-space-later-body-target",
+      "description": "An earlier header field cannot satisfy a forward reference to the quoted body key.",
+      "input": {
+        "source": "aeon:version = \"header\"\ncopy = ~[\"aeon:version\"]\npointer = ~>[\"aeon:version\"]\n\"aeon:version\" = 4",
+        "mode": "transport",
+        "options": { "effective_mode": "transport" }
+      },
+      "expected": {
+        "ok": false,
+        "errors": [
+          { "code": "FORWARD_REFERENCE" },
+          { "code": "FORWARD_REFERENCE" }
+        ],
+        "warnings": [],
+        "result": {
+          "parse_ok": false,
+          "bindings": []
+        }
+      },
+      "tags": ["header", "addressing", "references"]
+    },
+    {
+      "id": "core-header-space-missing-body-descendants",
+      "description": "An existing body key cannot import missing descendants or attributes from the header.",
+      "input": {
+        "source": "aeon:header = { meta = { leaf@{ info = \"header\" } = 2 } }\n\"aeon:meta\" = {}\ncopy = ~[\"aeon:meta\"].leaf\npointer = ~>[\"aeon:meta\"].leaf.@.info",
+        "mode": "transport",
+        "options": { "effective_mode": "transport" }
+      },
+      "expected": {
+        "ok": false,
+        "errors": [
+          { "code": "MISSING_REFERENCE_TARGET" },
+          { "code": "MISSING_REFERENCE_TARGET" }
+        ],
+        "warnings": [],
+        "result": {
+          "parse_ok": false,
+          "bindings": []
+        }
+      },
+      "tags": ["header", "addressing", "references"]
+    },
+    {
+      "id": "core-header-space-structured-header-to-body",
+      "description": "Clone and pointer references in a structured header cannot reach a body binding.",
+      "input": {
+        "source": "aeon:header = { copy = ~payload, pointer = ~>payload }\npayload = 4",
+        "mode": "transport",
+        "options": { "effective_mode": "transport" }
+      },
+      "expected": {
+        "ok": false,
+        "errors": [
+          { "code": "MISSING_REFERENCE_TARGET" },
+          { "code": "MISSING_REFERENCE_TARGET" }
+        ],
+        "warnings": [],
+        "result": {
+          "parse_ok": false,
+          "bindings": []
+        }
+      },
+      "tags": ["header", "addressing", "references"]
+    },
+    {
+      "id": "core-header-space-shorthand-header-to-body",
+      "description": "Clone and pointer references in shorthand header fields cannot reach a body binding.",
+      "input": {
+        "source": "aeon:copy = ~payload\naeon:pointer = ~>payload\npayload = 4",
+        "mode": "transport",
+        "options": { "effective_mode": "transport" }
+      },
+      "expected": {
+        "ok": false,
+        "errors": [
+          { "code": "MISSING_REFERENCE_TARGET" },
+          { "code": "MISSING_REFERENCE_TARGET" }
+        ],
+        "warnings": [],
+        "result": {
+          "parse_ok": false,
+          "bindings": []
+        }
+      },
+      "tags": ["header", "addressing", "references"]
+    },
+    {
+      "id": "core-header-space-header-metadata-to-body",
+      "description": "References inside header metadata and indexed descendants cannot reach a body binding.",
+      "input": {
+        "source": "aeon:header = { links@{ pointer = ~>payload } = [~payload] }\npayload = 4",
+        "mode": "transport",
+        "options": { "effective_mode": "transport" }
+      },
+      "expected": {
+        "ok": false,
+        "errors": [
+          { "code": "MISSING_REFERENCE_TARGET" },
+          { "code": "MISSING_REFERENCE_TARGET" }
+        ],
+        "warnings": [],
+        "result": {
+          "parse_ok": false,
+          "bindings": []
+        }
+      },
+      "tags": ["header", "addressing", "references"]
+    },
+    {
+      "id": "core-header-space-within-header",
+      "description": "An earlier header field satisfies neither a clone nor a pointer from another header field.",
+      "input": {
+        "source": "aeon:header = { version = 2, copy = ~[\"aeon:version\"], pointer = ~>[\"aeon:version\"] }",
+        "mode": "transport",
+        "options": { "effective_mode": "transport" }
+      },
+      "expected": {
+        "ok": false,
+        "errors": [
+          { "code": "MISSING_REFERENCE_TARGET" },
+          { "code": "MISSING_REFERENCE_TARGET" }
+        ],
+        "warnings": [],
+        "result": {
+          "parse_ok": false,
+          "bindings": []
+        }
+      },
+      "tags": ["header", "addressing", "references"]
+    },
+    {
+      "id": "core-header-space-explicit-relative-clone",
+      "description": "AEON reference syntax rejects the SANSA local header space selector.",
+      "input": {
+        "source": "aeon:header = { version = \"header\" }\nreference = ~<\"aeon\">.version",
+        "mode": "transport",
+        "options": { "effective_mode": "transport" }
+      },
+      "expected": {
+        "ok": false,
+        "errors": [
+          { "code": "SYNTAX_ERROR" }
+        ],
+        "warnings": [],
+        "result": {
+          "parse_ok": false,
+          "bindings": []
+        }
+      },
+      "tags": ["header", "addressing", "references"]
+    },
+    {
+      "id": "core-header-space-explicit-rooted-clone",
+      "description": "AEON reference syntax rejects the SANSA local header space selector.",
+      "input": {
+        "source": "aeon:header = { version = \"header\" }\nreference = ~$.<\"aeon\">.version",
+        "mode": "transport",
+        "options": { "effective_mode": "transport" }
+      },
+      "expected": {
+        "ok": false,
+        "errors": [
+          { "code": "SYNTAX_ERROR" }
+        ],
+        "warnings": [],
+        "result": {
+          "parse_ok": false,
+          "bindings": []
+        }
+      },
+      "tags": ["header", "addressing", "references"]
+    },
+    {
+      "id": "core-header-space-explicit-relative-pointer",
+      "description": "AEON reference syntax rejects the SANSA local header space selector.",
+      "input": {
+        "source": "aeon:header = { version = \"header\" }\nreference = ~><\"aeon\">.version",
+        "mode": "transport",
+        "options": { "effective_mode": "transport" }
+      },
+      "expected": {
+        "ok": false,
+        "errors": [
+          { "code": "SYNTAX_ERROR" }
+        ],
+        "warnings": [],
+        "result": {
+          "parse_ok": false,
+          "bindings": []
+        }
+      },
+      "tags": ["header", "addressing", "references"]
+    },
+    {
+      "id": "core-header-space-explicit-rooted-pointer",
+      "description": "AEON reference syntax rejects the SANSA local header space selector.",
+      "input": {
+        "source": "aeon:header = { version = \"header\" }\nreference = ~>$.<\"aeon\">.version",
+        "mode": "transport",
+        "options": { "effective_mode": "transport" }
+      },
+      "expected": {
+        "ok": false,
+        "errors": [
+          { "code": "SYNTAX_ERROR" }
+        ],
+        "warnings": [],
+        "result": {
+          "parse_ok": false,
+          "bindings": []
+        }
+      },
+      "tags": ["header", "addressing", "references"]
+    },
+    {
+      "id": "core-header-space-sansa-value",
+      "description": "A SANSA address literal can carry the header address without dereferencing it.",
+      "input": {
+        "source": "aeon:header = { version = \"header\" }\naddress:sansa = $.<\"aeon\">.version",
+        "mode": "transport",
+        "options": { "effective_mode": "transport" }
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "parse_ok": true,
+          "bindings": [
+            { "path": "$.address", "datatype": "sansa", "kind": "binding" }
+          ]
+        }
+      },
+      "tags": ["header", "addressing", "references"]
+    },
+    {
+      "id": "core-header-space-shorthand-collision-addresses",
+      "description": "The shorthand header and both body bindings have disjoint canonical addresses.",
+      "input": {
+        "source": "aeon:poem = { section = { title = \"header\" } }\n\"aeon:poem\" = { section = { title = \"quoted\" } }\naeon = { poem = \"ordinary\" }",
+        "mode": "transport",
+        "options": { "effective_mode": "transport" }
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "parse_ok": true,
+          "bindings": [
+            { "path": "$.<\"aeon\">.poem.section", "datatype": null, "kind": "binding" },
+            { "path": "$.<\"aeon\">.poem.section.title", "datatype": null, "kind": "binding" },
+            { "path": "$.[\"aeon:poem\"]", "datatype": null, "kind": "binding" },
+            { "path": "$.[\"aeon:poem\"].section", "datatype": null, "kind": "binding" },
+            { "path": "$.[\"aeon:poem\"].section.title", "datatype": null, "kind": "binding" },
+            { "path": "$.aeon", "datatype": null, "kind": "binding" },
+            { "path": "$.aeon.poem", "datatype": null, "kind": "binding" }
+          ]
+        }
+      },
+      "tags": ["header", "addressing", "references"]
+    },
+    {
+      "id": "core-header-space-structured-collision-addresses",
+      "description": "The structured header and both body bindings have disjoint canonical addresses.",
+      "input": {
+        "source": "aeon:header = { poem = { section = { title = \"header\" } } }\n\"aeon:poem\" = { section = { title = \"quoted\" } }\naeon = { poem = \"ordinary\" }",
+        "mode": "transport",
+        "options": { "effective_mode": "transport" }
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "parse_ok": true,
+          "bindings": [
+            { "path": "$.<\"aeon\">.poem.section", "datatype": null, "kind": "binding" },
+            { "path": "$.<\"aeon\">.poem.section.title", "datatype": null, "kind": "binding" },
+            { "path": "$.[\"aeon:poem\"]", "datatype": null, "kind": "binding" },
+            { "path": "$.[\"aeon:poem\"].section", "datatype": null, "kind": "binding" },
+            { "path": "$.[\"aeon:poem\"].section.title", "datatype": null, "kind": "binding" },
+            { "path": "$.aeon", "datatype": null, "kind": "binding" },
+            { "path": "$.aeon.poem", "datatype": null, "kind": "binding" }
+          ]
+        }
+      },
+      "tags": ["header", "addressing", "references"]
+    },
+    {
+      "id": "core-header-space-strict-untyped-header-metadata",
+      "description": "Strict mode treats structured header metadata as control-plane data rather than payload bindings",
+      "input": {
+        "source": "aeon:header = {\n  mode = \"strict\"\n  meta = {\n    document:string = \"public\"\n  }\n}",
+        "mode": "strict",
+        "options": { "effective_mode": "strict" }
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "parse_ok": true,
+          "bindings": [
+            { "path": "$.<\"aeon\">.meta.document", "datatype": "string", "kind": "binding" }
+          ]
+        }
+      },
+      "tags": ["header", "addressing", "references"]
+    },
+    {
+      "id": "core-header-space-strict-typed-header-metadata",
+      "description": "Strict mode accepts typed structured header payload bindings",
+      "input": {
+        "source": "aeon:header = {\n  mode = \"strict\"\n  meta:object = {\n    document:string = \"public\"\n  }\n}",
+        "mode": "strict",
+        "options": { "effective_mode": "strict" }
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "parse_ok": true,
+          "bindings": [
+            { "path": "$.<\"aeon\">.meta.document", "datatype": "string", "kind": "binding" }
+          ]
+        }
+      },
+      "tags": ["header", "addressing", "references"]
+    }
+  ]
+}
