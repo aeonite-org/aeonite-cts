@@ -492,3 +492,30 @@ and set `--cwd` for real execution. Raw reports never automatically claim genuin
 computation or stable conformance. Returned-value chains and non-vacuous difference
 laws are mandatory. Existing frozen targets and defaults remain unchanged;
 consumer snapshot adoption and releases follow owning merge.
+
+
+## Exact known-offset materialization — mutable next
+
+The separate `aeonic-temporal-known-offset-materialization` lane follows an
+unpublished owning source/schema and has no immutable target. The complete
+`Aeonic.Operations.Temporal.KnownOffset.Materialization` capability requires
+`materialize` under explicit
+`aeonic.operations.temporal.known-offset-materialization.v1`. All nine date/clock
+selector combinations, full returned bundles and literal spelling are asserted.
+Conversion, Relations and Arithmetic are not required producer capabilities.
+
+```sh
+python3 runners/run_aeonic_temporal_known_offset_materialization.py --specs-root ../aeonite-specs --check
+python3 runners/run_aeonic_temporal_known_offset_materialization.py --specs-root ../aeonite-specs --capability-set materialization --check
+python3 runners/run_aeonic_temporal_known_offset_materialization.py --specs-root ../aeonite-specs --sut 'your-adapter-command' --report /tmp/materialization-report.json
+AEONIC_KNOWN_OFFSET_MATERIALIZATION_SPECS_ROOT=../aeonite-specs python3 -m unittest discover -s runners -p 'test_aeonic_temporal_known_offset_materialization_runner.py'
+```
+
+The default manifest is the lane's `.next.json` file. It pins the owning source,
+schema, binding and checker helpers by exact bytes/revision. Report destinations
+are checked before adapter launch and use the existing protected atomic writer.
+Artifact checks are not implementation execution; fixture replay proves protocol
+assertions only. Reports always keep stable/semantic/provider-verified claims
+false. Native defaults/capacities, genuine implementation qualification, any
+future snapshot and consumer adoption remain separate. The generator rebuilds
+only this mutable lane; existing frozen assets are unchanged.

@@ -1,0 +1,529 @@
+{
+  "id": "04-policy-precedence",
+  "tests": [
+    {
+      "id": "missing-selector-before-profile",
+      "requires": [
+        "materialization"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "materialize",
+          "input": {
+            "value": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-03-01T09:30+01:00"
+              }
+            },
+            "context": {
+              "profile": "unavailable"
+            },
+            "policy": {
+              "clockForm": "minute"
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "invalid_policy",
+        "context": {
+          "stage": 3,
+          "path": "/input/policy/dateGranularity"
+        }
+      }
+    },
+    {
+      "id": "missing-policy",
+      "requires": [
+        "materialization"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "materialize",
+          "input": {
+            "value": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-03-01T09:30+01:00"
+              }
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-materialization.v1"
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "invalid_policy",
+        "context": {
+          "stage": 3,
+          "path": "/input/policy"
+        }
+      }
+    },
+    {
+      "id": "missing-effective-profile",
+      "requires": [
+        "materialization"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "materialize",
+          "input": {
+            "value": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-03-01T09:30+01:00"
+              }
+            },
+            "policy": {
+              "dateGranularity": "day",
+              "clockForm": "minute"
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "invalid_policy",
+        "context": {
+          "stage": 3,
+          "path": "/input/policy/profile"
+        }
+      }
+    },
+    {
+      "id": "malformed-overridden-context-profile",
+      "requires": [
+        "materialization"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "materialize",
+          "input": {
+            "value": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-03-01T09:30+01:00"
+              }
+            },
+            "context": {
+              "profile": null
+            },
+            "policy": {
+              "dateGranularity": "day",
+              "clockForm": "minute",
+              "profile": "aeonic.operations.temporal.known-offset-materialization.v1"
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "invalid_policy",
+        "context": {
+          "stage": 3,
+          "path": "/input/context/profile"
+        }
+      }
+    },
+    {
+      "id": "context-closure-before-missing-policy",
+      "requires": [
+        "materialization"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "materialize",
+          "input": {
+            "value": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-03-01T09:30+01:00"
+              }
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-materialization.v1",
+              "clockForm": "minute"
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "invalid_policy",
+        "context": {
+          "stage": 3,
+          "path": "/input/context/clockForm"
+        }
+      }
+    },
+    {
+      "id": "missing-policy-before-profile-payload",
+      "requires": [
+        "materialization"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "materialize",
+          "input": {
+            "value": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-03-01T09:30+01:00"
+              }
+            },
+            "context": {
+              "profile": null
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "invalid_policy",
+        "context": {
+          "stage": 3,
+          "path": "/input/policy"
+        }
+      }
+    },
+    {
+      "id": "bad-selector-before-unavailable-profile",
+      "requires": [
+        "materialization"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "materialize",
+          "input": {
+            "value": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-03-01T09:30+01:00"
+              }
+            },
+            "context": {
+              "profile": "unavailable"
+            },
+            "policy": {
+              "dateGranularity": "day",
+              "clockForm": "milliseconds"
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "invalid_policy",
+        "context": {
+          "stage": 3,
+          "path": "/input/policy/clockForm"
+        }
+      }
+    },
+    {
+      "id": "unavailable-selected-profile",
+      "requires": [
+        "materialization"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "materialize",
+          "input": {
+            "value": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-03-01T09:30+01:00"
+              }
+            },
+            "context": {
+              "profile": "unavailable"
+            },
+            "policy": {
+              "dateGranularity": "day",
+              "clockForm": "minute"
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "unsupported_profile",
+        "context": {
+          "stage": 3,
+          "path": "/input/context/profile"
+        }
+      }
+    },
+    {
+      "id": "no-destination-setting",
+      "requires": [
+        "materialization"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "materialize",
+          "input": {
+            "value": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-03-01T09:30+01:00"
+              }
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-materialization.v1"
+            },
+            "policy": {
+              "dateGranularity": "day",
+              "clockForm": "minute",
+              "destinationOffset": "Z"
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "invalid_policy",
+        "context": {
+          "stage": 3,
+          "path": "/input/policy/destinationOffset"
+        }
+      }
+    },
+    {
+      "id": "no-logical-resource-override",
+      "requires": [
+        "materialization"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "materialize",
+          "input": {
+            "value": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-03-01T09:30+01:00"
+              }
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-materialization.v1"
+            },
+            "policy": {
+              "dateGranularity": "day",
+              "clockForm": "minute",
+              "resourceLimits": {}
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "invalid_policy",
+        "context": {
+          "stage": 3,
+          "path": "/input/policy/resourceLimits"
+        }
+      }
+    },
+    {
+      "id": "unsupported-operation-before-arity",
+      "requires": [],
+      "fixture": {
+        "request": {
+          "operation": "convert",
+          "input": {}
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "unsupported_operation",
+        "context": {
+          "stage": 2,
+          "path": "/operation"
+        }
+      }
+    },
+    {
+      "id": "missing-value",
+      "requires": [
+        "materialization"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "materialize",
+          "input": {}
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "invalid_operand",
+        "context": {
+          "stage": 2,
+          "path": "/input/value"
+        }
+      }
+    },
+    {
+      "id": "escaped-unknown-key",
+      "requires": [
+        "materialization"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "materialize",
+          "input": {
+            "value": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-03-01T09:30+01:00"
+              }
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-materialization.v1"
+            },
+            "policy": {
+              "dateGranularity": "day",
+              "clockForm": "minute"
+            }
+          },
+          "bad/name~": true
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "invalid_operand",
+        "context": {
+          "stage": 2,
+          "path": "/bad~1name~0"
+        }
+      }
+    },
+    {
+      "id": "unicode-scalar-key-order",
+      "requires": [
+        "materialization"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "materialize",
+          "input": {
+            "value": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-03-01T09:30+01:00"
+              }
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-materialization.v1"
+            },
+            "policy": {
+              "dateGranularity": "day",
+              "clockForm": "minute"
+            }
+          },
+          "\ud83d\ude00": true,
+          "\ufffd": true
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "invalid_operand",
+        "context": {
+          "stage": 2,
+          "path": "/\ufffd"
+        }
+      }
+    },
+    {
+      "id": "raw-duplicate-key",
+      "requires": [],
+      "fixture": {
+        "requestText": "{\"operation\":\"materialize\",\"operation\":\"materialize\",\"input\":{\"value\":{\"temporal\":{\"category\":\"knownOffsetDateTime\",\"value\":\"2024-03-01T09:30+01:00\"}},\"context\":{\"profile\":\"aeonic.operations.temporal.known-offset-materialization.v1\"},\"policy\":{\"dateGranularity\":\"day\",\"clockForm\":\"minute\"}}}"
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "invalid_operand",
+        "context": {
+          "stage": 2,
+          "path": null
+        }
+      }
+    },
+    {
+      "id": "policy-unknown-order-zeta",
+      "requires": [
+        "materialization"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "materialize",
+          "input": {
+            "value": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-03-01T09:30Z"
+              }
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-materialization.v1"
+            },
+            "policy": {
+              "dateGranularity": "day",
+              "clockForm": "minute",
+              "zeta": 0,
+              "alpha": 0
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "invalid_policy",
+        "context": {
+          "stage": 3,
+          "path": "/input/policy/alpha"
+        }
+      }
+    },
+    {
+      "id": "policy-unknown-order-alpha",
+      "requires": [
+        "materialization"
+      ],
+      "fixture": {
+        "request": {
+          "operation": "materialize",
+          "input": {
+            "value": {
+              "temporal": {
+                "category": "knownOffsetDateTime",
+                "value": "2024-03-01T09:30Z"
+              }
+            },
+            "context": {
+              "profile": "aeonic.operations.temporal.known-offset-materialization.v1"
+            },
+            "policy": {
+              "dateGranularity": "day",
+              "clockForm": "minute",
+              "alpha": 0,
+              "zeta": 0
+            }
+          }
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "reason": "invalid_policy",
+        "context": {
+          "stage": 3,
+          "path": "/input/policy/alpha"
+        }
+      }
+    }
+  ]
+}
