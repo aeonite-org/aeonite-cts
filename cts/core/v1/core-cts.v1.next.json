@@ -8,7 +8,7 @@
       "experimental_default": "exclude"
     },
     "sut_protocol": "cts.protocol.v1",
-    "description": "Next Core target with revised Aeonic limits, GP profile semantics, and authored-order reference validation within metadata; ordinary empty property keys (development only); physical newlines inside block comments supply allowed newline separators",
+    "description": "Next Core target with revised Aeonic limits, GP profile semantics, and authored-order reference validation within metadata; ordinary empty property keys (development only); physical newlines inside block comments supply allowed newline separators; isolated document header address space",
     "snapshot_id": "core-next-cts-v1-snapshot-0.1"
   },
   "suites": [
@@ -21,7 +21,9 @@
         "core-baseline-018-generic-depth-default-reject",
         "core-baseline-026-transport-meaningless-reserved-generic-reject",
         "core-baseline-029a-transport-reserved-child-datatype-binding-node-reject",
-        "core-baseline-029b-transport-non-node-generic-node-head-reject"
+        "core-baseline-029b-transport-non-node-generic-node-head-reject",
+        "core-baseline-008b-strict-header-metadata-untyped-pass",
+        "core-baseline-008c-strict-header-payload-typed-pass"
       ]
     },
     {
@@ -198,6 +200,10 @@
     {
       "id": "next-literal-word-header-fields",
       "file": "suites/35-next-literal-word-header-fields.json"
+    },
+    {
+      "id": "next-header-address-space",
+      "file": "suites/36-next-header-address-space.json"
     },
     {
       "id": "next-string-newline-layout",
