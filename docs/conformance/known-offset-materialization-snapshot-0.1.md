@@ -49,3 +49,13 @@ merge. This capture changes identities, references and conformance gates while
 preserving operational meanings; it introduces no implementation release or
 deployment. Author regression/provider checks do not replace independent QA of
 the snapshot and runner changes.
+
+Author regression verification passes all 163 materialization and predecessor
+assertion/report tests on Python 3.9.6 and 3.14.3, including 50 materialization
+runner tests. Real stored-response subprocesses pass all 268 protocol calls
+without semantic/provider/stable qualification. Immutable reencoding/mutation,
+post-run integrity, missing/filtered execution, independent next additions,
+generator preservation and source-bound evidence assertions are covered.
+Actual `core.autocrlf=true` Git checkouts preserve every pinned source, schema,
+binding, suite, helper and retained report byte; frozen and mutable checks pass
+from those checkouts. Hosted status and independent QA are separate observations.
