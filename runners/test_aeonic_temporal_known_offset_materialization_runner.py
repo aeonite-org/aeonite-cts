@@ -308,7 +308,8 @@ class MaterializationRunnerTests(unittest.TestCase):
             if d['id']=='01-complete-forms':
                 case=copy.deepcopy(d['tests'][0]);case['id']='independent-next-addition';d['tests'].append(case)
         args=self.disposable(extend);moving=Runner(args)
-        self.assertEqual(moving.run(True)['operation_cases'],249)
+        baseline=sum(t.get('kind','operation')=='operation' for t in self.r.tests)
+        self.assertEqual(moving.run(True)['operation_cases'],baseline+1)
         with patch.object(self,'args',args),patch.object(self,'r',moving):
             self.assert_retained_execution_evidence()
         self.capture_projection()
