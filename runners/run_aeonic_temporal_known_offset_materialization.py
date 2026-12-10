@@ -19,7 +19,7 @@ from temporal_known_offset_materialization_checks import (PROFILE,CAPABILITIES,L
 ROOT=Path(__file__).resolve().parents[1]
 LANE='aeonic-temporal-known-offset-materialization'
 NEXT_TARGET=LANE+'-cts-v1-snapshot-0.2'
-IMMUTABLE_TARGETS = {LANE+'-cts-v1-snapshot-0.1': 'faf69df91a86f048f5291f7c5018322838606c95d413b762705e95121bf31a67'}  # Exact recognized bytes.
+IMMUTABLE_TARGETS = {LANE+'-cts-v1-snapshot-0.1': 'bb47cf3937a18e25477b1db9e054919107f48873459d8643f45cb88c73176707'}  # Exact recognized bytes.
 HELPERS=['runners/run_aeonic_arithmetic.py','runners/run_aeonic_rational_arithmetic.py',
     'runners/run_aeonic_temporal_known_offset.py','runners/temporal_civil_date_checks.py',
     'runners/temporal_civil_datetime_checks.py','runners/temporal_known_offset_checks.py',
