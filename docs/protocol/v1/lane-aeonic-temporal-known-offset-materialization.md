@@ -56,3 +56,9 @@ The generator writes mutable suites/binding/manifest only. Snapshot projection
 and suite hashes are fixed at capture, so next may add valid fixtures without
 rewriting frozen files or forcing equality. Consumer command/claim adoption
 follows owning snapshot merge. Specification publication stays disabled.
+
+Historical next reports bind to the archived `mutable-manifest-at-capture.json`
+inside the capture record, not the current live next manifest/source/schema.
+That manifest is retained for exact-byte audit only, not as an executable lane.
+Fresh next validation and immutable capture checks remain independent when valid
+next-only fixtures are added.
