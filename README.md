@@ -494,28 +494,31 @@ laws are mandatory. Existing frozen targets and defaults remain unchanged;
 consumer snapshot adoption and releases follow owning merge.
 
 
-## Exact known-offset materialization — mutable next
+## Exact known-offset materialization snapshot 0.1
 
-The separate `aeonic-temporal-known-offset-materialization` lane follows an
-unpublished owning source/schema and has no immutable target. The complete
-`Aeonic.Operations.Temporal.KnownOffset.Materialization` capability requires
-`materialize` under explicit
-`aeonic.operations.temporal.known-offset-materialization.v1`. All nine date/clock
-selector combinations, full returned bundles and literal spelling are asserted.
-Conversion, Relations and Arithmetic are not required producer capabilities.
+The [materialization lane](docs/protocol/v1/lane-aeonic-temporal-known-offset-materialization.md)
+requires the complete `Aeonic.Operations.Temporal.KnownOffset.Materialization`
+capability under explicitly selected
+`aeonic.operations.temporal.known-offset-materialization.v1`. Both selectors,
+all nine date/clock combinations, exact literals and complete reusable bundles
+are asserted. Conversion, Relations and Arithmetic are separate capabilities.
+
+The runner defaults to recognized immutable
+`aeonic-temporal-known-offset-materialization-cts-v1-snapshot-0.1`, aligned with
+the matching owning specification snapshot. The [capture record](docs/conformance/known-offset-materialization-snapshot-0.1.md)
+keeps genuine-provider qualification, raw protocol reports and capacity evidence
+separate. Mutable next advances to 0.2 and can evolve independently.
 
 ```sh
 python3 runners/run_aeonic_temporal_known_offset_materialization.py --specs-root ../aeonite-specs --check
 python3 runners/run_aeonic_temporal_known_offset_materialization.py --specs-root ../aeonite-specs --capability-set materialization --check
-python3 runners/run_aeonic_temporal_known_offset_materialization.py --specs-root ../aeonite-specs --sut 'your-adapter-command' --report /tmp/materialization-report.json
-AEONIC_KNOWN_OFFSET_MATERIALIZATION_SPECS_ROOT=../aeonite-specs python3 -m unittest discover -s runners -p 'test_aeonic_temporal_known_offset_materialization_runner.py'
+python3 runners/run_aeonic_temporal_known_offset_materialization.py --specs-root ../aeonite-specs --manifest cts/aeonic-temporal-known-offset-materialization/v1/aeonic-temporal-known-offset-materialization-cts.v1.next.json --check
 ```
 
-The default manifest is the lane's `.next.json` file. It pins the owning source,
-schema, binding and checker helpers by exact bytes/revision. Report destinations
-are checked before adapter launch and use the existing protected atomic writer.
-Artifact checks are not implementation execution; fixture replay proves protocol
-assertions only. Reports always keep stable/semantic/provider-verified claims
-false. Native defaults/capacities, genuine implementation qualification, any
-future snapshot and consumer adoption remain separate. The generator rebuilds
-only this mutable lane; existing frozen assets are unchanged.
+These commands validate artifacts without executing a provider. For genuine
+execution replace `--check` with `--sut '<adapter command>'` and set `--cwd` for
+that provider. Raw reports never automatically claim semantic execution, provider
+verification or stable conformance; even a replay process can satisfy protocol
+assertions. Returned-value success and selector-mismatch chains are mandatory.
+Protected report writing, exact pinned helpers and existing frozen assets remain
+unchanged. Consumer command/claim adoption follows owning snapshot merge.
