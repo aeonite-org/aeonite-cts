@@ -59,3 +59,11 @@ generator preservation and source-bound evidence assertions are covered.
 Actual `core.autocrlf=true` Git checkouts preserve every pinned source, schema,
 binding, suite, helper and retained report byte; frozen and mutable checks pass
 from those checkouts. Hosted status and independent QA are separate observations.
+
+The `mutable-manifest-at-capture.json` archive retains the exact mutable manifest
+used by the original recorded next runs. Its digest and source/schema identities
+bind those historical reports. It is an audit artifact, not a runnable target:
+its suite paths describe the original CTS lane. The current live next manifest,
+source and schema may evolve without rewriting this capture. Regression checks
+exercise retained evidence against a valid independently extended next target.
+Frozen resources, original reports and qualification metadata retain their bytes.

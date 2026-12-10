@@ -307,7 +307,10 @@ class MaterializationRunnerTests(unittest.TestCase):
         def extend(m,d):
             if d['id']=='01-complete-forms':
                 case=copy.deepcopy(d['tests'][0]);case['id']='independent-next-addition';d['tests'].append(case)
-        self.assertEqual(Runner(self.disposable(extend)).run(True)['operation_cases'],249)
+        args=self.disposable(extend);moving=Runner(args)
+        self.assertEqual(moving.run(True)['operation_cases'],249)
+        with patch.object(self,'args',args),patch.object(self,'r',moving):
+            self.assert_retained_execution_evidence()
         self.capture_projection()
 
     def test_mutable_generator_preserves_every_frozen_byte(self):
@@ -322,9 +325,14 @@ class MaterializationRunnerTests(unittest.TestCase):
             self.assertEqual({path:hashlib.sha256(path.read_bytes()).hexdigest() for path in before},before)
             meta=json.loads((target/(LANE+'-cts.v1.next.json')).read_text())['meta'];self.assertEqual(meta['version'],'0.2.0-dev.0');self.assertTrue(meta['snapshot_id'].endswith('0.2'));self.assertFalse(meta['conformance']['stable'])
 
-    def test_retained_execution_evidence_is_bound_to_sources_and_raw_reports(self):
+    def assert_retained_execution_evidence(self):
         root=ROOT/'docs/conformance/known-offset-materialization-snapshot-0.1';verification=json.loads((root/'verification.json').read_text());r=self.capture_projection()
         self.assertEqual(verification['manifest_sha256'],r.artifacts[r.manifest_path]);self.assertEqual(verification['runner_sha256'],hashlib.sha256((ROOT/'runners/run_aeonic_temporal_known_offset_materialization.py').read_bytes()).hexdigest())
+        captured_bytes=(root/'mutable-manifest-at-capture.json').read_bytes()
+        captured_meta=json.loads(captured_bytes)['meta'];captured_hash=hashlib.sha256(captured_bytes).hexdigest()
+        self.assertEqual(captured_meta['conformance'],dict(surface='working-next',stable=False))
+        self.assertEqual(captured_meta['specification_revision'],verification['specification_revision'])
+        self.assertEqual(captured_meta['resource_limits'],verification['resource_limits']);self.assertEqual(captured_meta['helpers'],verification['helpers'])
         self.assertEqual(set(verification['implementations']),{'javascript','python39','python314'})
         for impl in verification['implementations'].values():
             qualification=impl['qualification'];self.assertEqual(qualification['basis'],'reviewed-source-and-controlled-provider-execution');self.assertTrue(qualification['stable_conformance_claim']);self.assertEqual(qualification['provider_revision'],verification['provider_revision'])
@@ -336,11 +344,14 @@ class MaterializationRunnerTests(unittest.TestCase):
                 else:
                     self.assertEqual(report['runner_sha256'],verification['runner_sha256'])
                     self.assertTrue(report['complete_passing_execution']);self.assertEqual((report['sut_executions'],report['assertions']),(268,268));self.assertFalse(report['provider_execution_verified']);self.assertFalse(report['semantic_execution']);self.assertEqual(report['helper_hashes'],verification['helpers'])
-            mutable=json.loads((root/impl['mutable_report']).read_text());meta=self.r.manifest['meta']
-            self.assertEqual(mutable['manifest_sha256'],self.r.artifacts[self.args.manifest.resolve()]);self.assertEqual(mutable['target_status'],'mutable-working');self.assertTrue(mutable['target'].endswith('0.2'))
+            mutable=json.loads((root/impl['mutable_report']).read_text());meta=captured_meta
+            self.assertEqual(mutable['manifest_sha256'],captured_hash);self.assertEqual(mutable['target'],meta['snapshot_id']);self.assertEqual(mutable['target_status'],'mutable-working');self.assertTrue(mutable['target'].endswith('0.2'))
             self.assertEqual(mutable['specification_source_sha256'],meta['specification_source_sha256']);self.assertEqual(mutable['specification_schema_sha256'],meta['specification_schema_sha256'])
             for file in impl['frozen_reports'].values():
                 report=json.loads((root/file).read_text());self.assertEqual(report['specification_source_sha256'],verification['specification_source_sha256']);self.assertEqual(report['specification_schema_sha256'],verification['specification_schema_sha256']);self.assertEqual(report['target_status'],'immutable-local');self.assertEqual(report['target'],verification['target']);self.assertEqual(report['manifest_sha256'],verification['manifest_sha256'])
+
+    def test_retained_execution_evidence_is_bound_to_sources_and_raw_reports(self):
+        self.assert_retained_execution_evidence()
 
 
 if __name__=='__main__':unittest.main()
