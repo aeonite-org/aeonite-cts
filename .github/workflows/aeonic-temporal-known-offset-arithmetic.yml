@@ -42,7 +42,9 @@ jobs:
       - name: Install declared CTS dependencies
         run: python3 -m pip install -r runners/requirements-aeonic-operations.txt
       - name: Test arithmetic assertions and inherited report safety
-        run: python3 -m unittest discover -s runners -p 'test_aeonic_temporal_known_offset*runner.py' -v
+        run: |
+          python3 -m unittest discover -s runners -p test_aeonic_temporal_known_offset_runner.py -v
+          python3 -m unittest discover -s runners -p test_aeonic_temporal_known_offset_arithmetic_runner.py -v
       - name: Validate frozen Arithmetic and independent mutable next
         run: |
           python3 runners/run_aeonic_temporal_known_offset_arithmetic.py --specs-root ../aeonite-specs --check

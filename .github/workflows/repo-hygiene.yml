@@ -17,6 +17,7 @@ jobs:
     env:
       # Comparison runner tests retain their own pinned sibling checkout.
       AEONIC_KNOWN_OFFSET_SPECS_ROOT: ${{ github.workspace }}/known-offset-specs
+      AEONIC_KNOWN_OFFSET_MATERIALIZATION_SPECS_ROOT: ${{ github.workspace }}/known-offset-materialization-specs
       AEONIC_KNOWN_OFFSET_ARITHMETIC_SPECS_ROOT: ${{ github.workspace }}/known-offset-arithmetic-specs
       AEONIC_SPECS_ROOT: ${{ github.workspace }}/temporal-specs
       AEONIC_CLOCK_SPECS_ROOT: ${{ github.workspace }}/clock-specs
@@ -102,6 +103,13 @@ jobs:
           repository: aeonite-org/aeonite-specs
           ref: a7a77888d55b848e09f74ea64a28ba1c3ecc3529
           path: known-offset-arithmetic-specs
+
+      - name: Checkout unpublished known-offset materialization dependency
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          repository: aeonite-org/aeonite-specs
+          ref: a29a3ca0f538a4983f6290352649380eebe12d07
+          path: known-offset-materialization-specs
 
       - name: Install semantic runner dependencies
         run: python3 -m pip install -r runners/requirements-aeonic-operations.txt
