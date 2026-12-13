@@ -8,7 +8,7 @@
       "experimental_default": "exclude"
     },
     "sut_protocol": "cts.protocol.v1",
-    "description": "Next Core target with revised Aeonic limits, GP profile semantics, and authored-order reference validation within metadata; ordinary empty property keys (development only); physical newlines inside block comments supply allowed newline separators; isolated document header address space",
+    "description": "Working Core target with isolated document headers, tagged nodes, and profile-owned generic admission",
     "snapshot_id": "core-next-cts-v1-snapshot-0.1"
   },
   "suites": [
@@ -23,7 +23,9 @@
         "core-baseline-029a-transport-reserved-child-datatype-binding-node-reject",
         "core-baseline-029b-transport-non-node-generic-node-head-reject",
         "core-baseline-008b-strict-header-metadata-untyped-pass",
-        "core-baseline-008c-strict-header-payload-typed-pass"
+        "core-baseline-008c-strict-header-payload-typed-pass",
+        "core-baseline-029-transport-parameterized-reserved-claims-pass",
+        "core-baseline-030-transport-node-head-bracket-reject"
       ]
     },
     {
@@ -33,7 +35,12 @@
         "core-addr-010-trimticks-pass",
         "core-addr-012-invalid-separator-char-in-type-annotation-reject",
         "core-addr-001b-empty-quoted-key-reject",
-        "core-addr-001c-empty-quoted-path-segment-reject"
+        "core-addr-001c-empty-quoted-path-segment-reject",
+        "core-addr-003b-separator-space-only-node-child-pass",
+        "core-addr-003c-separator-unescaped-interior-space-reject",
+        "core-addr-004-node-introducer",
+        "core-addr-015-anonymous-typed-node-children-pass",
+        "core-addr-019-anonymous-typed-node-nesting-reject"
       ]
     },
     {
@@ -46,7 +53,10 @@
     },
     {
       "id": "promoted-edge-rejections",
-      "file": "suites/05-promoted-edge-rejections.json"
+      "file": "suites/05-promoted-edge-rejections.json",
+      "exclude_tests": [
+        "core-edge-006-trailing-garbage-after-node-rejects"
+      ]
     },
     {
       "id": "promoted-domain-fixtures",
@@ -90,7 +100,10 @@
     },
     {
       "id": "promoted-whitespace-boundaries",
-      "file": "suites/13-promoted-whitespace-boundaries.json"
+      "file": "suites/13-promoted-whitespace-boundaries.json",
+      "exclude_tests": [
+        "core-whitespace-002-attribute-and-node-head-newlines-pass"
+      ]
     },
     {
       "id": "core-resource-policy",
@@ -98,7 +111,12 @@
     },
     {
       "id": "structural-identity",
-      "file": "suites/15-structural-identity.json"
+      "file": "suites/15-structural-identity.json",
+      "exclude_tests": [
+        "core-structural-identity-005-literal-node-head-pass",
+        "core-structural-identity-006-all-head-locations-pass",
+        "core-structural-identity-007-cross-location-duplicate-reject"
+      ]
     },
     {
       "id": "aeonic-limit-boundaries",
@@ -142,11 +160,28 @@
     },
     {
       "id": "next-reference-authored-order",
-      "file": "suites/26-next-reference-authored-order.json"
+      "file": "suites/26-next-reference-authored-order.json",
+      "exclude_tests": [
+        "core-reference-order-015-node-head-forward",
+        "core-reference-order-016-node-head-backward",
+        "core-reference-order-027-node-child-error-once",
+        "core-reference-order-029-node-head-key-attribute-distinct",
+        "core-reference-order-030-node-head-external-backward",
+        "core-reference-order-031-node-head-external-forward",
+        "core-reference-order-035-node-head-nested-list-reference",
+        "core-reference-order-036-node-head-nested-object-reference",
+        "core-reference-order-039-anonymous-node-child-head-forward",
+        "core-reference-order-041-node-head-not-binding-target"
+      ]
     },
     {
       "id": "next-type-only-generics",
-      "file": "suites/27-next-type-only-generics.json"
+      "file": "suites/27-next-type-only-generics.json",
+      "exclude_tests": [
+        "core-type-generics-016-reject",
+        "core-type-generics-node-child-accept",
+        "core-type-generics-node-head-accept"
+      ]
     },
     {
       "id": "next-node-binding-generics",
@@ -170,16 +205,54 @@
         "core-node-binding-generics-016-reject",
         "core-node-binding-generics-017-reject",
         "core-node-binding-generics-018-reject",
-        "core-node-binding-generics-019-reject"
+        "core-node-binding-generics-019-reject",
+        "core-node-binding-generics-020-accept",
+        "core-node-binding-generics-021-accept",
+        "core-node-binding-generics-022-accept",
+        "core-node-binding-generics-023-accept",
+        "core-node-binding-generics-024-accept",
+        "core-node-binding-generics-025-accept",
+        "core-node-binding-generics-026-accept",
+        "core-node-binding-generics-027-accept",
+        "core-node-binding-generics-028-accept",
+        "core-node-binding-generics-030-accept",
+        "core-node-binding-generics-031-accept",
+        "core-node-binding-generics-032-accept"
       ]
     },
     {
       "id": "next-empty-keys",
-      "file": "suites/29-next-empty-keys.json"
+      "file": "suites/29-next-empty-keys.json",
+      "exclude_tests": [
+        "core-empty-key-empty-tag"
+      ]
     },
     {
       "id": "next-block-comment-newlines",
-      "file": "suites/30-next-block-comment-newlines.json"
+      "file": "suites/30-next-block-comment-newlines.json",
+      "exclude_tests": [
+        "core-comment-newline-plain-node-lf",
+        "core-comment-newline-plain-node-crlf",
+        "core-comment-newline-plain-node-single-line",
+        "core-comment-newline-doc-node-lf",
+        "core-comment-newline-doc-node-crlf",
+        "core-comment-newline-doc-node-single-line",
+        "core-comment-newline-annotation-node-lf",
+        "core-comment-newline-annotation-node-crlf",
+        "core-comment-newline-annotation-node-single-line",
+        "core-comment-newline-hint-node-lf",
+        "core-comment-newline-hint-node-crlf",
+        "core-comment-newline-hint-node-single-line",
+        "core-comment-newline-structure-node-lf",
+        "core-comment-newline-structure-node-crlf",
+        "core-comment-newline-structure-node-single-line",
+        "core-comment-newline-profile-node-lf",
+        "core-comment-newline-profile-node-crlf",
+        "core-comment-newline-profile-node-single-line",
+        "core-comment-newline-instructions-node-lf",
+        "core-comment-newline-instructions-node-crlf",
+        "core-comment-newline-instructions-node-single-line"
+      ]
     },
     {
       "id": "next-radix16",
@@ -191,7 +264,28 @@
     },
     {
       "id": "next-profile-owned-generic-admission",
-      "file": "suites/33-next-profile-owned-generic-admission.json"
+      "file": "suites/33-next-profile-owned-generic-admission.json",
+      "exclude_tests": [
+        "core-generic-admission-inline-node-mixed",
+        "core-generic-admission-binding-node-001",
+        "core-generic-admission-binding-node-002",
+        "core-generic-admission-binding-node-003",
+        "core-generic-admission-binding-node-004",
+        "core-generic-admission-binding-node-005",
+        "core-generic-admission-binding-node-006",
+        "core-generic-admission-binding-node-007",
+        "core-generic-admission-binding-node-009",
+        "core-generic-admission-binding-node-010",
+        "core-generic-admission-binding-node-011",
+        "core-generic-admission-binding-node-012",
+        "core-generic-admission-binding-node-013",
+        "core-generic-admission-binding-node-014",
+        "core-generic-admission-binding-node-015",
+        "core-generic-admission-binding-node-016",
+        "core-generic-admission-binding-node-017",
+        "core-generic-admission-binding-node-018",
+        "core-generic-admission-binding-node-019"
+      ]
     },
     {
       "id": "next-header-value-nesting",
@@ -211,6 +305,14 @@
       "exclude_tests": [
         "core-newline-layout-bare-cr"
       ]
+    },
+    {
+      "id": "core-node-model-revision",
+      "file": "snapshots/0.2/node-model-revision.json"
+    },
+    {
+      "id": "core-0-7-contract-revision",
+      "file": "snapshots/0.7/suites/core-0-7-contract-revision.json"
     }
   ]
 }

@@ -1,0 +1,2166 @@
+{
+  "meta": {
+    "lane": "core",
+    "suite_id": "core-0-7-contract-revision",
+    "sut_protocol": "cts.protocol.v1"
+  },
+  "id": "core-0-7-contract-revision",
+  "title": "CORE successor contract fixtures",
+  "tests": [
+    {
+      "id": "core-baseline-008b-strict-header-metadata-untyped-pass",
+      "description": "Strict mode treats structured header metadata as control-plane data rather than payload bindings",
+      "input": {
+        "source": "aeon:header = {\n  mode = \"strict\"\n  meta = {\n    document:string = \"public\"\n  }\n}",
+        "mode": "strict"
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "parse_ok": true,
+          "bindings": [
+            {
+              "path": "$.<\"aeon\">.meta.document",
+              "datatype": "string",
+              "kind": "binding"
+            }
+          ]
+        }
+      },
+      "tags": [
+        "baseline",
+        "strict",
+        "header",
+        "control-plane"
+      ],
+      "spec_refs": [
+        "specs/04-official/v1/AEON-spec-v1.md#6-strict-vs-transport",
+        "specs/04-official/v1/AEON-v1-compliance.md#7-strict-mode-requirements"
+      ]
+    },
+    {
+      "id": "core-baseline-008c-strict-header-payload-typed-pass",
+      "description": "Strict mode accepts typed structured header payload bindings",
+      "input": {
+        "source": "aeon:header = {\n  mode = \"strict\"\n  meta:object = {\n    document:string = \"public\"\n  }\n}",
+        "mode": "strict"
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "parse_ok": true,
+          "bindings": [
+            {
+              "path": "$.<\"aeon\">.meta.document",
+              "datatype": "string",
+              "kind": "binding"
+            }
+          ]
+        }
+      },
+      "tags": [
+        "baseline",
+        "strict",
+        "header",
+        "typing"
+      ],
+      "spec_refs": [
+        "specs/04-official/v1/AEON-spec-v1.md#6-strict-vs-transport",
+        "specs/04-official/v1/AEON-v1-compliance.md#7-strict-mode-requirements"
+      ]
+    },
+    {
+      "id": "core-baseline-026-transport-reserved-generic-preserved",
+      "description": "Core preserves reserved datatype arguments; trusted profiles apply admission policy.",
+      "input": {
+        "source": "aeon:mode = \"transport\"\na:number<number> = 0",
+        "mode": "transport"
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "parse_ok": true
+        }
+      },
+      "tags": [
+        "generics",
+        "profile-admission"
+      ]
+    },
+    {
+      "id": "core-custom-005-generic-custom-scalar-claim-preserved",
+      "description": "Core preserves a custom datatype argument on a scalar in custom mode.",
+      "input": {
+        "source": "aeon:mode = \"custom\"\na:custom<custom> = 0\n",
+        "mode": "custom"
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "parse_ok": true
+        }
+      },
+      "tags": [
+        "generics",
+        "profile-admission"
+      ]
+    },
+    {
+      "id": "core-baseline-029-transport-parameterized-reserved-claims-pass",
+      "description": "Transport mode accepts parameterized object, node, null, NaN, and infinity claims as preserved Core claims",
+      "input": {
+        "source": "aeon:mode = \"transport\"\n<title:node<string>(<span(\"hello\")>)>\nscores:object<number> = {\n  alice:number = 10\n  bob:string = \"twelve\"\n}\n<html>\ndoc:node<html> = ~html\n<tag>\nchild:node<node> = ~tag\n<group:node<node>(<tag>, <tag>)>\nmissing:null<number> = !none\nbad:nan<number> = NaN\nfast:infinity<speedofmass> = Infinity",
+        "mode": "transport"
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "parse_ok": true
+        }
+      },
+      "tags": [
+        "baseline",
+        "transport",
+        "datatype",
+        "generics",
+        "objects",
+        "nodes",
+        "null",
+        "nan",
+        "infinity"
+      ],
+      "spec_refs": [
+        "specs/04-official/v1/value-types-v1.md#41-object",
+        "specs/04-official/v1/value-types-v1.md#331-infinity",
+        "specs/04-official/v1/value-types-v1.md#332-nan",
+        "specs/04-official/v1/value-types-v1.md#333-null",
+        "specs/04-official/v1/value-types-v1.md#44-node"
+      ]
+    },
+    {
+      "id": "core-baseline-030-transport-node-head-bracket-reject",
+      "description": "A bare unquoted token is invalid in the node datatype clarifier list.",
+      "input": {
+        "source": "aeon:mode = \"transport\"\n<tag:contact[x](\"x\")>",
+        "mode": "transport"
+      },
+      "expected": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "SYNTAX_ERROR",
+            "path": "$",
+            "phase": null
+          }
+        ],
+        "warnings": [],
+        "result": {
+          "parse_ok": false
+        }
+      },
+      "tags": [
+        "baseline",
+        "transport",
+        "nodes",
+        "brackets",
+        "reject"
+      ],
+      "spec_refs": [
+        "specs/04-official/v1/appendices/appendix-node-model.md"
+      ]
+    },
+    {
+      "id": "core-addr-003b-separator-space-only-node-child-pass",
+      "description": "Separator literal accepts a quoted spaces-only payload inside node children",
+      "input": {
+        "source": "<b:node(^\"    \")>",
+        "mode": "strict"
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "parse_ok": true,
+          "bindings": [
+            {
+              "path": "$.b",
+              "datatype": "node",
+              "kind": "binding"
+            }
+          ]
+        }
+      },
+      "tags": [
+        "separators",
+        "nodes"
+      ],
+      "spec_refs": [
+        "specs/04-official/v1/value-types-v1.md#34-separator-literal"
+      ]
+    },
+    {
+      "id": "core-addr-003c-separator-unescaped-interior-space-reject",
+      "description": "Separator literal rejects unescaped interior spaces inside node children",
+      "input": {
+        "source": "<b:node(^a\\ b c)>",
+        "mode": "strict"
+      },
+      "expected": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "SYNTAX_ERROR",
+            "path": "$",
+            "phase": null
+          }
+        ],
+        "warnings": [],
+        "result": {
+          "parse_ok": false
+        }
+      },
+      "tags": [
+        "separators",
+        "nodes",
+        "reject"
+      ],
+      "spec_refs": [
+        "specs/04-official/v1/value-types-v1.md#34-separator-literal"
+      ]
+    },
+    {
+      "id": "core-addr-004-node-introducer",
+      "description": "Introducer node syntax parses and emits node binding",
+      "input": {
+        "source": "<div:node(<span(\"hello\", <br()>, \"world\")>)>",
+        "mode": "strict"
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "parse_ok": true,
+          "bindings": [
+            {
+              "path": "$.div",
+              "datatype": "node",
+              "kind": "binding"
+            }
+          ]
+        }
+      },
+      "tags": [
+        "nodes"
+      ],
+      "spec_refs": [
+        "specs/04-official/v1/appendices/appendix-node-model.md"
+      ]
+    },
+    {
+      "id": "core-addr-015-anonymous-typed-node-children-pass",
+      "description": "Anonymous typed node children parse inside node child context while preserving indexed child addressing",
+      "input": {
+        "source": "<page:node(:string = \"hello\", <tag>, :int32 = 3)>",
+        "mode": "strict"
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "parse_ok": true,
+          "bindings": [
+            {
+              "path": "$.page",
+              "datatype": "node",
+              "kind": "binding"
+            }
+          ]
+        }
+      },
+      "tags": [
+        "typed-values",
+        "nodes"
+      ],
+      "spec_refs": [
+        "specs/04-official/v1/structure-syntax-v1.md",
+        "specs/04-official/v1/appendices/appendix-node-model.md"
+      ]
+    },
+    {
+      "id": "core-addr-019-anonymous-typed-node-nesting-reject",
+      "description": "Anonymous typed node children cannot wrap another anonymous typed value",
+      "input": {
+        "source": "<tag:node(:n = :n = 3)>",
+        "mode": "transport"
+      },
+      "expected": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "SYNTAX_ERROR",
+            "path": "$",
+            "phase": null
+          }
+        ],
+        "warnings": [],
+        "result": {
+          "parse_ok": false
+        }
+      },
+      "tags": [
+        "typed-values",
+        "nodes",
+        "reject"
+      ],
+      "spec_refs": [
+        "specs/04-official/v1/structure-syntax-v1.md",
+        "specs/04-official/v1/appendices/appendix-node-model.md"
+      ]
+    },
+    {
+      "id": "core-edge-006-trailing-garbage-after-node-rejects",
+      "description": "Trailing raw text after a node literal fails closed",
+      "input": {
+        "source": "<tag:node()> tail\n",
+        "mode": "strict"
+      },
+      "expected": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "SYNTAX_ERROR"
+          }
+        ],
+        "warnings": [],
+        "result": {
+          "parse_ok": false
+        }
+      },
+      "tags": [
+        "fail-closed",
+        "syntax",
+        "trailing-garbage"
+      ],
+      "spec_refs": [
+        "specs/04-official/v1/structure-syntax-v1.md",
+        "specs/04-official/v1/appendices/appendix-error-model.md"
+      ]
+    },
+    {
+      "id": "core-whitespace-002-attribute-and-node-head-newlines-pass",
+      "description": "Newlines between attribute, type, and node-head structural tokens remain valid",
+      "input": {
+        "source": "value\n@{\n  meta\n  :\n  n\n  =\n  1\n}\n:\nn\n=\n1\n<tag\n@{\n  role:string = \"demo\"\n}\n:\nnode\n>\n",
+        "mode": "strict",
+        "options": {
+          "effective_mode": "strict"
+        }
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "parse_ok": true,
+          "bindings": [
+            {
+              "path": "$.value",
+              "datatype": "n",
+              "kind": "binding"
+            },
+            {
+              "path": "$.tag",
+              "datatype": "node",
+              "kind": "binding"
+            }
+          ]
+        }
+      },
+      "tags": [
+        "whitespace",
+        "strict",
+        "attributes",
+        "nodes"
+      ],
+      "spec_refs": [
+        "specs/04-official/v1/structure-syntax-v1.md#3-attributes",
+        "specs/04-official/v1/structure-syntax-v1.md#54-node-children",
+        "specs/04-official/v1/appendices/appendix-whitespace-boundaries.md"
+      ]
+    },
+    {
+      "id": "core-structural-identity-005-literal-node-head-pass",
+      "description": "Structural identities are accepted on the literal head inside node syntax",
+      "input": {
+        "source": "<tag\\head-id\\>\n",
+        "mode": "transport"
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "parse_ok": true,
+          "bindings": [
+            {
+              "path": "$.tag",
+              "datatype": null,
+              "kind": "binding"
+            }
+          ]
+        }
+      },
+      "tags": [
+        "structural-identity",
+        "nodes",
+        "placement",
+        "pass"
+      ],
+      "spec_refs": [
+        "specs/04-official/v1/structure-syntax-v1.md#structural-identities"
+      ]
+    },
+    {
+      "id": "core-structural-identity-006-all-head-locations-pass",
+      "description": "Structural identities are independently preserved across all four headed occurrence locations",
+      "input": {
+        "source": "root\\binding-id\\@{meta\\attr-id\\:string = \"x\"} = [\\anonymous-id\\ = 1, <tag\\node-head-id\\>]\n",
+        "mode": "transport"
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "parse_ok": true,
+          "bindings": [
+            {
+              "path": "$.root",
+              "datatype": null,
+              "kind": "binding"
+            },
+            {
+              "path": "$.root[0]",
+              "datatype": null,
+              "kind": "binding"
+            },
+            {
+              "path": "$.root[1]",
+              "datatype": null,
+              "kind": "binding"
+            }
+          ]
+        }
+      },
+      "tags": [
+        "structural-identity",
+        "attributes",
+        "containers",
+        "nodes",
+        "placement",
+        "pass"
+      ],
+      "spec_refs": [
+        "specs/04-official/v1/structure-syntax-v1.md#structural-identities"
+      ]
+    },
+    {
+      "id": "core-structural-identity-007-cross-location-duplicate-reject",
+      "description": "Structural identities remain document-wide unique across attribute-entry and node heads",
+      "input": {
+        "source": "<tag\\same\\@{source\\same\\ = \"x\"}>\n",
+        "mode": "transport"
+      },
+      "expected": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "DUPLICATE_STRUCTURAL_IDENTITY",
+            "phaseLabel": "Core Validation"
+          }
+        ],
+        "warnings": []
+      },
+      "tags": [
+        "structural-identity",
+        "attributes",
+        "nodes",
+        "uniqueness",
+        "reject"
+      ],
+      "spec_refs": [
+        "specs/04-official/v1/structure-syntax-v1.md#structural-identities"
+      ]
+    },
+    {
+      "id": "core-reference-order-015-node-head-forward",
+      "description": "A reference to a later node attribute is a forward reference.",
+      "input": {
+        "source": "<tag@{b = ~tag.@.z, z = 1}>",
+        "mode": "transport"
+      },
+      "expected": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "FORWARD_REFERENCE"
+          }
+        ],
+        "warnings": [],
+        "result": {
+          "parse_ok": false
+        }
+      },
+      "tags": [
+        "experimental",
+        "references",
+        "attributes",
+        "authored-order",
+        "reject"
+      ]
+    },
+    {
+      "id": "core-reference-order-016-node-attribute-backward-pass",
+      "description": "A reference to an earlier node attribute resolves.",
+      "input": {
+        "source": "<tag@{z = 1, b = ~tag.@.z}>",
+        "mode": "transport"
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "parse_ok": true
+        }
+      },
+      "tags": [
+        "experimental",
+        "references",
+        "attributes",
+        "authored-order",
+        "accept"
+      ]
+    },
+    {
+      "id": "core-reference-order-027-node-child-error-once",
+      "description": "Reference occurrence order: node child error once",
+      "input": {
+        "source": "<tag(~missing)>",
+        "mode": "transport"
+      },
+      "expected": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "MISSING_REFERENCE_TARGET"
+          }
+        ],
+        "warnings": [],
+        "result": {
+          "parse_ok": false
+        }
+      },
+      "tags": [
+        "experimental",
+        "references",
+        "attributes",
+        "authored-order",
+        "reject"
+      ]
+    },
+    {
+      "id": "core-reference-order-029-node-head-key-attribute-distinct",
+      "description": "A node child can target an earlier attribute on its own node.",
+      "input": {
+        "source": "<tag@{b = 7}(~tag.@.b)>",
+        "mode": "transport"
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "parse_ok": true
+        }
+      },
+      "tags": [
+        "experimental",
+        "references",
+        "attributes",
+        "authored-order",
+        "accept"
+      ]
+    },
+    {
+      "id": "core-reference-order-030-node-head-external-backward",
+      "description": "Reference occurrence order: node head external backward",
+      "input": {
+        "source": "z = 7\n<tag@{b = ~z}>",
+        "mode": "transport"
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "parse_ok": true
+        }
+      },
+      "tags": [
+        "experimental",
+        "references",
+        "attributes",
+        "authored-order",
+        "accept"
+      ]
+    },
+    {
+      "id": "core-reference-order-031-node-head-external-forward",
+      "description": "Reference occurrence order: node head external forward",
+      "input": {
+        "source": "<tag@{b = ~z}>\nz = 7",
+        "mode": "transport"
+      },
+      "expected": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "FORWARD_REFERENCE"
+          }
+        ],
+        "warnings": [],
+        "result": {
+          "parse_ok": false
+        }
+      },
+      "tags": [
+        "experimental",
+        "references",
+        "attributes",
+        "authored-order",
+        "reject"
+      ]
+    },
+    {
+      "id": "core-reference-order-035-node-head-nested-list-reference",
+      "description": "Reference occurrence order: node head nested list reference",
+      "input": {
+        "source": "<tag@{b = [~missing]}>",
+        "mode": "transport"
+      },
+      "expected": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "MISSING_REFERENCE_TARGET"
+          }
+        ],
+        "warnings": [],
+        "result": {
+          "parse_ok": false
+        }
+      },
+      "tags": [
+        "experimental",
+        "references",
+        "attributes",
+        "authored-order",
+        "reject"
+      ]
+    },
+    {
+      "id": "core-reference-order-036-node-head-nested-object-reference",
+      "description": "Reference occurrence order: node head nested object reference",
+      "input": {
+        "source": "<tag@{b = {c = ~missing}}>",
+        "mode": "transport"
+      },
+      "expected": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "MISSING_REFERENCE_TARGET"
+          }
+        ],
+        "warnings": [],
+        "result": {
+          "parse_ok": false
+        }
+      },
+      "tags": [
+        "experimental",
+        "references",
+        "attributes",
+        "authored-order",
+        "reject"
+      ]
+    },
+    {
+      "id": "core-reference-order-039-anonymous-node-child-head-forward",
+      "description": "A positional node attribute cannot reference a later sibling.",
+      "input": {
+        "source": "<tag(<inner@{b = ~tag[0].@.z, z = 1}>)>",
+        "mode": "transport"
+      },
+      "expected": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "FORWARD_REFERENCE"
+          }
+        ],
+        "warnings": [],
+        "result": {
+          "parse_ok": false
+        }
+      },
+      "tags": [
+        "experimental",
+        "references",
+        "attributes",
+        "authored-order",
+        "reject"
+      ]
+    },
+    {
+      "id": "core-reference-order-041-node-attribute-target-pass",
+      "description": "A later body entry can target an attribute on a named node.",
+      "input": {
+        "source": "<tag@{z = 1}>\nb = ~tag.@.z",
+        "mode": "transport"
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "parse_ok": true
+        }
+      },
+      "tags": [
+        "experimental",
+        "references",
+        "attributes",
+        "authored-order",
+        "accept"
+      ]
+    },
+    {
+      "id": "core-type-generics-016-reject",
+      "description": "Literal generic arguments are invalid in every source type position",
+      "input": {
+        "source": "<tag:node<child<2>>>",
+        "mode": "transport"
+      },
+      "expected": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "SYNTAX_ERROR",
+            "path": "$",
+            "phase": null
+          }
+        ],
+        "warnings": [],
+        "result": {
+          "parse_ok": false
+        }
+      },
+      "tags": [
+        "experimental",
+        "generics",
+        "syntax",
+        "reject"
+      ]
+    },
+    {
+      "id": "core-type-generics-node-child-accept",
+      "description": "Numeric clarifiers on type descriptors remain valid in node-child positions",
+      "input": {
+        "source": "<tag(:custom<number>[1.0]=[0])>",
+        "mode": "transport"
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "parse_ok": true
+        }
+      },
+      "tags": [
+        "experimental",
+        "generics",
+        "clarifiers",
+        "accept"
+      ]
+    },
+    {
+      "id": "core-type-generics-node-head-accept",
+      "description": "Numeric clarifiers on type descriptors remain valid in node-head positions",
+      "input": {
+        "source": "<tag:node<child[1.0]>>",
+        "mode": "transport"
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "parse_ok": true
+        }
+      },
+      "tags": [
+        "experimental",
+        "generics",
+        "clarifiers",
+        "accept"
+      ]
+    },
+    {
+      "id": "core-node-binding-generics-020-accept",
+      "description": "Node/domain binding arguments and node-head child claims retain their context-sensitive meanings",
+      "input": {
+        "source": "<tag>\ndoc:node<custom[2.00]> = ~tag",
+        "mode": "transport"
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "parse_ok": true
+        }
+      },
+      "tags": [
+        "experimental",
+        "generics",
+        "nodes",
+        "accept"
+      ]
+    },
+    {
+      "id": "core-node-binding-generics-021-accept",
+      "description": "Node/domain binding arguments and node-head child claims retain their context-sensitive meanings",
+      "input": {
+        "source": "<tag>\ndoc:node<Radix[2]> = ~tag",
+        "mode": "transport"
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "parse_ok": true
+        }
+      },
+      "tags": [
+        "experimental",
+        "generics",
+        "nodes",
+        "accept"
+      ]
+    },
+    {
+      "id": "core-node-binding-generics-022-accept",
+      "description": "Node/domain binding arguments and node-head child claims retain their context-sensitive meanings",
+      "input": {
+        "source": "<tag>\ndoc:node<radixish[2]> = ~tag",
+        "mode": "transport"
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "parse_ok": true
+        }
+      },
+      "tags": [
+        "experimental",
+        "generics",
+        "nodes",
+        "accept"
+      ]
+    },
+    {
+      "id": "core-node-binding-generics-023-accept",
+      "description": "Node/domain binding arguments and node-head child claims retain their context-sensitive meanings",
+      "input": {
+        "source": "<tag>\ndoc:node<custom[\"<radix>\"]> = ~tag",
+        "mode": "transport"
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "parse_ok": true
+        }
+      },
+      "tags": [
+        "experimental",
+        "generics",
+        "nodes",
+        "accept"
+      ]
+    },
+    {
+      "id": "core-node-binding-generics-024-accept",
+      "description": "Node/domain binding arguments and node-head child claims retain their context-sensitive meanings",
+      "input": {
+        "source": "<tag>\ndoc:node<node> = ~tag",
+        "mode": "transport"
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "parse_ok": true
+        }
+      },
+      "tags": [
+        "experimental",
+        "generics",
+        "nodes",
+        "accept"
+      ]
+    },
+    {
+      "id": "core-node-binding-generics-025-accept",
+      "description": "Node/domain binding arguments and node-head child claims retain their context-sensitive meanings",
+      "input": {
+        "source": "<tag>\ndoc:node<node[2]> = ~tag",
+        "mode": "transport"
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "parse_ok": true
+        }
+      },
+      "tags": [
+        "experimental",
+        "generics",
+        "nodes",
+        "accept"
+      ]
+    },
+    {
+      "id": "core-node-binding-generics-026-accept",
+      "description": "Node/domain binding arguments and node-head child claims retain their context-sensitive meanings",
+      "input": {
+        "source": "<tag>\ndoc:node<node<radix[2]>> = ~tag",
+        "mode": "transport"
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "parse_ok": true
+        }
+      },
+      "tags": [
+        "experimental",
+        "generics",
+        "nodes",
+        "accept"
+      ]
+    },
+    {
+      "id": "core-node-binding-generics-027-accept",
+      "description": "Node/domain binding arguments and node-head child claims retain their context-sensitive meanings",
+      "input": {
+        "source": "<tag:node<radix[2.5]>>",
+        "mode": "transport"
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "parse_ok": true
+        }
+      },
+      "tags": [
+        "experimental",
+        "generics",
+        "nodes",
+        "accept"
+      ]
+    },
+    {
+      "id": "core-node-binding-generics-028-accept",
+      "description": "Node/domain binding arguments and node-head child claims retain their context-sensitive meanings",
+      "input": {
+        "source": "<tag:node<list<string>>>",
+        "mode": "transport"
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "parse_ok": true
+        }
+      },
+      "tags": [
+        "experimental",
+        "generics",
+        "nodes",
+        "accept"
+      ]
+    },
+    {
+      "id": "core-node-binding-generics-030-accept",
+      "description": "Node/domain binding arguments and node-head child claims retain their context-sensitive meanings",
+      "input": {
+        "source": "<tag>\ndoc@{meta:node<custom[2]> = ~tag}=0",
+        "mode": "transport"
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "parse_ok": true
+        }
+      },
+      "tags": [
+        "experimental",
+        "generics",
+        "nodes",
+        "accept"
+      ]
+    },
+    {
+      "id": "core-node-binding-generics-031-accept",
+      "description": "Node/domain binding arguments and node-head child claims retain their context-sensitive meanings",
+      "input": {
+        "source": "<tag>\ndoc=[:node<custom[2]> = ~tag]",
+        "mode": "transport"
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "parse_ok": true
+        }
+      },
+      "tags": [
+        "experimental",
+        "generics",
+        "nodes",
+        "accept"
+      ]
+    },
+    {
+      "id": "core-node-binding-generics-032-accept",
+      "description": "Node/domain binding arguments and node-head child claims retain their context-sensitive meanings",
+      "input": {
+        "source": "<a>\nz:node<custom[2]> = ~a",
+        "mode": "transport"
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "parse_ok": true
+        }
+      },
+      "tags": [
+        "experimental",
+        "generics",
+        "nodes",
+        "accept"
+      ]
+    },
+    {
+      "id": "core-empty-key-empty-node-tag-pass",
+      "description": "A quoted empty node tag supplies a present empty binding key.",
+      "input": {
+        "source": "<\"\">",
+        "mode": "transport"
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "parse_ok": true,
+          "bindings": [
+            {
+              "path": "$.[\"\"]",
+              "datatype": null,
+              "kind": "binding"
+            }
+          ]
+        }
+      },
+      "tags": [
+        "experimental",
+        "empty-keys"
+      ]
+    },
+    {
+      "id": "core-comment-newline-plain-node-lf",
+      "description": "plain node lf",
+      "input": {
+        "source": "<n(3e3 /*\n*/399)>",
+        "mode": "transport"
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "parse_ok": true
+        }
+      },
+      "tags": [
+        "block-comments",
+        "physical-newlines",
+        "development"
+      ],
+      "spec_refs": [
+        "aeon/v1/structure-syntax-v1#comments-and-newlines",
+        "aeon/v1/comments-annotations-v1#non-influence-rule"
+      ]
+    },
+    {
+      "id": "core-comment-newline-plain-node-crlf",
+      "description": "plain node crlf",
+      "input": {
+        "source": "<n(3e3 /*\r\n*/399)>",
+        "mode": "transport"
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "parse_ok": true
+        }
+      },
+      "tags": [
+        "block-comments",
+        "physical-newlines",
+        "development"
+      ],
+      "spec_refs": [
+        "aeon/v1/structure-syntax-v1#comments-and-newlines",
+        "aeon/v1/comments-annotations-v1#non-influence-rule"
+      ]
+    },
+    {
+      "id": "core-comment-newline-plain-node-single-line",
+      "description": "plain node single line",
+      "input": {
+        "source": "<n(3e3 /* comment */399)>",
+        "mode": "transport"
+      },
+      "expected": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "SYNTAX_ERROR"
+          }
+        ],
+        "warnings": [],
+        "result": {
+          "parse_ok": false
+        }
+      },
+      "tags": [
+        "block-comments",
+        "physical-newlines",
+        "development"
+      ],
+      "spec_refs": [
+        "aeon/v1/structure-syntax-v1#comments-and-newlines",
+        "aeon/v1/comments-annotations-v1#non-influence-rule"
+      ]
+    },
+    {
+      "id": "core-comment-newline-doc-node-lf",
+      "description": "doc node lf",
+      "input": {
+        "source": "<n(3e3 /#\n#/399)>",
+        "mode": "transport"
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "parse_ok": true
+        }
+      },
+      "tags": [
+        "block-comments",
+        "physical-newlines",
+        "development"
+      ],
+      "spec_refs": [
+        "aeon/v1/structure-syntax-v1#comments-and-newlines",
+        "aeon/v1/comments-annotations-v1#non-influence-rule"
+      ]
+    },
+    {
+      "id": "core-comment-newline-doc-node-crlf",
+      "description": "doc node crlf",
+      "input": {
+        "source": "<n(3e3 /#\r\n#/399)>",
+        "mode": "transport"
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "parse_ok": true
+        }
+      },
+      "tags": [
+        "block-comments",
+        "physical-newlines",
+        "development"
+      ],
+      "spec_refs": [
+        "aeon/v1/structure-syntax-v1#comments-and-newlines",
+        "aeon/v1/comments-annotations-v1#non-influence-rule"
+      ]
+    },
+    {
+      "id": "core-comment-newline-doc-node-single-line",
+      "description": "doc node single line",
+      "input": {
+        "source": "<n(3e3 /# comment #/399)>",
+        "mode": "transport"
+      },
+      "expected": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "SYNTAX_ERROR"
+          }
+        ],
+        "warnings": [],
+        "result": {
+          "parse_ok": false
+        }
+      },
+      "tags": [
+        "block-comments",
+        "physical-newlines",
+        "development"
+      ],
+      "spec_refs": [
+        "aeon/v1/structure-syntax-v1#comments-and-newlines",
+        "aeon/v1/comments-annotations-v1#non-influence-rule"
+      ]
+    },
+    {
+      "id": "core-comment-newline-annotation-node-lf",
+      "description": "annotation node lf",
+      "input": {
+        "source": "<n(3e3 /@\n@/399)>",
+        "mode": "transport"
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "parse_ok": true
+        }
+      },
+      "tags": [
+        "block-comments",
+        "physical-newlines",
+        "development"
+      ],
+      "spec_refs": [
+        "aeon/v1/structure-syntax-v1#comments-and-newlines",
+        "aeon/v1/comments-annotations-v1#non-influence-rule"
+      ]
+    },
+    {
+      "id": "core-comment-newline-annotation-node-crlf",
+      "description": "annotation node crlf",
+      "input": {
+        "source": "<n(3e3 /@\r\n@/399)>",
+        "mode": "transport"
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "parse_ok": true
+        }
+      },
+      "tags": [
+        "block-comments",
+        "physical-newlines",
+        "development"
+      ],
+      "spec_refs": [
+        "aeon/v1/structure-syntax-v1#comments-and-newlines",
+        "aeon/v1/comments-annotations-v1#non-influence-rule"
+      ]
+    },
+    {
+      "id": "core-comment-newline-annotation-node-single-line",
+      "description": "annotation node single line",
+      "input": {
+        "source": "<n(3e3 /@ comment @/399)>",
+        "mode": "transport"
+      },
+      "expected": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "SYNTAX_ERROR"
+          }
+        ],
+        "warnings": [],
+        "result": {
+          "parse_ok": false
+        }
+      },
+      "tags": [
+        "block-comments",
+        "physical-newlines",
+        "development"
+      ],
+      "spec_refs": [
+        "aeon/v1/structure-syntax-v1#comments-and-newlines",
+        "aeon/v1/comments-annotations-v1#non-influence-rule"
+      ]
+    },
+    {
+      "id": "core-comment-newline-hint-node-lf",
+      "description": "hint node lf",
+      "input": {
+        "source": "<n(3e3 /?\n?/399)>",
+        "mode": "transport"
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "parse_ok": true
+        }
+      },
+      "tags": [
+        "block-comments",
+        "physical-newlines",
+        "development"
+      ],
+      "spec_refs": [
+        "aeon/v1/structure-syntax-v1#comments-and-newlines",
+        "aeon/v1/comments-annotations-v1#non-influence-rule"
+      ]
+    },
+    {
+      "id": "core-comment-newline-hint-node-crlf",
+      "description": "hint node crlf",
+      "input": {
+        "source": "<n(3e3 /?\r\n?/399)>",
+        "mode": "transport"
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "parse_ok": true
+        }
+      },
+      "tags": [
+        "block-comments",
+        "physical-newlines",
+        "development"
+      ],
+      "spec_refs": [
+        "aeon/v1/structure-syntax-v1#comments-and-newlines",
+        "aeon/v1/comments-annotations-v1#non-influence-rule"
+      ]
+    },
+    {
+      "id": "core-comment-newline-hint-node-single-line",
+      "description": "hint node single line",
+      "input": {
+        "source": "<n(3e3 /? comment ?/399)>",
+        "mode": "transport"
+      },
+      "expected": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "SYNTAX_ERROR"
+          }
+        ],
+        "warnings": [],
+        "result": {
+          "parse_ok": false
+        }
+      },
+      "tags": [
+        "block-comments",
+        "physical-newlines",
+        "development"
+      ],
+      "spec_refs": [
+        "aeon/v1/structure-syntax-v1#comments-and-newlines",
+        "aeon/v1/comments-annotations-v1#non-influence-rule"
+      ]
+    },
+    {
+      "id": "core-comment-newline-structure-node-lf",
+      "description": "structure node lf",
+      "input": {
+        "source": "<n(3e3 /{\n}/399)>",
+        "mode": "transport"
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "parse_ok": true
+        }
+      },
+      "tags": [
+        "block-comments",
+        "physical-newlines",
+        "development"
+      ],
+      "spec_refs": [
+        "aeon/v1/structure-syntax-v1#comments-and-newlines",
+        "aeon/v1/comments-annotations-v1#non-influence-rule"
+      ]
+    },
+    {
+      "id": "core-comment-newline-structure-node-crlf",
+      "description": "structure node crlf",
+      "input": {
+        "source": "<n(3e3 /{\r\n}/399)>",
+        "mode": "transport"
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "parse_ok": true
+        }
+      },
+      "tags": [
+        "block-comments",
+        "physical-newlines",
+        "development"
+      ],
+      "spec_refs": [
+        "aeon/v1/structure-syntax-v1#comments-and-newlines",
+        "aeon/v1/comments-annotations-v1#non-influence-rule"
+      ]
+    },
+    {
+      "id": "core-comment-newline-structure-node-single-line",
+      "description": "structure node single line",
+      "input": {
+        "source": "<n(3e3 /{ comment }/399)>",
+        "mode": "transport"
+      },
+      "expected": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "SYNTAX_ERROR"
+          }
+        ],
+        "warnings": [],
+        "result": {
+          "parse_ok": false
+        }
+      },
+      "tags": [
+        "block-comments",
+        "physical-newlines",
+        "development"
+      ],
+      "spec_refs": [
+        "aeon/v1/structure-syntax-v1#comments-and-newlines",
+        "aeon/v1/comments-annotations-v1#non-influence-rule"
+      ]
+    },
+    {
+      "id": "core-comment-newline-profile-node-lf",
+      "description": "profile node lf",
+      "input": {
+        "source": "<n(3e3 /[\n]/399)>",
+        "mode": "transport"
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "parse_ok": true
+        }
+      },
+      "tags": [
+        "block-comments",
+        "physical-newlines",
+        "development"
+      ],
+      "spec_refs": [
+        "aeon/v1/structure-syntax-v1#comments-and-newlines",
+        "aeon/v1/comments-annotations-v1#non-influence-rule"
+      ]
+    },
+    {
+      "id": "core-comment-newline-profile-node-crlf",
+      "description": "profile node crlf",
+      "input": {
+        "source": "<n(3e3 /[\r\n]/399)>",
+        "mode": "transport"
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "parse_ok": true
+        }
+      },
+      "tags": [
+        "block-comments",
+        "physical-newlines",
+        "development"
+      ],
+      "spec_refs": [
+        "aeon/v1/structure-syntax-v1#comments-and-newlines",
+        "aeon/v1/comments-annotations-v1#non-influence-rule"
+      ]
+    },
+    {
+      "id": "core-comment-newline-profile-node-single-line",
+      "description": "profile node single line",
+      "input": {
+        "source": "<n(3e3 /[ comment ]/399)>",
+        "mode": "transport"
+      },
+      "expected": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "SYNTAX_ERROR"
+          }
+        ],
+        "warnings": [],
+        "result": {
+          "parse_ok": false
+        }
+      },
+      "tags": [
+        "block-comments",
+        "physical-newlines",
+        "development"
+      ],
+      "spec_refs": [
+        "aeon/v1/structure-syntax-v1#comments-and-newlines",
+        "aeon/v1/comments-annotations-v1#non-influence-rule"
+      ]
+    },
+    {
+      "id": "core-comment-newline-instructions-node-lf",
+      "description": "instructions node lf",
+      "input": {
+        "source": "<n(3e3 /(\n)/399)>",
+        "mode": "transport"
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "parse_ok": true
+        }
+      },
+      "tags": [
+        "block-comments",
+        "physical-newlines",
+        "development"
+      ],
+      "spec_refs": [
+        "aeon/v1/structure-syntax-v1#comments-and-newlines",
+        "aeon/v1/comments-annotations-v1#non-influence-rule"
+      ]
+    },
+    {
+      "id": "core-comment-newline-instructions-node-crlf",
+      "description": "instructions node crlf",
+      "input": {
+        "source": "<n(3e3 /(\r\n)/399)>",
+        "mode": "transport"
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "parse_ok": true
+        }
+      },
+      "tags": [
+        "block-comments",
+        "physical-newlines",
+        "development"
+      ],
+      "spec_refs": [
+        "aeon/v1/structure-syntax-v1#comments-and-newlines",
+        "aeon/v1/comments-annotations-v1#non-influence-rule"
+      ]
+    },
+    {
+      "id": "core-comment-newline-instructions-node-single-line",
+      "description": "instructions node single line",
+      "input": {
+        "source": "<n(3e3 /( comment )/399)>",
+        "mode": "transport"
+      },
+      "expected": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "SYNTAX_ERROR"
+          }
+        ],
+        "warnings": [],
+        "result": {
+          "parse_ok": false
+        }
+      },
+      "tags": [
+        "block-comments",
+        "physical-newlines",
+        "development"
+      ],
+      "spec_refs": [
+        "aeon/v1/structure-syntax-v1#comments-and-newlines",
+        "aeon/v1/comments-annotations-v1#non-influence-rule"
+      ]
+    },
+    {
+      "id": "core-generic-admission-inline-node-mixed",
+      "description": "Core preserves arguments and clarifiers on custom node heads.",
+      "input": {
+        "source": "<tag:pair<string>[\"x\"]>",
+        "mode": "transport"
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "parse_ok": true
+        }
+      },
+      "tags": [
+        "development",
+        "generics",
+        "profile-admission"
+      ]
+    },
+    {
+      "id": "core-generic-admission-binding-node-001",
+      "description": "Core admits reserved datatype arguments in this binding-side node context.",
+      "input": {
+        "source": "<tag>\ndoc:node<radix[2.5]> = ~tag",
+        "mode": "transport"
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "parse_ok": true
+        }
+      },
+      "tags": [
+        "development",
+        "generics",
+        "profile-admission"
+      ]
+    },
+    {
+      "id": "core-generic-admission-binding-node-002",
+      "description": "Core admits reserved datatype arguments in this binding-side node context.",
+      "input": {
+        "source": "<tag>\ndoc:node<symbol[\"state\"]> = ~tag",
+        "mode": "transport"
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "parse_ok": true
+        }
+      },
+      "tags": [
+        "development",
+        "generics",
+        "profile-admission"
+      ]
+    },
+    {
+      "id": "core-generic-admission-binding-node-003",
+      "description": "Core admits reserved datatype arguments in this binding-side node context.",
+      "input": {
+        "source": "<tag>\ndoc:node<sep[\".\"]> = ~tag",
+        "mode": "transport"
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "parse_ok": true
+        }
+      },
+      "tags": [
+        "development",
+        "generics",
+        "profile-admission"
+      ]
+    },
+    {
+      "id": "core-generic-admission-binding-node-004",
+      "description": "Core admits reserved datatype arguments in this binding-side node context.",
+      "input": {
+        "source": "<tag>\ndoc:node<string> = ~tag",
+        "mode": "transport"
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "parse_ok": true
+        }
+      },
+      "tags": [
+        "development",
+        "generics",
+        "profile-admission"
+      ]
+    },
+    {
+      "id": "core-generic-admission-binding-node-005",
+      "description": "Core admits reserved datatype arguments in this binding-side node context.",
+      "input": {
+        "source": "<tag>\ndoc:node<list<string>> = ~tag",
+        "mode": "transport"
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "parse_ok": true
+        }
+      },
+      "tags": [
+        "development",
+        "generics",
+        "profile-admission"
+      ]
+    },
+    {
+      "id": "core-generic-admission-binding-node-006",
+      "description": "Core admits reserved datatype arguments in this binding-side node context.",
+      "input": {
+        "source": "<tag>\ndoc:node<custom, radix[2]> = ~tag",
+        "mode": "transport"
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "parse_ok": true
+        }
+      },
+      "tags": [
+        "development",
+        "generics",
+        "profile-admission"
+      ]
+    },
+    {
+      "id": "core-generic-admission-binding-node-007",
+      "description": "Core admits reserved datatype arguments in this binding-side node context.",
+      "input": {
+        "source": "<tag>\ndoc:node<radix[2], custom> = ~tag",
+        "mode": "transport"
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "parse_ok": true
+        }
+      },
+      "tags": [
+        "development",
+        "generics",
+        "profile-admission"
+      ]
+    },
+    {
+      "id": "core-generic-admission-binding-node-009",
+      "description": "Core admits reserved datatype arguments in this binding-side node context.",
+      "input": {
+        "source": "<target>\ndoc:node<radix[2]> = ~target",
+        "mode": "transport"
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "parse_ok": true
+        }
+      },
+      "tags": [
+        "development",
+        "generics",
+        "profile-admission"
+      ]
+    },
+    {
+      "id": "core-generic-admission-binding-node-010",
+      "description": "Core admits reserved datatype arguments in this binding-side node context.",
+      "input": {
+        "source": "<target>\ndoc:node<string> = ~>target",
+        "mode": "transport"
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "parse_ok": true
+        }
+      },
+      "tags": [
+        "development",
+        "generics",
+        "profile-admission"
+      ]
+    },
+    {
+      "id": "core-generic-admission-binding-node-011",
+      "description": "Core admits reserved datatype arguments in this binding-side node context.",
+      "input": {
+        "source": "<tag>\ndoc={child:node<radix[2]> = ~tag}",
+        "mode": "transport"
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "parse_ok": true
+        }
+      },
+      "tags": [
+        "development",
+        "generics",
+        "profile-admission"
+      ]
+    },
+    {
+      "id": "core-generic-admission-binding-node-012",
+      "description": "Core admits reserved datatype arguments in this binding-side node context.",
+      "input": {
+        "source": "<tag>\ndoc@{meta:node<radix[2]> = ~tag}=0",
+        "mode": "transport"
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "parse_ok": true
+        }
+      },
+      "tags": [
+        "development",
+        "generics",
+        "profile-admission"
+      ]
+    },
+    {
+      "id": "core-generic-admission-binding-node-013",
+      "description": "Core admits reserved datatype arguments in this binding-side node context.",
+      "input": {
+        "source": "<tag>\ndoc@{meta:node<string> = ~tag}=0",
+        "mode": "transport"
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "parse_ok": true
+        }
+      },
+      "tags": [
+        "development",
+        "generics",
+        "profile-admission"
+      ]
+    },
+    {
+      "id": "core-generic-admission-binding-node-014",
+      "description": "Core admits reserved datatype arguments in this binding-side node context.",
+      "input": {
+        "source": "<tag>\ndoc@{meta={child:node<radix[2]> = ~tag}}=0",
+        "mode": "transport"
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "parse_ok": true
+        }
+      },
+      "tags": [
+        "development",
+        "generics",
+        "profile-admission"
+      ]
+    },
+    {
+      "id": "core-generic-admission-binding-node-015",
+      "description": "Core admits reserved datatype arguments in this binding-side node context.",
+      "input": {
+        "source": "<tag>\ndoc=[:node<radix[2]> = ~tag]",
+        "mode": "transport"
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "parse_ok": true
+        }
+      },
+      "tags": [
+        "development",
+        "generics",
+        "profile-admission"
+      ]
+    },
+    {
+      "id": "core-generic-admission-binding-node-016",
+      "description": "Core admits reserved datatype arguments in this binding-side node context.",
+      "input": {
+        "source": "<tag>\ndoc=(:node<radix[2]> = ~tag)",
+        "mode": "transport"
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "parse_ok": true
+        }
+      },
+      "tags": [
+        "development",
+        "generics",
+        "profile-admission"
+      ]
+    },
+    {
+      "id": "core-generic-admission-binding-node-017",
+      "description": "Core admits reserved datatype arguments in this binding-side node context.",
+      "input": {
+        "source": "<tag>\n<outer(:node<radix[2]> = ~tag)>",
+        "mode": "transport"
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "parse_ok": true
+        }
+      },
+      "tags": [
+        "development",
+        "generics",
+        "profile-admission"
+      ]
+    },
+    {
+      "id": "core-generic-admission-binding-node-018",
+      "description": "Core admits reserved datatype arguments in this binding-side node context.",
+      "input": {
+        "source": "<tag>\n<outer@{meta:node<radix[2]> = ~tag}>",
+        "mode": "transport"
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "parse_ok": true
+        }
+      },
+      "tags": [
+        "development",
+        "generics",
+        "profile-admission"
+      ]
+    },
+    {
+      "id": "core-generic-admission-header-reference-reject",
+      "description": "A generic claim cannot make a body node addressable from the header.",
+      "input": {
+        "source": "aeon:header={note:node<radix[2]> = ~tag}\n<tag>",
+        "mode": "transport"
+      },
+      "expected": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "MISSING_REFERENCE_TARGET"
+          }
+        ],
+        "warnings": [],
+        "result": {
+          "parse_ok": false
+        }
+      },
+      "tags": [
+        "development",
+        "generics",
+        "profile-admission"
+      ]
+    },
+    {
+      "id": "core-tagged-node-newline-after-infinity-pass",
+      "description": "A physical newline separates a preceding infinity binding from a tagged node declaration.",
+      "input": {
+        "mode": "transport",
+        "options": {
+          "effective_mode": "transport"
+        },
+        "source": "fast:infinity<speedofmass> = Infinity\n<title>\n"
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "parse_ok": true,
+          "bindings": [
+            {
+              "path": "$.fast",
+              "datatype": "infinity<speedofmass>",
+              "kind": "binding"
+            },
+            {
+              "path": "$.title",
+              "datatype": null,
+              "kind": "binding"
+            }
+          ]
+        }
+      },
+      "tags": [
+        "tagged-nodes",
+        "whitespace",
+        "infinity"
+      ]
+    },
+    {
+      "id": "core-tagged-node-keyed-wrapper-reject",
+      "description": "A tagged node must carry its own binding metadata.",
+      "input": {
+        "mode": "transport",
+        "source": "alias = <tag>"
+      },
+      "expected": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "SYNTAX_ERROR"
+          }
+        ],
+        "warnings": [],
+        "result": {
+          "parse_ok": false
+        }
+      },
+      "tags": [
+        "tagged-nodes",
+        "reject"
+      ]
+    },
+    {
+      "id": "core-tagged-node-anonymous-wrapper-reject",
+      "description": "A tagged node must carry its own binding metadata.",
+      "input": {
+        "mode": "transport",
+        "source": "items = [:node = <tag>]"
+      },
+      "expected": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "SYNTAX_ERROR"
+          }
+        ],
+        "warnings": [],
+        "result": {
+          "parse_ok": false
+        }
+      },
+      "tags": [
+        "tagged-nodes",
+        "reject"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,356 @@
+{
+  "meta": {
+    "version": "0.7.0",
+    "lane": "core",
+    "profile": "altopelago.aeonic-limits.v1",
+    "sut_protocol": "cts.protocol.v1",
+    "description": "Immutable Core target with isolated document headers, tagged nodes, and profile-owned generic admission",
+    "snapshot_id": "core-cts-v1-snapshot-0.7",
+    "status": "released",
+    "specification_revision": "52d3394fc189ed5a44d20f40b6591c37bb3bc1d0",
+    "expected_test_count": 725
+  },
+  "suites": [
+    {
+      "id": "baseline",
+      "file": "suites/01-baseline.json",
+      "exclude_tests": [
+        "core-baseline-015-strict-stale-radix-alias-reject",
+        "core-baseline-016-separator-depth-default-reject",
+        "core-baseline-018-generic-depth-default-reject",
+        "core-baseline-026-transport-meaningless-reserved-generic-reject",
+        "core-baseline-029a-transport-reserved-child-datatype-binding-node-reject",
+        "core-baseline-029b-transport-non-node-generic-node-head-reject",
+        "core-baseline-008b-strict-header-metadata-untyped-pass",
+        "core-baseline-008c-strict-header-payload-typed-pass",
+        "core-baseline-029-transport-parameterized-reserved-claims-pass",
+        "core-baseline-030-transport-node-head-bracket-reject"
+      ],
+      "content_sha256": "a02f01d20e627015024f2609654021dfae38d519893993926d1ee7cb69b98f04"
+    },
+    {
+      "id": "addressing-and-syntax",
+      "file": "suites/02-addressing-and-syntax.json",
+      "exclude_tests": [
+        "core-addr-010-trimticks-pass",
+        "core-addr-012-invalid-separator-char-in-type-annotation-reject",
+        "core-addr-001b-empty-quoted-key-reject",
+        "core-addr-001c-empty-quoted-path-segment-reject",
+        "core-addr-003b-separator-space-only-node-child-pass",
+        "core-addr-003c-separator-unescaped-interior-space-reject",
+        "core-addr-004-node-introducer",
+        "core-addr-015-anonymous-typed-node-children-pass",
+        "core-addr-019-anonymous-typed-node-nesting-reject"
+      ],
+      "content_sha256": "3a55e4cd57a781e27f4d7ba8a6f5c609d2e58ba98a3911fcaa2f0b27540c9638"
+    },
+    {
+      "id": "attributes-and-references",
+      "file": "suites/03-attributes-and-references.json",
+      "content_sha256": "d53e86ce3cde752a6b03bb3bae1eaaeab06281509e37e8abd2144f72b51b30b9"
+    },
+    {
+      "id": "fail-closed-semantics",
+      "file": "suites/04-fail-closed-semantics.json",
+      "content_sha256": "51fcf321a9ea13e115236c4624535ae1ce39e5d9770efddc7bfee671314626ab"
+    },
+    {
+      "id": "promoted-edge-rejections",
+      "file": "suites/05-promoted-edge-rejections.json",
+      "exclude_tests": [
+        "core-edge-006-trailing-garbage-after-node-rejects"
+      ],
+      "content_sha256": "83b0c826950ad7cf938f279c6521a368c09414deb3d3a83385a839387b4160c4"
+    },
+    {
+      "id": "promoted-domain-fixtures",
+      "file": "suites/06-promoted-domain-fixtures.json",
+      "content_sha256": "95a36778b8939113023e13d564d7ed66918eea54bd9c1d521eff7c012bc45459"
+    },
+    {
+      "id": "promoted-snippet-transport",
+      "file": "suites/07-promoted-snippet-transport.json",
+      "exclude_tests": [
+        "core-snippet-transport-003-empty-quoted-keys-reject"
+      ],
+      "content_sha256": "15d2ae6650d63a7c3ae54948839418c9a449146ebaf87b25ce622ea6b488d5aa"
+    },
+    {
+      "id": "promoted-strict-literals",
+      "file": "suites/08-promoted-strict-literals.json",
+      "content_sha256": "ec5febaeacf642f8d920961fc73a108433ba9aa3c33274e83af0d766f93609c0"
+    },
+    {
+      "id": "promoted-separator-literals",
+      "file": "suites/09-promoted-separator-literals.json",
+      "exclude_tests": [
+        "core-sep-010-inline-boundary-collision-rejects"
+      ],
+      "content_sha256": "df2e83749ee2fb8212820a98ba34d879c0d1fc7f6fa0b8f0d6d139e002fbd075"
+    },
+    {
+      "id": "promoted-numeric-and-encoding-literals",
+      "file": "suites/10-promoted-numeric-and-encoding-literals.json",
+      "exclude_tests": [
+        "core-numenc-007-base64url-forms-accepted"
+      ],
+      "content_sha256": "c46b0c7ad1351dab52c94a1840d348acb92a5c4be406f37667219dc5fb162517"
+    },
+    {
+      "id": "promoted-custom-literals",
+      "file": "suites/11-promoted-custom-literals.json",
+      "content_sha256": "a04df7e673c6f37a954e72515fcbeb1d33f5edd1403b17ca0e61deb598c321ff"
+    },
+    {
+      "id": "promoted-custom-rejections",
+      "file": "suites/12-promoted-custom-rejections.json",
+      "exclude_tests": [
+        "core-custom-reject-005-generic-custom-scalar-binding-rejects"
+      ],
+      "content_sha256": "555a966cbc8ff28bc252d77100d9aa16c316de22407c92bea75ca3cb03dbecfe"
+    },
+    {
+      "id": "promoted-whitespace-boundaries",
+      "file": "suites/13-promoted-whitespace-boundaries.json",
+      "exclude_tests": [
+        "core-whitespace-002-attribute-and-node-head-newlines-pass"
+      ],
+      "content_sha256": "3e7ff0318432b729f826339b717faf25a8791ad3e17e11c9e37f7fef29148baa"
+    },
+    {
+      "id": "core-resource-policy",
+      "file": "suites/14-resource-policy.json",
+      "content_sha256": "9ba7ed3a693c3ea49cb7d92375af5ba4a3f6151df5121df75aedd29902388640"
+    },
+    {
+      "id": "structural-identity",
+      "file": "suites/15-structural-identity.json",
+      "exclude_tests": [
+        "core-structural-identity-005-literal-node-head-pass",
+        "core-structural-identity-006-all-head-locations-pass",
+        "core-structural-identity-007-cross-location-duplicate-reject"
+      ],
+      "content_sha256": "da9caa298617362c1c8e81be87704a75fab9c4b67885a7f1f8465426e6466577"
+    },
+    {
+      "id": "aeonic-limit-boundaries",
+      "file": "suites/16-aeonic-limit-boundaries.json",
+      "content_sha256": "fea3fc1540edefd3cbd0d39a1d0a2c8ddf2b6bd38fa5462a796a1e35a7475d9f"
+    },
+    {
+      "id": "next-limit-semantics",
+      "file": "suites/17-next-limit-semantics.json",
+      "content_sha256": "af5a74764590894603eac46c762ef83429407fa189c2ab3551836163e4aa8885"
+    },
+    {
+      "id": "next-profile-custom-clarifiers",
+      "file": "suites/18-next-profile-custom-clarifiers.json",
+      "content_sha256": "cacfa757db8c066888b6738d655cc889efb609de43aaeac43e53d666b7603df7"
+    },
+    {
+      "id": "core-next-special-number-literals",
+      "file": "suites/19-next-special-number-literals.json",
+      "content_sha256": "ad2cfd82fa046e450963710b759585c74c38faa22af5204800680c1c4b6de0f5"
+    },
+    {
+      "id": "next-contextual-datatype-names",
+      "file": "suites/20-next-contextual-datatype-names.json",
+      "content_sha256": "fc0544db77ca975a3daec467d3ea0bae136d162b8caf0d2b667ef3be2bf2a69f"
+    },
+    {
+      "id": "temporal-precision-and-boundaries",
+      "file": "suites/21-temporal-precision-and-boundaries.json",
+      "content_sha256": "90831c295f84ef45eff631dfc5ed226c0d52e315e915e4a40c78b592d6e8fa2b"
+    },
+    {
+      "id": "next-symbolic-literals",
+      "file": "suites/22-next-symbolic-literals.json",
+      "content_sha256": "298db0e717bffbaee724bdc3a6a12df89fd164acc62809b60a3e684027bfb868"
+    },
+    {
+      "id": "next-trimtick-gutters",
+      "file": "suites/23-next-trimtick-gutters.json",
+      "content_sha256": "5f39646520348e66469a31938fcccf35c1d22268cd95b3459ebf30c1c180d61f"
+    },
+    {
+      "id": "next-literal-flow-regressions",
+      "file": "suites/24-next-literal-flow-regressions.json",
+      "content_sha256": "4f67ca3a91aec83a095bbcc03ca22581c40cb877394da6d2db8ba45fc057081a"
+    },
+    {
+      "id": "next-base64url-validation",
+      "file": "suites/25-next-base64url-validation.json",
+      "content_sha256": "2f5739778ab1de0ae3388ddf6b203834b12bac7c785cf6c019b364ac9aa90d19"
+    },
+    {
+      "id": "next-reference-authored-order",
+      "file": "suites/26-next-reference-authored-order.json",
+      "exclude_tests": [
+        "core-reference-order-015-node-head-forward",
+        "core-reference-order-016-node-head-backward",
+        "core-reference-order-027-node-child-error-once",
+        "core-reference-order-029-node-head-key-attribute-distinct",
+        "core-reference-order-030-node-head-external-backward",
+        "core-reference-order-031-node-head-external-forward",
+        "core-reference-order-035-node-head-nested-list-reference",
+        "core-reference-order-036-node-head-nested-object-reference",
+        "core-reference-order-039-anonymous-node-child-head-forward",
+        "core-reference-order-041-node-head-not-binding-target"
+      ],
+      "content_sha256": "d9f5a5f64cfd4b74e8cab81a40519beec1d64f82d142bda73d2b870db5776086"
+    },
+    {
+      "id": "next-type-only-generics",
+      "file": "suites/27-next-type-only-generics.json",
+      "exclude_tests": [
+        "core-type-generics-016-reject",
+        "core-type-generics-node-child-accept",
+        "core-type-generics-node-head-accept"
+      ],
+      "content_sha256": "6eb6e00203a7877148913c7388feed190a5cf384fcb406bc0d5555d62e083949"
+    },
+    {
+      "id": "next-node-binding-generics",
+      "file": "suites/28-next-node-binding-generics.json",
+      "exclude_tests": [
+        "core-node-binding-generics-001-reject",
+        "core-node-binding-generics-002-reject",
+        "core-node-binding-generics-003-reject",
+        "core-node-binding-generics-004-reject",
+        "core-node-binding-generics-005-reject",
+        "core-node-binding-generics-006-reject",
+        "core-node-binding-generics-007-reject",
+        "core-node-binding-generics-008-reject",
+        "core-node-binding-generics-009-reject",
+        "core-node-binding-generics-010-reject",
+        "core-node-binding-generics-011-reject",
+        "core-node-binding-generics-012-reject",
+        "core-node-binding-generics-013-reject",
+        "core-node-binding-generics-014-reject",
+        "core-node-binding-generics-015-reject",
+        "core-node-binding-generics-016-reject",
+        "core-node-binding-generics-017-reject",
+        "core-node-binding-generics-018-reject",
+        "core-node-binding-generics-019-reject",
+        "core-node-binding-generics-020-accept",
+        "core-node-binding-generics-021-accept",
+        "core-node-binding-generics-022-accept",
+        "core-node-binding-generics-023-accept",
+        "core-node-binding-generics-024-accept",
+        "core-node-binding-generics-025-accept",
+        "core-node-binding-generics-026-accept",
+        "core-node-binding-generics-027-accept",
+        "core-node-binding-generics-028-accept",
+        "core-node-binding-generics-030-accept",
+        "core-node-binding-generics-031-accept",
+        "core-node-binding-generics-032-accept"
+      ],
+      "content_sha256": "bb7cd7d3ee29d34297d484b0468c7c542f36634e403e0c5989e827739fb882a7"
+    },
+    {
+      "id": "next-empty-keys",
+      "file": "suites/29-next-empty-keys.json",
+      "exclude_tests": [
+        "core-empty-key-empty-tag"
+      ],
+      "content_sha256": "9c98281f7556263308da08158a4773cf3a807872b987cc741c3054a9c0af1f23"
+    },
+    {
+      "id": "next-block-comment-newlines",
+      "file": "suites/30-next-block-comment-newlines.json",
+      "exclude_tests": [
+        "core-comment-newline-plain-node-lf",
+        "core-comment-newline-plain-node-crlf",
+        "core-comment-newline-plain-node-single-line",
+        "core-comment-newline-doc-node-lf",
+        "core-comment-newline-doc-node-crlf",
+        "core-comment-newline-doc-node-single-line",
+        "core-comment-newline-annotation-node-lf",
+        "core-comment-newline-annotation-node-crlf",
+        "core-comment-newline-annotation-node-single-line",
+        "core-comment-newline-hint-node-lf",
+        "core-comment-newline-hint-node-crlf",
+        "core-comment-newline-hint-node-single-line",
+        "core-comment-newline-structure-node-lf",
+        "core-comment-newline-structure-node-crlf",
+        "core-comment-newline-structure-node-single-line",
+        "core-comment-newline-profile-node-lf",
+        "core-comment-newline-profile-node-crlf",
+        "core-comment-newline-profile-node-single-line",
+        "core-comment-newline-instructions-node-lf",
+        "core-comment-newline-instructions-node-crlf",
+        "core-comment-newline-instructions-node-single-line"
+      ],
+      "content_sha256": "7d665195407e3e6acc7b48caaeab880c0b43c139dd961d7d93295152195faac9"
+    },
+    {
+      "id": "next-radix16",
+      "file": "suites/31-next-radix16.json",
+      "content_sha256": "42e7fac97072f673a983efef3ce09abe56f35bc09214b8da3119b19ed56747a2"
+    },
+    {
+      "id": "next-typed-attribute-reference-chains",
+      "file": "suites/32-next-typed-attribute-reference-chains.json",
+      "content_sha256": "a1658fa6cac03dd187167563807b1a686d2b5fc6678002c2246d2c5743667ad1"
+    },
+    {
+      "id": "next-profile-owned-generic-admission",
+      "file": "suites/33-next-profile-owned-generic-admission.json",
+      "exclude_tests": [
+        "core-generic-admission-inline-node-mixed",
+        "core-generic-admission-binding-node-001",
+        "core-generic-admission-binding-node-002",
+        "core-generic-admission-binding-node-003",
+        "core-generic-admission-binding-node-004",
+        "core-generic-admission-binding-node-005",
+        "core-generic-admission-binding-node-006",
+        "core-generic-admission-binding-node-007",
+        "core-generic-admission-binding-node-009",
+        "core-generic-admission-binding-node-010",
+        "core-generic-admission-binding-node-011",
+        "core-generic-admission-binding-node-012",
+        "core-generic-admission-binding-node-013",
+        "core-generic-admission-binding-node-014",
+        "core-generic-admission-binding-node-015",
+        "core-generic-admission-binding-node-016",
+        "core-generic-admission-binding-node-017",
+        "core-generic-admission-binding-node-018",
+        "core-generic-admission-binding-node-019"
+      ],
+      "content_sha256": "baf7b1fe70671e60bc2703588f8b5d6e83ffb8673ad8ec472ac9c0cbf8b18c40"
+    },
+    {
+      "id": "next-header-value-nesting",
+      "file": "suites/34-next-header-value-nesting.json",
+      "content_sha256": "dbf545a40f139d3eccc0ced75f317bb8d99964cf4bba1cb2d399cf7cfbf40b9f"
+    },
+    {
+      "id": "next-literal-word-header-fields",
+      "file": "suites/35-next-literal-word-header-fields.json",
+      "content_sha256": "fedce7aa1d6ab2cb4811550e0abb5e2c14f4bad7bcd3f7d9b6b7aa0431527f8c"
+    },
+    {
+      "id": "next-header-address-space",
+      "file": "suites/36-next-header-address-space.json",
+      "content_sha256": "9dcfef454e70a4a54b8641515ad02c4200c6d86c1eca5a4a4446466a31a62d26"
+    },
+    {
+      "id": "next-string-newline-layout",
+      "file": "suites/next-string-newline-layout.json",
+      "exclude_tests": [
+        "core-newline-layout-bare-cr"
+      ],
+      "content_sha256": "04d3d714404ef6fd5d9b735d7c1d0596104f2335c581a62f8e5eea75549e0a15"
+    },
+    {
+      "id": "core-node-model-revision",
+      "file": "snapshots/0.2/node-model-revision.json",
+      "content_sha256": "01236e0592bc9fb7a0a7b9917a4f3653e7f06b5954f5004beb1e74f08b61dcaa"
+    },
+    {
+      "id": "core-0-7-contract-revision",
+      "file": "snapshots/0.7/suites/core-0-7-contract-revision.json",
+      "content_sha256": "566ddafc3be82f67cf803284cae8722badb95642ad841b42d460613405089928"
+    }
+  ]
+}
