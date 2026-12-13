@@ -393,6 +393,13 @@ development manifests remain unchanged. Other experimental selector/transport
 profiles gain no stable claim. Independent QA and full implementation target runs
 are required before new implementation conformance claims.
 
+## AEON AES projection 0.7
+
+[AES projection 0.7](docs/conformance/aeon-aes-projection-snapshot-0.7.md)
+captures tagged-node projection and native header paths alongside the existing
+portable body and document projections. The manifest pins all 104 cases by
+suite digest.
+
 ## Known-offset coordinate arithmetic
 
 The [mutable arithmetic lane](docs/protocol/v1/lane-aeonic-temporal-known-offset-arithmetic.md)

@@ -1,0 +1,119 @@
+{
+  "meta": {
+    "version": "0.7.0",
+    "lane": "aes",
+    "profile": "aes.complete.v1",
+    "sut_protocol": "cts.protocol.v1",
+    "description": "Immutable AES projection target with tagged nodes and isolated native header addresses",
+    "snapshot_id": "aes-cts-v1-snapshot-0.7",
+    "status": "released",
+    "specification_revision": "52d3394fc189ed5a44d20f40b6591c37bb3bc1d0",
+    "expected_test_count": 104
+  },
+  "suites": [
+    {
+      "id": "baseline",
+      "file": "suites/01-baseline.json",
+      "exclude_tests": [
+        "aes-baseline-009-stale-radix-alias-reject",
+        "aes-baseline-010-separator-depth-default-reject",
+        "aes-baseline-012-generic-depth-default-reject",
+        "aes-baseline-006b-strict-header-metadata-untyped-pass",
+        "aes-baseline-006c-strict-header-payload-typed-pass"
+      ],
+      "content_sha256": "81486cea9ee00faaaacc90d985afadd645c01a2bb99d90423fbb69f00c62e80d"
+    },
+    {
+      "id": "emission-coverage",
+      "file": "suites/02-emission-coverage.json",
+      "exclude_tests": [
+        "aes-emission-006-trimtick-string-value",
+        "aes-emission-001b-empty-quoted-key-reject",
+        "aes-emission-004-node-introducer",
+        "aes-emission-004a-parameterized-reserved-claims",
+        "aes-emission-011-anonymous-typed-node-children"
+      ],
+      "content_sha256": "85d8bdc6314efef4117df1d768bb1fd982f5b8ca6a2a56333daae7f5adfe46bd"
+    },
+    {
+      "id": "attributes-and-references",
+      "file": "suites/03-attributes-and-references.json",
+      "content_sha256": "c1aa5b73149a95e7a28fceb339e5ea56449a480f44d45f5dbd78e358626c7f84"
+    },
+    {
+      "id": "structural-identity-projection",
+      "file": "suites/04-structural-identity-projection.json",
+      "exclude_tests": [
+        "aes-identity-projection-001-binding",
+        "aes-identity-projection-003-node-head",
+        "aes-identity-projection-004-node-child"
+      ],
+      "content_sha256": "76d979d20e5474bcfcbaeb55923cf04789fac3a02f02decf7f99c761917d3dea"
+    },
+    {
+      "id": "next-limit-semantics",
+      "file": "suites/05-next-limit-semantics.json",
+      "content_sha256": "b92f360b3c8b11107c321da27e05dfb1e01132b8f876ff8807957f60571269c0"
+    },
+    {
+      "id": "source-provenance-spans",
+      "file": "suites/06-source-provenance-spans.json",
+      "content_sha256": "d3f9054756bcce707d1a95afc26996e20fc5ca920f4c1a67099a94cb5f52221a"
+    },
+    {
+      "id": "header-projection",
+      "file": "suites/07-header-projection.json",
+      "content_sha256": "30b599b4f630284aa707677437e60604f1a68a5165cc685381b276bf1ca00b3d"
+    },
+    {
+      "id": "portable-value-payloads",
+      "file": "suites/08-portable-value-payloads.json",
+      "content_sha256": "656d1055792d0cf32d27df1c9274865c6d232cee14642e392a844adbd305e4c5"
+    },
+    {
+      "id": "symbolic-literals",
+      "file": "suites/09-symbolic-literals.json",
+      "content_sha256": "595ca34a94db88860f37db4dba81040c93d58e856c17f7937a7b064f339bb869"
+    },
+    {
+      "id": "trimtick-gutters",
+      "file": "suites/10-trimtick-gutters.json",
+      "content_sha256": "4964af1816799dfb7873d72db6305cab63c485b6d8d3f6a44625820c7dadf9fe"
+    },
+    {
+      "id": "next-number-normalization",
+      "file": "suites/11-next-number-normalization.json",
+      "content_sha256": "a276aafb15cf39fb075ab521097103053dcfc4af142721ec85841cc9d2d5acb3"
+    },
+    {
+      "id": "next-empty-key-projection",
+      "file": "suites/12-next-empty-key-projection.json",
+      "content_sha256": "ec6089043f35be5befbd564b9846d47f138e473cea7c05f73ede7604ae80e864"
+    },
+    {
+      "id": "next-radix16",
+      "file": "suites/14-next-radix16.json",
+      "content_sha256": "e7d1d83975f462dd183b63efe8536c6420bfb53ff54cfb661734d3fbf102e500"
+    },
+    {
+      "id": "next-aes-profile-owned-generics",
+      "file": "suites/15-next-aes-profile-owned-generics.json",
+      "content_sha256": "912e4e0870c0c69fc24ca24d8ad3fc05d0477ddca010d6b7e487095ea1471410"
+    },
+    {
+      "id": "next-literal-word-header-projection",
+      "file": "suites/16-next-literal-word-header-projection.json",
+      "content_sha256": "d83dc1183e4137d048c6cee629073fd87fd68e220b34abdd52cc7b926483fd15"
+    },
+    {
+      "id": "next-aes-string-newlines",
+      "file": "suites/next-aes-string-newlines.json",
+      "content_sha256": "ccb8d3c082b107ce1765c5f2d7d889d157aee3219b50e534b034acc59a5a0ffb"
+    },
+    {
+      "id": "aes-0-7-contract-revision",
+      "file": "snapshots/0.7/suites/aes-0-7-contract-revision.json",
+      "content_sha256": "d3dd0e4b7d60ae042de0ea76cb1964ce02916e8794d1395f9808cb299cd13248"
+    }
+  ]
+}
