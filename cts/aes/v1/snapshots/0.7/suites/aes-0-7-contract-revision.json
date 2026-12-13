@@ -1,0 +1,543 @@
+{
+  "meta": {
+    "lane": "aes",
+    "suite_id": "aes-0-7-contract-revision",
+    "sut_protocol": "cts.protocol.v1"
+  },
+  "id": "aes-0-7-contract-revision",
+  "title": "AES successor contract fixtures",
+  "tests": [
+    {
+      "id": "aes-baseline-006b-strict-header-metadata-untyped-pass",
+      "description": "Strict mode emits untyped structured header metadata because header data is control-plane data",
+      "input": {
+        "source": "aeon:header = {\n  mode = \"strict\"\n  meta = {\n    document:string = \"public\"\n  }\n}",
+        "mode": "strict"
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "events": [
+            {
+              "path": "$.<\"aeon\">.meta.document",
+              "datatype": "string",
+              "value_kind": "StringLiteral",
+              "reference": null
+            }
+          ]
+        }
+      },
+      "tags": [
+        "baseline",
+        "emission-pass",
+        "header",
+        "control-plane"
+      ],
+      "spec_refs": [
+        "specs/04-official/v1/appendices/appendix-aes.md",
+        "specs/04-official/v1/AEON-v1-compliance.md#7-strict-mode-requirements"
+      ]
+    },
+    {
+      "id": "aes-baseline-006c-strict-header-payload-typed-pass",
+      "description": "Strict mode emits typed structured header payload bindings and nested members",
+      "input": {
+        "source": "aeon:header = {\n  mode = \"strict\"\n  meta:object = {\n    document:string = \"public\"\n  }\n}",
+        "mode": "strict"
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "events": [
+            {
+              "path": "$.<\"aeon\">.meta.document",
+              "datatype": "string",
+              "value_kind": "StringLiteral",
+              "reference": null
+            }
+          ]
+        }
+      },
+      "tags": [
+        "baseline",
+        "emission-pass",
+        "header",
+        "typing"
+      ],
+      "spec_refs": [
+        "specs/04-official/v1/appendices/appendix-aes.md",
+        "specs/04-official/v1/AEON-v1-compliance.md#7-strict-mode-requirements"
+      ]
+    },
+    {
+      "id": "aes-emission-004-node-introducer",
+      "description": "Node introducer emits NodeLiteral in event payload",
+      "input": {
+        "source": "<div:node(<span(\"hello\", <br()>, \"world\")>)>",
+        "mode": "strict"
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "events": [
+            {
+              "path": "$.div",
+              "datatype": "node",
+              "value_kind": "NodeLiteral",
+              "reference": null
+            }
+          ]
+        }
+      },
+      "tags": [
+        "nodes"
+      ],
+      "spec_refs": [
+        "specs/04-official/v1/appendices/appendix-node-model.md"
+      ]
+    },
+    {
+      "id": "aes-emission-004a-parameterized-reserved-claims",
+      "description": "AES emission preserves parameterized object, node, null, NaN, and infinity datatype claims",
+      "input": {
+        "source": "<title:node<string>(\"Hello\")>\nscores:object<number> = {\n  alice:number = 10\n}\n<html>\ndoc:node<html> = ~html\n<tag>\nchild:node<node> = ~tag\nmissing:null<number> = !none\nbad:nan<number> = NaN\nfast:infinity<speedofmass> = Infinity",
+        "mode": "transport"
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "events": [
+            {
+              "path": "$.title",
+              "datatype": "node<string>",
+              "value_kind": "NodeLiteral",
+              "reference": null
+            },
+            {
+              "path": "$.scores",
+              "datatype": "object<number>",
+              "value_kind": "ObjectNode",
+              "reference": null
+            },
+            {
+              "path": "$.scores.alice",
+              "datatype": "number",
+              "value_kind": "NumberLiteral",
+              "reference": null
+            },
+            {
+              "path": "$.html",
+              "value_kind": "NodeLiteral"
+            },
+            {
+              "path": "$.doc",
+              "datatype": "node<html>",
+              "value_kind": "CloneReference"
+            },
+            {
+              "path": "$.tag",
+              "value_kind": "NodeLiteral"
+            },
+            {
+              "path": "$.child",
+              "datatype": "node<node>",
+              "value_kind": "CloneReference"
+            },
+            {
+              "path": "$.missing",
+              "datatype": "null<number>",
+              "value_kind": "NullLiteral",
+              "reference": null
+            },
+            {
+              "path": "$.bad",
+              "datatype": "nan<number>",
+              "value_kind": "NaNLiteral",
+              "reference": null
+            },
+            {
+              "path": "$.fast",
+              "datatype": "infinity<speedofmass>",
+              "value_kind": "InfinityLiteral",
+              "reference": null
+            }
+          ]
+        }
+      },
+      "tags": [
+        "datatypes",
+        "generics",
+        "objects",
+        "nodes",
+        "null",
+        "nan",
+        "infinity"
+      ],
+      "spec_refs": [
+        "specs/04-official/v1/value-types-v1.md#41-object",
+        "specs/04-official/v1/value-types-v1.md#331-infinity",
+        "specs/04-official/v1/value-types-v1.md#332-nan",
+        "specs/04-official/v1/value-types-v1.md#333-null",
+        "specs/04-official/v1/value-types-v1.md#44-node"
+      ]
+    },
+    {
+      "id": "aes-emission-011-anonymous-typed-node-children",
+      "description": "Anonymous typed node children remain in the NodeLiteral payload and may be surfaced through indexed child paths",
+      "input": {
+        "source": "<page:node(:string = \"hello\", <tag>, :int32 = 3)>",
+        "mode": "strict"
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "events": [
+            {
+              "path": "$.page",
+              "datatype": "node",
+              "value_kind": "NodeLiteral",
+              "reference": null
+            }
+          ]
+        }
+      },
+      "tags": [
+        "typed-values",
+        "nodes"
+      ],
+      "spec_refs": [
+        "specs/04-official/v1/appendices/appendix-aes.md",
+        "specs/04-official/v1/appendices/appendix-node-model.md"
+      ]
+    },
+    {
+      "id": "aes-identity-projection-001-binding",
+      "description": "An ordinary binding owns its identity, independent of the positional child.",
+      "input": {
+        "source": "a\\binding-id\\ = [\"child\"]\n",
+        "mode": "transport",
+        "options": {
+          "portable_aes": true
+        }
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "events": [
+            {
+              "path": "$.a",
+              "identity": "binding-id"
+            },
+            {
+              "path": "$.a[0]",
+              "identity": null
+            }
+          ]
+        }
+      },
+      "tags": [
+        "experimental",
+        "portable-aes",
+        "structural-identity",
+        "binding",
+        "projection"
+      ]
+    },
+    {
+      "id": "aes-identity-projection-003-node-head",
+      "description": "A tagged node owns its identity and emits a direct child without a synthetic record.",
+      "input": {
+        "source": "<tag\\node-head-id\\(\"child\")>\n",
+        "mode": "transport",
+        "options": {
+          "portable_aes": true
+        }
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "events": [
+            {
+              "path": "$.tag",
+              "identity": "node-head-id",
+              "value_kind": "NodeLiteral"
+            },
+            {
+              "path": "$.tag[0]",
+              "identity": null,
+              "value_kind": "StringLiteral"
+            }
+          ]
+        }
+      },
+      "tags": [
+        "experimental",
+        "portable-aes",
+        "structural-identity",
+        "node-head",
+        "projection"
+      ]
+    },
+    {
+      "id": "aes-identity-projection-004-node-child",
+      "description": "An anonymous node child owns its identity at the direct child address.",
+      "input": {
+        "source": "<tag(\\node-child-id\\ = \"child\")>\n",
+        "mode": "transport",
+        "options": {
+          "portable_aes": true
+        }
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "events": [
+            {
+              "path": "$.tag",
+              "identity": null,
+              "value_kind": "NodeLiteral"
+            },
+            {
+              "path": "$.tag[0]",
+              "identity": "node-child-id",
+              "value_kind": "StringLiteral"
+            }
+          ]
+        }
+      },
+      "tags": [
+        "experimental",
+        "portable-aes",
+        "structural-identity",
+        "node-child",
+        "projection"
+      ]
+    },
+    {
+      "id": "aes-header-address-collision-body",
+      "description": "The body projection keeps clone and pointer targets in the body.",
+      "input": {
+        "source": "aeon:header = { version = 2 }\n\"aeon:version\" = 4\ncopy = ~[\"aeon:version\"]\nptr = ~>[\"aeon:version\"]",
+        "mode": "transport",
+        "options": {
+          "portable_aes": true,
+          "include_headers": false
+        }
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "events": [
+            {
+              "path": "$.[\"aeon:version\"]",
+              "header": null,
+              "value_kind": "NumberLiteral",
+              "value": "4"
+            },
+            {
+              "path": "$.copy",
+              "header": null,
+              "value_kind": "CloneReference",
+              "reference": "$.[\"aeon:version\"]"
+            },
+            {
+              "path": "$.ptr",
+              "header": null,
+              "value_kind": "PointerReference",
+              "reference": "$.[\"aeon:version\"]"
+            }
+          ]
+        }
+      },
+      "tags": [
+        "portable-aes",
+        "header",
+        "references"
+      ]
+    },
+    {
+      "id": "aes-header-address-collision-document",
+      "description": "The document projection keeps clone and pointer targets in the body.",
+      "input": {
+        "source": "aeon:header = { version = 2 }\n\"aeon:version\" = 4\ncopy = ~[\"aeon:version\"]\nptr = ~>[\"aeon:version\"]",
+        "mode": "transport",
+        "options": {
+          "portable_aes": true,
+          "include_headers": true
+        }
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "events": [
+            {
+              "header": "$.[\"aeon:version\"]",
+              "path": null,
+              "value_kind": "NumberLiteral",
+              "value": "2"
+            },
+            {
+              "path": "$.[\"aeon:version\"]",
+              "header": null,
+              "value_kind": "NumberLiteral",
+              "value": "4"
+            },
+            {
+              "path": "$.copy",
+              "header": null,
+              "value_kind": "CloneReference",
+              "reference": "$.[\"aeon:version\"]"
+            },
+            {
+              "path": "$.ptr",
+              "header": null,
+              "value_kind": "PointerReference",
+              "reference": "$.[\"aeon:version\"]"
+            }
+          ]
+        }
+      },
+      "tags": [
+        "portable-aes",
+        "header",
+        "references"
+      ]
+    },
+    {
+      "id": "aes-header-address-reject-clone-from-body",
+      "description": "Document projection fails closed on a symbolic reference across the header boundary.",
+      "input": {
+        "source": "aeon:version = 2\ncopy = ~[\"aeon:version\"]",
+        "mode": "transport",
+        "options": {
+          "portable_aes": true,
+          "include_headers": true
+        }
+      },
+      "expected": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "MISSING_REFERENCE_TARGET"
+          }
+        ],
+        "warnings": [],
+        "result": {
+          "events": []
+        }
+      },
+      "tags": [
+        "portable-aes",
+        "header",
+        "references"
+      ]
+    },
+    {
+      "id": "aes-header-address-reject-pointer-from-body",
+      "description": "Document projection fails closed on a symbolic reference across the header boundary.",
+      "input": {
+        "source": "aeon:version = 2\nptr = ~>[\"aeon:version\"]",
+        "mode": "transport",
+        "options": {
+          "portable_aes": true,
+          "include_headers": true
+        }
+      },
+      "expected": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "MISSING_REFERENCE_TARGET"
+          }
+        ],
+        "warnings": [],
+        "result": {
+          "events": []
+        }
+      },
+      "tags": [
+        "portable-aes",
+        "header",
+        "references"
+      ]
+    },
+    {
+      "id": "aes-header-address-reject-clone-from-header",
+      "description": "Document projection fails closed on a symbolic reference across the header boundary.",
+      "input": {
+        "source": "aeon:header = { copy = ~version }\nversion = 2",
+        "mode": "transport",
+        "options": {
+          "portable_aes": true,
+          "include_headers": true
+        }
+      },
+      "expected": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "MISSING_REFERENCE_TARGET"
+          }
+        ],
+        "warnings": [],
+        "result": {
+          "events": []
+        }
+      },
+      "tags": [
+        "portable-aes",
+        "header",
+        "references"
+      ]
+    },
+    {
+      "id": "aes-header-address-reject-pointer-from-header",
+      "description": "Document projection fails closed on a symbolic reference across the header boundary.",
+      "input": {
+        "source": "aeon:header = { ptr = ~>version }\nversion = 2",
+        "mode": "transport",
+        "options": {
+          "portable_aes": true,
+          "include_headers": true
+        }
+      },
+      "expected": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "MISSING_REFERENCE_TARGET"
+          }
+        ],
+        "warnings": [],
+        "result": {
+          "events": []
+        }
+      },
+      "tags": [
+        "portable-aes",
+        "header",
+        "references"
+      ]
+    }
+  ]
+}

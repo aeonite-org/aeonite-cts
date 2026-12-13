@@ -8,7 +8,7 @@
       "experimental_default": "exclude"
     },
     "sut_protocol": "cts.protocol.v1",
-    "description": "Experimental next AES snapshot after the portable projection 0.4 baseline; ordinary empty property keys (development only)",
+    "description": "Working AES projection target with tagged nodes and isolated native header addresses",
     "snapshot_id": "aes-cts-v1-snapshot-0.5"
   },
   "suites": [
@@ -18,7 +18,9 @@
       "exclude_tests": [
         "aes-baseline-009-stale-radix-alias-reject",
         "aes-baseline-010-separator-depth-default-reject",
-        "aes-baseline-012-generic-depth-default-reject"
+        "aes-baseline-012-generic-depth-default-reject",
+        "aes-baseline-006b-strict-header-metadata-untyped-pass",
+        "aes-baseline-006c-strict-header-payload-typed-pass"
       ]
     },
     {
@@ -26,7 +28,10 @@
       "file": "suites/02-emission-coverage.json",
       "exclude_tests": [
         "aes-emission-006-trimtick-string-value",
-        "aes-emission-001b-empty-quoted-key-reject"
+        "aes-emission-001b-empty-quoted-key-reject",
+        "aes-emission-004-node-introducer",
+        "aes-emission-004a-parameterized-reserved-claims",
+        "aes-emission-011-anonymous-typed-node-children"
       ]
     },
     {
@@ -35,7 +40,12 @@
     },
     {
       "id": "structural-identity-projection",
-      "file": "suites/04-structural-identity-projection.json"
+      "file": "suites/04-structural-identity-projection.json",
+      "exclude_tests": [
+        "aes-identity-projection-001-binding",
+        "aes-identity-projection-003-node-head",
+        "aes-identity-projection-004-node-child"
+      ]
     },
     {
       "id": "next-limit-semantics",
@@ -84,6 +94,10 @@
     {
       "id": "next-aes-string-newlines",
       "file": "suites/next-aes-string-newlines.json"
+    },
+    {
+      "id": "aes-0-7-contract-revision",
+      "file": "snapshots/0.7/suites/aes-0-7-contract-revision.json"
     }
   ]
 }
