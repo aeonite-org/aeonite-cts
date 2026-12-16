@@ -76,9 +76,10 @@ or connection close as applicable. Interim responses only precede the final
 response. An upgrade fails the exchange.
 
 After a matching wire exchange, the runner sends `observe` with the actual
-final status and closes stdin. If the wire check fails, the runner tears down
-the adapter without sending `observe`. Return actual service effects gathered
-through the implementation's handler and storage hooks.
+final status and a fresh `observationId`, then closes stdin. If the wire check
+fails, the runner tears down the adapter without sending `observe`. Return
+the same `observationId` alongside actual service effects gathered through
+the implementation's handler and storage hooks.
 
 | Listener | Setup and observation |
 | --- | --- |
@@ -93,8 +94,8 @@ The adapter should use the fixture to select setup and use its actual
 decoder, HTTP listener and protected effects to gather observations.
 
 ```json
-{"lane":"poem","case_id":"http/single-read","operation":"observe","fixture":{"status":200},"policy":{}}
-{"ok":true,"errors":[],"warnings":[],"result":{"lookups":["welcome"],"jobs":[],"revision":null,"jobsBeforeResume":null}}
+{"lane":"poem","case_id":"http/single-read","operation":"observe","fixture":{"status":200,"observationId":"5662a4137f569a02a26c1db60d0b8f8f"},"policy":{}}
+{"ok":true,"errors":[],"warnings":[],"result":{"observationId":"5662a4137f569a02a26c1db60d0b8f8f","lookups":["welcome"],"jobs":[],"revision":null,"jobsBeforeResume":null}}
 ```
 
 ## Receipt and limits

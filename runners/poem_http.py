@@ -7,6 +7,7 @@ import io
 import json
 import os
 import re
+import secrets
 import select
 import signal
 import socket
@@ -19,7 +20,11 @@ from dataclasses import dataclass
 MAX_LINE_BYTES = 32_768
 MAX_WIRE_BYTES = 32_768
 MAX_BODY_BYTES = 16_384
-HEADER = re.compile(rb"([!#$%&'*+.^_`|~0-9A-Za-z-]+):[ \t]*([^\x00-\x08\x0a-\x1f\x7f]*)\r\n")
+TOKEN = rb"[!#$%&'*+.^_\x60|~0-9A-Za-z-]+"
+HEADER = re.compile(rb"(" + TOKEN + rb"):([^\x00-\x08\x0a-\x1f\x7f]*)\r\n")
+CHUNK_SIZE = re.compile(rb"[0-9A-Fa-f]+")
+QUOTED = rb'"(?:[\t \x21\x23-\x5b\x5d-\x7e\x80-\xff]|\\[\t \x21-\x7e\x80-\xff])*"'
+CHUNK_EXTENSION = re.compile(rb"[ \t]*;[ \t]*" + TOKEN + rb"(?:[ \t]*=[ \t]*(?:" + TOKEN + rb"|" + QUOTED + rb"))?")
 
 
 class Mismatch(ValueError):
@@ -109,13 +114,15 @@ class Adapter:
         return os.read(self.output_fd, size)
 
     def receive(self) -> dict:
-        while (end := self.pending.find(b"\n")) < 0:
-            chunk = self.read(min(4096, MAX_LINE_BYTES + 1 - len(self.pending)))
+        scanned = 0
+        while (end := self.pending.find(b"\n", scanned)) < 0:
+            scanned = len(self.pending)
+            if scanned == MAX_LINE_BYTES:
+                raise ValueError("adapter envelope exceeds byte limit")
+            chunk = self.read(min(4096, MAX_LINE_BYTES - scanned))
             if not chunk:
                 raise ValueError("adapter closed stdout before a complete envelope")
             self.pending.extend(chunk)
-            if len(self.pending) > MAX_LINE_BYTES and b"\n" not in self.pending[:MAX_LINE_BYTES]:
-                raise ValueError("adapter envelope exceeds byte limit")
         line = self.pending[:end]
         del self.pending[:end + 1]
         output = json.loads(
@@ -143,7 +150,7 @@ def read_headers(stream: io.BytesIO) -> dict[bytes, list[bytes]]:
         if not match:
             raise ValueError("malformed HTTP header block")
         name, value = match.groups()
-        headers.setdefault(name.lower(), []).append(value.rstrip(b" \t"))
+        headers.setdefault(name.lower(), []).append(value.strip(b" \t"))
     return headers
 
 
@@ -151,10 +158,16 @@ def read_chunked(stream: io.BytesIO) -> bytes:
     body = bytearray()
     while True:
         line = stream.readline()
-        size = line[:-2].partition(b";")[0]
-        if not line.endswith(b"\r\n") or not re.fullmatch(rb"[0-9A-Fa-f]+", size):
+        if not line.endswith(b"\r\n") or not (size := CHUNK_SIZE.match(line)):
             raise ValueError("invalid HTTP chunk size")
-        length = int(size, 16)
+        end = len(line) - 2
+        cursor = size.end()
+        while cursor < end:
+            extension = CHUNK_EXTENSION.match(line, cursor, end)
+            if not extension:
+                raise ValueError("invalid HTTP chunk extension")
+            cursor = extension.end()
+        length = int(size[0], 16)
         if length > MAX_BODY_BYTES - len(body):
             raise ValueError("HTTP body exceeds byte limit")
         if length == 0:
@@ -256,10 +269,13 @@ def http_case(adapter: Adapter, case: dict, binding: dict, files: dict[str, byte
         raise Mismatch("HTTP Content-Type differs from snapshot expectation")
     if body != (b"" if expected["body"] is None else files[expected["body"]]):
         raise Mismatch("HTTP body bytes differ from snapshot expectation")
-    adapter.send("observe", {"status": status})
+    observation_id = secrets.token_hex(16)
+    adapter.send("observe", {"status": status, "observationId": observation_id})
     adapter.close_input()
     observed = adapter.receive()
     adapter.finish()
+    if observed.pop("observationId", None) != observation_id:
+        raise ValueError("adapter observation does not match the observe request")
     expect("protected effects", observed, {
         **case["effects"], "jobsBeforeResume": [] if listener == "one-way" else None,
     })

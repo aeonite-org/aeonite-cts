@@ -31,6 +31,9 @@ def fixture_adapter():
         assert request["fixture"] == {"listener": "read", "discloseProtocolErrors": True}
         with socket.create_server(("127.0.0.1", 0)) as listener:
             output({"port": listener.getsockname()[1]})
+            effects = {"jobs": [], "lookups": ["welcome"], "revision": None, "jobsBeforeResume": None}
+            if "early-effects" in faults:
+                output(effects)
             with listener.accept()[0] as peer, peer.makefile("rb") as wire:
                 assert wire.readline() == b"POST /poem HTTP/1.1\r\n"
                 headers = {}
@@ -50,12 +53,13 @@ def fixture_adapter():
         next_line = sys.stdin.readline()
         if next_line:
             observe = json.loads(next_line)
-            assert observe["operation"] == "observe" and observe["fixture"] == {"status": 200}
+            assert observe["operation"] == "observe" and observe["fixture"]["status"] == 200
             assert not sys.stdin.read()
-            effects = {"jobs": [], "lookups": ["welcome"], "revision": None, "jobsBeforeResume": None}
+            effects["observationId"] = observe["fixture"]["observationId"]
             for key in effects.keys() & faults:
                 effects[key] = ["unexpected"]
-            output(effects)
+            if "early-effects" not in faults:
+                output(effects)
     if "extra-stdout" in faults:
         print("extra")
     if "exit" in faults:
@@ -66,8 +70,8 @@ class WireTests(unittest.TestCase):
     def test_informational_then_chunked_terminal(self):
         wire = (
             b"HTTP/1.1 100 Continue\r\n\r\nHTTP/1.1 103 Early Hints\r\n\r\n"
-            b"HTTP/1.1 200 OK\r\nContent-Type: X/Y\r\nTransfer-Encoding: chunked\r\n\r\n"
-            b"2;flag=yes\r\nab\r\n1\r\nc\r\n0\r\n\r\n"
+            b"HTTP/1.1 200 OK\r\nContent-Type: \tX/Y \t\r\nTransfer-Encoding: chunked\r\n\r\n"
+            b'2 ; flag = "yes; ok"\r\nab\r\n1\r\nc\r\n0\r\n\r\n'
         )
         self.assertEqual(parse_response(wire), (200, [b"x/y"], b"abc"))
 
@@ -81,9 +85,11 @@ class WireTests(unittest.TestCase):
             b"Content-Length: 1\r\n\r\nab",
             b"Transfer-Encoding: chunked\r\n\r\n1\r\na\r\n0\r\n",
             b"Transfer-Encoding: chunked\r\n\r\n1\r\naXX0\r\n\r\n",
+            b"Transfer-Encoding: chunked\r\n\r\n1;\r\na\r\n0\r\n\r\n",
             b"Transfer-Encoding: chunked\r\n\r\n0\r\n\r\nextra",
             b"Transfer-Encoding: chunked\r\nContent-Length: 0\r\n\r\n0\r\n\r\n",
             b"Content-Encoding: identity\r\n\r\n",
+            b"X-Note: \tbrief\x0b\r\n\r\n",
         ):
             with self.subTest(framing=framing), self.assertRaises(ValueError):
                 parse_response(b"HTTP/1.1 200 OK\r\n" + framing)
@@ -135,6 +141,9 @@ class AdapterTests(unittest.TestCase):
         for fault in ("extra-stdout", "exit"):
             with self.subTest(fault=fault):
                 self.assertEqual([row["status"] for row in self.cases(fault)], ["adapter-error"] * 3)
+
+    def test_preannounced_effects_cannot_satisfy_observe(self):
+        self.assertEqual(self.cases("early-effects")[-1]["status"], "adapter-error")
 
     def test_deadline_kills_stalled_adapter(self):
         rows = self.cases(command=[sys.executable, "-c", "import time; time.sleep(30)"], timeout=0.2)
