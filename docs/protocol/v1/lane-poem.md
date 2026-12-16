@@ -46,6 +46,14 @@ HTTP decoder fixtures and 10 live HTTP listener cases. The runner drives the
 wire exchange and checks the service effects reported by the adapter.
 [Adapter invocation, contract and coverage](poem-http-adapter.md)
 
+## Public staged HTTP client adapter
+
+Add `--staged` with `--transport http` for 13 initiator lifecycle cases.
+They cover matching-response and timer-first deadlines in both policies,
+duplicate or conflicting terminals, a malformed handoff acknowledgement,
+and a lost reply after a real commit or queue admission.
+[Staged HTTP client adapter contract](poem-http-staged-adapter.md)
+
 ## Public WebSocket adapter
 
 Use `--sut` with `--transport websocket` for eight live listener and initiator

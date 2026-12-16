@@ -21,7 +21,7 @@ QUOTED = rb'"(?:[\t \x21\x23-\x5b\x5d-\x7e\x80-\xff]|\\[\t \x21-\x7e\x80-\xff])*
 CHUNK_EXTENSION = re.compile(rb"[ \t]*;[ \t]*" + TOKEN + rb"(?:[ \t]*=[ \t]*(?:" + TOKEN + rb"|" + QUOTED + rb"))?")
 
 
-def read_headers(stream: io.BytesIO) -> dict[bytes, list[bytes]]:
+def read_headers(stream: io.BytesIO | io.BufferedReader) -> dict[bytes, list[bytes]]:
     headers: dict[bytes, list[bytes]] = {}
     while (line := stream.readline()) != b"\r\n":
         match = HEADER.fullmatch(line)
@@ -32,7 +32,7 @@ def read_headers(stream: io.BytesIO) -> dict[bytes, list[bytes]]:
     return headers
 
 
-def read_chunked(stream: io.BytesIO) -> bytes:
+def read_chunked(stream: io.BytesIO | io.BufferedReader) -> bytes:
     body = bytearray()
     while True:
         line = stream.readline()
@@ -56,6 +56,15 @@ def read_chunked(stream: io.BytesIO) -> bytes:
         body.extend(stream.read(length))
         if stream.read(2) != b"\r\n":
             raise ValueError("incomplete HTTP chunk")
+
+
+def content_length(lengths: list[bytes]) -> int:
+    if len(lengths) != 1 or not re.fullmatch(rb"[0-9]+", lengths[0]):
+        raise ValueError("invalid HTTP Content-Length")
+    digits = lengths[0].lstrip(b"0") or b"0"
+    if len(digits) > len(str(MAX_BODY_BYTES)) or int(digits) > MAX_BODY_BYTES:
+        raise ValueError("HTTP body exceeds byte limit")
+    return int(digits)
 
 
 def parse_response(wire: bytes) -> tuple[int, list[bytes], bytes]:
@@ -85,12 +94,7 @@ def parse_response(wire: bytes) -> tuple[int, list[bytes], bytes]:
             raise ValueError("unsupported HTTP Transfer-Encoding")
         body = read_chunked(stream)
     elif lengths:
-        if len(lengths) != 1 or not re.fullmatch(rb"[0-9]+", lengths[0]):
-            raise ValueError("invalid HTTP Content-Length")
-        digits = lengths[0].lstrip(b"0") or b"0"
-        if len(digits) > len(str(MAX_BODY_BYTES)) or int(digits) > MAX_BODY_BYTES:
-            raise ValueError("HTTP body exceeds byte limit")
-        length = int(digits)
+        length = content_length(lengths)
         body = stream.read(length)
         if len(body) != length:
             raise ValueError("incomplete HTTP body")
