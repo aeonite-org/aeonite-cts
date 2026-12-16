@@ -1,18 +1,18 @@
-# POEM v1 CTS intake
+# POEM v1 CTS snapshot 0.1
 
-**Owner-review draft, excluded by default.** The candidate is
-`poem-next-cts-v1-snapshot-0.1`. The proposed stable identifier is
-`poem-cts-v1-snapshot-0.1`. The source for review is the normative POEM v1
-draft at specification revision `7949e346e83a3ba7d378664ef2444c69ef12b3ae`.
-It retains its draft lifecycle and `publish=false`.
-[POEM v1 wire source](https://github.com/aeonite-org/aeonite-specs/blob/7949e346e83a3ba7d378664ef2444c69ef12b3ae/sources/poem/v1/poem-wire-v1.aeon)
+The default POEM CTS target is `poem-cts-v1-snapshot-0.1`. It freezes
+the approved intake at `fe178b15ca6a6a495c192ef74e0740f892e2b656`
+and aligns with the wire specification at
+`7949e346e83a3ba7d378664ef2444c69ef12b3ae`. That specification source retains
+`lifecycle=draft` and `publish=false`.
+[Approved intake](https://github.com/aeonite-org/aeonite-cts/pull/108) · [POEM v1 wire source](https://github.com/aeonite-org/aeonite-specs/blob/7949e346e83a3ba7d378664ef2444c69ef12b3ae/sources/poem/v1/poem-wire-v1.aeon)
 
-The manifest pins two original fixture manifests, 16 distinct files selected
-by those manifests, and the original MIT license. The 22 fixture entries
-include six shared files. Paths in the HTTP manifest are relative to
-`corpus/vectors/http/`. Paths in the WebSocket manifest are relative to
-`corpus/vectors/`.
-[Draft manifest](../../../cts/poem/v1/poem-cts.v1.next.json) · [MIT notice](../../../cts/poem/v1/corpus/LICENSE)
+The stable manifest pins two original fixture manifests, 16 distinct files,
+and the original MIT license. The 22 fixture entries include six shared
+files. The frozen corpus lives under `cts/poem/v1/snapshots/0.1/corpus/`.
+Paths in its HTTP manifest are relative to `vectors/http/` in that corpus.
+Paths in its WebSocket manifest are relative to `vectors/`.
+[Stable manifest](../../../cts/poem/v1/poem-cts.v1.snapshot-0.1.json) · [MIT notice](../../../cts/poem/v1/snapshots/0.1/corpus/LICENSE)
 
 ## Verify the portable corpus
 
@@ -25,16 +25,24 @@ so the current branch and working copy can differ.
 python3.14 runners/run_poem.py --check --specs-root ../aeonite-specs
 ```
 
-The command compares the exact specification bytes, checks every corpus
-length and SHA-256 pin, and checks that both fixture manifests select the
-same pinned bytes. The result is a JSON receipt with
+Pass `--snapshot poem-cts-v1-snapshot-0.1` to pin the selection explicitly.
+The runner requires the exact stable manifest SHA-256
+`faf696d04e9f8c881b1a0a70e688cd36b2cbe491f5a65469de2e16076b15a2f2`.
+It verifies the exact specification bytes and every corpus length and
+digest, including the entries selected by both fixture manifests.
+The command reports a JSON receipt with
 `status=assets-verified`, `referenceExecuted=false`, and
 `acceptanceQualification=false`. No implementation or network is required.
+
+The prior intake is still available with
+`--snapshot poem-next-cts-v1-snapshot-0.1`. Its manifest and corpus remain
+at their original paths. Next results carry `defaultSelection=exclude`.
+[Experimental intake manifest](../../../cts/poem/v1/poem-cts.v1.next.json)
 
 ## Reference replay
 
 With an authorized local POEM Git checkout containing the commit and blobs at revision
-`623587ab19daa4c7188f56ae1d53ee79098c3938`, run the candidate against both
+`623587ab19daa4c7188f56ae1d53ee79098c3938`, run the snapshot against both
 reference peers. Use Node.js 24 or later, npm, Rust/Cargo 1.93.1 or later,
 a POSIX shell, a C toolchain for bundled SQLite, and trusted IPv4 loopback.
 
@@ -66,13 +74,12 @@ runner succeeds, and retains `acceptanceQualification=false`.
 | Loss after admission or commit | Verify admission or an observable committed revision before dropping the reply. The sender reports unknown, with zero automatic retry. |
 | Transport and time bounds | Use the pinned framing, upgrade and lifecycle scenarios. Exact before/at/after controlled cutoff cases cover HTTP. The WebSocket cases include timeout, late input, disconnect and reconnect. |
 
-## Owner approval and scope
+## Coverage and claims
 
-Approve the fixture and license import, the exact specification revision,
-and the reference replay as evidence for this draft. Promotion also needs a
-decision on the public runner interface for independently supplied peers.
-The portable check requires only public repositories. Live replay requires
-access to the pinned reference source. Results apply to the existing
-trusted-loopback binding, with the stated carrier and provider limits.
-The SQLite cases observe a visible commit and reopening the database.
-ADTP stays on hold.
+The snapshot fixes the portable expectations and the pinned reference
+replay. A portable check can run from public repositories. Live replay
+requires access to the pinned reference source and covers its TypeScript
+and Rust peers on trusted IPv4 loopback. Qualification of independently
+supplied peers requires a separate adapter and execution result. The SQLite
+cases observe a visible commit and reopening the database. ADTP stays on
+hold.
