@@ -24,12 +24,13 @@ manifest pins frozen source/schema, binding, suites and helpers. Mutable next
 advances separately to 0.2 and cannot establish a stable claim. Existing targets
 are unchanged. Implementation adoption and native capacity require separate evidence.
 
-## POEM v1 CTS intake draft
+## POEM v1 CTS snapshot 0.1
 
-The [POEM v1 intake](docs/protocol/v1/lane-poem.md) pins the merged wire draft
-and portable HTTP/1.1 and WebSocket fixtures. It is excluded by default.
-The opt-in reference replay exercises both implementations on trusted IPv4
-loopback. Owner approval and promotion remain pending.
+The [POEM v1 CTS snapshot](docs/protocol/v1/lane-poem.md) freezes the approved
+HTTP/1.1 and WebSocket fixture bytes and the exact wire specification revision.
+The POEM runner defaults to `poem-cts-v1-snapshot-0.1`. Artifact verification and
+opt-in reference replay report separate results. The experimental intake
+remains available by explicit snapshot ID.
 
 ## SANSA property selector preparation
 

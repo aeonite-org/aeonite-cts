@@ -1,3 +1,8 @@
 # The POEM manifest pins the exact imported payload, including line endings.
 cts/poem/v1/corpus/** -text
 cts/poem/v1/corpus/**/*.bin binary
+
+# Stable POEM snapshot recognition and fixture pins depend on exact bytes.
+cts/poem/v1/poem-cts.v1.snapshot-0.1.json text eol=lf
+cts/poem/v1/snapshots/0.1/corpus/** -text
+cts/poem/v1/snapshots/0.1/corpus/**/*.bin binary

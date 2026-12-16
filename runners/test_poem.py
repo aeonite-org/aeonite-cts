@@ -15,36 +15,37 @@ class PoemCorpusTests(unittest.TestCase):
         self.addCleanup(scratch.cleanup)
         self.lane = Path(scratch.name) / "poem"
         shutil.copytree(run_poem.LANE, self.lane)
-        self.assets = json.loads((self.lane / run_poem.MANIFEST).read_bytes())["assets"]
+        manifest, self.corpus = run_poem.load_snapshot(self.lane, run_poem.SNAPSHOT)
+        self.assets = manifest["assets"]
 
     def test_all_selected_assets_are_verified(self):
-        assets = run_poem.verify_corpus(self.lane, self.assets)
+        assets = run_poem.verify_corpus(self.corpus, self.assets)
         self.assertEqual(len(assets), 19)
         self.assertEqual(assets["vectors/websocket/handoff-full.txt"][-4:], b"full")
         self.assertTrue(assets["vectors/websocket/handoff-full-trailing-lf.txt"].endswith(b"\n"))
 
     def test_changed_fixture_with_same_length_fails(self):
-        target = self.lane / "corpus/vectors/http/read-request.telex"
+        target = self.corpus / "vectors/http/read-request.telex"
         data = target.read_bytes()
         target.write_bytes(data[:-1] + b"X")
         with self.assertRaisesRegex(ValueError, "read-request.telex: SHA-256 mismatch"):
-            run_poem.verify_corpus(self.lane, self.assets)
+            run_poem.verify_corpus(self.corpus, self.assets)
 
     def test_overlong_fixture_fails_at_the_pinned_length(self):
-        target = self.lane / "corpus/vectors/websocket/handoff-full.txt"
+        target = self.corpus / "vectors/websocket/handoff-full.txt"
         with target.open("ab") as stream:
             stream.write(b"x" * 8192)
         with self.assertRaisesRegex(ValueError, "expected 57 bytes, received 58"):
-            run_poem.verify_corpus(self.lane, self.assets)
+            run_poem.verify_corpus(self.corpus, self.assets)
 
     def test_path_validation_precedes_reads(self):
         self.assets[-1]["file"] = "vectors/http/../../LICENSE"
         with self.assertRaisesRegex(ValueError, "invalid or duplicate asset path"):
-            run_poem.verify_corpus(self.lane, self.assets)
+            run_poem.verify_corpus(self.corpus, self.assets)
 
     def test_nested_manifest_pin_must_agree_with_asset(self):
         name = "vectors/websocket/manifest.json"
-        target = self.lane / "corpus" / name
+        target = self.corpus / name
         manifest = json.loads(target.read_bytes())
         manifest["files"]["websocket/handoff-full.txt"]["sha256"] = "0" * 64
         changed = json.dumps(manifest).encode()
@@ -52,7 +53,27 @@ class PoemCorpusTests(unittest.TestCase):
         pin = next(asset for asset in self.assets if asset["file"] == name)
         pin.update(bytes=len(changed), content_sha256=hashlib.sha256(changed).hexdigest())
         with self.assertRaisesRegex(ValueError, "handoff-full.txt: conflicting fixture pin"):
-            run_poem.verify_corpus(self.lane, self.assets)
+            run_poem.verify_corpus(self.corpus, self.assets)
+
+    def test_stable_manifest_rejects_changed_bytes(self):
+        path = self.lane / run_poem.MANIFEST
+        path.write_bytes(path.read_bytes() + b"\n")
+        with self.assertRaisesRegex(ValueError, "stable POEM manifest SHA-256 mismatch"):
+            run_poem.load_snapshot(self.lane, run_poem.SNAPSHOT)
+
+    def test_next_manifest_cannot_claim_stable_snapshot(self):
+        path = self.lane / run_poem.NEXT_MANIFEST
+        path.write_bytes((self.lane / run_poem.MANIFEST).read_bytes())
+        with self.assertRaisesRegex(ValueError, "unexpected POEM snapshot ID"):
+            run_poem.load_snapshot(self.lane, run_poem.NEXT_SNAPSHOT)
+
+    def test_stable_corpus_is_independent_of_next(self):
+        _, next_corpus = run_poem.load_snapshot(self.lane, run_poem.NEXT_SNAPSHOT)
+        self.assertEqual(next_corpus, self.lane / "corpus")
+        (next_corpus / "vectors/http/read-request.telex").unlink()
+        (self.lane / run_poem.NEXT_MANIFEST).unlink()
+        manifest, corpus = run_poem.load_snapshot(self.lane, run_poem.SNAPSHOT)
+        self.assertEqual(len(run_poem.verify_corpus(corpus, manifest["assets"])), 19)
 
 
 class PoemGitInputsTests(unittest.TestCase):

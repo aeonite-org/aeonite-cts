@@ -14,8 +14,11 @@ from pathlib import Path
 
 
 LANE = Path(__file__).resolve().parents[1] / "cts" / "poem" / "v1"
-MANIFEST = "poem-cts.v1.next.json"
-SNAPSHOT = "poem-next-cts-v1-snapshot-0.1"
+MANIFEST = "poem-cts.v1.snapshot-0.1.json"
+SNAPSHOT = "poem-cts-v1-snapshot-0.1"
+MANIFEST_SHA256 = "faf696d04e9f8c881b1a0a70e688cd36b2cbe491f5a65469de2e16076b15a2f2"
+NEXT_MANIFEST = "poem-cts.v1.next.json"
+NEXT_SNAPSHOT = "poem-next-cts-v1-snapshot-0.1"
 SPEC_SOURCE = "sources/poem/v1/poem-wire-v1.aeon"
 REFERENCE_RUNNER = "tests/run-conformance-v1.sh"
 ASSET_PATH = re.compile(r"LICENSE|vectors/(?:http|websocket)/[a-z0-9][a-z0-9-]*\.(?:bin|json|telex|txt)")
@@ -37,9 +40,28 @@ def verify_bytes(data: bytes, size: int, digest: str, label: str) -> None:
     require(hashlib.sha256(data).hexdigest() == digest, f"{label}: SHA-256 mismatch")
 
 
-def verify_corpus(lane: Path, assets: list[dict]) -> dict[str, bytes]:
+def load_snapshot(lane: Path, snapshot: str) -> tuple[dict, Path]:
+    require(snapshot in (SNAPSHOT, NEXT_SNAPSHOT), f"unknown POEM snapshot: {snapshot}")
+    stable = snapshot == SNAPSHOT
+    manifest_name = MANIFEST if stable else NEXT_MANIFEST
+    with (lane / manifest_name).open("rb") as stream:
+        contents = stream.read(MAX_MANIFEST_BYTES + 1)
+    require(len(contents) <= MAX_MANIFEST_BYTES, "POEM CTS manifest exceeds its byte limit")
+    if stable:
+        require(hashlib.sha256(contents).hexdigest() == MANIFEST_SHA256, "stable POEM manifest SHA-256 mismatch")
+
+    manifest = json.loads(contents)
+    meta = manifest["meta"]
+    require(meta["snapshot_id"] == snapshot, "unexpected POEM snapshot ID")
+    conformance = {"surface": "stable"} if stable else {"surface": "experimental", "experimental_default": "exclude"}
+    require(meta["conformance"] == conformance, "unexpected POEM snapshot selection")
+    corpus = lane / (manifest["corpus"] if stable else "corpus")
+    return manifest, corpus
+
+
+def verify_corpus(corpus: Path, assets: list[dict]) -> dict[str, bytes]:
     require(len(assets) == 19, "expected exactly 19 corpus asset pins")
-    root = (lane / "corpus").resolve()
+    root = corpus.resolve()
     pins = {}
     for asset in assets:
         name, size, digest = asset["file"], asset["bytes"], asset["content_sha256"]
@@ -176,10 +198,12 @@ def replay_reference(repo: Path, revision: str, assets: dict[str, bytes], offlin
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Verify or replay the excluded POEM v1 CTS intake draft.")
+    parser = argparse.ArgumentParser(description="Verify or replay a POEM v1 CTS snapshot.")
     parser.add_argument("--specs-root", type=Path, required=True, help="local Git repository containing the pinned specification")
+    parser.add_argument("--snapshot", choices=(SNAPSHOT, NEXT_SNAPSHOT), default=SNAPSHOT,
+                        help="snapshot ID (default: %(default)s)")
     mode = parser.add_mutually_exclusive_group(required=True)
-    mode.add_argument("--check", action="store_true", help="verify the draft assets and specification bytes only")
+    mode.add_argument("--check", action="store_true", help="verify the snapshot assets and specification bytes only")
     mode.add_argument("--reference-root", type=Path, help="local Git repository containing the pinned POEM reference commit")
     parser.add_argument("--offline", action="store_true", help="use populated npm and Cargo caches for reference replay")
     args = parser.parse_args()
@@ -187,35 +211,29 @@ def main() -> int:
         parser.error("--offline applies to --reference-root")
 
     try:
-        with (LANE / MANIFEST).open("rb") as stream:
-            contents = stream.read(MAX_MANIFEST_BYTES + 1)
-        require(len(contents) <= MAX_MANIFEST_BYTES, "POEM CTS manifest exceeds its byte limit")
-        manifest = json.loads(contents)
+        manifest, corpus = load_snapshot(LANE, args.snapshot)
         meta = manifest["meta"]
         reference_revision = manifest["reference"]["revision"]
         require_revision(reference_revision)
-        require(meta["snapshot_id"] == SNAPSHOT, "unexpected POEM draft snapshot")
-        require(meta["conformance"] == {"surface": "experimental", "experimental_default": "exclude"},
-                "POEM intake must remain excluded by default")
         require(manifest["suites"] == [{"id": "poem-reference-qualification", "tests": [{"id": "poem-reference-v1"}]}],
                 "unexpected POEM reference suite selection")
         verify_specification(args.specs_root, meta["specification_revision"], manifest["specification"])
-        assets = verify_corpus(LANE, manifest["assets"])
+        assets = verify_corpus(corpus, manifest["assets"])
         if args.reference_root is not None:
             replay_reference(args.reference_root, reference_revision, assets, args.offline)
     except (KeyError, OSError, TypeError, ValueError, subprocess.SubprocessError) as exc:
-        print(f"POEM CTS intake failed: {exc}", file=sys.stderr)
+        print(f"POEM CTS verification failed: {exc}", file=sys.stderr)
         return 1
 
     print(json.dumps({
-        "snapshotId": SNAPSHOT,
+        "snapshotId": args.snapshot,
         "specificationRevision": meta["specification_revision"],
         "assetsVerified": len(assets),
         "fixtureEntriesVerified": 22,
         "referenceRevision": reference_revision,
         "status": "reference-replay-passed" if args.reference_root is not None else "assets-verified",
         "referenceExecuted": args.reference_root is not None,
-        "defaultSelection": "exclude",
+        "defaultSelection": "include" if args.snapshot == SNAPSHOT else "exclude",
         "acceptanceQualification": False,
     }))
     return 0
