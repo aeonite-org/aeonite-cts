@@ -113,5 +113,6 @@ The HTTP body has a 16,384-byte limit.
 `sut-passed` and exit zero indicate all 22 cases passed. Any failed case
 gives `sut-failed` and exit one. Use `--check` to verify pins without
 running an adapter and `--reference-root` for the separately pinned native
-replay. The public result retains `acceptanceQualification: false`. WebSocket,
-client-side lifecycle, deadline and loss scenarios require separate coverage.
+replay. The public result retains `acceptanceQualification: false`. The
+[WebSocket adapter](poem-websocket-adapter.md) covers its own frozen exchanges.
+Client-side lifecycle, deadline and loss scenarios require separate coverage.

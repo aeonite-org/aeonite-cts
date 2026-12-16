@@ -13,7 +13,8 @@ import tempfile
 from collections.abc import Iterable
 from pathlib import Path
 
-from poem_http import Invocation, run_http_vectors
+from poem_adapter import Invocation
+from poem_http import run_http_vectors
 
 
 LANE = Path(__file__).resolve().parents[1] / "cts" / "poem" / "v1"
@@ -210,14 +211,15 @@ def main() -> int:
     mode.add_argument("--reference-root", type=Path, help="local Git repository containing the pinned POEM reference commit")
     mode.add_argument("--sut", help="POEM adapter command and arguments (POSIX quoting, no shell)")
     parser.add_argument("--offline", action="store_true", help="use populated npm and Cargo caches for reference replay")
+    parser.add_argument("--transport", choices=("http", "websocket"), help="public adapter transport (default: http)")
     parser.add_argument("--cwd", help="working directory for the adapter")
     parser.add_argument("--env", action="append", default=[], metavar="KEY=VALUE", help="adapter environment override")
     parser.add_argument("--timeout", type=float, metavar="SECONDS", help="per-case adapter deadline (default: 10)")
     args = parser.parse_args()
     if args.offline and args.reference_root is None:
         parser.error("--offline applies to --reference-root")
-    if args.sut is None and (args.cwd is not None or args.env or args.timeout is not None):
-        parser.error("--cwd, --env and --timeout apply to --sut")
+    if args.sut is None and (args.transport is not None or args.cwd is not None or args.env or args.timeout is not None):
+        parser.error("--transport, --cwd, --env and --timeout apply to --sut")
     invocation = None
     if args.sut is not None:
         if args.snapshot != SNAPSHOT:
@@ -266,11 +268,21 @@ def main() -> int:
         "acceptanceQualification": False,
     }
     if invocation is not None:
-        results = run_http_vectors(assets, invocation)
+        if args.transport == "websocket":
+            try:
+                from poem_websocket import run_websocket_vectors
+            except ModuleNotFoundError as exc:
+                if exc.name != "websockets":
+                    raise
+                print("Install runners/requirements-poem-websocket.txt to run the WebSocket CTS.", file=sys.stderr)
+                return 1
+            results = run_websocket_vectors(assets, invocation)
+        else:
+            results = run_http_vectors(assets, invocation)
         passed = all(case["status"] == "pass" for case in results)
         receipt.update(
             status="sut-passed" if passed else "sut-failed",
-            coverage="http-vectors-v1",
+            coverage=f"{args.transport or 'http'}-vectors-v1",
             cases=results,
         )
         print(json.dumps(receipt))

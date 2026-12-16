@@ -29,8 +29,9 @@ are unchanged. Implementation adoption and native capacity require separate evid
 The [POEM v1 CTS snapshot](docs/protocol/v1/lane-poem.md) freezes the approved
 HTTP/1.1 and WebSocket fixture bytes and the exact wire specification revision.
 The POEM runner defaults to `poem-cts-v1-snapshot-0.1`. Independent
-implementations can run the frozen HTTP decoder and listener cases through the
-[public adapter contract](docs/protocol/v1/poem-http-adapter.md).
+implementations can run the frozen cases through the public
+[HTTP adapter](docs/protocol/v1/poem-http-adapter.md) and
+[WebSocket adapter](docs/protocol/v1/poem-websocket-adapter.md).
 Artifact verification and opt-in reference replay also report separate results.
 The experimental intake remains available by explicit snapshot ID.
 
