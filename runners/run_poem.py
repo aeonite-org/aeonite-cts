@@ -1,0 +1,157 @@
+#!/usr/bin/env python3
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import re
+import subprocess
+import sys
+import tarfile
+import tempfile
+from pathlib import Path
+
+
+LANE = Path(__file__).resolve().parents[1] / "cts" / "poem" / "v1"
+MANIFEST = "poem-cts.v1.next.json"
+SNAPSHOT = "poem-next-cts-v1-snapshot-0.1"
+SPEC_SOURCE = "sources/poem/v1/poem-wire-v1.aeon"
+REFERENCE_RUNNER = "tests/run-conformance-v1.sh"
+ASSET_PATH = re.compile(r"LICENSE|vectors/(?:http|websocket)/[a-z0-9][a-z0-9-]*\.(?:bin|json|telex|txt)")
+MAX_FIXTURE_BYTES = 16_384
+
+
+def require(condition: bool, message: str) -> None:
+    if not condition:
+        raise ValueError(message)
+
+
+def verify_bytes(data: bytes, size: int, digest: str, label: str) -> None:
+    require(len(data) == size, f"{label}: expected {size} bytes, received {len(data)}")
+    require(hashlib.sha256(data).hexdigest() == digest, f"{label}: SHA-256 mismatch")
+
+
+def verify_corpus(lane: Path, assets: list[dict]) -> dict[str, bytes]:
+    require(len(assets) == 19, "expected exactly 19 corpus asset pins")
+    root = (lane / "corpus").resolve()
+    pins = {}
+    for asset in assets:
+        name, size, digest = asset["file"], asset["bytes"], asset["content_sha256"]
+        require(bool(ASSET_PATH.fullmatch(name)) and name not in pins, f"invalid or duplicate asset path: {name}")
+        require(type(size) is int and 0 < size <= MAX_FIXTURE_BYTES, f"{name}: invalid byte limit")
+        require(bool(re.fullmatch(r"[0-9a-f]{64}", digest)), f"{name}: invalid SHA-256 pin")
+        pins[name] = (size, digest)
+
+    verified = {}
+    for name, (size, digest) in pins.items():
+        file = root / name
+        require(file.resolve() == file and file.is_file(), f"{name}: expected a regular corpus file")
+        with file.open("rb") as stream:
+            data = stream.read(size + 1)
+        verify_bytes(data, size, digest, name)
+        verified[name] = data
+
+    selected = {"LICENSE"}
+    for carrier, prefix, count in (("http", "vectors/http/", 12), ("websocket", "vectors/", 10)):
+        manifest_name = f"vectors/{carrier}/manifest.json"
+        files = json.loads(verified[manifest_name])["files"]
+        require(isinstance(files, dict) and len(files) == count, f"{carrier}: expected {count} fixture entries")
+        selected.add(manifest_name)
+        for name, details in files.items():
+            path = prefix + name
+            require(path in pins and path.endswith((".telex", ".bin", ".txt")), f"{carrier}: unpinned fixture {name}")
+            require(pins[path] == (details["bytes"], details["sha256"]), f"{path}: conflicting fixture pin")
+            selected.add(path)
+    require(selected == set(verified), "corpus asset list differs from the two fixture manifests and license")
+    return verified
+
+
+def git(repo: Path, args: list[str]) -> bytes:
+    env = dict(os.environ, GIT_NO_REPLACE_OBJECTS="1")
+    return subprocess.check_output(["git", "-C", str(repo), *args], env=env)
+
+
+def require_commit(repo: Path, revision: str) -> None:
+    require(bool(re.fullmatch(r"[0-9a-f]{40}", revision)), "expected a full Git commit ID")
+    actual = git(repo, ["rev-parse", "--verify", f"{revision}^{{commit}}"]).decode("ascii").strip()
+    require(actual == revision, f"expected commit {revision}, received {actual}")
+
+
+def verify_specification(repo: Path, revision: str, pin: dict) -> None:
+    require(pin["source"] == SPEC_SOURCE, "unexpected specification source path")
+    size = pin["bytes"]
+    require(type(size) is int and 0 < size <= 65_536, "invalid specification byte limit")
+    require_commit(repo, revision)
+    blob = f"{revision}:{SPEC_SOURCE}"
+    require(int(git(repo, ["cat-file", "-s", blob])) == size, "specification byte limit mismatch")
+    verify_bytes(git(repo, ["cat-file", "blob", blob]), size, pin["source_sha256"], SPEC_SOURCE)
+
+
+def replay_reference(repo: Path, revision: str, assets: dict[str, bytes], offline: bool) -> None:
+    require_commit(repo, revision)
+    with tempfile.TemporaryDirectory(prefix="poem-cts-") as scratch:
+        root = Path(scratch)
+        source = root / "reference"
+        source.mkdir()
+        archive = root / "reference.tar"
+        git(repo, ["archive", "--format=tar", f"--output={archive}", revision, "--", "implementations", "tests"])
+        with tarfile.open(archive, mode="r:") as tar:
+            tar.extractall(source, filter="data")
+        for name, data in assets.items():
+            file = source / name
+            file.parent.mkdir(parents=True, exist_ok=True)
+            file.write_bytes(data)
+
+        env = dict(os.environ, CARGO_TARGET_DIR=str(root / "rust-target"))
+        install = ["npm", "--prefix", "implementations/typescript", "ci", "--ignore-scripts", "--no-audit", "--no-fund"]
+        if offline:
+            install.append("--offline")
+            env["CARGO_NET_OFFLINE"] = "true"
+        subprocess.run(install, cwd=source, env=env, stdout=sys.stderr, check=True)
+        subprocess.run(["sh", REFERENCE_RUNNER], cwd=source, env=env, stdout=sys.stderr, check=True)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Verify or replay the excluded POEM v1 CTS intake draft.")
+    parser.add_argument("--specs-root", type=Path, required=True, help="local Git repository containing the pinned specification")
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--check", action="store_true", help="verify the draft assets and specification bytes only")
+    mode.add_argument("--reference-root", type=Path, help="local Git repository containing the pinned POEM reference commit")
+    parser.add_argument("--offline", action="store_true", help="use populated npm and Cargo caches for reference replay")
+    args = parser.parse_args()
+    if args.offline and args.check:
+        parser.error("--offline applies to --reference-root")
+
+    try:
+        manifest = json.loads((LANE / MANIFEST).read_bytes())
+        meta = manifest["meta"]
+        require(meta["snapshot_id"] == SNAPSHOT, "unexpected POEM draft snapshot")
+        require(meta["conformance"] == {"surface": "experimental", "experimental_default": "exclude"},
+                "POEM intake must remain excluded by default")
+        require(manifest["suites"] == [{"id": "poem-reference-qualification", "tests": [{"id": "poem-reference-v1"}]}],
+                "unexpected POEM reference suite selection")
+        verify_specification(args.specs_root, meta["specification_revision"], manifest["specification"])
+        assets = verify_corpus(LANE, manifest["assets"])
+        if args.reference_root is not None:
+            replay_reference(args.reference_root, manifest["reference"]["revision"], assets, args.offline)
+    except (KeyError, OSError, TypeError, ValueError, subprocess.SubprocessError, tarfile.TarError) as exc:
+        print(f"POEM CTS intake failed: {exc}", file=sys.stderr)
+        return 1
+
+    print(json.dumps({
+        "snapshotId": SNAPSHOT,
+        "specificationRevision": meta["specification_revision"],
+        "assetsVerified": len(assets),
+        "fixtureEntriesVerified": 22,
+        "referenceRevision": manifest["reference"]["revision"],
+        "status": "reference-replay-passed" if args.reference_root is not None else "assets-verified",
+        "referenceExecuted": args.reference_root is not None,
+        "defaultSelection": "exclude",
+        "acceptanceQualification": False,
+    }))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
