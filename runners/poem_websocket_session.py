@@ -21,6 +21,7 @@ SECOND_ID = "75eca596-4268-43eb-8c48-55ca3a12a950"
 THIRD_ID = "ee8b7e71-e35a-46b0-a0af-a6b1a2c4e33d"
 FOURTH_ID = "a48f5dbb-6f02-4bb0-8f3c-6f977750a51f"
 HANDED_OFF = {"kind": "handed-off"}
+QUEUE_FULL = {"kind": "rejected", "reason": "full"}
 REFUSED = {"kind": "refused", "reason": "reused-id"}
 
 
@@ -142,12 +143,22 @@ async def wrong_connection(session: Session, primary, other) -> None:
     await session.reciprocal_read(other, THIRD_ID)
     await session.checkpoint({"read": None, "handoff": None})
 
+    # The same identifiers are eligible for new outbound waits on the other socket.
+    await session.initiation(other, "other", "other-read", INTERACTION_ID)
+    await session.initiation(other, "other", "other-handoff", SECOND_ID, "one-way")
+    await other.send(wires.read_result(INTERACTION_ID, "other socket"))
+    await other.send(wires.acknowledgement(SECOND_ID, "full"))
+    separate = {"other-read": wires.application("other socket"), "other-handoff": QUEUE_FULL}
+    for operation, outcome in separate.items():
+        await session.result(operation, outcome)
+    await session.checkpoint({"read": None, "handoff": None, **separate})
+
     await primary.send(wires.read_result(INTERACTION_ID, "correct socket"))
     await primary.send(wires.acknowledgement(SECOND_ID, "accepted"))
     answer = wires.application("correct socket")
     await session.result("read", answer)
     await session.result("handoff", HANDED_OFF)
-    await session.finish({"read": answer, "handoff": HANDED_OFF})
+    await session.finish({"read": answer, "handoff": HANDED_OFF, **separate})
 
 
 async def outbound_replay(session: Session, peer) -> None:

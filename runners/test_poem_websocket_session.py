@@ -104,7 +104,7 @@ class Control:
         body = self.wires.payload(READ if service == "read" else HANDOFF, identifier)
         with self.changed:
             self.operations[fixture["operationId"]] = future
-            key = (name, identifier)
+            key = (None if self.fault == "global-outbound-history" else name, identifier)
             if key in self.used:
                 if self.fault == "send-refused":
                     self.peers[name].send(body)
@@ -255,6 +255,11 @@ class WebSocketSessionTests(unittest.TestCase):
 
     def test_global_history_cannot_admit_the_same_id_on_another_socket(self):
         row = self.cases("global-history")["inbound-replay"]
+        self.assertEqual(row["status"], "adapter-error")
+        self.assertIn("deadline", row["detail"])
+
+    def test_global_outbound_history_cannot_reuse_ids_on_another_socket(self):
+        row = self.cases("global-outbound-history")["wrong-connection"]
         self.assertEqual(row["status"], "adapter-error")
         self.assertIn("deadline", row["detail"])
 

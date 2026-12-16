@@ -43,7 +43,10 @@ runner checks which messages actually leave the socket.
   matching binary terminal and a text `full` acknowledgement on the other
   socket. A reciprocal read on that other socket establishes receive
   progress before observing that both original operations are pending.
-  The corresponding replies on the initiating socket must settle them.
+  Start a separate read and handoff on the second socket using the same
+  UUIDs while the originals are still pending. Results on the second
+  socket must settle only its operations. Finally deliver distinct
+  results on the first socket to settle the two originals.
 - **Outbound and terminal replay.** Settle a read and a handoff, then call
   the native client with the same identifiers, including reuse across
   policies. Each attempt must be refused without another initiation.
