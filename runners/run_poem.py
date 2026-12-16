@@ -14,7 +14,10 @@ from collections.abc import Iterable
 from pathlib import Path
 
 from poem_adapter import Invocation
-from poem_http import run_http_vectors
+from poem_qualification import (
+    SCOPES, MissingWebSocketDependency, load_plan, run_public_profile,
+    run_qualification, runner_sources_sha256,
+)
 
 
 LANE = Path(__file__).resolve().parents[1] / "cts" / "poem" / "v1"
@@ -215,6 +218,9 @@ def main() -> int:
     profiles = parser.add_mutually_exclusive_group()
     profiles.add_argument("--staged", action="store_true", help="run the staged lifecycle cases for the selected transport")
     profiles.add_argument("--session", action="store_true", help="run the public WebSocket session and FIFO cases")
+    profiles.add_argument("--qualify", choices=SCOPES, help="run the public 0.1 qualification gate for this scope")
+    parser.add_argument("--implementation-revision", help="qualification implementation Git SHA or SHA-256")
+    parser.add_argument("--adapter-revision", help="qualification adapter Git SHA or SHA-256")
     parser.add_argument("--cwd", help="working directory for the adapter")
     parser.add_argument("--env", action="append", default=[], metavar="KEY=VALUE", help="adapter environment override")
     parser.add_argument("--timeout", type=float, metavar="SECONDS", help="per-case adapter deadline (default: 10)")
@@ -227,6 +233,18 @@ def main() -> int:
         parser.error("--staged requires --sut and an explicit --transport")
     if args.session and (args.sut is None or args.transport != "websocket"):
         parser.error("--session requires --sut and --transport websocket")
+    revisions = (
+        ("--implementation-revision", args.implementation_revision),
+        ("--adapter-revision", args.adapter_revision),
+    )
+    if args.qualify:
+        if args.sut is None or args.transport is not None:
+            parser.error("--qualify requires --sut and selects its own transports")
+        for option, revision in revisions:
+            if revision is None or not re.fullmatch(r"(?:[0-9a-f]{40}|[0-9a-f]{64})", revision):
+                parser.error(f"--qualify requires {option} as a full lowercase Git SHA or SHA-256")
+    elif any(revision is not None for _, revision in revisions):
+        parser.error("--implementation-revision and --adapter-revision apply to --qualify")
     invocation = None
     if args.sut is not None:
         if args.snapshot != SNAPSHOT:
@@ -257,6 +275,10 @@ def main() -> int:
                 "unexpected POEM reference suite selection")
         verify_specification(args.specs_root, meta["specification_revision"], manifest["specification"])
         assets = verify_corpus(corpus, manifest["assets"])
+        if args.qualify:
+            plan = load_plan(LANE)
+            require(plan["snapshotId"] == args.snapshot, "qualification plan requires a different snapshot")
+            runner_digest = runner_sources_sha256()
         if args.reference_root is not None:
             replay_reference(args.reference_root, reference_revision, assets, args.offline)
     except (KeyError, OSError, TypeError, ValueError, subprocess.SubprocessError) as exc:
@@ -275,33 +297,26 @@ def main() -> int:
         "acceptanceQualification": False,
     }
     if invocation is not None:
-        if args.transport == "websocket":
-            try:
-                if args.session:
-                    from poem_websocket_session import run_websocket_session as run_websocket
-                elif args.staged:
-                    from poem_websocket_staged import run_staged_websocket as run_websocket
-                else:
-                    from poem_websocket import run_websocket_vectors as run_websocket
-            except ModuleNotFoundError as exc:
-                if exc.name != "websockets":
-                    raise
-                print("Install runners/requirements-poem-websocket.txt to run the WebSocket CTS.", file=sys.stderr)
-                return 1
-            results = run_websocket(assets, invocation)
-        elif args.staged:
-            from poem_http_staged import run_staged_http
-
-            results = run_staged_http(assets, invocation)
+        if args.qualify:
+            qualification = run_qualification(plan, args.qualify, assets, invocation)
+            receipt.update(
+                qualification,
+                implementationRevision=args.implementation_revision,
+                adapterRevision=args.adapter_revision,
+                runnerSourcesSha256=runner_digest,
+                snapshotManifestSha256=MANIFEST_SHA256,
+            )
+            passed = qualification["status"] == "qualification-passed"
         else:
-            results = run_http_vectors(assets, invocation)
-        passed = all(case["status"] == "pass" for case in results)
-        profile = "session" if args.session else "staged" if args.staged else "vectors"
-        receipt.update(
-            status="sut-passed" if passed else "sut-failed",
-            coverage=f"{args.transport or 'http'}-{profile}-v1",
-            cases=results,
-        )
+            profile = "session" if args.session else "staged" if args.staged else "vectors"
+            coverage = f"{args.transport or 'http'}-{profile}-v1"
+            try:
+                results = run_public_profile(coverage, assets, invocation)
+            except MissingWebSocketDependency as exc:
+                print(str(exc), file=sys.stderr)
+                return 1
+            passed = all(case["status"] == "pass" for case in results)
+            receipt.update(status="sut-passed" if passed else "sut-failed", coverage=coverage, cases=results)
         print(json.dumps(receipt))
         return 0 if passed else 1
     print(json.dumps(receipt))

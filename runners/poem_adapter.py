@@ -127,7 +127,11 @@ class Adapter:
     def finish(self) -> None:
         if self.pending or self.read(1):
             raise ValueError("adapter emitted extra stdout after its final envelope")
-        if self.process.wait(timeout=remaining(self.deadline)):
+        try:
+            status = self.process.wait(timeout=remaining(self.deadline))
+        except subprocess.TimeoutExpired as exc:
+            raise TimeoutError("adapter did not exit before deadline") from exc
+        if status:
             raise ValueError("adapter exited unsuccessfully")
 
 

@@ -77,6 +77,14 @@ out-of-order replies, results on the wrong socket, inbound and outbound
 identifier replay, and shared FIFO saturation with an active job.
 [Session adapter contract](poem-websocket-session-adapter.md)
 
+## Public qualification gate
+
+Run `--qualify full` with one adapter command to require all 59 public
+cases. The explicit `http-only` scope requires all 35 HTTP cases and
+records 24 WebSocket skips. The public gate checks the exact case
+inventory and records the selected scope and revisions.
+[Qualification commands, required cases and skip policy](poem-qualification-0.1.md)
+
 ## Reference replay
 
 With an authorized local POEM Git checkout containing the commit and blobs at revision
