@@ -39,6 +39,13 @@ The prior intake is still available with
 at their original paths. Next results carry `defaultSelection=exclude`.
 [Experimental intake manifest](../../../cts/poem/v1/poem-cts.v1.next.json)
 
+## Public HTTP adapter
+
+Use `--sut` to exercise an independent implementation against all 12 frozen
+HTTP decoder fixtures and 10 live HTTP listener cases. The runner drives the
+wire exchange and checks the service effects reported by the adapter.
+[Adapter invocation, contract and coverage](poem-http-adapter.md)
+
 ## Reference replay
 
 With an authorized local POEM Git checkout containing the commit and blobs at revision
@@ -76,10 +83,8 @@ runner succeeds, and retains `acceptanceQualification=false`.
 
 ## Coverage and claims
 
-The snapshot fixes the portable expectations and the pinned reference
-replay. A portable check can run from public repositories. Live replay
-requires access to the pinned reference source and covers its TypeScript
-and Rust peers on trusted IPv4 loopback. Qualification of independently
-supplied peers requires a separate adapter and execution result. The SQLite
-cases observe a visible commit and reopening the database. ADTP stays on
-hold.
+A portable check can run from public repositories. The public HTTP adapter
+runs a supplied implementation and records its own case results. The pinned
+reference replay covers the TypeScript and Rust peers on trusted IPv4 loopback
+and requires access to their source. The SQLite cases observe a visible
+commit and reopening the database. ADTP stays on hold.
