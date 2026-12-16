@@ -8,6 +8,7 @@ import secrets
 
 from websockets.asyncio.client import connect
 from websockets.exceptions import ConnectionClosed, ConnectionClosedError, ConnectionClosedOK, WebSocketException
+from websockets.frames import CloseCode
 from websockets.protocol import State
 
 from poem_adapter import Adapter, Invocation, Mismatch, expect, remaining, run_cases
@@ -73,9 +74,10 @@ async def no_extra_messages(peer, *, lost: bool = False, timed_out: bool = False
             raise Mismatch("initiator closed before the scripted transport loss")
         peer.transport.abort()
     try:
-        message = await peer.recv()
-    except ConnectionClosedError:
-        if lost or timed_out:
+        await peer.recv()
+    except ConnectionClosedError as exc:
+        normal = (CloseCode.NORMAL_CLOSURE, CloseCode.GOING_AWAY, CloseCode.NO_STATUS_RCVD)
+        if (lost or timed_out) and all(frame is None or frame.code in normal for frame in (exc.sent, exc.rcvd)):
             return
         raise
     except ConnectionClosedOK:
@@ -171,10 +173,11 @@ async def loss_case(stages: Stages, port: int, peers, files: dict[str, bytes], s
         # The responder acted. Drop the initiator transport without forwarding its reply.
         await no_extra_messages(initiator, lost=True)
         await stages.result(LOST)
-        if one_way:
-            expect("admitted jobs after loss", await stages.command("release"), {"jobs": ["café"]})
         await responder.close()
         await no_extra_messages(responder)
+    if one_way:
+        # A connection-bound reservation must not masquerade as admitted FIFO work.
+        expect("admitted jobs after loss", await stages.command("release"), {"jobs": ["café"]})
     await stages.finish(revision=None if one_way else "1", jobs=("café",) if one_way else ())
 
 

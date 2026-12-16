@@ -8,6 +8,7 @@ from threading import Thread
 
 try:
     from websockets.exceptions import ConnectionClosed, WebSocketException
+    from websockets.protocol import State
     from websockets.sync.client import connect
     from websockets.sync.server import serve
 except ModuleNotFoundError as exc:
@@ -39,6 +40,7 @@ class Fixture:
         self.revision = None
         self.jobs = []
         self.queued = []
+        self.reservation = None
         self.peer = None
         self.server = None
         self.worker = None
@@ -57,9 +59,12 @@ class Fixture:
                     lines = message.decode().splitlines()
                     job = lines[-1].removeprefix("value=")
                     interaction_id = [line[6:] for line in lines if line.startswith("value=")][-2]
-                    status = "full" if self.queued else "accepted"
+                    status = "full" if self.queued or self.reservation else "accepted"
                     if status == "accepted" and self.fault != "no-admission":
-                        self.queued.append(job)
+                        if self.fault == "connection-bound":
+                            self.reservation = (peer, job)
+                        else:
+                            self.queued.append(job)
                     peer.send(f"poem.handoff.v1 {interaction_id} {status}")
 
         self.server = serve(handle, "127.0.0.1", 0, compression=None, subprotocols=[PROTOCOL])
@@ -104,6 +109,8 @@ class Fixture:
             expires = self.elapsed > cutoff if self.fault == "inclusive" else self.elapsed >= cutoff
             if expires:
                 outcome = {"kind": "unknown", "reason": "timeout"}
+                if self.fault == "oversized-extra":
+                    self.peer.send(b"x" * 16_385)
             elif service == "one-way":
                 assert reply == vector("websocket/handoff-accepted.txt").decode("ascii")
                 outcome = {"kind": "handed-off"}
@@ -141,6 +148,10 @@ class Fixture:
             return {"outcome": self.result.result(timeout=3)}
         if operation == "release":
             self.jobs.extend(self.queued)
+            if self.reservation:
+                peer, job = self.reservation
+                if peer.state == State.OPEN:
+                    self.jobs.append(job)
             return {"jobs": self.jobs}
         if operation == "finish":
             self.close()
@@ -202,12 +213,19 @@ class StagedWebSocketTests(unittest.TestCase):
             ("retry", "lost-commit"),
             ("no-commit", "lost-commit"),
             ("no-admission", "lost-handoff"),
+            ("connection-bound", "lost-handoff"),
         ):
             with self.subTest(fault=fault, case=case):
                 self.assertEqual(self.cases(fault)["websocket/staged-" + case]["status"], "mismatch")
 
     def test_stale_stage_reply_fails(self):
         self.assertEqual(self.cases("stale-stage")["websocket/staged-read-at-deadline"]["status"], "adapter-error")
+
+    def test_oversized_extra_message_after_cutoff_fails(self):
+        results = self.cases("oversized-extra")
+        for service in ("read", "one-way"):
+            with self.subTest(service=service):
+                self.assertEqual(results[f"websocket/staged-{service}-at-deadline"]["status"], "adapter-error")
 
 
 if __name__ == "__main__":
