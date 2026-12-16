@@ -1,0 +1,1631 @@
+{
+  "id": "wtc-zone-resolution-qualification",
+  "formatVersion": 1,
+  "status": "draft",
+  "profile": "aeon.wtc.zone-resolution.v1",
+  "authorityInputs": {
+    "2025b": {
+      "id": "iana:tzdb",
+      "release": "2025b",
+      "archive": "https://data.iana.org/time-zones/releases/tzdata2025b.tar.gz",
+      "sha256": "11810413345fc7805017e27ea9fa4885fd74cd61b2911711ad038f5d28d71474"
+    },
+    "2024b": {
+      "id": "iana:tzdb",
+      "release": "2024b",
+      "archive": "https://data.iana.org/time-zones/releases/tzdata2024b.tar.gz",
+      "sha256": "70e754db126a8d0db3d16d6b4cb5f7ec1e04d5f261255e4558a67fe92d39e550"
+    }
+  },
+  "defaults": {
+    "authority": "2025b",
+    "authorityCoverage": {
+      "from": "2025-01-01",
+      "untilExclusive": "2026-01-01"
+    },
+    "clockInterpretation": "directUTC",
+    "conflictAuthority": "reject",
+    "disambiguation": "preserve",
+    "gapPolicy": "preserveClaim"
+  },
+  "invariants": [
+    "Preserve every input claim exactly in the result or the retained source envelope.",
+    "Retain raw zone cardinality and candidates even after selection, conflict or refusal.",
+    "Report the selected authority release and digest for any authority-backed mapping, projection or transformation.",
+    "Report offset, zone and provenance losses independently from the source and authority assessment."
+  ],
+  "tests": [
+    {
+      "id": "normal-unqualified",
+      "operation": "resolve",
+      "input": {
+        "claim": "2025-01-15T12:00:00&Australia/Melbourne"
+      },
+      "expected": {
+        "profileStatus": "admitted",
+        "authorityAssessment": "confirmed",
+        "zoneMapping": {
+          "cardinality": "one",
+          "candidates": [
+            {
+              "instant": "2025-01-15T01:00:00Z",
+              "offset": "+11:00"
+            }
+          ]
+        },
+        "offsetAgreement": "absent",
+        "disposition": "selected",
+        "selected": {
+          "instant": "2025-01-15T01:00:00Z",
+          "offset": "+11:00"
+        }
+      }
+    },
+    {
+      "id": "normal-matching-offset",
+      "operation": "resolve",
+      "input": {
+        "claim": "2025-01-15T12:00:00+11:00&Australia/Melbourne"
+      },
+      "expected": {
+        "profileStatus": "admitted",
+        "authorityAssessment": "confirmed",
+        "zoneMapping": {
+          "cardinality": "one",
+          "candidates": [
+            {
+              "instant": "2025-01-15T01:00:00Z",
+              "offset": "+11:00"
+            }
+          ]
+        },
+        "offsetAgreement": "matching",
+        "disposition": "selected",
+        "selected": {
+          "instant": "2025-01-15T01:00:00Z",
+          "offset": "+11:00"
+        },
+        "intrinsicInstant": "2025-01-15T01:00:00Z"
+      }
+    },
+    {
+      "id": "normal-explicit-unknown-offset",
+      "operation": "resolve",
+      "input": {
+        "claim": "2025-01-15T12:00:00-00:00&Australia/Melbourne"
+      },
+      "expected": {
+        "profileStatus": "admitted",
+        "authorityAssessment": "confirmed",
+        "zoneMapping": {
+          "cardinality": "one",
+          "candidates": [
+            {
+              "instant": "2025-01-15T01:00:00Z",
+              "offset": "+11:00"
+            }
+          ]
+        },
+        "offsetAgreement": "unknown",
+        "disposition": "selected",
+        "selected": {
+          "instant": "2025-01-15T01:00:00Z",
+          "offset": "+11:00"
+        }
+      }
+    },
+    {
+      "id": "normal-conflict-reject",
+      "operation": "resolve",
+      "input": {
+        "claim": "2025-01-15T12:00:00+10:00&Australia/Melbourne"
+      },
+      "expected": {
+        "profileStatus": "admitted",
+        "authorityAssessment": "contradicted",
+        "zoneMapping": {
+          "cardinality": "one",
+          "candidates": [
+            {
+              "instant": "2025-01-15T01:00:00Z",
+              "offset": "+11:00"
+            }
+          ]
+        },
+        "offsetAgreement": "nonmatching",
+        "disposition": "rejected",
+        "intrinsicInstant": "2025-01-15T02:00:00Z",
+        "diagnostic": "offset_zone_conflict",
+        "selected": null
+      }
+    },
+    {
+      "id": "normal-conflict-temporal",
+      "operation": "resolve",
+      "input": {
+        "claim": "2025-01-15T12:00:00+10:00&Australia/Melbourne",
+        "trustedOverrides": {
+          "conflictAuthority": "temporal"
+        }
+      },
+      "expected": {
+        "profileStatus": "admitted",
+        "authorityAssessment": "contradicted",
+        "zoneMapping": {
+          "cardinality": "one",
+          "candidates": [
+            {
+              "instant": "2025-01-15T01:00:00Z",
+              "offset": "+11:00"
+            }
+          ]
+        },
+        "offsetAgreement": "nonmatching",
+        "disposition": "selected",
+        "intrinsicInstant": "2025-01-15T02:00:00Z",
+        "selected": {
+          "instant": "2025-01-15T02:00:00Z",
+          "offset": "+10:00"
+        },
+        "projection": {
+          "local": "2025-01-15T13:00:00",
+          "offset": "+11:00",
+          "zone": "Australia/Melbourne"
+        }
+      }
+    },
+    {
+      "id": "normal-conflict-reference",
+      "operation": "resolve",
+      "input": {
+        "claim": "2025-01-15T12:00:00+10:00&Australia/Melbourne",
+        "trustedOverrides": {
+          "conflictAuthority": "reference"
+        }
+      },
+      "expected": {
+        "profileStatus": "admitted",
+        "authorityAssessment": "contradicted",
+        "zoneMapping": {
+          "cardinality": "one",
+          "candidates": [
+            {
+              "instant": "2025-01-15T01:00:00Z",
+              "offset": "+11:00"
+            }
+          ]
+        },
+        "offsetAgreement": "nonmatching",
+        "disposition": "transformed",
+        "intrinsicInstant": "2025-01-15T02:00:00Z",
+        "selected": {
+          "instant": "2025-01-15T01:00:00Z",
+          "offset": "+11:00"
+        },
+        "transformation": "replaceIntrinsicInstant",
+        "intrinsicDisposition": "disregardedByReference",
+        "effectiveConflictAuthority": "reference"
+      }
+    },
+    {
+      "id": "normal-conflict-preserve",
+      "operation": "resolve",
+      "input": {
+        "claim": "2025-01-15T12:00:00+10:00&Australia/Melbourne",
+        "trustedOverrides": {
+          "conflictAuthority": "preserve"
+        }
+      },
+      "expected": {
+        "profileStatus": "admitted",
+        "authorityAssessment": "contradicted",
+        "zoneMapping": {
+          "cardinality": "one",
+          "candidates": [
+            {
+              "instant": "2025-01-15T01:00:00Z",
+              "offset": "+11:00"
+            }
+          ]
+        },
+        "offsetAgreement": "nonmatching",
+        "disposition": "preserved",
+        "intrinsicInstant": "2025-01-15T02:00:00Z",
+        "selected": null
+      }
+    },
+    {
+      "id": "overlap-civil-preserve",
+      "operation": "resolve",
+      "input": {
+        "claim": "2025-04-06T02:30:00&Australia/Melbourne",
+        "trustedOverrides": {
+          "disambiguation": "preserve"
+        }
+      },
+      "expected": {
+        "profileStatus": "admitted",
+        "authorityAssessment": "confirmed",
+        "zoneMapping": {
+          "cardinality": "many",
+          "candidates": [
+            {
+              "instant": "2025-04-05T15:30:00Z",
+              "offset": "+11:00"
+            },
+            {
+              "instant": "2025-04-05T16:30:00Z",
+              "offset": "+10:00"
+            }
+          ]
+        },
+        "offsetAgreement": "absent",
+        "disposition": "preserved",
+        "selected": null
+      }
+    },
+    {
+      "id": "overlap-civil-earlier",
+      "operation": "resolve",
+      "input": {
+        "claim": "2025-04-06T02:30:00&Australia/Melbourne",
+        "trustedOverrides": {
+          "disambiguation": "earlier"
+        }
+      },
+      "expected": {
+        "profileStatus": "admitted",
+        "authorityAssessment": "confirmed",
+        "zoneMapping": {
+          "cardinality": "many",
+          "candidates": [
+            {
+              "instant": "2025-04-05T15:30:00Z",
+              "offset": "+11:00"
+            },
+            {
+              "instant": "2025-04-05T16:30:00Z",
+              "offset": "+10:00"
+            }
+          ]
+        },
+        "offsetAgreement": "absent",
+        "disposition": "selected",
+        "selected": {
+          "instant": "2025-04-05T15:30:00Z",
+          "offset": "+11:00"
+        }
+      }
+    },
+    {
+      "id": "overlap-civil-later",
+      "operation": "resolve",
+      "input": {
+        "claim": "2025-04-06T02:30:00&Australia/Melbourne",
+        "trustedOverrides": {
+          "disambiguation": "later"
+        }
+      },
+      "expected": {
+        "profileStatus": "admitted",
+        "authorityAssessment": "confirmed",
+        "zoneMapping": {
+          "cardinality": "many",
+          "candidates": [
+            {
+              "instant": "2025-04-05T15:30:00Z",
+              "offset": "+11:00"
+            },
+            {
+              "instant": "2025-04-05T16:30:00Z",
+              "offset": "+10:00"
+            }
+          ]
+        },
+        "offsetAgreement": "absent",
+        "disposition": "selected",
+        "selected": {
+          "instant": "2025-04-05T16:30:00Z",
+          "offset": "+10:00"
+        }
+      }
+    },
+    {
+      "id": "overlap-civil-reject",
+      "operation": "resolve",
+      "input": {
+        "claim": "2025-04-06T02:30:00&Australia/Melbourne",
+        "trustedOverrides": {
+          "disambiguation": "reject"
+        }
+      },
+      "expected": {
+        "profileStatus": "admitted",
+        "authorityAssessment": "confirmed",
+        "zoneMapping": {
+          "cardinality": "many",
+          "candidates": [
+            {
+              "instant": "2025-04-05T15:30:00Z",
+              "offset": "+11:00"
+            },
+            {
+              "instant": "2025-04-05T16:30:00Z",
+              "offset": "+10:00"
+            }
+          ]
+        },
+        "offsetAgreement": "absent",
+        "disposition": "rejected",
+        "selected": null
+      }
+    },
+    {
+      "id": "overlap-unknown-preserve",
+      "operation": "resolve",
+      "input": {
+        "claim": "2025-04-06T02:30:00-00:00&Australia/Melbourne",
+        "trustedOverrides": {
+          "disambiguation": "preserve"
+        }
+      },
+      "expected": {
+        "profileStatus": "admitted",
+        "authorityAssessment": "confirmed",
+        "zoneMapping": {
+          "cardinality": "many",
+          "candidates": [
+            {
+              "instant": "2025-04-05T15:30:00Z",
+              "offset": "+11:00"
+            },
+            {
+              "instant": "2025-04-05T16:30:00Z",
+              "offset": "+10:00"
+            }
+          ]
+        },
+        "offsetAgreement": "unknown",
+        "disposition": "preserved",
+        "selected": null
+      }
+    },
+    {
+      "id": "overlap-unknown-earlier",
+      "operation": "resolve",
+      "input": {
+        "claim": "2025-04-06T02:30:00-00:00&Australia/Melbourne",
+        "trustedOverrides": {
+          "disambiguation": "earlier"
+        }
+      },
+      "expected": {
+        "profileStatus": "admitted",
+        "authorityAssessment": "confirmed",
+        "zoneMapping": {
+          "cardinality": "many",
+          "candidates": [
+            {
+              "instant": "2025-04-05T15:30:00Z",
+              "offset": "+11:00"
+            },
+            {
+              "instant": "2025-04-05T16:30:00Z",
+              "offset": "+10:00"
+            }
+          ]
+        },
+        "offsetAgreement": "unknown",
+        "disposition": "selected",
+        "selected": {
+          "instant": "2025-04-05T15:30:00Z",
+          "offset": "+11:00"
+        }
+      }
+    },
+    {
+      "id": "overlap-unknown-later",
+      "operation": "resolve",
+      "input": {
+        "claim": "2025-04-06T02:30:00-00:00&Australia/Melbourne",
+        "trustedOverrides": {
+          "disambiguation": "later"
+        }
+      },
+      "expected": {
+        "profileStatus": "admitted",
+        "authorityAssessment": "confirmed",
+        "zoneMapping": {
+          "cardinality": "many",
+          "candidates": [
+            {
+              "instant": "2025-04-05T15:30:00Z",
+              "offset": "+11:00"
+            },
+            {
+              "instant": "2025-04-05T16:30:00Z",
+              "offset": "+10:00"
+            }
+          ]
+        },
+        "offsetAgreement": "unknown",
+        "disposition": "selected",
+        "selected": {
+          "instant": "2025-04-05T16:30:00Z",
+          "offset": "+10:00"
+        }
+      }
+    },
+    {
+      "id": "overlap-unknown-reject",
+      "operation": "resolve",
+      "input": {
+        "claim": "2025-04-06T02:30:00-00:00&Australia/Melbourne",
+        "trustedOverrides": {
+          "disambiguation": "reject"
+        }
+      },
+      "expected": {
+        "profileStatus": "admitted",
+        "authorityAssessment": "confirmed",
+        "zoneMapping": {
+          "cardinality": "many",
+          "candidates": [
+            {
+              "instant": "2025-04-05T15:30:00Z",
+              "offset": "+11:00"
+            },
+            {
+              "instant": "2025-04-05T16:30:00Z",
+              "offset": "+10:00"
+            }
+          ]
+        },
+        "offsetAgreement": "unknown",
+        "disposition": "rejected",
+        "selected": null
+      }
+    },
+    {
+      "id": "overlap-matching-first",
+      "operation": "resolve",
+      "input": {
+        "claim": "2025-04-06T02:30:00+11:00&Australia/Melbourne",
+        "trustedOverrides": {
+          "disambiguation": "reject"
+        }
+      },
+      "expected": {
+        "profileStatus": "admitted",
+        "authorityAssessment": "confirmed",
+        "zoneMapping": {
+          "cardinality": "many",
+          "candidates": [
+            {
+              "instant": "2025-04-05T15:30:00Z",
+              "offset": "+11:00"
+            },
+            {
+              "instant": "2025-04-05T16:30:00Z",
+              "offset": "+10:00"
+            }
+          ]
+        },
+        "offsetAgreement": "matching",
+        "disposition": "selected",
+        "selected": {
+          "instant": "2025-04-05T15:30:00Z",
+          "offset": "+11:00"
+        },
+        "intrinsicInstant": "2025-04-05T15:30:00Z"
+      }
+    },
+    {
+      "id": "overlap-matching-second",
+      "operation": "resolve",
+      "input": {
+        "claim": "2025-04-06T02:30:00+10:00&Australia/Melbourne",
+        "trustedOverrides": {
+          "disambiguation": "reject"
+        }
+      },
+      "expected": {
+        "profileStatus": "admitted",
+        "authorityAssessment": "confirmed",
+        "zoneMapping": {
+          "cardinality": "many",
+          "candidates": [
+            {
+              "instant": "2025-04-05T15:30:00Z",
+              "offset": "+11:00"
+            },
+            {
+              "instant": "2025-04-05T16:30:00Z",
+              "offset": "+10:00"
+            }
+          ]
+        },
+        "offsetAgreement": "matching",
+        "disposition": "selected",
+        "selected": {
+          "instant": "2025-04-05T16:30:00Z",
+          "offset": "+10:00"
+        },
+        "intrinsicInstant": "2025-04-05T16:30:00Z"
+      }
+    },
+    {
+      "id": "overlap-mismatch-even-with-earlier",
+      "operation": "resolve",
+      "input": {
+        "claim": "2025-04-06T02:30:00+09:00&Australia/Melbourne",
+        "trustedOverrides": {
+          "disambiguation": "earlier"
+        }
+      },
+      "expected": {
+        "profileStatus": "admitted",
+        "authorityAssessment": "contradicted",
+        "zoneMapping": {
+          "cardinality": "many",
+          "candidates": [
+            {
+              "instant": "2025-04-05T15:30:00Z",
+              "offset": "+11:00"
+            },
+            {
+              "instant": "2025-04-05T16:30:00Z",
+              "offset": "+10:00"
+            }
+          ]
+        },
+        "offsetAgreement": "nonmatching",
+        "disposition": "rejected",
+        "intrinsicInstant": "2025-04-05T17:30:00Z",
+        "selected": null,
+        "diagnostic": "offset_zone_conflict"
+      }
+    },
+    {
+      "id": "gp-default-normal-unknown",
+      "operation": "resolve",
+      "input": {
+        "claim": "2025-01-15T12:00:00-00:00&Australia/Melbourne",
+        "invoke": false,
+        "profile": "aeon.gp.temporal.v1"
+      },
+      "expected": {
+        "profileStatus": "admitted",
+        "authorityAssessment": "unresolved",
+        "zoneMapping": {
+          "cardinality": "unresolved",
+          "candidates": []
+        },
+        "offsetAgreement": "unknown",
+        "disposition": "unresolved",
+        "selected": null,
+        "authorityLookups": 0
+      }
+    },
+    {
+      "id": "gp-default-overlap-unknown",
+      "operation": "resolve",
+      "input": {
+        "claim": "2025-04-06T02:30:00-00:00&Australia/Melbourne",
+        "invoke": false,
+        "profile": "aeon.gp.temporal.v1"
+      },
+      "expected": {
+        "profileStatus": "admitted",
+        "authorityAssessment": "unresolved",
+        "zoneMapping": {
+          "cardinality": "unresolved",
+          "candidates": []
+        },
+        "offsetAgreement": "unknown",
+        "disposition": "unresolved",
+        "selected": null,
+        "authorityLookups": 0
+      }
+    },
+    {
+      "id": "gp-default-gap-unknown",
+      "operation": "resolve",
+      "input": {
+        "claim": "2025-10-05T02:30:00.25-00:00&Australia/Melbourne",
+        "invoke": false,
+        "profile": "aeon.gp.temporal.v1"
+      },
+      "expected": {
+        "profileStatus": "admitted",
+        "authorityAssessment": "unresolved",
+        "zoneMapping": {
+          "cardinality": "unresolved",
+          "candidates": []
+        },
+        "offsetAgreement": "unknown",
+        "disposition": "unresolved",
+        "selected": null,
+        "authorityLookups": 0
+      }
+    },
+    {
+      "id": "untrusted-document-cannot-select-earlier",
+      "operation": "resolve",
+      "input": {
+        "claim": "2025-04-06T02:30:00&Australia/Melbourne",
+        "documentPolicy": {
+          "disambiguation": "earlier"
+        }
+      },
+      "expected": {
+        "profileStatus": "admitted",
+        "authorityAssessment": "confirmed",
+        "zoneMapping": {
+          "cardinality": "many",
+          "candidates": [
+            {
+              "instant": "2025-04-05T15:30:00Z",
+              "offset": "+11:00"
+            },
+            {
+              "instant": "2025-04-05T16:30:00Z",
+              "offset": "+10:00"
+            }
+          ]
+        },
+        "offsetAgreement": "absent",
+        "disposition": "preserved",
+        "selected": null
+      }
+    },
+    {
+      "id": "utc-projects-from-utc-fields",
+      "operation": "resolve",
+      "input": {
+        "claim": "2025-04-06T02:30:00Z&Australia/Melbourne"
+      },
+      "expected": {
+        "profileStatus": "admitted",
+        "authorityAssessment": "confirmed",
+        "zoneMapping": null,
+        "offsetAgreement": "notApplicable",
+        "disposition": "selected",
+        "intrinsicInstant": "2025-04-06T02:30:00Z",
+        "selected": {
+          "instant": "2025-04-06T02:30:00Z",
+          "offset": "+00:00"
+        },
+        "projection": {
+          "local": "2025-04-06T12:30:00",
+          "offset": "+10:00",
+          "zone": "Australia/Melbourne"
+        }
+      }
+    },
+    {
+      "id": "gap-absent",
+      "operation": "resolve",
+      "input": {
+        "claim": "2025-10-05T02:30:00.25&Australia/Melbourne"
+      },
+      "expected": {
+        "profileStatus": "admitted",
+        "authorityAssessment": "confirmed",
+        "zoneMapping": {
+          "cardinality": "zero",
+          "candidates": []
+        },
+        "offsetAgreement": "absent",
+        "disposition": "preserved",
+        "intrinsicInstant": null,
+        "selected": null
+      }
+    },
+    {
+      "id": "gap-unknown",
+      "operation": "resolve",
+      "input": {
+        "claim": "2025-10-05T02:30:00.25-00:00&Australia/Melbourne"
+      },
+      "expected": {
+        "profileStatus": "admitted",
+        "authorityAssessment": "confirmed",
+        "zoneMapping": {
+          "cardinality": "zero",
+          "candidates": []
+        },
+        "offsetAgreement": "unknown",
+        "disposition": "preserved",
+        "intrinsicInstant": null,
+        "selected": null
+      }
+    },
+    {
+      "id": "gap-before-offset",
+      "operation": "resolve",
+      "input": {
+        "claim": "2025-10-05T02:30:00.25+10:00&Australia/Melbourne"
+      },
+      "expected": {
+        "profileStatus": "admitted",
+        "authorityAssessment": "contradicted",
+        "zoneMapping": {
+          "cardinality": "zero",
+          "candidates": []
+        },
+        "offsetAgreement": "nonmatching",
+        "disposition": "rejected",
+        "intrinsicInstant": "2025-10-04T16:30:00.25Z",
+        "selected": null,
+        "diagnostic": "offset_zone_conflict"
+      }
+    },
+    {
+      "id": "gap-after-offset",
+      "operation": "resolve",
+      "input": {
+        "claim": "2025-10-05T02:30:00.25+11:00&Australia/Melbourne"
+      },
+      "expected": {
+        "profileStatus": "admitted",
+        "authorityAssessment": "contradicted",
+        "zoneMapping": {
+          "cardinality": "zero",
+          "candidates": []
+        },
+        "offsetAgreement": "nonmatching",
+        "disposition": "rejected",
+        "intrinsicInstant": "2025-10-04T15:30:00.25Z",
+        "selected": null,
+        "diagnostic": "offset_zone_conflict"
+      }
+    },
+    {
+      "id": "gap-unrelated-offset",
+      "operation": "resolve",
+      "input": {
+        "claim": "2025-10-05T02:30:00.25+09:00&Australia/Melbourne"
+      },
+      "expected": {
+        "profileStatus": "admitted",
+        "authorityAssessment": "contradicted",
+        "zoneMapping": {
+          "cardinality": "zero",
+          "candidates": []
+        },
+        "offsetAgreement": "nonmatching",
+        "disposition": "rejected",
+        "intrinsicInstant": "2025-10-04T17:30:00.25Z",
+        "selected": null,
+        "diagnostic": "offset_zone_conflict"
+      }
+    },
+    {
+      "id": "gap-materialize-reject",
+      "operation": "materialize",
+      "input": {
+        "claim": "2025-10-05T02:30:00.25&Australia/Melbourne",
+        "gapPolicy": "reject",
+        "targetFractionDigits": 2
+      },
+      "expected": {
+        "disposition": "rejected",
+        "diagnostic": "zone_gap"
+      }
+    },
+    {
+      "id": "gap-materialize-null",
+      "operation": "materialize",
+      "input": {
+        "claim": "2025-10-05T02:30:00.25&Australia/Melbourne",
+        "gapPolicy": "null",
+        "targetFractionDigits": 2
+      },
+      "expected": {
+        "disposition": "null",
+        "diagnostic": "zone_gap",
+        "nullDatatype": "datetime"
+      }
+    },
+    {
+      "id": "gap-materialize-preserveClaim",
+      "operation": "materialize",
+      "input": {
+        "claim": "2025-10-05T02:30:00.25&Australia/Melbourne",
+        "gapPolicy": "preserveClaim",
+        "targetFractionDigits": 2
+      },
+      "expected": {
+        "disposition": "preserved",
+        "value": "2025-10-05T02:30:00.25&Australia/Melbourne"
+      }
+    },
+    {
+      "id": "gap-materialize-previousValid",
+      "operation": "materialize",
+      "input": {
+        "claim": "2025-10-05T02:30:00.25&Australia/Melbourne",
+        "gapPolicy": "previousValid",
+        "targetFractionDigits": 3
+      },
+      "expected": {
+        "disposition": "transformed",
+        "value": "2025-10-05T01:59:59.999+10:00&Australia/Melbourne",
+        "effectivePolicy": "previousValid",
+        "losses": [
+          "civilCoordinate"
+        ],
+        "resultAuthority": "2025b",
+        "targetFractionDigits": 3
+      }
+    },
+    {
+      "id": "gap-materialize-nextValid",
+      "operation": "materialize",
+      "input": {
+        "claim": "2025-10-05T02:30:00.25&Australia/Melbourne",
+        "gapPolicy": "nextValid",
+        "targetFractionDigits": 1
+      },
+      "expected": {
+        "disposition": "transformed",
+        "value": "2025-10-05T03:00:00.0+11:00&Australia/Melbourne",
+        "effectivePolicy": "nextValid",
+        "losses": [
+          "civilCoordinate"
+        ],
+        "resultAuthority": "2025b",
+        "targetFractionDigits": 1
+      }
+    },
+    {
+      "id": "reject-gap-materialization-of-contradicted-leap",
+      "operation": "materialize",
+      "input": {
+        "claim": "2016-12-30T23:59:60Z",
+        "sourceProfile": "aeon.test.temporal.leap-aware.v1",
+        "sourceAuthority": "ietf:leap-seconds.list@2017-01-01-fixture",
+        "gapPolicy": "nextValid",
+        "targetFractionDigits": 0
+      },
+      "expected": {
+        "disposition": "rejected",
+        "diagnostic": "confirmed_zone_gap_required",
+        "value": null
+      }
+    },
+    {
+      "id": "reject-gap-materialization-with-different-release",
+      "operation": "materialize",
+      "input": {
+        "claim": "2025-10-05T02:30:00.25&Australia/Melbourne",
+        "gapPolicy": "nextValid",
+        "targetFractionDigits": 2,
+        "materializationAuthority": "2024b"
+      },
+      "expected": {
+        "disposition": "rejected",
+        "diagnostic": "authority_mismatch",
+        "value": null
+      }
+    },
+    {
+      "id": "unconfigured",
+      "operation": "resolve",
+      "input": {
+        "claim": "2025-01-15T12:00:00&Australia/Melbourne",
+        "authority": null
+      },
+      "expected": {
+        "profileStatus": "admitted",
+        "authorityAssessment": "unresolved",
+        "zoneMapping": {
+          "cardinality": "unresolved",
+          "candidates": []
+        },
+        "offsetAgreement": "absent",
+        "disposition": "unresolved",
+        "selected": null,
+        "diagnostic": "authority_unavailable"
+      }
+    },
+    {
+      "id": "unavailable-release",
+      "operation": "resolve",
+      "input": {
+        "claim": "2025-01-15T12:00:00&Australia/Melbourne",
+        "authority": "unavailable"
+      },
+      "expected": {
+        "profileStatus": "admitted",
+        "authorityAssessment": "unresolved",
+        "zoneMapping": {
+          "cardinality": "unresolved",
+          "candidates": []
+        },
+        "offsetAgreement": "absent",
+        "disposition": "unresolved",
+        "selected": null,
+        "diagnostic": "authority_unavailable"
+      }
+    },
+    {
+      "id": "unknown-zone",
+      "operation": "resolve",
+      "input": {
+        "claim": "2025-01-15T12:00:00&Example/Unknown"
+      },
+      "expected": {
+        "profileStatus": "admitted",
+        "authorityAssessment": "unresolved",
+        "zoneMapping": {
+          "cardinality": "unresolved",
+          "candidates": []
+        },
+        "offsetAgreement": "absent",
+        "disposition": "unresolved",
+        "selected": null,
+        "diagnostic": "zone_unavailable"
+      }
+    },
+    {
+      "id": "outside-coverage",
+      "operation": "resolve",
+      "input": {
+        "claim": "2026-01-01T12:00:00&Australia/Melbourne"
+      },
+      "expected": {
+        "profileStatus": "admitted",
+        "authorityAssessment": "unresolved",
+        "zoneMapping": {
+          "cardinality": "unresolved",
+          "candidates": []
+        },
+        "offsetAgreement": "absent",
+        "disposition": "unresolved",
+        "selected": null,
+        "diagnostic": "authority_outside_coverage"
+      }
+    },
+    {
+      "id": "alias-retains-authored-zone",
+      "operation": "resolve",
+      "input": {
+        "claim": "2025-04-06T02:30:00&Australia/Victoria"
+      },
+      "expected": {
+        "profileStatus": "admitted",
+        "authorityAssessment": "confirmed",
+        "zoneMapping": {
+          "cardinality": "many",
+          "candidates": [
+            {
+              "instant": "2025-04-05T15:30:00Z",
+              "offset": "+11:00"
+            },
+            {
+              "instant": "2025-04-05T16:30:00Z",
+              "offset": "+10:00"
+            }
+          ]
+        },
+        "offsetAgreement": "absent",
+        "disposition": "preserved",
+        "selected": null,
+        "authoredZone": "Australia/Victoria",
+        "canonicalZone": "Australia/Melbourne"
+      }
+    },
+    {
+      "id": "equal-offset-does-not-establish-zone-equivalence",
+      "operation": "compare-zones",
+      "input": {
+        "zones": [
+          "Australia/Melbourne",
+          "Australia/Brisbane"
+        ],
+        "winter": "2025-06-15T12:00:00",
+        "summer": "2025-01-15T12:00:00"
+      },
+      "expected": {
+        "sameOffsetAtSample": true,
+        "equivalent": false,
+        "winterOffsets": [
+          "+10:00",
+          "+10:00"
+        ],
+        "summerOffsets": [
+          "+11:00",
+          "+10:00"
+        ]
+      }
+    },
+    {
+      "id": "real-release-drift-paraguay",
+      "operation": "compare-authorities",
+      "input": {
+        "claim": "2025-04-15T12:00:00&America/Asuncion",
+        "authorities": [
+          "2024b",
+          "2025b"
+        ]
+      },
+      "expected": {
+        "interpretationMismatch": true,
+        "results": [
+          {
+            "release": "2024b",
+            "selected": {
+              "instant": "2025-04-15T16:00:00Z",
+              "offset": "-04:00"
+            }
+          },
+          {
+            "release": "2025b",
+            "selected": {
+              "instant": "2025-04-15T15:00:00Z",
+              "offset": "-03:00"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "aes-unknown-overlap-round-trip",
+      "operation": "transport",
+      "input": {
+        "channel": "AES",
+        "claim": "2025-04-06T02:30:00-00:00&Australia/Melbourne"
+      },
+      "expected": {
+        "datatype": "wtc",
+        "payload": "2025-04-06T02:30:00-00:00&Australia/Melbourne",
+        "authorityLookups": 0
+      }
+    },
+    {
+      "id": "aes-known-gap-round-trip",
+      "operation": "transport",
+      "input": {
+        "channel": "AES",
+        "claim": "2025-10-05T02:30:00.25+10:00&Australia/Melbourne"
+      },
+      "expected": {
+        "datatype": "wtc",
+        "payload": "2025-10-05T02:30:00.25+10:00&Australia/Melbourne",
+        "authorityLookups": 0
+      }
+    },
+    {
+      "id": "aes-utc-zone-round-trip",
+      "operation": "transport",
+      "input": {
+        "channel": "AES",
+        "claim": "2025-04-06T02:30:00Z&Australia/Melbourne"
+      },
+      "expected": {
+        "datatype": "wtc",
+        "payload": "2025-04-06T02:30:00Z&Australia/Melbourne",
+        "authorityLookups": 0
+      }
+    },
+    {
+      "id": "aeos-unknown-overlap-round-trip",
+      "operation": "transport",
+      "input": {
+        "channel": "AEOS",
+        "claim": "2025-04-06T02:30:00-00:00&Australia/Melbourne"
+      },
+      "expected": {
+        "datatype": "wtc",
+        "payload": "2025-04-06T02:30:00-00:00&Australia/Melbourne",
+        "authorityLookups": 0
+      }
+    },
+    {
+      "id": "aeos-known-gap-round-trip",
+      "operation": "transport",
+      "input": {
+        "channel": "AEOS",
+        "claim": "2025-10-05T02:30:00.25+10:00&Australia/Melbourne"
+      },
+      "expected": {
+        "datatype": "wtc",
+        "payload": "2025-10-05T02:30:00.25+10:00&Australia/Melbourne",
+        "authorityLookups": 0
+      }
+    },
+    {
+      "id": "aeos-utc-zone-round-trip",
+      "operation": "transport",
+      "input": {
+        "channel": "AEOS",
+        "claim": "2025-04-06T02:30:00Z&Australia/Melbourne"
+      },
+      "expected": {
+        "datatype": "wtc",
+        "payload": "2025-04-06T02:30:00Z&Australia/Melbourne",
+        "authorityLookups": 0
+      }
+    },
+    {
+      "id": "tonic-drop-offset-refused",
+      "operation": "export",
+      "input": {
+        "claim": "2025-04-06T02:30:00+11:00&Australia/Melbourne",
+        "target": "drop-offset",
+        "allowLossyExport": false
+      },
+      "expected": {
+        "disposition": "rejected",
+        "value": null,
+        "diagnostic": "loss_not_authorized"
+      }
+    },
+    {
+      "id": "tonic-drop-offset-allowed",
+      "operation": "export",
+      "input": {
+        "claim": "2025-04-06T02:30:00+11:00&Australia/Melbourne",
+        "target": "drop-offset",
+        "allowLossyExport": true
+      },
+      "expected": {
+        "disposition": "transformed",
+        "value": "2025-04-06T02:30:00&Australia/Melbourne",
+        "losses": [
+          "authoredOffset"
+        ],
+        "reportedExact": false,
+        "retainedInEnvelope": [
+          "authoredClaim",
+          "authority"
+        ],
+        "targetFacts": {
+          "authoredOffset": null,
+          "authoredZone": "Australia/Melbourne",
+          "authority": {
+            "id": "iana:tzdb",
+            "release": "2025b",
+            "sha256": "11810413345fc7805017e27ea9fa4885fd74cd61b2911711ad038f5d28d71474"
+          }
+        }
+      }
+    },
+    {
+      "id": "tonic-drop-zone-refused",
+      "operation": "export",
+      "input": {
+        "claim": "2025-04-06T02:30:00+11:00&Australia/Melbourne",
+        "target": "drop-zone",
+        "allowLossyExport": false
+      },
+      "expected": {
+        "disposition": "rejected",
+        "value": null,
+        "diagnostic": "loss_not_authorized"
+      }
+    },
+    {
+      "id": "tonic-drop-zone-allowed",
+      "operation": "export",
+      "input": {
+        "claim": "2025-04-06T02:30:00+11:00&Australia/Melbourne",
+        "target": "drop-zone",
+        "allowLossyExport": true
+      },
+      "expected": {
+        "disposition": "transformed",
+        "value": "2025-04-06T02:30:00+11:00",
+        "losses": [
+          "authoredZone"
+        ],
+        "reportedExact": false,
+        "retainedInEnvelope": [
+          "authoredClaim",
+          "authority"
+        ],
+        "targetFacts": {
+          "authoredOffset": "+11:00",
+          "authoredZone": null,
+          "authority": {
+            "id": "iana:tzdb",
+            "release": "2025b",
+            "sha256": "11810413345fc7805017e27ea9fa4885fd74cd61b2911711ad038f5d28d71474"
+          }
+        }
+      }
+    },
+    {
+      "id": "tonic-drop-provenance-refused",
+      "operation": "export",
+      "input": {
+        "claim": "2025-04-06T02:30:00+11:00&Australia/Melbourne",
+        "target": "drop-provenance",
+        "allowLossyExport": false
+      },
+      "expected": {
+        "disposition": "rejected",
+        "value": null,
+        "diagnostic": "loss_not_authorized"
+      }
+    },
+    {
+      "id": "tonic-drop-provenance-allowed",
+      "operation": "export",
+      "input": {
+        "claim": "2025-04-06T02:30:00+11:00&Australia/Melbourne",
+        "target": "drop-provenance",
+        "allowLossyExport": true
+      },
+      "expected": {
+        "disposition": "transformed",
+        "value": "2025-04-06T02:30:00+11:00&Australia/Melbourne",
+        "losses": [
+          "authorityProvenance"
+        ],
+        "reportedExact": false,
+        "retainedInEnvelope": [
+          "authoredClaim",
+          "authority"
+        ],
+        "targetFacts": {
+          "authoredOffset": "+11:00",
+          "authoredZone": "Australia/Melbourne",
+          "authority": null
+        }
+      }
+    },
+    {
+      "id": "tonic-exact-export-original-envelope",
+      "operation": "export",
+      "input": {
+        "claim": "2025-04-06T02:30:00+11:00&Australia/Melbourne",
+        "target": "preserve",
+        "allowLossyExport": false
+      },
+      "expected": {
+        "disposition": "preserved",
+        "value": "2025-04-06T02:30:00+11:00&Australia/Melbourne",
+        "losses": [],
+        "reportedExact": true,
+        "retainedInEnvelope": [
+          "authoredClaim",
+          "authority"
+        ],
+        "targetFacts": {
+          "authoredOffset": "+11:00",
+          "authoredZone": "Australia/Melbourne",
+          "authority": {
+            "id": "iana:tzdb",
+            "release": "2025b",
+            "sha256": "11810413345fc7805017e27ea9fa4885fd74cd61b2911711ad038f5d28d71474"
+          }
+        }
+      }
+    },
+    {
+      "id": "tonic-target-cannot-represent-authored-fraction",
+      "operation": "export",
+      "input": {
+        "claim": "2025-01-15T12:00:00.123456789+11:00&Australia/Melbourne",
+        "target": "preserve",
+        "targetFractionDigits": 3,
+        "allowLossyExport": false
+      },
+      "expected": {
+        "disposition": "rejected",
+        "value": null,
+        "diagnostic": "target_precision_loss"
+      }
+    },
+    {
+      "id": "gap-conflict-default-reject-with-gap-override",
+      "operation": "resolve",
+      "input": {
+        "claim": "2025-10-05T02:30:00.25+10:00&Australia/Melbourne",
+        "trustedOverrides": {
+          "gapPolicy": "null"
+        }
+      },
+      "expected": {
+        "profileStatus": "admitted",
+        "authorityAssessment": "contradicted",
+        "zoneMapping": {
+          "cardinality": "zero",
+          "candidates": []
+        },
+        "offsetAgreement": "nonmatching",
+        "disposition": "rejected",
+        "intrinsicInstant": "2025-10-04T16:30:00.25Z",
+        "selected": null,
+        "diagnostic": "offset_zone_conflict"
+      }
+    },
+    {
+      "id": "gap-conflict-temporal-with-gap-override",
+      "operation": "resolve",
+      "input": {
+        "claim": "2025-10-05T02:30:00.25+10:00&Australia/Melbourne",
+        "trustedOverrides": {
+          "conflictAuthority": "temporal",
+          "gapPolicy": "null"
+        }
+      },
+      "expected": {
+        "profileStatus": "admitted",
+        "authorityAssessment": "contradicted",
+        "zoneMapping": {
+          "cardinality": "zero",
+          "candidates": []
+        },
+        "offsetAgreement": "nonmatching",
+        "disposition": "selected",
+        "intrinsicInstant": "2025-10-04T16:30:00.25Z",
+        "selected": {
+          "instant": "2025-10-04T16:30:00.25Z",
+          "offset": "+10:00"
+        },
+        "diagnostic": null,
+        "projection": {
+          "local": "2025-10-05T03:30:00.25",
+          "offset": "+11:00",
+          "zone": "Australia/Melbourne"
+        }
+      }
+    },
+    {
+      "id": "gap-conflict-reference-with-gap-override",
+      "operation": "resolve",
+      "input": {
+        "claim": "2025-10-05T02:30:00.25+10:00&Australia/Melbourne",
+        "trustedOverrides": {
+          "conflictAuthority": "reference",
+          "gapPolicy": "null"
+        }
+      },
+      "expected": {
+        "profileStatus": "admitted",
+        "authorityAssessment": "contradicted",
+        "zoneMapping": {
+          "cardinality": "zero",
+          "candidates": []
+        },
+        "offsetAgreement": "nonmatching",
+        "disposition": "null",
+        "intrinsicInstant": "2025-10-04T16:30:00.25Z",
+        "selected": null,
+        "diagnostic": "zone_gap",
+        "nullDatatype": "datetime",
+        "intrinsicDisposition": "disregardedByReference",
+        "effectiveConflictAuthority": "reference",
+        "effectiveGapPolicy": "null"
+      }
+    },
+    {
+      "id": "overlap-conflict-reference-selects-earlier",
+      "operation": "resolve",
+      "input": {
+        "claim": "2025-04-06T02:30:00+09:00&Australia/Melbourne",
+        "trustedOverrides": {
+          "conflictAuthority": "reference",
+          "disambiguation": "earlier"
+        }
+      },
+      "expected": {
+        "profileStatus": "admitted",
+        "authorityAssessment": "contradicted",
+        "zoneMapping": {
+          "cardinality": "many",
+          "candidates": [
+            {
+              "instant": "2025-04-05T15:30:00Z",
+              "offset": "+11:00"
+            },
+            {
+              "instant": "2025-04-05T16:30:00Z",
+              "offset": "+10:00"
+            }
+          ]
+        },
+        "offsetAgreement": "nonmatching",
+        "disposition": "transformed",
+        "intrinsicInstant": "2025-04-05T17:30:00Z",
+        "selected": {
+          "instant": "2025-04-05T15:30:00Z",
+          "offset": "+11:00"
+        },
+        "diagnostic": null,
+        "transformation": "replaceIntrinsicInstant",
+        "intrinsicDisposition": "disregardedByReference",
+        "effectiveConflictAuthority": "reference"
+      }
+    },
+    {
+      "id": "historical-authority-offset-retains-seconds",
+      "operation": "resolve",
+      "input": {
+        "claim": "1971-01-15T12:00:00&Africa/Monrovia",
+        "authorityCoverage": {
+          "from": "1971-01-01",
+          "untilExclusive": "1972-01-01"
+        }
+      },
+      "expected": {
+        "profileStatus": "admitted",
+        "authorityAssessment": "confirmed",
+        "zoneMapping": {
+          "cardinality": "one",
+          "candidates": [
+            {
+              "instant": "1971-01-15T12:44:30Z",
+              "offset": "-00:44:30"
+            }
+          ]
+        },
+        "offsetAgreement": "absent",
+        "disposition": "selected",
+        "selected": {
+          "instant": "1971-01-15T12:44:30Z",
+          "offset": "-00:44:30"
+        }
+      }
+    },
+    {
+      "id": "coverage-uses-authored-local-date",
+      "operation": "resolve",
+      "input": {
+        "claim": "2025-01-01T00:30:00&Australia/Melbourne"
+      },
+      "expected": {
+        "profileStatus": "admitted",
+        "authorityAssessment": "confirmed",
+        "zoneMapping": {
+          "cardinality": "one",
+          "candidates": [
+            {
+              "instant": "2024-12-31T13:30:00Z",
+              "offset": "+11:00"
+            }
+          ]
+        },
+        "offsetAgreement": "absent",
+        "disposition": "selected",
+        "selected": {
+          "instant": "2024-12-31T13:30:00Z",
+          "offset": "+11:00"
+        }
+      }
+    },
+    {
+      "id": "production-refuses-leap-second",
+      "operation": "resolve",
+      "input": {
+        "claim": "2025-01-15T12:00:60&Australia/Melbourne"
+      },
+      "expected": {
+        "profileStatus": "rejected",
+        "authorityAssessment": "unresolved",
+        "zoneMapping": null,
+        "offsetAgreement": null,
+        "disposition": "rejected",
+        "selected": null,
+        "authorityLookups": 0,
+        "diagnostic": "unsupported_second"
+      }
+    },
+    {
+      "id": "production-refuses-reduced-precision",
+      "operation": "resolve",
+      "input": {
+        "claim": "2025-01-15T12:00&Australia/Melbourne"
+      },
+      "expected": {
+        "profileStatus": "rejected",
+        "authorityAssessment": "unresolved",
+        "zoneMapping": null,
+        "offsetAgreement": null,
+        "disposition": "rejected",
+        "selected": null,
+        "authorityLookups": 0,
+        "diagnostic": "incomplete_civil_fields"
+      }
+    },
+    {
+      "id": "production-refuses-fractional-precision",
+      "operation": "resolve",
+      "input": {
+        "claim": "2025-01-15T12:00:00.1234567890&Australia/Melbourne"
+      },
+      "expected": {
+        "profileStatus": "rejected",
+        "authorityAssessment": "unresolved",
+        "zoneMapping": null,
+        "offsetAgreement": null,
+        "disposition": "rejected",
+        "selected": null,
+        "authorityLookups": 0,
+        "diagnostic": "unsupported_fraction_precision"
+      }
+    },
+    {
+      "id": "production-refuses-clock-realization",
+      "operation": "resolve",
+      "input": {
+        "claim": "2025-01-15T12:00:00Z&Australia/Melbourne",
+        "clockInterpretation": "smear"
+      },
+      "expected": {
+        "profileStatus": "rejected",
+        "authorityAssessment": "unresolved",
+        "zoneMapping": null,
+        "offsetAgreement": null,
+        "disposition": "rejected",
+        "selected": null,
+        "authorityLookups": 0,
+        "diagnostic": "unsupported_clock_realization"
+      }
+    },
+    {
+      "id": "tonic-refuses-subminute-offset-in-minute-target",
+      "operation": "export",
+      "input": {
+        "claim": "1971-01-15T12:00:00&Africa/Monrovia",
+        "target": "resolved-wtc",
+        "authorityCoverage": {
+          "from": "1971-01-01",
+          "untilExclusive": "1972-01-01"
+        },
+        "allowLossyExport": false
+      },
+      "expected": {
+        "disposition": "rejected",
+        "value": null,
+        "diagnostic": "target_offset_precision_loss"
+      }
+    },
+    {
+      "id": "coverage-uses-utc-date-for-projection",
+      "operation": "resolve",
+      "input": {
+        "claim": "2025-12-31T23:30:00Z&Australia/Melbourne"
+      },
+      "expected": {
+        "profileStatus": "admitted",
+        "authorityAssessment": "confirmed",
+        "zoneMapping": null,
+        "offsetAgreement": "notApplicable",
+        "disposition": "selected",
+        "intrinsicInstant": "2025-12-31T23:30:00Z",
+        "selected": {
+          "instant": "2025-12-31T23:30:00Z",
+          "offset": "+00:00"
+        },
+        "projection": {
+          "local": "2026-01-01T10:30:00",
+          "offset": "+11:00",
+          "zone": "Australia/Melbourne"
+        }
+      }
+    },
+    {
+      "id": "coverage-refuses-utc-outside-even-if-local-is-inside",
+      "operation": "resolve",
+      "input": {
+        "claim": "2024-12-31T13:30:00Z&Australia/Melbourne"
+      },
+      "expected": {
+        "profileStatus": "admitted",
+        "authorityAssessment": "unresolved",
+        "zoneMapping": null,
+        "offsetAgreement": "notApplicable",
+        "disposition": "unresolved",
+        "intrinsicInstant": "2024-12-31T13:30:00Z",
+        "selected": null,
+        "projection": null,
+        "diagnostic": "authority_outside_coverage"
+      }
+    }
+  ]
+}

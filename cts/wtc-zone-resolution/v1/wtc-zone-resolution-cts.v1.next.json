@@ -1,0 +1,48 @@
+{
+  "meta": {
+    "version": "0.1.0-dev.0",
+    "lane": "wtc-zone-resolution",
+    "profile": "aeon.wtc.zone-resolution.v1",
+    "snapshot_id": "wtc-zone-resolution-next-cts-v1-snapshot-0.1",
+    "sut_protocol": "wtc-zone-resolution-preparation-v0.1",
+    "specification_revision": "f958bd38306d651110553e38ec7d188a54f13b79",
+    "preparation_only": true,
+    "conformance": {
+      "surface": "experimental",
+      "experimental_default": "exclude",
+      "stable": false
+    },
+    "description": "Local fixtures for WTC qualification. Preparation checks do not execute a resolver or SUT."
+  },
+  "roadmap_source": {
+    "repository": "AltoPelago/roadmap",
+    "revision": "4bb160c1132ac2a9c85b362c88b88dc77ce1ebdc",
+    "catalogue": "aeon/proposals/temporal-convention/wtc-zone-resolution-conformance-cases.json",
+    "catalogue_sha256": "3a1362a02d3788b0ff2dc5074b0d6fdc33f28bfecda1da0d912df768a1e8410e",
+    "profile": "aeon/proposals/temporal-convention/wtc-zone-resolution-production-profile.md"
+  },
+  "assets": [
+    {
+      "id": "2024b",
+      "file": "fixtures/tzdata2024b.tar.gz",
+      "content_sha256": "70e754db126a8d0db3d16d6b4cb5f7ec1e04d5f261255e4558a67fe92d39e550"
+    },
+    {
+      "id": "2025b",
+      "file": "fixtures/tzdata2025b.tar.gz",
+      "content_sha256": "11810413345fc7805017e27ea9fa4885fd74cd61b2911711ad038f5d28d71474"
+    },
+    {
+      "id": "ietf:leap-seconds.list@2017-01-01-fixture",
+      "file": "fixtures/reference-leap-2017.json",
+      "content_sha256": "d74dd690d29a0c69fa944f816b03106311891540d1f649e9c798aeb9190580e0"
+    }
+  ],
+  "suites": [
+    {
+      "id": "wtc-zone-resolution-qualification",
+      "file": "suites/01-qualification.json",
+      "content_sha256": "ed79588c72904e385d00e0b7602746a539b1284efd9fc34ca55344f1c80e2a69"
+    }
+  ]
+}
