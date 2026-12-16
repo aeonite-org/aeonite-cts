@@ -70,6 +70,13 @@ for matching-message and timer-first deadline boundaries. The runner drives expl
 withholds a commit reply or handoff acknowledgement after service action.
 [Staged adapter contract](poem-websocket-staged-adapter.md)
 
+## Public WebSocket session adapter
+
+Add `--session` with `--transport websocket` for five cases covering
+out-of-order replies, results on the wrong socket, inbound and outbound
+identifier replay, and shared FIFO saturation with an active job.
+[Session adapter contract](poem-websocket-session-adapter.md)
+
 ## Reference replay
 
 With an authorized local POEM Git checkout containing the commit and blobs at revision
