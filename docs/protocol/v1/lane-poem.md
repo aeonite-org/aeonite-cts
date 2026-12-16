@@ -56,9 +56,9 @@ one-way acknowledgement handling.
 
 ## Public staged WebSocket adapter
 
-Add `--staged` with `--transport websocket` to exercise nine lifecycle
-cases. The adapter controls the initiator clock for inclusive deadline
-boundaries. The runner drives explicit reconnect and deliberately
+Add `--staged` with `--transport websocket` to exercise eleven lifecycle
+cases. The adapter controls the initiator clock and expiry scheduling
+for matching-message and timer-first deadline boundaries. The runner drives explicit reconnect and deliberately
 withholds a commit reply or handoff acknowledgement after service action.
 [Staged adapter contract](poem-websocket-staged-adapter.md)
 

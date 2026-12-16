@@ -35,6 +35,7 @@ class Fixture:
         self.fault = fault
         self.result = None
         self.elapsed = 0
+        self.expiry = None
         self.revision = None
         self.jobs = []
         self.queued = []
@@ -56,9 +57,10 @@ class Fixture:
                     lines = message.decode().splitlines()
                     job = lines[-1].removeprefix("value=")
                     interaction_id = [line[6:] for line in lines if line.startswith("value=")][-2]
-                    if self.fault != "no-admission" or job == "marker":
+                    status = "full" if self.queued else "accepted"
+                    if status == "accepted" and self.fault != "no-admission":
                         self.queued.append(job)
-                    peer.send(f"poem.handoff.v1 {interaction_id} accepted")
+                    peer.send(f"poem.handoff.v1 {interaction_id} {status}")
 
         self.server = serve(handle, "127.0.0.1", 0, compression=None, subprotocols=[PROTOCOL])
         self.worker = Thread(target=self.server.serve_forever)
@@ -69,6 +71,7 @@ class Fixture:
         if self.peer is not None:
             self.peer.close()
         self.result = Future()
+        self.expiry = fixture.get("expiry")
         service = fixture["service"]
         url = f"ws://127.0.0.1:{fixture['port']}/poem"
 
@@ -86,12 +89,16 @@ class Fixture:
             try:
                 reply = self.peer.recv()
             except ConnectionClosed:
+                if self.result.done():
+                    return
                 if self.fault == "retry":
                     try:
                         dial().close()
                     except (OSError, WebSocketException):
                         pass
                 self.result.set_result({"kind": "unknown", "reason": "transport"})
+                return
+            if self.result.done():
                 return
             cutoff = fixture["timeoutMs"]
             expires = self.elapsed > cutoff if self.fault == "inclusive" else self.elapsed >= cutoff
@@ -119,6 +126,11 @@ class Fixture:
             return self.start(fixture)
         if operation == "clock":
             self.elapsed = fixture["elapsedMs"]
+            if self.elapsed >= 30_000 and (self.expiry == "enabled" or self.fault == "timer-masks-cutoff"):
+                reason = "transport" if self.fault == "timer-close-transport" else "timeout"
+                self.result.set_result({"kind": "unknown", "reason": reason})
+                if self.fault in ("timer-close", "timer-close-transport"):
+                    self.peer.close()
             return {}
         if operation == "inspect":
             return {
@@ -132,7 +144,7 @@ class Fixture:
             return {"jobs": self.jobs}
         if operation == "finish":
             self.close()
-            return {"revision": self.revision}
+            return {"revision": self.revision, "jobs": self.jobs}
         raise AssertionError(operation)
 
     def close(self):
@@ -172,15 +184,20 @@ class StagedWebSocketTests(unittest.TestCase):
         )
         return {row["caseId"]: row for row in run_staged_websocket(self.assets, invocation)}
 
-    def test_nine_staged_cases_over_loopback(self):
+    def test_eleven_staged_cases_over_loopback(self):
         results = self.cases()
-        self.assertEqual(len(results), 9)
+        self.assertEqual(len(results), 11)
         self.assertEqual([row for row in results.values() if row["status"] != "pass"], [])
+
+    def test_timer_first_may_close_after_settling_timeout(self):
+        self.assertTrue(all(row["status"] == "pass" for row in self.cases("timer-close").values()))
 
     def test_boundary_wrong_values_fail(self):
         for fault, case in (
             ("inclusive", "read-at-deadline"),
             ("inclusive", "one-way-at-deadline"),
+            ("timer-masks-cutoff", "read-at-deadline"),
+            ("timer-close-transport", "read-timer-first"),
             ("stale", "reconnect"),
             ("retry", "lost-commit"),
             ("no-commit", "lost-commit"),
