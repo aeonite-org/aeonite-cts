@@ -50,14 +50,17 @@ def listener_fixture(fixture, fault):
                     if fault == "missing-id":
                         peer.send(vector("websocket/handoff-accepted.txt").decode("ascii"))
                     continue
-                assert message == vector("websocket/one-way-request.telex")
                 if accepted:
+                    assert message == vector("websocket/one-way-request.telex")
                     peer.send(vector("websocket/handoff-full.txt").decode("ascii"))
                 else:
+                    assert message == vector("websocket/one-way-request.telex").replace(
+                        "value=café\n".encode(), b"value=probe\n",
+                    )
                     accepted = True
                     peer.send(vector("websocket/handoff-accepted.txt").decode("ascii"))
-                    effects["jobs"] = ["café"]
-                    effects["jobsBeforeResume"] = ["café"] if fault == "early-job" else []
+                    effects["jobs"] = ["café"] if fault == "misattributed-job" else ["probe"]
+                    effects["jobsBeforeResume"] = ["probe"] if fault == "early-job" else []
             elif service == "mutation":
                 assert message == vector("http/increment-request.telex")
                 peer.send(vector("http/increment-committed-response.telex"))
@@ -100,6 +103,8 @@ def initiator_fixture(fixture, case_id, fault):
         subprotocols=[PROTOCOL], compression=None,
     ) as peer:
         peer.send(initiation)
+        if fault == "duplicate-initiation" and service == "mutation":
+            peer.send(initiation)
         reply = peer.recv()
         if reply == vector("http/read-request.telex"):
             lookups.append("welcome")
@@ -126,6 +131,8 @@ def initiator_fixture(fixture, case_id, fault):
             outcome = {"kind": "protocol-error", "errorId": "poem.message.invalid-metadata"}
             if fault == "error-id":
                 outcome["errorId"] = "unexpected"
+            if fault == "extra-terminal":
+                peer.send(vector("http/read-response.telex"))
         else:
             assert reply == vector("http/read-response.telex")
             outcome = {"kind": "application", "body": [
@@ -157,7 +164,10 @@ class WebSocketAdapterTests(unittest.TestCase):
             ("initiation-kind", "initiator-duplex-read"),
             ("revision", "listener-mutation"),
             ("early-job", "listener-one-way"),
+            ("misattributed-job", "listener-one-way"),
             ("missing-id", "listener-one-way"),
+            ("duplicate-initiation", "initiator-commit"),
+            ("extra-terminal", "initiator-protocol-error"),
             ("error-id", "initiator-protocol-error"),
             ("accept-trailing-lf", "initiator-handoff-accepted"),
             ("accept-binary-full", "initiator-handoff-accepted"),

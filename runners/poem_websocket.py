@@ -2,17 +2,16 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 import secrets
 import socket
-from concurrent.futures import Future, InvalidStateError
-from contextlib import ExitStack, contextmanager
+from contextlib import ExitStack, asynccontextmanager, contextmanager
 from http import HTTPStatus
-from threading import Event, Thread
 
+from websockets.asyncio.server import serve
 from websockets.exceptions import ConnectionClosedOK, WebSocketException
 from websockets.sync.client import connect
-from websockets.sync.server import serve
 
 from poem_adapter import Adapter, Invocation, Mismatch, expect, remaining, run_cases
 
@@ -51,8 +50,7 @@ def observe(adapter: Adapter) -> dict:
     return result
 
 
-def expect_message(peer, deadline: float, expected: bytes | str) -> None:
-    actual = peer.recv(timeout=remaining(deadline))
+def expect_payload(actual: bytes | str, expected: bytes | str) -> None:
     if type(actual) is not type(expected) or actual != expected:
         kind = "binary" if isinstance(expected, bytes) else "text"
         raise Mismatch(f"WebSocket message differs from expected {kind} payload")
@@ -92,37 +90,38 @@ def listener_case(adapter: Adapter, files: dict[str, bytes], service: str) -> No
         peer = sockets.enter_context(listener_connection(port, deadline))
         if service == "one-way":
             peer.send(files[NO_ID])
-            peer.send(files[HANDOFF])
-            expect_message(peer, deadline, files[ACCEPTED].decode("ascii"))
+            # Distinct jobs let the observation identify which initiation reached the FIFO.
+            probe = files[HANDOFF].replace(b"value=caf\xc3\xa9\n", b"value=probe\n")
+            peer.send(probe)
+            expect_payload(peer.recv(timeout=remaining(deadline)), files[ACCEPTED].decode("ascii"))
             other = sockets.enter_context(listener_connection(port, deadline))
             other.send(files[HANDOFF])
-            expect_message(other, deadline, files[FULL].decode("ascii"))
+            expect_payload(other.recv(timeout=remaining(deadline)), files[FULL].decode("ascii"))
             finish_exchange(other, deadline)
         else:
             initiation, terminal = (READ, READ_RESULT) if service == "read" else (INCREMENT, INCREMENT_RESULT)
             peer.send(files[initiation])
-            expect_message(peer, deadline, files[terminal])
+            expect_payload(peer.recv(timeout=remaining(deadline)), files[terminal])
         finish_exchange(peer, deadline)
 
     expect("WebSocket protected effects", observe(adapter), {
         "lookups": ["welcome"] if service == "read" else [],
-        "jobs": ["café"] if service == "one-way" else [],
+        "jobs": ["probe"] if service == "one-way" else [],
         "revision": "1" if service == "mutation" else None,
         "jobsBeforeResume": [] if service == "one-way" else None,
     })
 
 
-@contextmanager
-def scripted_server(deadline: float):
-    connected = Future()
-    done = Event()
+@asynccontextmanager
+async def scripted_server(deadline: float):
+    connected = asyncio.get_running_loop().create_future()
+    done = asyncio.Event()
 
-    def ready(peer):
-        try:
-            connected.set_result(peer)
-        except InvalidStateError:
+    async def ready(peer):
+        if connected.done():
             return
-        done.wait()
+        connected.set_result(peer)
+        await done.wait()
 
     with socket.create_server(("127.0.0.1", 0)) as listener:
         port = listener.getsockname()[1]
@@ -137,39 +136,45 @@ def scripted_server(deadline: float):
                 return peer.respond(HTTPStatus.BAD_REQUEST, "Invalid POEM upgrade\n")
             return None
 
-        with serve(
+        async with serve(
             ready, sock=listener, open_timeout=remaining(deadline),
             process_request=validate_request, **WIRE_OPTIONS,
-        ) as server:
-            worker = Thread(target=server.serve_forever)
-            worker.start()
+        ):
             try:
                 yield port, connected
             finally:
                 done.set()
-                # If the accept completed late, the callback must still release its socket.
-                server.shutdown()
-                worker.join()
 
 
 def initiator_case(
     adapter: Adapter, files: dict[str, bytes], service: str, expected_wire: str,
     replies: tuple[tuple[str, bool], ...], expected_outcome: dict, duplex: bool = False,
 ) -> None:
-    deadline = adapter.deadline
-    with scripted_server(deadline) as (port, connected):
-        adapter.send("ws-connect", {"service": service, "port": port, "interactionId": INTERACTION_ID})
-        peer = connected.result(timeout=remaining(deadline))
-        expect_message(peer, deadline, files[expected_wire])
-        if duplex:
-            peer.send(files[READ])
-            expect_message(peer, deadline, files[READ_RESULT])
-        for name, text in replies:
-            data = files[name]
-            peer.send(data.decode("ascii") if text else data)
-        expect("WebSocket initiator outcome", observe(adapter), {
-            "outcome": expected_outcome, "lookups": ["welcome"] if duplex else [],
-        })
+    async def exchange():
+        async with scripted_server(adapter.deadline) as (port, connected):
+            async with asyncio.timeout(remaining(adapter.deadline)):
+                adapter.send("ws-connect", {"service": service, "port": port, "interactionId": INTERACTION_ID})
+                peer = await connected
+                expect_payload(await peer.recv(), files[expected_wire])
+                if duplex:
+                    await peer.send(files[READ])
+                    expect_payload(await peer.recv(), files[READ_RESULT])
+                for name, text in replies:
+                    data = files[name]
+                    await peer.send(data.decode("ascii") if text else data)
+                # The peer may perform its close handshake before the adapter exits.
+                observed = await asyncio.to_thread(observe, adapter)
+                expect("WebSocket initiator outcome", observed, {
+                    "outcome": expected_outcome, "lookups": ["welcome"] if duplex else [],
+                })
+                await peer.close()
+                try:
+                    await peer.recv()
+                except ConnectionClosedOK:
+                    return
+                raise Mismatch("unexpected additional WebSocket message")
+
+    asyncio.run(exchange())
 
 
 def run_websocket_vectors(assets: dict[str, bytes], invocation: Invocation) -> list[dict]:

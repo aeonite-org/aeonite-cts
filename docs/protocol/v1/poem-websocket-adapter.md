@@ -40,10 +40,12 @@ for both message type and exact bytes.
 - The mutation case sends the frozen increment initiation and expects its
   binary commit terminal.
 - The handoff case sends the HTTP one-way specimen without an interaction
-  ID, then a valid WebSocket handoff on the same socket. It expects the
-  valid handoff's exact text `accepted` as the first application message.
-  A second connection sends the same valid initiation and must receive
-  the exact text `full` while the same FIFO remains paused.
+  ID, then a valid WebSocket handoff on the same socket. It substitutes
+  `probe` for the valid handoff's body value so the observed job
+  distinguishes the two initiations. The first application message must
+  be the exact text `accepted`. A second connection sends the original
+  frozen WebSocket initiation and must receive the exact text `full`
+  while the same FIFO remains paused.
 
 After closing the tested exchanges, the runner sends `ws-observe` with
 a fresh `fixture.observationId` and closes stdin. Echo that ID and report
@@ -89,6 +91,7 @@ to `{"kind":"application","body":[...]}` with exact ordered
 to `{"kind":"handed-off"}` or `{"kind":"rejected","reason":"full"}`.
 If the call completes with an unknown outcome, report
 `{"kind":"unknown","reason":"..."}`. Close the peer before exiting zero.
+The runner checks for any extra application messages before accepting the case.
 
 ## Receipt and limits
 
