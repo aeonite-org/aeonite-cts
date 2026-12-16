@@ -1,0 +1,78 @@
+# POEM v1 CTS intake
+
+**Owner-review draft, excluded by default.** The candidate is
+`poem-next-cts-v1-snapshot-0.1`. The proposed stable identifier is
+`poem-cts-v1-snapshot-0.1`. The source for review is the normative POEM v1
+draft at specification revision `7949e346e83a3ba7d378664ef2444c69ef12b3ae`.
+It retains its draft lifecycle and `publish=false`.
+[POEM v1 wire source](https://github.com/aeonite-org/aeonite-specs/blob/7949e346e83a3ba7d378664ef2444c69ef12b3ae/sources/poem/v1/poem-wire-v1.aeon)
+
+The manifest pins two original fixture manifests, 16 distinct files selected
+by those manifests, and the original MIT license. The 22 fixture entries
+include six shared files. Paths in the HTTP manifest are relative to
+`corpus/vectors/http/`. Paths in the WebSocket manifest are relative to
+`corpus/vectors/`.
+[Draft manifest](../../../cts/poem/v1/poem-cts.v1.next.json) · [MIT notice](../../../cts/poem/v1/corpus/LICENSE)
+
+## Verify the portable corpus
+
+Use Python 3.12 or later and Git. Point `--specs-root` at a local
+`aeonite-specs` Git checkout with the pinned commit and source blob already
+available. The verifier reads the specification from the pinned Git object,
+so the current branch and working copy can differ.
+
+```sh
+python3.14 runners/run_poem.py --check --specs-root ../aeonite-specs
+```
+
+The command compares the exact specification bytes, checks every corpus
+length and SHA-256 pin, and checks that both fixture manifests select the
+same pinned bytes. The result is a JSON receipt with
+`status=assets-verified`, `referenceExecuted=false`, and
+`acceptanceQualification=false`. No implementation or network is required.
+
+## Reference replay
+
+With an authorized local POEM Git checkout containing the commit and blobs at revision
+`623587ab19daa4c7188f56ae1d53ee79098c3938`, run the candidate against both
+reference peers. Use Node.js 24 or later, npm, Rust/Cargo 1.93.1 or later,
+a POSIX shell, a C toolchain for bundled SQLite, and trusted IPv4 loopback.
+
+```sh
+python3.14 runners/run_poem.py --specs-root ../aeonite-specs --reference-root "$POEM_REFERENCE_ROOT"
+```
+
+Set `POEM_REFERENCE_ROOT` to the local POEM repository path. The runner
+stages the pinned Git blobs for the implementation and tests in scratch, installs
+the locked TypeScript packages there, stages the exact CTS corpus bytes as
+the replay's vectors, and invokes the pinned
+`tests/run-conformance-v1.sh`. It leaves both source checkouts untouched.
+The replay overrides Node and npm test selection options. It checks the test
+totals emitted by both runtimes before issuing a successful receipt.
+Use `--offline` with populated npm and Cargo caches. Child output goes to
+stderr and the JSON receipt goes to stdout.
+
+The replay runs 120 TypeScript and 42 Rust tests, plus 28 HTTP and 44
+WebSocket checks. The WebSocket total includes two harness checks. All
+four language pairings are exercised across the live matrices. The
+reference mode reports `reference-replay-passed` only after the pinned
+runner succeeds, and retains `acceptanceQualification=false`.
+
+| Surface | Observation |
+| --- | --- |
+| HTTP fixture decoder and request cases | Compare the decoded message or rejection, then compare available status, media type, exact terminal bytes, lookups, queue effects and reopened counter revision in the ten request cases. |
+| WebSocket binary Telex | Correlate overlapping reads and mutations on their original socket and direction. Reconnect, wrong socket, wrong policy and duplicate cases check the scope. An HTTP one-way fixture without a UUID receives zero handoff acknowledgements or admissions. |
+| WebSocket text acknowledgements | Compare the exact `accepted` and `full` payloads. A trailing LF or a binary message carrying the acknowledgement text cannot settle the waiter. |
+| Loss after admission or commit | Verify admission or an observable committed revision before dropping the reply. The sender reports unknown, with zero automatic retry. |
+| Transport and time bounds | Use the pinned framing, upgrade and lifecycle scenarios. Exact before/at/after controlled cutoff cases cover HTTP. The WebSocket cases include timeout, late input, disconnect and reconnect. |
+
+## Owner approval and scope
+
+Approve the fixture and license import, the exact specification revision,
+and the reference replay as evidence for this draft. Promotion also needs a
+decision on the public runner interface for independently supplied peers.
+The portable check requires only public repositories. Live replay requires
+access to the pinned reference source. Results apply to the existing
+trusted-loopback binding, with the stated carrier and provider limits.
+The SQLite cases observe a visible commit and reopening the database.
+ADTP stays on hold.
