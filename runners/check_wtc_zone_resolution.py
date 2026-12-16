@@ -72,25 +72,69 @@ def local_candidates(local: datetime, authority: ZoneInfo) -> list[tuple[datetim
     return sorted(matches.items())
 
 
-def candidates(expected: list[dict]) -> list[tuple[datetime, str]]:
-    return [(datetime.fromisoformat(item["instant"]), item["offset"]) for item in expected]
+def fraction(text: str) -> str:
+    match = re.search(r"\.([0-9]+)", text)
+    return match[1] if match else ""
 
 
-def compare_cases(tests: list[dict], directories: dict[str, Path], default: str) -> Counter:
+def submicroseconds(text: str) -> str:
+    digits = fraction(text)
+    require(len(digits) <= 9, f"Expected at most nine fractional digits: {text}")
+    return digits.ljust(9, "0")[6:]
+
+
+def utc_instant(text: str, source_tail: str) -> datetime:
+    require(text.endswith(("Z", "+00:00")) and submicroseconds(text) == source_tail,
+            f"Expected UTC spelling and exact fractional precision: {text}")
+    return datetime.fromisoformat(text)
+
+
+def candidates(expected: list[dict], source_tail: str) -> list[tuple[datetime, str]]:
+    return [(utc_instant(item["instant"], source_tail), item["offset"]) for item in expected]
+
+
+def covered(date: str, coverage: dict) -> bool:
+    return coverage["from"] <= date < coverage["untilExclusive"]
+
+
+def gap_transition(local: datetime, authority: ZoneInfo) -> datetime:
+    # For a nonexistent local reading, the two fold interpretations bracket
+    # the transition when projected to UTC. TZif transition instants use seconds.
+    before, after = sorted(local.replace(tzinfo=authority, fold=fold)
+                           .astimezone(timezone.utc).replace(microsecond=0) for fold in (0, 1))
+    old_offset = before.astimezone(authority).utcoffset()
+    require(old_offset < after.astimezone(authority).utcoffset(), "Expected a forward transition")
+    second = timedelta(seconds=1)
+    while after - before > second:
+        midpoint = before + ((after - before) // second // 2) * second
+        if midpoint.astimezone(authority).utcoffset() == old_offset:
+            before = midpoint
+        else:
+            after = midpoint
+    return after
+
+
+def compare_cases(tests: list[dict], directories: dict[str, Path], defaults: dict) -> Counter:
+    default = defaults["authority"]
     checked = Counter()
     for test in tests:
         op, input_data, expected = test["operation"], test["input"], test["expected"]
         if op == "compare-zones":
+            seasonal_offsets = {}
             for season in ("summer", "winter"):
                 local = datetime.fromisoformat(input_data[season])
                 offsets = [local_candidates(local, zone(directories[default], name))[0][1]
                            for name in input_data["zones"]]
                 require(offsets == expected[season + "Offsets"], test["id"])
+                seasonal_offsets[season] = offsets
                 checked["seasonalOffsetComparisons"] += 1
+            require(expected["sameOffsetAtSample"] is (len(set(seasonal_offsets["winter"])) == 1)
+                    and expected["equivalent"] is False
+                    and any(len(set(offsets)) > 1 for offsets in seasonal_offsets.values()), test["id"])
             continue
         if op not in {"resolve", "compare-authorities", "materialize"}:
             continue
-        if op == "materialize" and expected.get("effectivePolicy") not in {"previousValid", "nextValid"}:
+        if op == "materialize" and expected.get("disposition") != "transformed":
             continue
 
         if op == "resolve" and not any(expected.get(key) for key in ("zoneMapping", "intrinsicInstant", "projection")):
@@ -99,45 +143,65 @@ def compare_cases(tests: list[dict], directories: dict[str, Path], default: str)
         local = datetime.fromisoformat(stamp)
         if op == "compare-authorities":
             require([item["release"] for item in expected["results"]] == input_data["authorities"], test["id"])
+            selections = []
             for item in expected["results"]:
                 authority = zone(directories[item["release"]], name)
-                require(local_candidates(local, authority) == candidates([item["selected"]]), test["id"])
+                actual = local_candidates(local, authority)
+                require(actual == candidates([item["selected"]], submicroseconds(stamp)), test["id"])
+                selections.append(tuple(actual))
                 checked["releaseSelections"] += 1
+            require(expected["interpretationMismatch"] is (len(set(selections)) > 1), test["id"])
         elif op == "materialize":
-            authority = zone(directories[input_data.get("materializationAuthority", default)], name)
-            require(not local_candidates(local, authority), test["id"])
-            target, target_anchor, target_zone = CLAIM.fullmatch(expected["value"]).groups()
+            release = input_data.get("materializationAuthority", default)
+            authority = zone(directories[release], name)
+            coverage = input_data.get("authorityCoverage", defaults["authorityCoverage"])
+            require(covered(local.date().isoformat(), coverage) and not local_candidates(local, authority), test["id"])
+            policy = input_data["gapPolicy"]
             digits = input_data["targetFractionDigits"]
-            require(0 <= digits <= 6, f"{test['id']}: fixture oracle supports up to six digits")
-            require(expected["targetFractionDigits"] == digits and target_zone == name, test["id"])
-            require(len(target.partition(".")[2]) == digits, test["id"])
-            direction = 1 if expected["effectivePolicy"] == "previousValid" else -1
-            toward_gap = datetime.fromisoformat(target) + direction * timedelta(microseconds=10 ** (6 - digits))
-            target_candidates = candidates([{"instant": target + target_anchor, "offset": target_anchor}])
-            require(local_candidates(datetime.fromisoformat(target), authority) == target_candidates, test["id"])
-            require(not local_candidates(toward_gap, authority), test["id"])
+            require(policy in {"previousValid", "nextValid"} and policy == expected["effectivePolicy"]
+                    and release == expected["resultAuthority"]
+                    and digits == expected["targetFractionDigits"] and 0 <= digits <= 9, test["id"])
+            transition = gap_transition(local, authority)
+            boundary = transition - timedelta(seconds=1) if policy == "previousValid" else transition
+            actual = boundary.astimezone(authority)
+            tail = ("9" if policy == "previousValid" else "0") * digits
+            if digits:
+                tail = "." + tail
+            value = f"{actual.replace(tzinfo=None).isoformat()}{tail}{offset_text(actual)}&{name}"
+            require(expected["value"] == value, test["id"])
             checked["gapBoundaries"] += 1
         else:
             mapping = expected.get("zoneMapping")
             intrinsic = expected.get("intrinsicInstant")
+            source_tail = submicroseconds(stamp)
             if intrinsic:
-                require(datetime.fromisoformat(stamp + anchor).astimezone(timezone.utc)
-                        == datetime.fromisoformat(intrinsic), test["id"])
+                require(anchor not in (None, "-00:00") and
+                        datetime.fromisoformat(stamp + anchor).astimezone(timezone.utc)
+                        == utc_instant(intrinsic, source_tail), test["id"])
                 checked["intrinsicInstants"] += 1
+            coverage = input_data.get("authorityCoverage", defaults["authorityCoverage"])
+            is_covered = covered(local.date().isoformat(), coverage)
             if mapping is not None and mapping["cardinality"] != "unresolved":
+                require(is_covered and anchor != "Z", test["id"])
                 actual = local_candidates(local, zone(directories[input_data.get("authority", default)], name))
-                require(actual == candidates(mapping["candidates"]), test["id"])
+                require(actual == candidates(mapping["candidates"], source_tail), test["id"])
                 cardinality = "zero" if not actual else "one" if len(actual) == 1 else "many"
                 require(mapping["cardinality"] == cardinality, test["id"])
                 checked["localMappings"] += 1
             projection = expected.get("projection")
             if projection is not None:
-                actual = datetime.fromisoformat(intrinsic).astimezone(
+                require(intrinsic is not None and covered(intrinsic[:10], coverage), test["id"])
+                actual = utc_instant(intrinsic, source_tail).astimezone(
                     zone(directories[input_data.get("authority", default)], name))
                 require(actual.replace(tzinfo=None) == datetime.fromisoformat(projection["local"])
+                        and submicroseconds(projection["local"]) == source_tail
                         and offset_text(actual) == projection["offset"] and projection["zone"] == name,
                         test["id"])
                 checked["projections"] += 1
+            if expected.get("diagnostic") == "authority_outside_coverage":
+                require(not is_covered and projection is None
+                        and (mapping is None or mapping["cardinality"] == "unresolved"), test["id"])
+                checked["coverageRefusals"] += 1
     return checked
 
 
@@ -172,7 +236,7 @@ def check() -> dict:
             require(pin["id"] == "iana:tzdb" and pin["release"] == release
                     and item["content_sha256"] == pin["sha256"], f"Authority pin mismatch: {release}")
             compiled[release] = compile_authority(ROOT / item["file"], release, Path(temp))
-        checked = compare_cases(tests, compiled, suite["defaults"]["authority"])
+        checked = compare_cases(tests, compiled, suite["defaults"])
         with tarfile.open(ROOT / assets["2025b"]["file"], "r:gz") as bundle:
             links = [line.partition("#")[0].split()
                      for line in bundle.extractfile("backward").read().decode("utf-8").splitlines()]
