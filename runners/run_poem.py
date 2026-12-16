@@ -212,7 +212,7 @@ def main() -> int:
     mode.add_argument("--sut", help="POEM adapter command and arguments (POSIX quoting, no shell)")
     parser.add_argument("--offline", action="store_true", help="use populated npm and Cargo caches for reference replay")
     parser.add_argument("--transport", choices=("http", "websocket"), help="public adapter transport (default: http)")
-    parser.add_argument("--staged", action="store_true", help="run the staged public WebSocket lifecycle cases")
+    parser.add_argument("--staged", action="store_true", help="run the staged lifecycle cases for the selected transport")
     parser.add_argument("--cwd", help="working directory for the adapter")
     parser.add_argument("--env", action="append", default=[], metavar="KEY=VALUE", help="adapter environment override")
     parser.add_argument("--timeout", type=float, metavar="SECONDS", help="per-case adapter deadline (default: 10)")
@@ -221,8 +221,8 @@ def main() -> int:
         parser.error("--offline applies to --reference-root")
     if args.sut is None and (args.transport is not None or args.cwd is not None or args.env or args.timeout is not None):
         parser.error("--transport, --cwd, --env and --timeout apply to --sut")
-    if args.staged and (args.sut is None or args.transport != "websocket"):
-        parser.error("--staged requires --sut and --transport websocket")
+    if args.staged and (args.sut is None or args.transport is None):
+        parser.error("--staged requires --sut and an explicit --transport")
     invocation = None
     if args.sut is not None:
         if args.snapshot != SNAPSHOT:
@@ -283,12 +283,16 @@ def main() -> int:
                 print("Install runners/requirements-poem-websocket.txt to run the WebSocket CTS.", file=sys.stderr)
                 return 1
             results = run_websocket(assets, invocation)
+        elif args.staged:
+            from poem_http_staged import run_staged_http
+
+            results = run_staged_http(assets, invocation)
         else:
             results = run_http_vectors(assets, invocation)
         passed = all(case["status"] == "pass" for case in results)
         receipt.update(
             status="sut-passed" if passed else "sut-failed",
-            coverage="websocket-staged-v1" if args.staged else f"{args.transport or 'http'}-vectors-v1",
+            coverage=f"{args.transport or 'http'}-{'staged' if args.staged else 'vectors'}-v1",
             cases=results,
         )
         print(json.dumps(receipt))

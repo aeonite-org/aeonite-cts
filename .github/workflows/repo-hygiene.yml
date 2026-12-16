@@ -26,6 +26,7 @@ jobs:
       AEONIC_TEMPORAL_SPECS_ROOT: ${{ github.workspace }}/temporal-specs
       SANSA_PROPERTY_SPECS_ROOT: ${{ github.workspace }}/property-specs
       AEOS_PROPERTY_SPECS_ROOT: ${{ github.workspace }}/aeos-property-specs
+      AEONIC_POEM_SPECS_ROOT: ${{ github.workspace }}/poem-specs
     defaults:
       run:
         working-directory: aeonite-cts
@@ -113,6 +114,13 @@ jobs:
 
       - name: Install semantic runner dependencies
         run: python3 -m pip install -r runners/requirements-aeonic-operations.txt -r runners/requirements-poem-websocket.txt
+
+      - name: Checkout POEM snapshot 0.1 specification dependency
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          repository: aeonite-org/aeonite-specs
+          ref: 7949e346e83a3ba7d378664ef2444c69ef12b3ae
+          path: poem-specs
 
       - name: Check for local filesystem paths
         run: bash ./scripts/pre-commit-check.sh

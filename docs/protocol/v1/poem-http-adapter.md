@@ -115,4 +115,5 @@ gives `sut-failed` and exit one. Use `--check` to verify pins without
 running an adapter and `--reference-root` for the separately pinned native
 replay. The public result retains `acceptanceQualification: false`. The
 [WebSocket adapter](poem-websocket-adapter.md) covers its own frozen exchanges.
-Client-side lifecycle, deadline and loss scenarios require separate coverage.
+The [staged HTTP client adapter](poem-http-staged-adapter.md) exercises
+initiator deadlines, invalid completion and loss after service action.
