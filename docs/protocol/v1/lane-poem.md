@@ -54,6 +54,14 @@ type and bytes, including a reciprocal read on the same socket and exact
 one-way acknowledgement handling.
 [Adapter invocation, contract and coverage](poem-websocket-adapter.md)
 
+## Public staged WebSocket adapter
+
+Add `--staged` with `--transport websocket` to exercise nine lifecycle
+cases. The adapter controls the initiator clock for inclusive deadline
+boundaries. The runner drives explicit reconnect and deliberately
+withholds a commit reply or handoff acknowledgement after service action.
+[Staged adapter contract](poem-websocket-staged-adapter.md)
+
 ## Reference replay
 
 With an authorized local POEM Git checkout containing the commit and blobs at revision

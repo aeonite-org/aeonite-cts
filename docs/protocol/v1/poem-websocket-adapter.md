@@ -102,6 +102,5 @@ all ten frozen payloads. Pass and error exit semantics match the HTTP
 adapter. The runner limits complete inbound WebSocket messages to
 16,384 bytes and applies the per-case deadline to adapter, handshake and
 message waits. `acceptanceQualification` remains false. The public cases
-cover the live exchanges above. Deadline races, disconnect and reconnect,
-and response-loss or full lifecycle acceptance require separate staged
-scenarios.
+cover the live exchanges above. Use the [staged WebSocket adapter](poem-websocket-staged-adapter.md)
+for deadline boundaries, reconnect and lost-response cases.

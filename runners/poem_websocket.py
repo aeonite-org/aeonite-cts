@@ -113,15 +113,16 @@ def listener_case(adapter: Adapter, files: dict[str, bytes], service: str) -> No
 
 
 @asynccontextmanager
-async def scripted_server(deadline: float):
-    connected = asyncio.get_running_loop().create_future()
+async def scripted_server(deadline: float, connections: int = 1):
+    peers = ScriptedPeers(connections)
     done = asyncio.Event()
     transports = {}
 
     class CaseConnection(ServerConnection):
         def connection_made(self, transport):
             super().connection_made(transport)
-            if done.is_set():
+            peers.attempts += 1
+            if done.is_set() or peers.attempts > connections:
                 transport.abort()
             else:
                 transports[self] = transport
@@ -131,9 +132,9 @@ async def scripted_server(deadline: float):
             super().connection_lost(exc)
 
     async def ready(peer):
-        if connected.done():
+        if done.is_set():
             return
-        connected.set_result(peer)
+        peers.upgraded.put_nowait(peer)
         await done.wait()
 
     with socket.create_server(("127.0.0.1", 0)) as listener:
@@ -154,7 +155,7 @@ async def scripted_server(deadline: float):
             process_request=validate_request, create_connection=CaseConnection, **WIRE_OPTIONS,
         ):
             try:
-                yield port, connected
+                yield port, peers
             finally:
                 done.set()
                 # Close incomplete upgrades at the case deadline rather than waiting
@@ -163,15 +164,21 @@ async def scripted_server(deadline: float):
                     transport.abort()
 
 
+class ScriptedPeers:
+    def __init__(self, connections: int):
+        self.attempts = 0
+        self.upgraded: asyncio.Queue[ServerConnection] = asyncio.Queue(maxsize=connections)
+
+
 def initiator_case(
     adapter: Adapter, files: dict[str, bytes], service: str, expected_wire: str,
     replies: tuple[tuple[str, bool], ...], expected_outcome: dict, duplex: bool = False,
 ) -> None:
     async def exchange():
-        async with scripted_server(adapter.deadline) as (port, connected):
+        async with scripted_server(adapter.deadline) as (port, peers):
             async with asyncio.timeout(remaining(adapter.deadline)):
                 adapter.send("ws-connect", {"service": service, "port": port, "interactionId": INTERACTION_ID})
-                peer = await connected
+                peer = await peers.upgraded.get()
                 expect_payload(await peer.recv(), files[expected_wire])
                 if duplex:
                     await peer.send(files[READ])
