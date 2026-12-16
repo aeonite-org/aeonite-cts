@@ -53,10 +53,14 @@ class Invocation:
     @contextmanager
     def start(self, case_id: str):
         deadline = time.monotonic() + self.timeout
-        process = subprocess.Popen(
-            self.command, cwd=self.cwd, env=self.env, start_new_session=True,
-            stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-        )
+        try:
+            process = subprocess.Popen(
+                self.command, cwd=self.cwd, env=self.env, start_new_session=True,
+                stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+            )
+        except OSError as exc:
+            # The OS filename may be the caller's executable or working directory.
+            raise OSError(exc.errno, f"could not start adapter: {exc.strerror or 'OS error'}") from exc
         try:
             yield Adapter(process, case_id, deadline)
         finally:

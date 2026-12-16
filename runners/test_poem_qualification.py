@@ -167,3 +167,14 @@ class QualificationTests(unittest.TestCase):
         self.assertEqual(rows[0]["status"], "adapter-error")
         self.assertIn("deadline", rows[0]["detail"])
         self.assertNotIn("private-value", rows[0]["detail"])
+
+    def test_launch_diagnostics_do_not_expose_private_paths(self):
+        with tempfile.TemporaryDirectory() as directory:
+            missing = str(Path(directory) / "private-value")
+            for command, cwd in (([missing], None), ([sys.executable], missing)):
+                with self.subTest(command=command, cwd=cwd):
+                    invocation = Invocation(command, cwd, os.environ.copy(), 1)
+                    rows = run_cases(invocation, [("test-launch", lambda adapter: adapter.finish(), ())])
+                    self.assertEqual(rows[0]["status"], "adapter-error")
+                    self.assertIn("could not start adapter", rows[0]["detail"])
+                    self.assertNotIn("private-value", rows[0]["detail"])
