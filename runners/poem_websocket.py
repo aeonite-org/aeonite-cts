@@ -9,7 +9,7 @@ import socket
 from contextlib import ExitStack, asynccontextmanager, contextmanager
 from http import HTTPStatus
 
-from websockets.asyncio.server import serve
+from websockets.asyncio.server import ServerConnection, serve
 from websockets.exceptions import ConnectionClosedOK, WebSocketException
 from websockets.sync.client import connect
 
@@ -116,6 +116,19 @@ def listener_case(adapter: Adapter, files: dict[str, bytes], service: str) -> No
 async def scripted_server(deadline: float):
     connected = asyncio.get_running_loop().create_future()
     done = asyncio.Event()
+    transports = {}
+
+    class CaseConnection(ServerConnection):
+        def connection_made(self, transport):
+            super().connection_made(transport)
+            if done.is_set():
+                transport.abort()
+            else:
+                transports[self] = transport
+
+        def connection_lost(self, exc):
+            transports.pop(self, None)
+            super().connection_lost(exc)
 
     async def ready(peer):
         if connected.done():
@@ -138,12 +151,16 @@ async def scripted_server(deadline: float):
 
         async with serve(
             ready, sock=listener, open_timeout=remaining(deadline),
-            process_request=validate_request, **WIRE_OPTIONS,
+            process_request=validate_request, create_connection=CaseConnection, **WIRE_OPTIONS,
         ):
             try:
                 yield port, connected
             finally:
                 done.set()
+                # Close incomplete upgrades at the case deadline rather than waiting
+                # for each connection's independently scheduled handshake timeout.
+                for transport in tuple(transports.values()):
+                    transport.abort()
 
 
 def initiator_case(

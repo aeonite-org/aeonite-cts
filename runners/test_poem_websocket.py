@@ -1,11 +1,15 @@
+import asyncio
 import json
 import os
 import sys
+import time
 import unittest
 from pathlib import Path
 from threading import Thread
+from unittest.mock import patch
 
 try:
+    from websockets.asyncio.server import ServerConnection
     from websockets.sync.client import connect
     from websockets.sync.server import serve
 except ModuleNotFoundError as exc:
@@ -14,7 +18,7 @@ except ModuleNotFoundError as exc:
     raise unittest.SkipTest("optional POEM WebSocket transport is not installed") from exc
 
 from poem_adapter import Invocation
-from poem_websocket import run_websocket_vectors
+from poem_websocket import run_websocket_vectors, scripted_server
 import run_poem
 
 
@@ -178,6 +182,26 @@ class WebSocketAdapterTests(unittest.TestCase):
     def test_wrong_upgrade_and_stale_observation_fail(self):
         self.assertEqual(self.run_vectors("protocol")["websocket/listener-read"]["status"], "mismatch")
         self.assertEqual(self.run_vectors("nonce")["websocket/listener-read"]["status"], "adapter-error")
+
+
+class ScriptedServerTests(unittest.IsolatedAsyncioTestCase):
+    async def test_teardown_closes_incomplete_upgrade(self):
+        accepted = asyncio.Event()
+        connection_made = ServerConnection.connection_made
+
+        def record_accept(peer, transport):
+            connection_made(peer, transport)
+            accepted.set()
+
+        with patch.object(ServerConnection, "connection_made", record_accept):
+            async with asyncio.timeout(2):
+                async with scripted_server(time.monotonic() + 10) as (port, _):
+                    reader, writer = await asyncio.open_connection("127.0.0.1", port)
+                    self.addCleanup(writer.close)
+                    await accepted.wait()
+                self.assertEqual(await reader.read(), b"")
+                writer.close()
+                await writer.wait_closed()
 
 
 if __name__ == "__main__":
