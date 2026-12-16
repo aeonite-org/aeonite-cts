@@ -6,11 +6,14 @@ import hashlib
 import json
 import os
 import re
+import shlex
 import subprocess
 import sys
 import tempfile
 from collections.abc import Iterable
 from pathlib import Path
+
+from poem_http import Invocation, run_http_vectors
 
 
 LANE = Path(__file__).resolve().parents[1] / "cts" / "poem" / "v1"
@@ -205,10 +208,36 @@ def main() -> int:
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--check", action="store_true", help="verify the snapshot assets and specification bytes only")
     mode.add_argument("--reference-root", type=Path, help="local Git repository containing the pinned POEM reference commit")
+    mode.add_argument("--sut", help="POEM adapter command and arguments (POSIX quoting, no shell)")
     parser.add_argument("--offline", action="store_true", help="use populated npm and Cargo caches for reference replay")
+    parser.add_argument("--cwd", help="working directory for the adapter")
+    parser.add_argument("--env", action="append", default=[], metavar="KEY=VALUE", help="adapter environment override")
+    parser.add_argument("--timeout", type=float, metavar="SECONDS", help="per-case adapter deadline (default: 10)")
     args = parser.parse_args()
-    if args.offline and args.check:
+    if args.offline and args.reference_root is None:
         parser.error("--offline applies to --reference-root")
+    if args.sut is None and (args.cwd is not None or args.env or args.timeout is not None):
+        parser.error("--cwd, --env and --timeout apply to --sut")
+    invocation = None
+    if args.sut is not None:
+        if args.snapshot != SNAPSHOT:
+            parser.error(f"--sut requires {SNAPSHOT}")
+        try:
+            command = shlex.split(args.sut)
+        except ValueError as exc:
+            parser.error(f"invalid --sut: {exc}")
+        if not command or not command[0]:
+            parser.error("--sut requires an executable")
+        timeout = 10.0 if args.timeout is None else args.timeout
+        if not 0 < timeout <= 60:
+            parser.error("--timeout must be greater than zero and at most 60 seconds")
+        env = os.environ.copy()
+        for setting in args.env:
+            key, separator, value = setting.partition("=")
+            if not separator or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", key):
+                parser.error("--env requires KEY=VALUE")
+            env[key] = value
+        invocation = Invocation(command, args.cwd, env, timeout)
 
     try:
         manifest, corpus = load_snapshot(LANE, args.snapshot)
@@ -225,7 +254,7 @@ def main() -> int:
         print(f"POEM CTS verification failed: {exc}", file=sys.stderr)
         return 1
 
-    print(json.dumps({
+    receipt = {
         "snapshotId": args.snapshot,
         "specificationRevision": meta["specification_revision"],
         "assetsVerified": len(assets),
@@ -235,7 +264,18 @@ def main() -> int:
         "referenceExecuted": args.reference_root is not None,
         "defaultSelection": "include" if args.snapshot == SNAPSHOT else "exclude",
         "acceptanceQualification": False,
-    }))
+    }
+    if invocation is not None:
+        results = run_http_vectors(assets, invocation)
+        passed = all(case["status"] == "pass" for case in results)
+        receipt.update(
+            status="sut-passed" if passed else "sut-failed",
+            coverage="http-vectors-v1",
+            cases=results,
+        )
+        print(json.dumps(receipt))
+        return 0 if passed else 1
+    print(json.dumps(receipt))
     return 0
 
 
