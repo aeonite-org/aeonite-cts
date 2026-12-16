@@ -78,6 +78,7 @@ def fraction(text: str) -> str:
 
 
 def submicroseconds(text: str) -> str:
+    require("," not in text, f"Expected dot-delimited fractional seconds: {text}")
     digits = fraction(text)
     require(len(digits) <= 9, f"Expected at most nine fractional digits: {text}")
     return digits.ljust(9, "0")[6:]
@@ -134,8 +135,17 @@ def compare_cases(tests: list[dict], directories: dict[str, Path], defaults: dic
             continue
         if op not in {"resolve", "compare-authorities", "materialize"}:
             continue
-        if op == "materialize" and expected.get("disposition") != "transformed":
-            continue
+        if op == "materialize":
+            source_release = input_data.get("authority", default)
+            target_release = input_data.get("materializationAuthority", source_release)
+            if target_release != source_release:
+                require(expected.get("disposition") == "rejected"
+                        and expected.get("diagnostic") == "authority_mismatch"
+                        and expected.get("value") is None, test["id"])
+                checked["materializationAuthorityRefusals"] += 1
+                continue
+            if expected.get("disposition") != "transformed":
+                continue
 
         if op == "resolve" and not any(expected.get(key) for key in ("zoneMapping", "intrinsicInstant", "projection")):
             continue
@@ -152,7 +162,7 @@ def compare_cases(tests: list[dict], directories: dict[str, Path], defaults: dic
                 checked["releaseSelections"] += 1
             require(expected["interpretationMismatch"] is (len(set(selections)) > 1), test["id"])
         elif op == "materialize":
-            release = input_data.get("materializationAuthority", default)
+            release = source_release
             authority = zone(directories[release], name)
             coverage = input_data.get("authorityCoverage", defaults["authorityCoverage"])
             require(covered(local.date().isoformat(), coverage) and not local_candidates(local, authority), test["id"])

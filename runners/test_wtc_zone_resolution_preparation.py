@@ -43,10 +43,25 @@ class WtcPreparationTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     self.compare(changed)
 
+    def test_materialization_preserves_the_source_authority_binding(self) -> None:
+        case = self.cases["reject-gap-materialization-with-different-release"]
+        self.compare(case)
+        changed = copy.deepcopy(case)
+        changed["expected"] = {
+            "disposition": "transformed",
+            "value": "2025-10-05T03:00:00.00+11:00&Australia/Melbourne",
+            "effectivePolicy": "nextValid",
+            "targetFractionDigits": 2,
+            "resultAuthority": "2024b",
+        }
+        with self.assertRaises(ValueError):
+            self.compare(changed)
+
     def test_fractional_precision_and_utc_offset_are_checked(self) -> None:
         case = self.cases["gap-before-offset"]
         self.compare(case)
-        for instant in ("2025-10-04T16:30:00.250000001Z", "2025-10-05T02:30:00.25+10:00"):
+        for instant in ("2025-10-04T16:30:00.250000001Z", "2025-10-04T16:30:00,250000001Z",
+                        "2025-10-05T02:30:00.25+10:00"):
             with self.subTest(instant=instant):
                 changed = copy.deepcopy(case)
                 changed["expected"]["intrinsicInstant"] = instant
