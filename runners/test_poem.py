@@ -94,3 +94,30 @@ class PoemGitInputsTests(unittest.TestCase):
             target = Path(directory).resolve()
             run_poem.stage_reference(self.repo, revision, target)
             self.assertEqual((target / path).read_bytes(), data)
+
+
+class PoemReplayTotalsTests(unittest.TestCase):
+    def node_results(self, totals):
+        return [
+            f"# {field} {value}"
+            for count in totals
+            for field, value in (("tests", count), ("pass", count), ("fail", 0),
+                                 ("cancelled", 0), ("skipped", 0), ("todo", 0))
+        ]
+
+    def rust_results(self):
+        return [
+            f"test result: ok. {count} passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+            for count in (4, 2, 14, 9, 13, 0)
+        ]
+
+    def test_complete_reference_execution(self):
+        run_poem.verify_reference_totals(self.node_results((120, 72)) + self.rust_results())
+
+    def test_reject_successful_node_file_wrappers(self):
+        with self.assertRaisesRegex(ValueError, "incomplete Node reference results"):
+            run_poem.verify_reference_totals(self.node_results((6, 4)) + self.rust_results())
+
+    def test_reject_missing_native_rust_results(self):
+        with self.assertRaisesRegex(ValueError, "incomplete Rust reference results"):
+            run_poem.verify_reference_totals(self.node_results((120, 72)) + self.rust_results()[1:])

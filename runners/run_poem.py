@@ -9,6 +9,7 @@ import re
 import subprocess
 import sys
 import tempfile
+from collections.abc import Iterable
 from pathlib import Path
 
 
@@ -20,6 +21,10 @@ REFERENCE_RUNNER = "tests/run-conformance-v1.sh"
 ASSET_PATH = re.compile(r"LICENSE|vectors/(?:http|websocket)/[a-z0-9][a-z0-9-]*\.(?:bin|json|telex|txt)")
 MAX_FIXTURE_BYTES = 16_384
 MAX_MANIFEST_BYTES = 32_768
+NODE_TAP_TOTAL = re.compile(r"# (tests|pass|fail|cancelled|skipped|todo) ([0-9]+)")
+RUST_TEST_TOTAL = re.compile(
+    r"test result: ok\. ([0-9]+) passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; .*"
+)
 
 
 def require(condition: bool, message: str) -> None:
@@ -108,6 +113,36 @@ def stage_reference(repo: Path, revision: str, source: Path) -> None:
             path.chmod(0o755)
 
 
+def verify_reference_totals(lines: Iterable[str]) -> None:
+    node_totals: dict[str, list[int]] = {}
+    rust_totals: list[int] = []
+    for line in lines:
+        line = line.rstrip()
+        node = NODE_TAP_TOTAL.fullmatch(line)
+        if node:
+            node_totals.setdefault(node[1], []).append(int(node[2]))
+        rust = RUST_TEST_TOTAL.fullmatch(line)
+        if rust:
+            rust_totals.append(int(rust[1]))
+
+    require(node_totals == {
+        "tests": [120, 72], "pass": [120, 72], "fail": [0, 0],
+        "cancelled": [0, 0], "skipped": [0, 0], "todo": [0, 0],
+    }, f"incomplete Node reference results: {node_totals}")
+    require(rust_totals == [4, 2, 14, 9, 13, 0], f"incomplete Rust reference results: {rust_totals}")
+
+
+def reference_output(source: Path, env: dict[str, str]) -> Iterable[str]:
+    command = ["sh", REFERENCE_RUNNER]
+    with subprocess.Popen(command, cwd=source, env=env, stdout=subprocess.PIPE, text=True) as process:
+        assert process.stdout is not None
+        for line in process.stdout:
+            sys.stderr.write(line)
+            yield line
+        if process.wait():
+            raise subprocess.CalledProcessError(process.returncode, command)
+
+
 def replay_reference(repo: Path, revision: str, assets: dict[str, bytes], offline: bool) -> None:
     require_commit(repo, revision)
     with tempfile.TemporaryDirectory(prefix="poem-cts-") as scratch:
@@ -127,8 +162,8 @@ def replay_reference(repo: Path, revision: str, assets: dict[str, bytes], offlin
         # Test selectors from the caller or npm config must not turn a
         # skipped suite into a successful reference receipt.
         env.update(
-            NODE_OPTIONS="",
-            npm_config_node_options="",
+            NODE_OPTIONS="--test-reporter=tap",
+            npm_config_node_options="--test-reporter=tap",
             npm_config_script_shell="/bin/sh",
             CARGO_TARGET_DIR=str(root / "rust-target"),
         )
@@ -137,7 +172,7 @@ def replay_reference(repo: Path, revision: str, assets: dict[str, bytes], offlin
             install.append("--offline")
             env["CARGO_NET_OFFLINE"] = "true"
         subprocess.run(install, cwd=source, env=env, stdout=sys.stderr, check=True)
-        subprocess.run(["sh", REFERENCE_RUNNER], cwd=source, env=env, stdout=sys.stderr, check=True)
+        verify_reference_totals(reference_output(source, env))
 
 
 def main() -> int:

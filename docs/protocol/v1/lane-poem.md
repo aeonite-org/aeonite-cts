@@ -47,7 +47,8 @@ stages the pinned Git blobs for the implementation and tests in scratch, install
 the locked TypeScript packages there, stages the exact CTS corpus bytes as
 the replay's vectors, and invokes the pinned
 `tests/run-conformance-v1.sh`. It leaves both source checkouts untouched.
-The replay clears caller and npm test options that could skip selected tests.
+The replay overrides Node and npm test selection options. It checks the test
+totals emitted by both runtimes before issuing a successful receipt.
 Use `--offline` with populated npm and Cargo caches. Child output goes to
 stderr and the JSON receipt goes to stdout.
 
