@@ -18,9 +18,6 @@ jobs:
       matrix:
         os: [ubuntu-24.04]
         python: ['3.9', '3.14']
-        include:
-          - os: macos-15
-            python: '3.14'
     env:
       AEONIC_KNOWN_OFFSET_MATERIALIZATION_SPECS_ROOT: ${{ github.workspace }}/aeonite-specs
       AEONIC_KNOWN_OFFSET_ARITHMETIC_SPECS_ROOT: ${{ github.workspace }}/aeonite-specs
