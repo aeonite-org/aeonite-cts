@@ -1,3 +1,4 @@
+import asyncio
 import json
 import os
 import shlex
@@ -5,8 +6,11 @@ import subprocess
 import sys
 import unittest
 from concurrent.futures import Future
+from contextlib import asynccontextmanager
 from pathlib import Path
 from threading import Condition, Thread
+from types import SimpleNamespace
+from unittest.mock import AsyncMock, patch
 
 try:
     from websockets.exceptions import ConnectionClosed
@@ -19,7 +23,7 @@ except ModuleNotFoundError as exc:
 
 from poem_adapter import Invocation
 from poem_websocket import HANDOFF, PATH, PROTOCOL, READ
-from poem_websocket_session import HANDED_OFF, REFUSED, Wires, run_websocket_session
+from poem_websocket_session import HANDED_OFF, REFUSED, Session, Wires, run_websocket_session
 import run_poem
 
 
@@ -282,6 +286,28 @@ class WebSocketSessionTests(unittest.TestCase):
                 self.assertEqual(len(receipt["cases"]), 5)
                 failed = [row["caseId"] for row in receipt["cases"] if row["status"] != "pass"]
                 self.assertEqual(failed, ["websocket/session-wrong-connection"] if fault else [])
+
+
+class QueueTeardownTests(unittest.IsolatedAsyncioTestCase):
+    async def test_cancellation_aborts_both_transports_before_waiting_for_close(self):
+        events = []
+        sequence = iter(("first", "second"))
+
+        @asynccontextmanager
+        async def opened(*args, **kwargs):
+            name = next(sequence)
+            transport = SimpleNamespace(abort=lambda: events.append(("abort", name)))
+            try:
+                yield SimpleNamespace(subprotocol=PROTOCOL, transport=transport)
+            finally:
+                events.append(("close", name))
+
+        session = Session(SimpleNamespace(deadline=float("inf")), Wires(corpus()))
+        session.command = AsyncMock(return_value={"port": 12345})
+        with patch("poem_websocket_session.connect", opened), self.assertRaises(asyncio.CancelledError):
+            async with session.queue():
+                raise asyncio.CancelledError
+        self.assertEqual(events, [("abort", "first"), ("abort", "second"), ("close", "second"), ("close", "first")])
 
 
 if __name__ == "__main__":

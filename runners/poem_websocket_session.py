@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import json
-from contextlib import asynccontextmanager
+from contextlib import AsyncExitStack, asynccontextmanager
 
 from websockets.asyncio.client import connect
 from websockets.exceptions import WebSocketException
@@ -91,19 +91,25 @@ class Session(WebSocketStages):
         if type(port) is not int or not 1 <= port <= 65535:
             raise ValueError("adapter must report a valid staged WebSocket listener port")
         expect("listen stage", result, {"port": port})
-        async with connect(
-            f"ws://127.0.0.1:{port}{PATH}", proxy=None,
-            open_timeout=remaining(self.deadline), **WIRE_OPTIONS,
-        ) as first, connect(
-            f"ws://127.0.0.1:{port}{PATH}", proxy=None,
-            open_timeout=remaining(self.deadline), **WIRE_OPTIONS,
-        ) as second:
-            if first.subprotocol != PROTOCOL or second.subprotocol != PROTOCOL:
-                raise Mismatch("staged listener did not negotiate the POEM WebSocket subprotocol")
-            yield first, second
-            for peer in (first, second):
-                await peer.close()
-                await no_extra_messages(peer)
+        peers = []
+        async with AsyncExitStack() as connections:
+            try:
+                for _ in range(2):
+                    peer = await connections.enter_async_context(connect(
+                        f"ws://127.0.0.1:{port}{PATH}", proxy=None,
+                        open_timeout=remaining(self.deadline), **WIRE_OPTIONS,
+                    ))
+                    peers.append(peer)
+                    if peer.subprotocol != PROTOCOL:
+                        raise Mismatch("staged listener did not negotiate the POEM WebSocket subprotocol")
+                yield tuple(peers)
+                for peer in peers:
+                    await peer.close()
+                    await no_extra_messages(peer)
+            finally:
+                # Cancellation must not start a fresh close handshake for each open peer.
+                for peer in peers:
+                    peer.transport.abort()
 
     async def admit(self, peer, identifier: str, job: str, status: str = "accepted") -> None:
         await peer.send(self.wires.handoff(identifier, job))
