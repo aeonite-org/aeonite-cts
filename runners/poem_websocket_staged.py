@@ -185,7 +185,10 @@ def staged_case(adapter: Adapter, probe, files: dict[str, bytes], connections: i
                 await probe(Stages(adapter), port, peers, files, *scenario)
                 expect("initiator connection attempts", peers.attempts, connections)
 
-    asyncio.run(run())
+    try:
+        asyncio.run(run())
+    except TimeoutError as exc:
+        raise TimeoutError("staged WebSocket case exceeded its deadline") from exc
 
 
 def run_staged_websocket(assets: dict[str, bytes], invocation: Invocation) -> list[dict]:
@@ -202,7 +205,7 @@ def run_staged_websocket(assets: dict[str, bytes], invocation: Invocation) -> li
     ]
     cases.extend(
         (f"websocket/staged-{service}-timer-first", staged_case,
-         (deadline_case, files, 1, service, 0, read, True))
+         (deadline_case, files, 1, service, 1, read, True))
         for service in ("read", "one-way")
     )
     cases.extend([
