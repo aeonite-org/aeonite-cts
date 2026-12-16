@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import asyncio
 import json
-import secrets
 
 from websockets.asyncio.client import connect
 from websockets.exceptions import ConnectionClosed, ConnectionClosedError, ConnectionClosedOK, WebSocketException
@@ -14,7 +13,7 @@ from websockets.protocol import State
 from poem_adapter import Adapter, Invocation, Mismatch, expect, remaining, run_cases
 from poem_websocket import (
     ACCEPTED, FULL, HANDOFF, INCREMENT, INCREMENT_RESULT, INTERACTION_ID, PATH,
-    PROTOCOL, READ, READ_RESULT, WIRE_OPTIONS, expect_payload, scripted_server,
+    PROTOCOL, READ, READ_RESULT, WIRE_OPTIONS, WebSocketStages, expect_payload, scripted_server,
 )
 
 
@@ -24,27 +23,7 @@ TIMEOUT = {"kind": "unknown", "reason": "timeout"}
 LOST = {"kind": "unknown", "reason": "transport"}
 
 
-class Stages:
-    def __init__(self, adapter: Adapter):
-        self.adapter = adapter
-        self.deadline = adapter.deadline
-
-    async def command(self, operation: str, *, final: bool = False, **fixture) -> dict:
-        token = secrets.token_hex(16)
-
-        def exchange():
-            self.adapter.send(f"ws-stage-{operation}", {**fixture, "stageId": token})
-            if final:
-                self.adapter.close_input()
-            result = self.adapter.receive()
-            if result.pop("stageId", None) != token:
-                raise ValueError("adapter result does not match the current WebSocket stage")
-            if final:
-                self.adapter.finish()
-            return result
-
-        return await asyncio.to_thread(exchange)
-
+class Stages(WebSocketStages):
     async def start(self, port: int, service: str, *, expiry: str | None = None) -> None:
         fixture = {
             "port": port, "service": service, "interactionId": INTERACTION_ID,

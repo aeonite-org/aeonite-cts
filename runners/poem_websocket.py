@@ -39,6 +39,28 @@ FULL = "websocket/handoff-full.txt"
 TRAILING_LF = "websocket/handoff-full-trailing-lf.txt"
 
 
+class WebSocketStages:
+    def __init__(self, adapter: Adapter):
+        self.adapter = adapter
+        self.deadline = adapter.deadline
+
+    async def command(self, operation: str, *, final: bool = False, **fixture) -> dict:
+        token = secrets.token_hex(16)
+
+        def exchange():
+            self.adapter.send(f"ws-stage-{operation}", {**fixture, "stageId": token})
+            if final:
+                self.adapter.close_input()
+            result = self.adapter.receive()
+            if result.pop("stageId", None) != token:
+                raise ValueError("adapter result does not match the current WebSocket stage")
+            if final:
+                self.adapter.finish()
+            return result
+
+        return await asyncio.to_thread(exchange)
+
+
 def observe(adapter: Adapter) -> dict:
     request_id = secrets.token_hex(16)
     adapter.send("ws-observe", {"observationId": request_id})
