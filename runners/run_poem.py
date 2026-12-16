@@ -8,7 +8,6 @@ import os
 import re
 import subprocess
 import sys
-import tarfile
 import tempfile
 from pathlib import Path
 
@@ -20,6 +19,7 @@ SPEC_SOURCE = "sources/poem/v1/poem-wire-v1.aeon"
 REFERENCE_RUNNER = "tests/run-conformance-v1.sh"
 ASSET_PATH = re.compile(r"LICENSE|vectors/(?:http|websocket)/[a-z0-9][a-z0-9-]*\.(?:bin|json|telex|txt)")
 MAX_FIXTURE_BYTES = 16_384
+MAX_MANIFEST_BYTES = 32_768
 
 
 def require(condition: bool, message: str) -> None:
@@ -68,12 +68,16 @@ def verify_corpus(lane: Path, assets: list[dict]) -> dict[str, bytes]:
 
 
 def git(repo: Path, args: list[str]) -> bytes:
-    env = dict(os.environ, GIT_NO_REPLACE_OBJECTS="1")
+    env = dict(os.environ, GIT_NO_REPLACE_OBJECTS="1", GIT_NO_LAZY_FETCH="1")
     return subprocess.check_output(["git", "-C", str(repo), *args], env=env)
 
 
-def require_commit(repo: Path, revision: str) -> None:
+def require_revision(revision: str) -> None:
     require(bool(re.fullmatch(r"[0-9a-f]{40}", revision)), "expected a full Git commit ID")
+
+
+def require_commit(repo: Path, revision: str) -> None:
+    require_revision(revision)
     actual = git(repo, ["rev-parse", "--verify", f"{revision}^{{commit}}"]).decode("ascii").strip()
     require(actual == revision, f"expected commit {revision}, received {actual}")
 
@@ -88,22 +92,46 @@ def verify_specification(repo: Path, revision: str, pin: dict) -> None:
     verify_bytes(git(repo, ["cat-file", "blob", blob]), size, pin["source_sha256"], SPEC_SOURCE)
 
 
+def stage_reference(repo: Path, revision: str, source: Path) -> None:
+    # Read the committed blobs directly so local archive attributes, filters,
+    # and end-of-line settings cannot alter the executable replay.
+    entries = git(repo, ["ls-tree", "-r", "-z", "--full-tree", revision, "--", "implementations", "tests"])
+    for entry in entries.split(b"\0")[:-1]:
+        metadata, name = entry.split(b"\t", 1)
+        mode, kind, oid = metadata.decode("ascii").split()
+        path = source / name.decode("utf-8")
+        require(kind == "blob" and mode in ("100644", "100755"), f"unsupported reference entry: {name!r}")
+        require(path.resolve() == path and path.is_relative_to(source), f"invalid reference path: {name!r}")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(git(repo, ["cat-file", "blob", oid]))
+        if mode == "100755":
+            path.chmod(0o755)
+
+
 def replay_reference(repo: Path, revision: str, assets: dict[str, bytes], offline: bool) -> None:
     require_commit(repo, revision)
     with tempfile.TemporaryDirectory(prefix="poem-cts-") as scratch:
-        root = Path(scratch)
+        root = Path(scratch).resolve()
         source = root / "reference"
         source.mkdir()
-        archive = root / "reference.tar"
-        git(repo, ["archive", "--format=tar", f"--output={archive}", revision, "--", "implementations", "tests"])
-        with tarfile.open(archive, mode="r:") as tar:
-            tar.extractall(source, filter="data")
+        stage_reference(repo, revision, source)
         for name, data in assets.items():
             file = source / name
             file.parent.mkdir(parents=True, exist_ok=True)
             file.write_bytes(data)
 
-        env = dict(os.environ, CARGO_TARGET_DIR=str(root / "rust-target"))
+        env = {
+            key: value for key, value in os.environ.items()
+            if key.lower() not in {"node_options", "npm_config_node_options", "npm_config_script_shell"}
+        }
+        # Test selectors from the caller or npm config must not turn a
+        # skipped suite into a successful reference receipt.
+        env.update(
+            NODE_OPTIONS="",
+            npm_config_node_options="",
+            npm_config_script_shell="/bin/sh",
+            CARGO_TARGET_DIR=str(root / "rust-target"),
+        )
         install = ["npm", "--prefix", "implementations/typescript", "ci", "--ignore-scripts", "--no-audit", "--no-fund"]
         if offline:
             install.append("--offline")
@@ -124,8 +152,13 @@ def main() -> int:
         parser.error("--offline applies to --reference-root")
 
     try:
-        manifest = json.loads((LANE / MANIFEST).read_bytes())
+        with (LANE / MANIFEST).open("rb") as stream:
+            contents = stream.read(MAX_MANIFEST_BYTES + 1)
+        require(len(contents) <= MAX_MANIFEST_BYTES, "POEM CTS manifest exceeds its byte limit")
+        manifest = json.loads(contents)
         meta = manifest["meta"]
+        reference_revision = manifest["reference"]["revision"]
+        require_revision(reference_revision)
         require(meta["snapshot_id"] == SNAPSHOT, "unexpected POEM draft snapshot")
         require(meta["conformance"] == {"surface": "experimental", "experimental_default": "exclude"},
                 "POEM intake must remain excluded by default")
@@ -134,8 +167,8 @@ def main() -> int:
         verify_specification(args.specs_root, meta["specification_revision"], manifest["specification"])
         assets = verify_corpus(LANE, manifest["assets"])
         if args.reference_root is not None:
-            replay_reference(args.reference_root, manifest["reference"]["revision"], assets, args.offline)
-    except (KeyError, OSError, TypeError, ValueError, subprocess.SubprocessError, tarfile.TarError) as exc:
+            replay_reference(args.reference_root, reference_revision, assets, args.offline)
+    except (KeyError, OSError, TypeError, ValueError, subprocess.SubprocessError) as exc:
         print(f"POEM CTS intake failed: {exc}", file=sys.stderr)
         return 1
 
@@ -144,7 +177,7 @@ def main() -> int:
         "specificationRevision": meta["specification_revision"],
         "assetsVerified": len(assets),
         "fixtureEntriesVerified": 22,
-        "referenceRevision": manifest["reference"]["revision"],
+        "referenceRevision": reference_revision,
         "status": "reference-replay-passed" if args.reference_root is not None else "assets-verified",
         "referenceExecuted": args.reference_root is not None,
         "defaultSelection": "exclude",

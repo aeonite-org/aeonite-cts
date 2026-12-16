@@ -17,9 +17,9 @@ include six shared files. Paths in the HTTP manifest are relative to
 ## Verify the portable corpus
 
 Use Python 3.12 or later and Git. Point `--specs-root` at a local
-`aeonite-specs` Git checkout containing the pinned commit. The verifier reads
-the specification from the pinned Git object, so the current branch and
-working copy can differ.
+`aeonite-specs` Git checkout with the pinned commit and source blob already
+available. The verifier reads the specification from the pinned Git object,
+so the current branch and working copy can differ.
 
 ```sh
 python3.14 runners/run_poem.py --check --specs-root ../aeonite-specs
@@ -33,7 +33,7 @@ same pinned bytes. The result is a JSON receipt with
 
 ## Reference replay
 
-With an authorized local POEM Git checkout containing revision
+With an authorized local POEM Git checkout containing the commit and blobs at revision
 `623587ab19daa4c7188f56ae1d53ee79098c3938`, run the candidate against both
 reference peers. Use Node.js 24 or later, npm, Rust/Cargo 1.93.1 or later,
 a POSIX shell, a C toolchain for bundled SQLite, and trusted IPv4 loopback.
@@ -43,10 +43,11 @@ python3.14 runners/run_poem.py --specs-root ../aeonite-specs --reference-root "$
 ```
 
 Set `POEM_REFERENCE_ROOT` to the local POEM repository path. The runner
-extracts the pinned implementation and test sources into scratch, installs
+stages the pinned Git blobs for the implementation and tests in scratch, installs
 the locked TypeScript packages there, stages the exact CTS corpus bytes as
 the replay's vectors, and invokes the pinned
 `tests/run-conformance-v1.sh`. It leaves both source checkouts untouched.
+The replay clears caller and npm test options that could skip selected tests.
 Use `--offline` with populated npm and Cargo caches. Child output goes to
 stderr and the JSON receipt goes to stdout.
 

@@ -55,27 +55,42 @@ class PoemCorpusTests(unittest.TestCase):
             run_poem.verify_corpus(self.lane, self.assets)
 
 
-class PoemSpecificationTests(unittest.TestCase):
+class PoemGitInputsTests(unittest.TestCase):
+    def setUp(self):
+        scratch = tempfile.TemporaryDirectory()
+        self.addCleanup(scratch.cleanup)
+        self.repo = Path(scratch.name).resolve()
+        self.git("init", "-q")
+
+    def git(self, *args):
+        return subprocess.check_output(["git", "-C", str(self.repo), *args])
+
+    def commit(self, path, data):
+        source = self.repo / path
+        source.parent.mkdir(parents=True)
+        source.write_bytes(data)
+        self.git("add", path)
+        self.git("-c", "commit.gpgsign=false", "-c", "user.name=Test", "-c", "user.email=test@example.invalid",
+                 "commit", "-qm", "pin source")
+        return self.git("rev-parse", "HEAD").decode("ascii").strip()
+
     def test_check_reads_the_pinned_git_blob(self):
+        data = b"pinned source\n"
+        revision = self.commit(run_poem.SPEC_SOURCE, data)
+        (self.repo / run_poem.SPEC_SOURCE).write_bytes(b"changed working copy\n")
+        pin = {"source": run_poem.SPEC_SOURCE, "bytes": len(data), "source_sha256": hashlib.sha256(data).hexdigest()}
+        run_poem.verify_specification(self.repo, revision, pin)
+        pin["source_sha256"] = "0" * 64
+        with self.assertRaisesRegex(ValueError, "SHA-256 mismatch"):
+            run_poem.verify_specification(self.repo, revision, pin)
+
+    def test_reference_staging_ignores_local_archive_attributes(self):
+        path = run_poem.REFERENCE_RUNNER
+        data = b"#!/bin/sh\nexit 0\n"
+        revision = self.commit(path, data)
+        self.git("config", "core.autocrlf", "true")
+        (self.repo / ".git/info/attributes").write_text(f"{path} export-ignore\n", encoding="utf-8")
         with tempfile.TemporaryDirectory() as directory:
-            repo = Path(directory)
-
-            def git(*args):
-                return subprocess.check_output(["git", "-C", str(repo), *args])
-
-            git("init", "-q")
-            source = repo / run_poem.SPEC_SOURCE
-            source.parent.mkdir(parents=True)
-            data = b"pinned source\n"
-            source.write_bytes(data)
-            git("add", run_poem.SPEC_SOURCE)
-            git("-c", "commit.gpgsign=false", "-c", "user.name=Test", "-c", "user.email=test@example.invalid",
-                "commit", "-qm", "pin specification")
-            revision = git("rev-parse", "HEAD").decode("ascii").strip()
-            source.write_bytes(b"changed working copy\n")
-
-            pin = {"source": run_poem.SPEC_SOURCE, "bytes": len(data), "source_sha256": hashlib.sha256(data).hexdigest()}
-            run_poem.verify_specification(repo, revision, pin)
-            pin["source_sha256"] = "0" * 64
-            with self.assertRaisesRegex(ValueError, "SHA-256 mismatch"):
-                run_poem.verify_specification(repo, revision, pin)
+            target = Path(directory).resolve()
+            run_poem.stage_reference(self.repo, revision, target)
+            self.assertEqual((target / path).read_bytes(), data)
