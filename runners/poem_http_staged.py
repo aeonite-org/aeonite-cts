@@ -20,7 +20,6 @@ TIMEOUT = {"kind": "unknown", "reason": "timeout"}
 LOST = {"kind": "unknown", "reason": "transport"}
 INVALID = {"kind": "unknown", "reason": "representation"}
 HANDOFF = {"kind": "handed-off"}
-INTERIM = b"HTTP/1.1 103 Early Hints\r\n\r\n"
 INTERACTION = re.compile(
     rb'header=\$\.\["aeon:poem"\]\.interaction\nkind=StringLiteral\nvalue='
     rb'([0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})\n\n'
@@ -51,6 +50,15 @@ class RequestBytes(io.RawIOBase):
 def send(peer: socket.socket, data: bytes, deadline: float) -> None:
     peer.settimeout(remaining(deadline))
     peer.sendall(data)
+
+
+def close_response(peer: socket.socket) -> None:
+    try:
+        peer.shutdown(socket.SHUT_WR)
+    except OSError as exc:
+        if exc.errno not in (errno.ECONNRESET, errno.ENOTCONN):
+            raise
+        # A client may already have closed after receiving a complete response.
 
 
 def read_request(stream: io.BufferedReader, peer: socket.socket, binding: dict, deadline: float) -> bytes:
@@ -141,8 +149,6 @@ class Stages:
                 body = read_request(stream, peer, binding, self.deadline)
                 received_id, frozen_id = verify_initiation(body, frozen, service == "one-way")
                 yield peer, body, received_id, frozen_id
-                if select.select([listener], [], [], 0)[0]:
-                    raise Mismatch("unexpected additional HTTP connection")
                 try:
                     extra = stream.read(1)
                 except ConnectionResetError:
@@ -151,6 +157,8 @@ class Stages:
                     extra = b""
                 if extra:
                     raise Mismatch("unexpected additional bytes from the HTTP initiator")
+                if select.select([listener], [], [], 0)[0]:
+                    raise Mismatch("unexpected additional HTTP connection")
 
     def inspect(self, revision: str | None = None) -> None:
         expect("pending operation and service effects", self.command("inspect"), {
@@ -176,7 +184,6 @@ def deadline_case(adapter, binding, files, case, success, offset, timer_first) -
     with stages.start(
         binding, case["listener"], files[case["request"]], expiry="enabled" if timer_first else "held",
     ) as (peer, _, received_id, frozen_id):
-        send(peer, INTERIM, stages.deadline)
         stages.inspect()
         expect("clock stage", stages.command("clock", elapsedMs=TIMEOUT_MS + offset), {})
         expected = success if offset < 0 else TIMEOUT
@@ -188,10 +195,11 @@ def deadline_case(adapter, binding, files, case, success, offset, timer_first) -
         wire = response(reply["status"], reply["contentType"], terminal(files, case, received_id, frozen_id))
         try:
             send(peer, wire, stages.deadline)
-            peer.shutdown(socket.SHUT_WR)
         except OSError as exc:
             if not timer_first or exc.errno not in (errno.EPIPE, errno.ECONNRESET, errno.ENOTCONN):
                 raise
+        else:
+            close_response(peer)
         stages.result(expected)
         stages.finish(expected)
 
@@ -209,7 +217,7 @@ def invalid_case(adapter, binding, files, case, variant) -> None:
             )
             wire = response(200, binding["mediaType"], first + b"\n" + second)
         send(peer, wire, stages.deadline)
-        peer.shutdown(socket.SHUT_WR)
+        close_response(peer)
         stages.result(INVALID)
         stages.finish(INVALID)
 

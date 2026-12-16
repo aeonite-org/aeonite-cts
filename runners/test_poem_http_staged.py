@@ -96,14 +96,15 @@ class Control:
             peer.sendall(b"POST /poem HTTP/1.1\r\nX-Padding: " + b"x" * 32_768)
             return {}
         headers = f"POST /poem HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nContent-Type: {MEDIA}\r\n"
-        if self.fault == "chunked":
-            peer.sendall((headers + "Transfer-Encoding: chunked\r\nExpect: 100-continue\r\n\r\n").encode("ascii"))
-            assert peer.recv(1024) == b"HTTP/1.1 100 Continue\r\n\r\n"
-            peer.sendall(f"{len(body):x}\r\n".encode("ascii") + body + b"\r\n0\r\n\r\n")
-        else:
-            peer.sendall((headers + f"Content-Length: {len(body)}\r\n\r\n").encode("ascii") + body)
-
         def complete():
+            if self.fault == "chunked":
+                peer.sendall((headers + "Transfer-Encoding: chunked\r\nExpect: 100-continue\r\n\r\n").encode("ascii"))
+                with peer.makefile("rb") as interim:
+                    assert interim.readline() == b"HTTP/1.1 100 Continue\r\n"
+                    assert interim.readline() == b"\r\n"
+                peer.sendall(f"{len(body):x}\r\n".encode("ascii") + body + b"\r\n0\r\n\r\n")
+            else:
+                peer.sendall((headers + f"Content-Length: {len(body)}\r\n\r\n").encode("ascii") + body)
             wire = bytearray()
             while data := peer.recv(1024):
                 wire.extend(data)

@@ -68,8 +68,8 @@ Report an empty `jobs` array unless there are actual one-way service effects.
 ## Scenarios
 
 - **Matching response versus deadline, both policies.** After seeing the
-  initiation, the runner sends an informational response and requires pending
-  state. It holds scheduled expiry, advances the clock to one millisecond before,
+  initiation, the runner requires pending state. It holds scheduled expiry,
+  advances the clock to one millisecond before,
   exactly at, or one millisecond after the cutoff, and checks that the
   operation is still pending before sending the matched read result or
   bodyless 204. Only the before-cutoff response succeeds.
