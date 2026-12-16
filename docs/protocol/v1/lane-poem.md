@@ -46,6 +46,14 @@ HTTP decoder fixtures and 10 live HTTP listener cases. The runner drives the
 wire exchange and checks the service effects reported by the adapter.
 [Adapter invocation, contract and coverage](poem-http-adapter.md)
 
+## Public WebSocket adapter
+
+Use `--sut` with `--transport websocket` for eight live listener and initiator
+scenarios using all ten frozen WebSocket payloads. The runner checks message
+type and bytes, including a reciprocal read on the same socket and exact
+one-way acknowledgement handling.
+[Adapter invocation, contract and coverage](poem-websocket-adapter.md)
+
 ## Reference replay
 
 With an authorized local POEM Git checkout containing the commit and blobs at revision
@@ -83,8 +91,8 @@ runner succeeds, and retains `acceptanceQualification=false`.
 
 ## Coverage and claims
 
-A portable check can run from public repositories. The public HTTP adapter
-runs a supplied implementation and records its own case results. The pinned
+A portable check can run from public repositories. The public adapters
+run supplied implementations and record their case results. The pinned
 reference replay covers the TypeScript and Rust peers on trusted IPv4 loopback
 and requires access to their source. The SQLite cases observe a visible
 commit and reopening the database. ADTP stays on hold.

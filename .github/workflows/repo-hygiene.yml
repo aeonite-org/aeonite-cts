@@ -112,7 +112,7 @@ jobs:
           path: known-offset-materialization-specs
 
       - name: Install semantic runner dependencies
-        run: python3 -m pip install -r runners/requirements-aeonic-operations.txt
+        run: python3 -m pip install -r runners/requirements-aeonic-operations.txt -r runners/requirements-poem-websocket.txt
 
       - name: Check for local filesystem paths
         run: bash ./scripts/pre-commit-check.sh
