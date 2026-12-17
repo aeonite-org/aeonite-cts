@@ -28,6 +28,9 @@ NEXT_MANIFEST = "poem-cts.v1.next.json"
 NEXT_SNAPSHOT = "poem-next-cts-v1-snapshot-0.1"
 SPEC_SOURCE = "sources/poem/v1/poem-wire-v1.aeon"
 REFERENCE_RUNNER = "tests/run-conformance-v1.sh"
+SNAPSHOT_REFERENCE = "623587ab19daa4c7188f56ae1d53ee79098c3938"
+PUBLIC_REFERENCE = "a8077c3487584eda509e35e635ed8918f9e0c05f"
+PUBLIC_REFERENCE_TREE = "861cd3c6f30ce691c5ff12f781969b6a905626a2"
 ASSET_PATH = re.compile(r"LICENSE|vectors/(?:http|websocket)/[a-z0-9][a-z0-9-]*\.(?:bin|json|telex|txt)")
 MAX_FIXTURE_BYTES = 16_384
 MAX_MANIFEST_BYTES = 32_768
@@ -114,6 +117,22 @@ def require_commit(repo: Path, revision: str) -> None:
     require_revision(revision)
     actual = git(repo, ["rev-parse", "--verify", f"{revision}^{{commit}}"]).decode("ascii").strip()
     require(actual == revision, f"expected commit {revision}, received {actual}")
+
+
+def reference_replay_revision(repo: Path, revision: str) -> str:
+    if revision != SNAPSHOT_REFERENCE:
+        return revision
+    # The public copy changed commit metadata while preserving the frozen source tree.
+    try:
+        actual = git(repo, ["rev-parse", "--verify", "--quiet", f"{PUBLIC_REFERENCE}^{{commit}}"])
+    except subprocess.CalledProcessError as exc:
+        if exc.returncode == 1:
+            return revision
+        raise
+    require(actual.decode("ascii").strip() == PUBLIC_REFERENCE, "unexpected public POEM reference commit")
+    tree = git(repo, ["rev-parse", "--verify", f"{PUBLIC_REFERENCE}^{{tree}}"]).decode("ascii").strip()
+    require(tree == PUBLIC_REFERENCE_TREE, "public POEM reference tree differs from the snapshot source")
+    return PUBLIC_REFERENCE
 
 
 def verify_specification(repo: Path, revision: str, pin: dict) -> None:
@@ -211,7 +230,7 @@ def main() -> int:
                         help="snapshot ID (default: %(default)s)")
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--check", action="store_true", help="verify the snapshot assets and specification bytes only")
-    mode.add_argument("--reference-root", type=Path, help="local Git repository containing the pinned POEM reference commit")
+    mode.add_argument("--reference-root", type=Path, help="local Git repository containing the pinned public POEM reference")
     mode.add_argument("--sut", help="POEM adapter command and arguments (POSIX quoting, no shell)")
     parser.add_argument("--offline", action="store_true", help="use populated npm and Cargo caches for reference replay")
     parser.add_argument("--transport", choices=("http", "websocket"), help="public adapter transport (default: http)")
@@ -280,7 +299,8 @@ def main() -> int:
             require(plan["snapshotId"] == args.snapshot, "qualification plan requires a different snapshot")
             runner_digest = runner_sources_sha256()
         if args.reference_root is not None:
-            replay_reference(args.reference_root, reference_revision, assets, args.offline)
+            replay_revision = reference_replay_revision(args.reference_root, reference_revision)
+            replay_reference(args.reference_root, replay_revision, assets, args.offline)
     except (KeyError, OSError, TypeError, ValueError, subprocess.SubprocessError) as exc:
         print(f"POEM CTS verification failed: {exc}", file=sys.stderr)
         return 1
@@ -296,6 +316,8 @@ def main() -> int:
         "defaultSelection": "include" if args.snapshot == SNAPSHOT else "exclude",
         "acceptanceQualification": False,
     }
+    if args.reference_root is not None and replay_revision != reference_revision:
+        receipt["referenceReplayRevision"] = replay_revision
     if invocation is not None:
         if args.qualify:
             qualification = run_qualification(plan, args.qualify, assets, invocation)

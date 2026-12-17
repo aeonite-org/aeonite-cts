@@ -68,7 +68,7 @@ every required case passes and the profile inventories match.
 `status` is `qualification-passed` or `qualification-failed`. A scoped
 HTTP-only pass keeps `acceptanceQualification: false`. A full pass sets
 `acceptanceQualification: true` for this public gate and snapshot.
-Individual profile invocations and the private reference replay keep
+Individual profile invocations and the separate reference replay keep
 their existing receipt status and interpretation.
 
 `qualificationScope`, `coverage`, and the manifest and plan SHA-256
@@ -76,8 +76,10 @@ fields identify the selection. `runnerSourcesSha256` fingerprints the
 launcher, qualification code, all five profile runners, shared adapter
 code, and WebSocket requirements file. Its input is the ordered list of
 runner filenames in the qualification module, each followed by a NUL
-and its 32-byte SHA-256 digest. The receipt also records specification,
-reference, implementation, and adapter revisions.
+and its 32-byte SHA-256 digest. The receipt also records the specification
+revision and the original `referenceRevision` from the frozen snapshot.
+The declared `implementationRevision` and `adapterRevision` identify
+the inputs to the qualification run.
 
 The `summary` counts required, passed, failed, not-run, and skipped
 cases. Each case has its coverage profile, case ID, required flag and
