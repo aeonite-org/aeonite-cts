@@ -1,0 +1,31 @@
+{
+  "meta": {
+    "version": "0.2.0-dev.0",
+    "lane": "wtc-zone-resolution",
+    "profile": "aeon.wtc.zone-resolution.v1",
+    "snapshot_id": "sun-dial-boundary-cts-v1-snapshot-0.2",
+    "sut_protocol": "sun-dial-boundary-draft-v0.2",
+    "specification_revision": "ce101c859c7fe17448627bfaf938a2a2a3a2b063",
+    "preparation_only": true,
+    "conformance": {
+      "surface": "experimental",
+      "experimental_default": "exclude",
+      "stable": false
+    },
+    "description": "Draft sun-dial year, context-precedence and materialization provenance cases."
+  },
+  "assets": [
+    {
+      "id": "2025b",
+      "file": "fixtures/tzdata2025b.tar.gz",
+      "content_sha256": "11810413345fc7805017e27ea9fa4885fd74cd61b2911711ad038f5d28d71474"
+    }
+  ],
+  "suites": [
+    {
+      "id": "sun-dial-boundary-qualification",
+      "file": "suites/02-sun-dial-boundaries.json",
+      "content_sha256": "46213a46de668257034fa42f6e4680961d5dd47b0e9b71e6ec21c8784b89b93d"
+    }
+  ]
+}

@@ -43,3 +43,38 @@ Policy assertions, the contradicted-leap handoff, and the AES, AEOS, and Tonic
 boundaries require real adapters. Qualification requires two independently
 implemented resolver paths and per-case results against these same authority
 pins. The preparation check does not replace either implementation.
+
+## Sun-dial boundary draft
+
+[Roadmap #193](https://github.com/AltoPelago/roadmap/issues/193) tracks the
+explicit resolver contract. The separate `wtc-zone-resolution-cts.v1.sun-dial.next.json`
+manifest pins eight draft vectors and the existing IANA 2025b archive. The
+existing 69-case preparation target and its pins stay intact.
+
+The draft reuses the `resolve` and `materialize` operation shapes from the
+original catalogue. It adds these assertion conventions:
+
+- `expected.claim` is the exact returned authored payload, including the offset
+  and context. Normalize a binding's typed claim to its WTC payload.
+- In test coverage only, `untilExclusive: null` denotes the exclusive end of
+  the supported calendar domain. The four year-boundary cases use IANA
+  `Etc/GMT` fixed-offset zones. Providers must supply the covered input date and
+  the fixed offset needed for the relevant conversion.
+- An omitted out-of-range result is normalized to null in assertions.
+  `diagnosticScope: projection` identifies a projection failure on a result
+  that retains a valid intrinsic instant. This can be normalized from a
+  binding's structured diagnostic.
+- The precedence pair uses the same configured archive, which contains the
+  colliding `UTC` alias. Count public provider lookups. The `&UTC` input
+  requires zero lookups and the `&Etc/UTC` control requires one.
+- For the two `materialize` cases, first resolve using `trustedOverrides`.
+  Then call the separate materializer on that result with the row's
+  `gapPolicy` and, for the boundary shift, its `targetFractionDigits`.
+  Assert the follow-on result's own provenance, including the authority
+  identity, effective policies and displaced intrinsic instant. An adapter
+  must not fill missing fields from the earlier assessment.
+
+The draft manifest is excluded from default selection. The existing
+`check_wtc_zone_resolution.py` command still checks the original preparation
+target. Both bindings need draft adapter support and a pinned replay before
+the new vectors become qualification evidence.
