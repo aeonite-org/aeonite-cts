@@ -368,6 +368,13 @@ establish neither SUT conformance nor native capacity. Earlier snapshots and
 their default targets remain unchanged. Timezone/WTC and elapsed-time authority
 are separate from this unqualified civil-coordinate contract.
 
+## WTC zone-resolution qualification
+
+The [WTC preparation target](cts/wtc-zone-resolution/v1/README.md) packages
+69 draft cases with pinned offline IANA timezone data. It is excluded from
+default CTS selection while independent resolver and boundary qualification
+are tracked in [roadmap #193](https://github.com/AltoPelago/roadmap/issues/193).
+
 ## Caption-only working-source refresh (historical)
 
 The coordinated refresh updated the then-mutable arithmetic, civil-date and

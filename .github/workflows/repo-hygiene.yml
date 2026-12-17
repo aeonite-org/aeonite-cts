@@ -128,6 +128,9 @@ jobs:
       - name: Validate CTS manifests and immutable suite hashes
         run: python3 runners/validate_cts_repo.py
 
+      - name: Validate excluded WTC fixtures offline
+        run: python3 runners/check_wtc_zone_resolution.py
+
       - name: Validate excluded property preparation without claiming conformance
         run: python3 runners/check_sansa_properties.py --check --specs-root "$SANSA_PROPERTY_SPECS_ROOT"
 
