@@ -1,0 +1,88 @@
+{
+  "id": "poem-public-qualification-0.1",
+  "snapshotId": "poem-cts-v1-snapshot-0.1",
+  "profiles": {
+    "http-vectors-v1": [
+      "decode/increment-committed-response.telex",
+      "decode/increment-request.telex",
+      "decode/one-way-invalid-utf8.bin",
+      "decode/one-way-request.telex",
+      "decode/read-extra-metadata.telex",
+      "decode/read-invalid-metadata-error.telex",
+      "decode/read-missing-metadata.telex",
+      "decode/read-missing-projection.telex",
+      "decode/read-partial-profile.telex",
+      "decode/read-request.telex",
+      "decode/read-response.telex",
+      "decode/read-trailing-input.telex",
+      "http/single-read",
+      "http/missing-projection",
+      "http/missing-poem-metadata",
+      "http/partial-profile",
+      "http/trailing-input",
+      "http/extra-metadata-default",
+      "http/extra-metadata-disclosed",
+      "http/one-way-handoff",
+      "http/invalid-utf8-one-way",
+      "http/committed-increment"
+    ],
+    "http-staged-v1": [
+      "http/staged-read-before-deadline",
+      "http/staged-read-at-deadline",
+      "http/staged-read-after-deadline",
+      "http/staged-read-timer-first",
+      "http/staged-one-way-before-deadline",
+      "http/staged-one-way-at-deadline",
+      "http/staged-one-way-after-deadline",
+      "http/staged-one-way-timer-first",
+      "http/staged-duplicate-terminals",
+      "http/staged-conflicting-terminals",
+      "http/staged-invalid-acknowledgement",
+      "http/staged-lost-commit",
+      "http/staged-lost-handoff"
+    ],
+    "websocket-vectors-v1": [
+      "websocket/listener-read",
+      "websocket/listener-mutation",
+      "websocket/listener-one-way",
+      "websocket/initiator-duplex-read",
+      "websocket/initiator-protocol-error",
+      "websocket/initiator-commit",
+      "websocket/initiator-handoff-accepted",
+      "websocket/initiator-handoff-full"
+    ],
+    "websocket-staged-v1": [
+      "websocket/staged-read-before-deadline",
+      "websocket/staged-read-at-deadline",
+      "websocket/staged-read-after-deadline",
+      "websocket/staged-one-way-before-deadline",
+      "websocket/staged-one-way-at-deadline",
+      "websocket/staged-one-way-after-deadline",
+      "websocket/staged-read-timer-first",
+      "websocket/staged-one-way-timer-first",
+      "websocket/staged-reconnect",
+      "websocket/staged-lost-commit",
+      "websocket/staged-lost-handoff"
+    ],
+    "websocket-session-v1": [
+      "websocket/session-out-of-order-replies",
+      "websocket/session-wrong-connection",
+      "websocket/session-outbound-replay",
+      "websocket/session-inbound-replay",
+      "websocket/session-shared-queue-saturation"
+    ]
+  },
+  "scopes": {
+    "full": [
+      "http-vectors-v1",
+      "http-staged-v1",
+      "websocket-vectors-v1",
+      "websocket-staged-v1",
+      "websocket-session-v1"
+    ],
+    "http-only": [
+      "http-vectors-v1",
+      "http-staged-v1"
+    ]
+  }
+}

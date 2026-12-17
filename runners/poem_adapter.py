@@ -53,10 +53,14 @@ class Invocation:
     @contextmanager
     def start(self, case_id: str):
         deadline = time.monotonic() + self.timeout
-        process = subprocess.Popen(
-            self.command, cwd=self.cwd, env=self.env, start_new_session=True,
-            stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-        )
+        try:
+            process = subprocess.Popen(
+                self.command, cwd=self.cwd, env=self.env, start_new_session=True,
+                stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+            )
+        except OSError as exc:
+            # The OS filename may be the caller's executable or working directory.
+            raise OSError(exc.errno, f"could not start adapter: {exc.strerror or 'OS error'}") from exc
         try:
             yield Adapter(process, case_id, deadline)
         finally:
@@ -127,7 +131,11 @@ class Adapter:
     def finish(self) -> None:
         if self.pending or self.read(1):
             raise ValueError("adapter emitted extra stdout after its final envelope")
-        if self.process.wait(timeout=remaining(self.deadline)):
+        try:
+            status = self.process.wait(timeout=remaining(self.deadline))
+        except subprocess.TimeoutExpired as exc:
+            raise TimeoutError("adapter did not exit before deadline") from exc
+        if status:
             raise ValueError("adapter exited unsuccessfully")
 
 
