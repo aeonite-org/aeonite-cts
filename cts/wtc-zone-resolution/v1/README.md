@@ -48,7 +48,7 @@ pins. The preparation check does not replace either implementation.
 
 [Roadmap #193](https://github.com/AltoPelago/roadmap/issues/193) tracks the
 explicit resolver contract. The separate `wtc-zone-resolution-cts.v1.sun-dial.next.json`
-manifest pins eight draft vectors and the existing IANA 2025b archive. The
+manifest pins eighteen draft vectors and the existing IANA 2025b archive. The
 existing 69-case preparation target and its pins stay intact.
 
 The draft reuses the `resolve` and `materialize` operation shapes from the
@@ -66,13 +66,25 @@ original catalogue. It adds these assertion conventions:
   binding's structured diagnostic.
 - The precedence pair uses the same configured archive, which contains the
   colliding `UTC` alias. Count public provider lookups. The `&UTC` input
-  requires zero lookups and the `&Etc/UTC` control requires one.
-- For the two `materialize` cases, first resolve using `trustedOverrides`.
+  requires zero lookups. The `&Etc/UTC` control asserts a confirmed mapping
+  and the selected authority without fixing the binding’s lookup count.
+- For the `materialize` cases, first resolve using `trustedOverrides`.
   Then call the separate materializer on that result with the row's
   `gapPolicy` and, for the boundary shift, its `targetFractionDigits`.
   Assert the follow-on result's own provenance, including the authority
   identity, effective policies and displaced intrinsic instant. An adapter
-  must not fill missing fields from the earlier assessment.
+  must not fill missing fields from the earlier assessment. Compare the
+  pre-call and post-call raw assessment to assert `assessmentUnchanged`.
+  For `materializationAuthorityCoverage`, change only the follow-on
+  configuration and check refusal without a fresh assessment.
+- For `withholdPreTransitionInterval`, expose the IANA 2025b Melbourne
+  zone and declare the requested civil date covered, but withhold
+  rule evidence before `2025-04-05T16:00:00Z` and mark it unavailable.
+  Do not regenerate or extrapolate the missing interval. The unmodified
+  IANA fixture establishes a two-candidate overlap.
+- Normalize selection `origin` from an explicit binding result. Check
+  raw cardinality including any proven `omittedOutOfRange` candidates.
+  Do not infer membership or origin by comparing final timestamps.
 
 The draft manifest is excluded from default selection. The existing
 `check_wtc_zone_resolution.py` command still checks the original preparation

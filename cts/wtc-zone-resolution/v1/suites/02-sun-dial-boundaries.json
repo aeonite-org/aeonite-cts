@@ -84,7 +84,8 @@
         "intrinsicInstant": "0001-01-01T00:30:00Z",
         "selected": {
           "instant": "0001-01-01T00:30:00Z",
-          "offset": "+00:00"
+          "offset": "+00:00",
+          "origin": "intrinsic"
         },
         "projection": null,
         "diagnostic": "target_year_out_of_range",
@@ -116,7 +117,8 @@
         "intrinsicInstant": "9999-12-31T23:30:00Z",
         "selected": {
           "instant": "9999-12-31T23:30:00Z",
-          "offset": "+00:00"
+          "offset": "+00:00",
+          "origin": "intrinsic"
         },
         "projection": null,
         "diagnostic": "target_year_out_of_range",
@@ -172,9 +174,9 @@
         "disposition": "selected",
         "selected": {
           "instant": "2025-01-15T12:00:00Z",
-          "offset": "+00:00"
-        },
-        "authorityLookups": 1
+          "offset": "+00:00",
+          "origin": "zoneCandidate"
+        }
       }
     },
     {
@@ -201,7 +203,8 @@
         "intrinsicInstant": "2025-10-04T16:30:00.25Z",
         "disposition": "null",
         "diagnostic": "zone_gap",
-        "nullDatatype": "datetime"
+        "nullDatatype": "datetime",
+        "assessmentUnchanged": true
       }
     },
     {
@@ -232,7 +235,324 @@
         "targetFractionDigits": 2,
         "losses": [
           "civilCoordinate"
-        ]
+        ],
+        "assessmentUnchanged": true
+      }
+    },
+    {
+      "id": "sun-dial-raw-candidate-underflow",
+      "operation": "resolve",
+      "input": {
+        "claim": "0001-01-01T00:30:00&Etc/GMT-1",
+        "authorityCoverage": {
+          "from": "0001-01-01",
+          "untilExclusive": "0001-01-02"
+        }
+      },
+      "expected": {
+        "claim": "0001-01-01T00:30:00&Etc/GMT-1",
+        "profileStatus": "admitted",
+        "authorityAssessment": "confirmed",
+        "authority": {
+          "id": "iana:tzdb",
+          "release": "2025b",
+          "sha256": "11810413345fc7805017e27ea9fa4885fd74cd61b2911711ad038f5d28d71474"
+        },
+        "zoneMapping": {
+          "cardinality": "one",
+          "candidates": [],
+          "omittedOutOfRange": 1
+        },
+        "offsetAgreement": "absent",
+        "disposition": "rejected",
+        "selected": null,
+        "diagnostic": "target_year_out_of_range"
+      }
+    },
+    {
+      "id": "sun-dial-raw-candidate-overflow",
+      "operation": "resolve",
+      "input": {
+        "claim": "9999-12-31T23:30:00&Etc/GMT+1",
+        "authorityCoverage": {
+          "from": "9999-12-31",
+          "untilExclusive": null
+        }
+      },
+      "expected": {
+        "claim": "9999-12-31T23:30:00&Etc/GMT+1",
+        "profileStatus": "admitted",
+        "authorityAssessment": "confirmed",
+        "authority": {
+          "id": "iana:tzdb",
+          "release": "2025b",
+          "sha256": "11810413345fc7805017e27ea9fa4885fd74cd61b2911711ad038f5d28d71474"
+        },
+        "zoneMapping": {
+          "cardinality": "one",
+          "candidates": [],
+          "omittedOutOfRange": 1
+        },
+        "offsetAgreement": "absent",
+        "disposition": "rejected",
+        "selected": null,
+        "diagnostic": "target_year_out_of_range"
+      }
+    },
+    {
+      "id": "sun-dial-selects-intrinsic",
+      "operation": "resolve",
+      "input": {
+        "claim": "2025-01-15T12:00:00+10:00&Australia/Melbourne",
+        "trustedOverrides": {
+          "conflictAuthority": "temporal"
+        }
+      },
+      "expected": {
+        "claim": "2025-01-15T12:00:00+10:00&Australia/Melbourne",
+        "profileStatus": "admitted",
+        "authorityAssessment": "contradicted",
+        "zoneMapping": {
+          "cardinality": "one",
+          "candidates": [
+            {
+              "instant": "2025-01-15T01:00:00Z",
+              "offset": "+11:00"
+            }
+          ]
+        },
+        "offsetAgreement": "nonmatching",
+        "disposition": "selected",
+        "intrinsicInstant": "2025-01-15T02:00:00Z",
+        "selected": {
+          "instant": "2025-01-15T02:00:00Z",
+          "offset": "+10:00",
+          "origin": "intrinsic"
+        },
+        "projection": {
+          "local": "2025-01-15T13:00:00",
+          "offset": "+11:00",
+          "zone": "Australia/Melbourne"
+        }
+      }
+    },
+    {
+      "id": "sun-dial-selects-zone-candidate",
+      "operation": "resolve",
+      "input": {
+        "claim": "2025-04-06T02:30:00+09:00&Australia/Melbourne",
+        "trustedOverrides": {
+          "conflictAuthority": "reference",
+          "disambiguation": "earlier"
+        }
+      },
+      "expected": {
+        "claim": "2025-04-06T02:30:00+09:00&Australia/Melbourne",
+        "profileStatus": "admitted",
+        "authorityAssessment": "contradicted",
+        "zoneMapping": {
+          "cardinality": "many",
+          "candidates": [
+            {
+              "instant": "2025-04-05T15:30:00Z",
+              "offset": "+11:00"
+            },
+            {
+              "instant": "2025-04-05T16:30:00Z",
+              "offset": "+10:00"
+            }
+          ]
+        },
+        "offsetAgreement": "nonmatching",
+        "disposition": "transformed",
+        "intrinsicInstant": "2025-04-05T17:30:00Z",
+        "selected": {
+          "instant": "2025-04-05T15:30:00Z",
+          "offset": "+11:00",
+          "origin": "zoneCandidate"
+        },
+        "diagnostic": null,
+        "transformation": "replaceIntrinsicInstant",
+        "intrinsicDisposition": "disregardedByReference",
+        "effectiveConflictAuthority": "reference"
+      }
+    },
+    {
+      "id": "sun-dial-policy-reject-preserves-admission",
+      "operation": "resolve",
+      "input": {
+        "claim": "2025-04-06T02:30:00&Australia/Melbourne",
+        "trustedOverrides": {
+          "disambiguation": "reject"
+        }
+      },
+      "expected": {
+        "claim": "2025-04-06T02:30:00&Australia/Melbourne",
+        "profileStatus": "admitted",
+        "authorityAssessment": "confirmed",
+        "zoneMapping": {
+          "cardinality": "many",
+          "candidates": [
+            {
+              "instant": "2025-04-05T15:30:00Z",
+              "offset": "+11:00"
+            },
+            {
+              "instant": "2025-04-05T16:30:00Z",
+              "offset": "+10:00"
+            }
+          ]
+        },
+        "offsetAgreement": "absent",
+        "disposition": "rejected",
+        "selected": null
+      }
+    },
+    {
+      "id": "sun-dial-exact-historical-offset-agreement",
+      "operation": "resolve",
+      "input": {
+        "claim": "1971-01-15T12:00:00-00:44&Africa/Monrovia",
+        "authorityCoverage": {
+          "from": "1971-01-01",
+          "untilExclusive": "1972-01-01"
+        }
+      },
+      "expected": {
+        "claim": "1971-01-15T12:00:00-00:44&Africa/Monrovia",
+        "profileStatus": "admitted",
+        "authorityAssessment": "contradicted",
+        "authority": {
+          "id": "iana:tzdb",
+          "release": "2025b",
+          "sha256": "11810413345fc7805017e27ea9fa4885fd74cd61b2911711ad038f5d28d71474"
+        },
+        "zoneMapping": {
+          "cardinality": "one",
+          "candidates": [
+            {
+              "instant": "1971-01-15T12:44:30Z",
+              "offset": "-00:44:30"
+            }
+          ]
+        },
+        "offsetAgreement": "nonmatching",
+        "disposition": "rejected",
+        "intrinsicInstant": "1971-01-15T12:44:00Z",
+        "selected": null,
+        "diagnostic": "offset_zone_conflict"
+      }
+    },
+    {
+      "id": "sun-dial-admitted-date-insufficient-transition-evidence",
+      "operation": "resolve",
+      "input": {
+        "claim": "2025-04-06T02:30:00&Australia/Melbourne",
+        "authorityCoverage": {
+          "from": "2025-04-06",
+          "untilExclusive": "2025-04-07"
+        },
+        "authorityEvidence": "withholdPreTransitionInterval"
+      },
+      "expected": {
+        "claim": "2025-04-06T02:30:00&Australia/Melbourne",
+        "profileStatus": "admitted",
+        "authorityAssessment": "unresolved",
+        "zoneMapping": {
+          "cardinality": "unresolved",
+          "candidates": []
+        },
+        "offsetAgreement": "absent",
+        "disposition": "unresolved",
+        "selected": null,
+        "diagnostic": "authority_outside_coverage"
+      }
+    },
+    {
+      "id": "sun-dial-previous-valid-scale-0",
+      "operation": "materialize",
+      "input": {
+        "claim": "2025-10-05T02:30:00.25+10:00&Australia/Melbourne",
+        "trustedOverrides": {
+          "conflictAuthority": "reference",
+          "gapPolicy": "preserveClaim"
+        },
+        "gapPolicy": "previousValid",
+        "targetFractionDigits": 0
+      },
+      "expected": {
+        "claim": "2025-10-05T02:30:00.25+10:00&Australia/Melbourne",
+        "authority": {
+          "id": "iana:tzdb",
+          "release": "2025b",
+          "sha256": "11810413345fc7805017e27ea9fa4885fd74cd61b2911711ad038f5d28d71474"
+        },
+        "effectiveConflictAuthority": "reference",
+        "effectiveGapPolicy": "previousValid",
+        "intrinsicDisposition": "disregardedByReference",
+        "intrinsicInstant": "2025-10-04T16:30:00.25Z",
+        "disposition": "transformed",
+        "value": "2025-10-05T01:59:59+10:00&Australia/Melbourne",
+        "targetFractionDigits": 0,
+        "losses": [
+          "civilCoordinate"
+        ],
+        "assessmentUnchanged": true
+      }
+    },
+    {
+      "id": "sun-dial-previous-valid-scale-9",
+      "operation": "materialize",
+      "input": {
+        "claim": "2025-10-05T02:30:00.25+10:00&Australia/Melbourne",
+        "trustedOverrides": {
+          "conflictAuthority": "reference",
+          "gapPolicy": "preserveClaim"
+        },
+        "gapPolicy": "previousValid",
+        "targetFractionDigits": 9
+      },
+      "expected": {
+        "claim": "2025-10-05T02:30:00.25+10:00&Australia/Melbourne",
+        "authority": {
+          "id": "iana:tzdb",
+          "release": "2025b",
+          "sha256": "11810413345fc7805017e27ea9fa4885fd74cd61b2911711ad038f5d28d71474"
+        },
+        "effectiveConflictAuthority": "reference",
+        "effectiveGapPolicy": "previousValid",
+        "intrinsicDisposition": "disregardedByReference",
+        "intrinsicInstant": "2025-10-04T16:30:00.25Z",
+        "disposition": "transformed",
+        "value": "2025-10-05T01:59:59.999999999+10:00&Australia/Melbourne",
+        "targetFractionDigits": 9,
+        "losses": [
+          "civilCoordinate"
+        ],
+        "assessmentUnchanged": true
+      }
+    },
+    {
+      "id": "sun-dial-follow-on-changed-coverage-requires-reassessment",
+      "operation": "materialize",
+      "input": {
+        "claim": "2025-10-05T02:30:00.25+10:00&Australia/Melbourne",
+        "trustedOverrides": {
+          "conflictAuthority": "reference",
+          "gapPolicy": "preserveClaim"
+        },
+        "gapPolicy": "null",
+        "materializationAuthorityCoverage": {
+          "from": "2025-04-01",
+          "untilExclusive": "2026-01-01"
+        }
+      },
+      "expected": {
+        "claim": "2025-10-05T02:30:00.25+10:00&Australia/Melbourne",
+        "disposition": "rejected",
+        "value": null,
+        "diagnostic": "assessment_context_mismatch",
+        "assessmentUnchanged": true
       }
     }
   ]
