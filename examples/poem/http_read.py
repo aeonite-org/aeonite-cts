@@ -60,6 +60,9 @@ def adapter() -> None:
             self.wfile.write(body)
 
         def do_POST(self) -> None:
+            if self.request_version != "HTTP/1.1":
+                self.reply(505)
+                return
             if self.path != "/poem":
                 self.reply(404)
                 return
@@ -72,8 +75,13 @@ def adapter() -> None:
                     or not re.fullmatch(r"[0-9]{1,5}", lengths[0]) or int(lengths[0]) > 16384):
                 self.reply(400)
                 return
+            length = int(lengths[0])
+            payload = self.rfile.read(length)
+            if len(payload) != length:
+                self.reply(400)
+                return
             try:
-                identifier, key = decode_read(self.rfile.read(int(lengths[0])))
+                identifier, key = decode_read(payload)
             except ValueError:
                 self.reply(400)
                 return
