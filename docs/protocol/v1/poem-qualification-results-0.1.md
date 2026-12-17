@@ -1,0 +1,60 @@
+# POEM public qualification results for snapshot 0.1
+
+The pinned TypeScript and Rust references each passed all 59 required
+public cases with zero skips. The runs used the full HTTP/1.1 and WebSocket
+scope over trusted IPv4 loopback.
+
+| Reference | Result | Adapter input SHA-256 |
+| --- | --- | --- |
+| TypeScript | [59 passed](../../../cts/poem/v1/qualification/receipts/typescript-0.1.json) | `adeb32c7434cd970aa3fb5d9e4648d3e33f6bdb13d69f7441839a268af0cc1b9` |
+| Rust | [59 passed](../../../cts/poem/v1/qualification/receipts/rust-0.1.json) | `ea4adbd856c605ffea996dd7c4e7e6e80b72b12f6ceeb55e270ae1fe23719b45` |
+
+Both receipts use implementation revision
+`623587ab19daa4c7188f56ae1d53ee79098c3938`, CTS runner revision
+`326fe70823748e9d5b99f515ccc24d11aff99855`, and wire specification
+revision `7949e346e83a3ba7d378664ef2444c69ef12b3ae`. The runner sources
+digest is `49f60633da3539af2faff125776b91cbbe170a0aab7c15289f7d4a057dc1ee56`.
+The [qualification plan](../../../cts/poem/v1/qualification/0.1.json)
+enumerates the case IDs. The [gate guide](poem-qualification-0.1.md)
+explains the exact receipt fields and scope.
+
+The native builds used Node.js 24.22.2 and Rust/Cargo 1.93.1 with the
+locked libraries. The runner used Python 3.14.3 and websockets 16.0.
+The adapters exercised native HTTP and WebSocket traffic, service
+callbacks, and persisted counter observations. The staged deadline
+cases used controlled clocks and test-only scheduled-expiry controls.
+The results apply to the pinned sources, declared adapter inputs and
+recorded loopback cases.
+
+For each native build, pass its adapter command and input digest to the
+same public gate. The reference run used access to the POEM source
+repository and the native adapters. An independent build supplies its
+own command and revision identifiers.
+
+```sh
+python3 runners/run_poem.py --specs-root ../aeonite-specs \
+  --snapshot poem-cts-v1-snapshot-0.1 --qualify full \
+  --sut "$ADAPTER_COMMAND" \
+  --implementation-revision 623587ab19daa4c7188f56ae1d53ee79098c3938 \
+  --adapter-revision "$ADAPTER_REVISION" > qualification.json
+```
+
+## Run the public adapter example
+
+From a clean CTS checkout with the public specifications checkout
+alongside it, run the example with Python 3.12 or later and trusted IPv4
+loopback. It uses only the Python standard library.
+
+```sh
+python3 examples/poem/http_read.py --specs-root ../aeonite-specs
+```
+
+The example launches a fresh adapter process, validates the canonical
+POEM read on a real HTTP listener, looks up `welcome`, and encodes
+`café` with the request's interaction ID. The existing HTTP runner
+compares the resulting status, representation, bytes, and observed
+lookup against the frozen `http/single-read` case. The adapter constructs
+the response from the parsed request and its own lookup data. The
+example receipt reports that one case and carries
+`acceptanceQualification: false`.
+[Runnable example](../../../examples/poem/http_read.py) · [HTTP adapter contract](poem-http-adapter.md)

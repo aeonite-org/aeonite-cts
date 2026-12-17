@@ -28,11 +28,12 @@ are unchanged. Implementation adoption and native capacity require separate evid
 
 The [POEM v1 CTS snapshot](docs/protocol/v1/lane-poem.md) freezes the approved
 HTTP/1.1 and WebSocket fixture bytes and the exact wire specification revision.
-The POEM runner defaults to `poem-cts-v1-snapshot-0.1`. Independent
-implementations can run the frozen cases through the public
-[HTTP adapter](docs/protocol/v1/poem-http-adapter.md) and
-[WebSocket adapter](docs/protocol/v1/poem-websocket-adapter.md).
-Artifact verification and opt-in reference replay also report separate results.
+The [public qualification gate](docs/protocol/v1/poem-qualification-0.1.md)
+runs the 59 required HTTP and WebSocket cases in the full scope.
+The [reference receipts and runnable read example](docs/protocol/v1/poem-qualification-results-0.1.md)
+record the pinned TypeScript and Rust results and show the adapter process
+protocol over a real HTTP exchange.
+Artifact verification and opt-in reference replay report separate results.
 The experimental intake remains available by explicit snapshot ID.
 
 ## SANSA property selector preparation
