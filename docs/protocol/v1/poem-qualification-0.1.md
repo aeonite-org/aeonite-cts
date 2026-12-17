@@ -32,6 +32,8 @@ observations as defined in their adapter contracts. The runner enforces
 its own deadline per case, 10 seconds by default and configurable up to
 60 seconds with `--timeout`.
 
+[Reference receipts and runnable read example](poem-qualification-results-0.1.md)
+
 ## Required cases and allowed skips
 
 The [qualification plan](../../../cts/poem/v1/qualification/0.1.json)
