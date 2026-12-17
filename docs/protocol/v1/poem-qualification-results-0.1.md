@@ -10,9 +10,10 @@ scope over trusted IPv4 loopback.
 | Rust | [59 passed](../../../cts/poem/v1/qualification/receipts/rust-0.1.json) | `ea4adbd856c605ffea996dd7c4e7e6e80b72b12f6ceeb55e270ae1fe23719b45` |
 
 Both receipts record implementation revision
-`33b2809f9eaead478a3eb6f3040c4555710c1134`, CTS runner revision
-`6158eec1aa6545d4902f343704d90cc4700e3259`, and wire specification revision
-`7949e346e83a3ba7d378664ef2444c69ef12b3ae`. The runner sources digest is
+`33b2809f9eaead478a3eb6f3040c4555710c1134` and wire specification revision
+`7949e346e83a3ba7d378664ef2444c69ef12b3ae`. We reproduced the receipts using
+CTS runner revision `6158eec1aa6545d4902f343704d90cc4700e3259`. The receipts
+record the runner sources digest
 `49f60633da3539af2faff125776b91cbbe170a0aab7c15289f7d4a057dc1ee56`.
 [Qualified POEM source](https://github.com/AltoPelago/poem/tree/33b2809f9eaead478a3eb6f3040c4555710c1134) ·
 [Pinned CTS runner](https://github.com/aeonite-org/aeonite-cts/tree/6158eec1aa6545d4902f343704d90cc4700e3259) ·
