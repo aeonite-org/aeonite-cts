@@ -57,7 +57,7 @@ original catalogue. It adds these assertion conventions:
 - `expected.claim` is the exact returned authored payload, including the offset
   and context. Normalize a binding's typed claim to its WTC payload.
 - In test coverage only, `untilExclusive: null` denotes the exclusive end of
-  the supported calendar domain. The four year-boundary cases use IANA
+  the supported calendar domain. The six year-boundary cases use IANA
   `Etc/GMT` fixed-offset zones. Providers must supply the covered input date and
   the fixed offset needed for the relevant conversion.
 - An omitted out-of-range result is normalized to null in assertions.
@@ -76,7 +76,8 @@ original catalogue. It adds these assertion conventions:
   must not fill missing fields from the earlier assessment. Compare the
   pre-call and post-call raw assessment to assert `assessmentUnchanged`.
   For `materializationAuthorityCoverage`, change only the follow-on
-  configuration and check refusal without a fresh assessment.
+  configuration. The row explicitly sets `allowReassessment: false` to
+  require use of the bound assessment and check refusal.
 - For `withholdPreTransitionInterval`, expose the IANA 2025b Melbourne
   zone and declare the requested civil date covered, but withhold
   rule evidence before `2025-04-05T16:00:00Z` and mark it unavailable.
