@@ -9,14 +9,21 @@ scope over trusted IPv4 loopback.
 | TypeScript | [59 passed](../../../cts/poem/v1/qualification/receipts/typescript-0.1.json) | `adeb32c7434cd970aa3fb5d9e4648d3e33f6bdb13d69f7441839a268af0cc1b9` |
 | Rust | [59 passed](../../../cts/poem/v1/qualification/receipts/rust-0.1.json) | `ea4adbd856c605ffea996dd7c4e7e6e80b72b12f6ceeb55e270ae1fe23719b45` |
 
-Both receipts use implementation revision
-`623587ab19daa4c7188f56ae1d53ee79098c3938`, CTS runner revision
-`326fe70823748e9d5b99f515ccc24d11aff99855`, and wire specification
-revision `7949e346e83a3ba7d378664ef2444c69ef12b3ae`. The runner sources
-digest is `49f60633da3539af2faff125776b91cbbe170a0aab7c15289f7d4a057dc1ee56`.
-The [qualification plan](../../../cts/poem/v1/qualification/0.1.json)
-enumerates the case IDs. The [gate guide](poem-qualification-0.1.md)
-explains the exact receipt fields and scope.
+Both receipts record implementation revision
+`33b2809f9eaead478a3eb6f3040c4555710c1134`, CTS runner revision
+`6158eec1aa6545d4902f343704d90cc4700e3259`, and wire specification revision
+`7949e346e83a3ba7d378664ef2444c69ef12b3ae`. The runner sources digest is
+`49f60633da3539af2faff125776b91cbbe170a0aab7c15289f7d4a057dc1ee56`.
+[Qualified POEM source](https://github.com/AltoPelago/poem/tree/33b2809f9eaead478a3eb6f3040c4555710c1134) ·
+[Pinned CTS runner](https://github.com/aeonite-org/aeonite-cts/tree/6158eec1aa6545d4902f343704d90cc4700e3259) ·
+[Qualification plan](../../../cts/poem/v1/qualification/0.1.json)
+
+The `referenceRevision` field records the original revision in the frozen
+snapshot. Its tree-identical public counterpart is
+`a8077c3487584eda509e35e635ed8918f9e0c05f`. The `implementationRevision`
+field identifies the actual build in the two qualification receipts.
+[Public replay source](https://github.com/AltoPelago/poem/tree/a8077c3487584eda509e35e635ed8918f9e0c05f) ·
+[Gate guide](poem-qualification-0.1.md)
 
 The native builds used Node.js 24.22.2 and Rust/Cargo 1.93.1 with the
 locked libraries. The runner used Python 3.14.3 and websockets 16.0.
@@ -26,16 +33,17 @@ cases used controlled clocks and test-only scheduled-expiry controls.
 The results apply to the pinned sources, declared adapter inputs and
 recorded loopback cases.
 
-For each native build, pass its adapter command and input digest to the
-same public gate. The reference run used access to the POEM source
-repository and the native adapters. An independent build supplies its
-own command and revision identifiers.
+The public POEM checkout provides a verifier that builds both pinned
+adapters and runs the gate. To invoke the gate directly, use the pinned
+CTS runner above with the native adapter command and input digest.
+An independent build supplies its own command and revision identifiers.
+[Reproduce the POEM receipts](https://github.com/AltoPelago/poem/blob/c00444e69b17cfa20afb2015e2e169aa87a7c8f5/docs/public-cts.md)
 
 ```sh
 python3 runners/run_poem.py --specs-root ../aeonite-specs \
   --snapshot poem-cts-v1-snapshot-0.1 --qualify full \
   --sut "$ADAPTER_COMMAND" \
-  --implementation-revision 623587ab19daa4c7188f56ae1d53ee79098c3938 \
+  --implementation-revision 33b2809f9eaead478a3eb6f3040c4555710c1134 \
   --adapter-revision "$ADAPTER_REVISION" > qualification.json
 ```
 

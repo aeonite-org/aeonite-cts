@@ -87,10 +87,13 @@ inventory and records the selected scope and revisions.
 
 ## Reference replay
 
-With an authorized local POEM Git checkout containing the commit and blobs at revision
-`623587ab19daa4c7188f56ae1d53ee79098c3938`, run the snapshot against both
-reference peers. Use Node.js 24 or later, npm, Rust/Cargo 1.93.1 or later,
-a POSIX shell, a C toolchain for bundled SQLite, and trusted IPv4 loopback.
+Use a local clone of the public POEM repository containing commit
+`a8077c3487584eda509e35e635ed8918f9e0c05f` to run the snapshot against both
+reference peers. That sanitized commit has the same source tree as the
+original commit pinned in the snapshot. Use Node.js 24 or later, npm,
+Rust/Cargo 1.93.1 or later, a POSIX shell, a C toolchain for bundled SQLite,
+and trusted IPv4 loopback.
+[Pinned public reference source](https://github.com/AltoPelago/poem/tree/a8077c3487584eda509e35e635ed8918f9e0c05f)
 
 ```sh
 python3.14 runners/run_poem.py --specs-root ../aeonite-specs --reference-root "$POEM_REFERENCE_ROOT"
@@ -110,7 +113,10 @@ The replay runs 120 TypeScript and 42 Rust tests, plus 28 HTTP and 44
 WebSocket checks. The WebSocket total includes two harness checks. All
 four language pairings are exercised across the live matrices. The
 reference mode reports `reference-replay-passed` only after the pinned
-runner succeeds, and retains `acceptanceQualification=false`.
+runner succeeds, and retains `acceptanceQualification=false`. The receipt
+keeps the frozen manifest's `referenceRevision` and records the public
+commit it ran in `referenceReplayRevision`. A checkout containing only
+the original snapshot commit can still replay that source.
 
 | Surface | Observation |
 | --- | --- |

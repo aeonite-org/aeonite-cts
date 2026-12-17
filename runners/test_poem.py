@@ -5,6 +5,7 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 import run_poem
 
@@ -115,6 +116,24 @@ class PoemGitInputsTests(unittest.TestCase):
             target = Path(directory).resolve()
             run_poem.stage_reference(self.repo, revision, target)
             self.assertEqual((target / path).read_bytes(), data)
+
+    def test_reference_replay_accepts_the_pinned_public_copy(self):
+        revision = self.commit(run_poem.REFERENCE_RUNNER, b"public source\n")
+        tree = self.git("rev-parse", "HEAD^{tree}").decode("ascii").strip()
+        with patch.multiple(run_poem, PUBLIC_REFERENCE=revision, PUBLIC_REFERENCE_TREE=tree):
+            self.assertEqual(run_poem.reference_replay_revision(self.repo, run_poem.SNAPSHOT_REFERENCE), revision)
+
+    def test_reference_replay_rejects_a_different_public_tree(self):
+        revision = self.commit(run_poem.REFERENCE_RUNNER, b"different source\n")
+        with patch.object(run_poem, "PUBLIC_REFERENCE", revision):
+            with self.assertRaisesRegex(ValueError, "reference tree differs"):
+                run_poem.reference_replay_revision(self.repo, run_poem.SNAPSHOT_REFERENCE)
+
+    def test_reference_replay_keeps_the_snapshot_pin_when_public_copy_is_missing(self):
+        self.assertEqual(
+            run_poem.reference_replay_revision(self.repo, run_poem.SNAPSHOT_REFERENCE),
+            run_poem.SNAPSHOT_REFERENCE,
+        )
 
 
 class PoemReplayTotalsTests(unittest.TestCase):
