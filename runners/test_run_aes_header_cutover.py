@@ -163,6 +163,7 @@ class CandidateDispatch(unittest.TestCase):
     def test_rehashed_vacuous_case_selectors_fail_closed(self):
         controls = [
             ("quoted-body-key", "input", "mappings", [], "source mappings"),
+            ("quoted-body-key", "expected", "legacy", [], "both source carriers"),
             ("equivalent-header-spellings", "expected", "equal", [], "both carriers"),
             ("overlap-legacy-mode", "expected", "canonical_round_trip", ["typo"], "frozen canonical"),
         ]

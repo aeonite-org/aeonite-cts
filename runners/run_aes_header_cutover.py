@@ -24,6 +24,7 @@ SUITE_FILE = "suites/header-projection-cutover.json"
 CARRIERS = ("telex", "film_hex")
 PROTOCOL_LIMIT = 32_768
 MAX_TIMEOUT = 300
+CANCEL_POLL_SECONDS = 0.1
 UNKNOWN_MAPPING_REVISION = "f" * 40
 
 
@@ -38,12 +39,9 @@ class Cancelled(Exception):
 class Cancellation:
     def __init__(self):
         self.signum = None
-        self.interruptible = False
 
     def handle(self, signum, _frame):
         self.signum = signum
-        if self.interruptible:
-            self.check()
 
     def check(self):
         if self.signum is not None:
@@ -93,10 +91,10 @@ def sha256(raw):
     return hashlib.sha256(raw).hexdigest()
 
 
-def remaining(deadline):
+def remaining(deadline, timeout_message):
     seconds = deadline - time.monotonic()
     if seconds <= 0:
-        raise TimeoutError("adapter deadline exceeded")
+        raise TimeoutError(timeout_message)
     return seconds
 
 
@@ -115,31 +113,33 @@ def exchange(command, cwd, timeout, envelope, cancellation=None):
         with subprocess.Popen(command, cwd=cwd, stdin=request, stdout=subprocess.PIPE,
                               start_new_session=True) as process:
             try:
-                # Defer signals during spawn until the cleanup block owns the child group.
-                cancellation.interruptible = True
-                cancellation.check()
                 fd = process.stdout.fileno()
                 output = bytearray()
                 with selectors.DefaultSelector() as selector:
                     selector.register(fd, selectors.EVENT_READ)
                     while True:
-                        if not selector.select(remaining(deadline)):
-                            raise TimeoutError("adapter did not finish stdout before deadline")
+                        cancellation.check()
+                        wait = remaining(deadline, "adapter did not finish stdout before deadline")
+                        if not selector.select(min(wait, CANCEL_POLL_SECONDS)):
+                            continue
                         chunk = os.read(fd, min(4096, PROTOCOL_LIMIT + 1 - len(output)))
                         if not chunk:
                             break
                         output.extend(chunk)
                         if len(output) > PROTOCOL_LIMIT:
                             raise ValueError("adapter response exceeds byte limit")
-                try:
-                    status = process.wait(timeout=remaining(deadline))
-                except subprocess.TimeoutExpired:
-                    raise TimeoutError("adapter did not exit before deadline") from None
+                while True:
+                    cancellation.check()
+                    wait = remaining(deadline, "adapter did not exit before deadline")
+                    try:
+                        status = process.wait(timeout=min(wait, CANCEL_POLL_SECONDS))
+                        break
+                    except subprocess.TimeoutExpired:
+                        continue
                 if status:
                     raise ValueError("adapter exited nonzero")
             finally:
-                cancellation.interruptible = False
-                # A descendant can still hold stdout open after a timeout or cancellation.
+                # The signal handler only records cancellation so group cleanup cannot be interrupted by it.
                 try:
                     os.killpg(process.pid, signal.SIGKILL)
                 except ProcessLookupError:
@@ -350,17 +350,21 @@ def load():
             or len(ids) != meta["expected_test_count"]
             or {case["operation"] for case in cases} != OPERATIONS):
         raise ValueError("wrong case inventory")
+    mapping_pins = manifest["header_mappings"]
+    if not isinstance(mapping_pins, dict):
+        raise ValueError("header mapping pins must be an object")
     preceding_sources = {}
     for case in cases:
         if case["operation"] == "project-source":
             inputs, expected = case["input"], case["expected"]
             mappings = set(inputs["mappings"])
             if (not mappings or len(mappings) != len(inputs["mappings"])
-                    or not mappings <= manifest["header_mappings"].keys()
+                    or not mappings <= mapping_pins.keys() or not isinstance(expected, dict)
                     or expected.keys() != (mappings | {"native_addresses"})):
                 raise ValueError("source mappings must match the expected projections")
             if tuple(inputs["decode_carriers"]) != CARRIERS or any(
-                    expected[mapping].keys() != {"records", *CARRIERS} for mapping in mappings):
+                    not isinstance(expected[mapping], dict)
+                    or expected[mapping].keys() != {"records", *CARRIERS} for mapping in mappings):
                 raise ValueError("both source carriers must be encoded and decoded")
             preceding_sources[case["id"]] = mappings
         elif case["operation"] == "compare-project-source":
