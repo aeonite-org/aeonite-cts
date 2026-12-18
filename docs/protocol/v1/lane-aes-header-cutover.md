@@ -19,12 +19,14 @@ The runner starts the command without a shell, inherits the environment and
 supplies one UTF-8 JSON request followed by EOF. Write one JSON response to
 stdout and use stderr for logs. Each invocation has a five-second default
 deadline and a 32,768-byte limit per request and response. Override the
-deadline with `--timeout`. The adapter command and its dependencies run as the
-invoking user.
+deadline with `--timeout` up to 300 seconds. The adapter command and its
+dependencies run as the invoking user. Scope an environment override to one
+adapter with a command such as `--sut 'env PYTHONPATH=./src python3 adapter.py'`.
 
 Exit 0 reports `artifacts-validated`, `subset-passed`, or `candidate-passed`.
 Exit 1 reports a mismatch in observable results. Exit 2 reports an invocation,
-transport or envelope error. A comparison whose source case failed is
+transport or envelope error. SIGINT and SIGTERM cancel the run, stop the
+active adapter process group and return 130 or 143 respectively. A comparison whose source case failed is
 reported as blocked. A diagnostic subset automatically includes any source
 cases it needs and reports `subset-passed` only if all selected cases pass.
 The JSON report includes the manifest, suite, runner and specification pins.
@@ -82,7 +84,7 @@ The unknown-pin case sends an unrecognized revision of forty `f` characters.
 | `reproject-records` | `records`, `profile`, `projection`, `source_mapping_revision`, `target_mapping_revision`, optional `film_layout_revision` | Reprojected `records` on success, `stage` on rejection. The optional layout pin selects tagged logical records. |
 | `decode-film-layout` | Film hex `wire` and `film_layout_revision` | `stream` on success, `stage` on rejection. This layout control selects the kind table independently of any header projection mapping. |
 | `verify-migration-evidence` | `carriers` keyed by carrier selector, source and target mapping revisions, `digest_matches`, `mapping_binding_authenticated` | Rejection `stage`. The booleans are inputs to the migration admission decision. |
-| `release-staged-transcode` | `records`, `profile`, `projection`, `mapping_revision`, `terminal_validation`, `provisional_output` | Observed `released_bytes` and `discard_staging`. Exercise your staging-supported carrier path and measure output visible after terminal validation. |
+| `release-staged-transcode` | `records`, `profile`, `projection`, `mapping_revision`, `terminal_validation`, `provisional_output` | Observed `released_bytes` and `discard_staging`. Exercise your staging-supported carrier path and report cumulative bytes made available to consumers at any point in the operation. A later rollback or deletion does not erase earlier release. |
 
 The adapter must obtain its responses by executing the implementation under
 test. The runner compares observable results and cannot establish how an

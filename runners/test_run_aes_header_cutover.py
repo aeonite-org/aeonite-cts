@@ -4,9 +4,11 @@ import json
 import os
 from pathlib import Path
 import shlex
+import signal
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from unittest.mock import patch
 
@@ -158,6 +160,41 @@ class CandidateDispatch(unittest.TestCase):
                     cts.load()
 
 
+    def test_rehashed_vacuous_case_selectors_fail_closed(self):
+        controls = [
+            ("quoted-body-key", "input", "mappings", [], "source mappings"),
+            ("equivalent-header-spellings", "expected", "equal", [], "both carriers"),
+            ("overlap-legacy-mode", "expected", "canonical_round_trip", ["typo"], "frozen canonical"),
+        ]
+        with tempfile.TemporaryDirectory() as directory:
+            base = Path(directory)
+            manifest_path = base / "manifest.json"
+            suite_path = base / cts.SUITE_FILE
+            suite_path.parent.mkdir()
+            with patch.object(cts, "MANIFEST", manifest_path):
+                for case_id, plane, key, value, detail in controls:
+                    with self.subTest(case=case_id):
+                        case = self.cases[case_id]
+                        original = case[plane][key]
+                        case[plane][key] = value
+                        raw = json.dumps(self.suite).encode("utf-8")
+                        suite_path.write_bytes(raw)
+                        self.manifest["suites"][0]["content_sha256"] = cts.sha256(raw)
+                        manifest_path.write_text(json.dumps(self.manifest), encoding="utf-8")
+                        with self.assertRaisesRegex(ValueError, detail):
+                            cts.load()
+                        case[plane][key] = original
+
+    def test_malformed_optional_diagnostic_message_is_protocol_error(self):
+        def add_bad_message(request, response):
+            response["errors"][0]["message"] = {"unexpected": "object"}
+
+        self.mutation = add_bad_message
+        (result,) = self.runner.execute(["legacy-rejects-revised-bare-address"])
+        self.assertEqual(result["status"], "adapter-error")
+        self.assertIn("invalid adapter rejection diagnostic", result["detail"])
+
+
 @unittest.skipUnless(os.name == "posix", "adapter transport requires POSIX")
 class AdapterProcess(unittest.TestCase):
     def cli(self, source, timeout=2):
@@ -181,6 +218,50 @@ class AdapterProcess(unittest.TestCase):
         self.assertEqual(result["status"], "subset-passed")
         self.assertFalse(result["stable_conformance_claim"])
         self.assertEqual(result["adapter_calls"], 1)
+
+    def test_exit_deadline_omits_adapter_arguments_from_report(self):
+        adapter = "import os, time; os.close(1); time.sleep(5)"
+        cmd = shlex.join([sys.executable, "-c", adapter, "--token=synthetic-test-argument"])
+        child = subprocess.run(
+            [sys.executable, str(Path(cts.__file__)), "--sut", cmd, "--timeout", "0.5",
+             "--case", "partial-body-complete-header"],
+            capture_output=True, text=True, timeout=8,
+        )
+        self.assertEqual(child.returncode, 2, child.stderr)
+        self.assertNotIn("synthetic-test-argument", child.stdout)
+        self.assertEqual(json.loads(child.stdout)["cases"][0]["detail"],
+                         "adapter did not exit before deadline")
+
+    def test_sigterm_stops_the_active_adapter(self):
+        with tempfile.TemporaryDirectory() as directory:
+            ready = Path(directory) / "ready"
+            leaked = Path(directory) / "leaked"
+            adapter = (
+                "from pathlib import Path; import sys,time; "
+                "Path(sys.argv[1]).touch(); time.sleep(1.2); Path(sys.argv[2]).touch()"
+            )
+            command = shlex.join([sys.executable, "-c", adapter, str(ready), str(leaked)])
+            with subprocess.Popen(
+                [sys.executable, str(Path(cts.__file__)), "--sut", command,
+                 "--case", "partial-body-complete-header"],
+                stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+            ) as runner:
+                deadline = time.monotonic() + 2
+                while not ready.exists() and time.monotonic() < deadline:
+                    time.sleep(0.01)
+                runner.send_signal(signal.SIGTERM)
+                _, stderr = runner.communicate(timeout=4)
+                self.assertTrue(ready.exists(), "adapter did not start")
+                self.assertEqual(runner.returncode, 143, stderr)
+                self.assertIn("run cancelled", stderr)
+            time.sleep(1.3)
+            self.assertFalse(leaked.exists(), "adapter continued after cancellation")
+
+    def test_unrepresentable_timeout_is_a_harness_error(self):
+        child = self.cli("print('never used')", timeout="1e100")
+        self.assertEqual(child.returncode, 2)
+        self.assertIn("at most 300 seconds", child.stderr)
+        self.assertNotIn("Traceback", child.stderr)
 
     def test_bad_output_and_timeout_are_adapter_errors(self):
         for source, detail in [

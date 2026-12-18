@@ -7,7 +7,7 @@ import math
 import os
 from pathlib import Path
 import re
-import select
+import selectors
 import shlex
 import signal
 import subprocess
@@ -23,11 +23,31 @@ MANIFEST = ROOT / "cts/aes/v1/aes-header-cutover-cts.v1.next.json"
 SUITE_FILE = "suites/header-projection-cutover.json"
 CARRIERS = ("telex", "film_hex")
 PROTOCOL_LIMIT = 32_768
+MAX_TIMEOUT = 300
 UNKNOWN_MAPPING_REVISION = "f" * 40
 
 
 class Mismatch(ValueError):
     """A valid observation differs from the expected case result."""
+
+
+class Cancelled(Exception):
+    """A catchable operator signal cancelled the run."""
+
+
+class Cancellation:
+    def __init__(self):
+        self.signum = None
+        self.interruptible = False
+
+    def handle(self, signum, _frame):
+        self.signum = signum
+        if self.interruptible:
+            self.check()
+
+    def check(self):
+        if self.signum is not None:
+            raise Cancelled(self.signum)
 
 
 def expect(actual, expected, field):
@@ -80,10 +100,13 @@ def remaining(deadline):
     return seconds
 
 
-def exchange(command, cwd, timeout, envelope):
+def exchange(command, cwd, timeout, envelope, cancellation=None):
+    if cancellation is None:
+        cancellation = Cancellation()
     payload = json.dumps(envelope, ensure_ascii=True, allow_nan=False).encode("ascii") + b"\n"
     if len(payload) > PROTOCOL_LIMIT:
         raise ValueError("request exceeds adapter byte limit")
+    cancellation.check()
     deadline = time.monotonic() + timeout
     # A finite stdin file supplies EOF and lets stdin and stdout make progress independently.
     with tempfile.TemporaryFile() as request:
@@ -92,21 +115,31 @@ def exchange(command, cwd, timeout, envelope):
         with subprocess.Popen(command, cwd=cwd, stdin=request, stdout=subprocess.PIPE,
                               start_new_session=True) as process:
             try:
+                # Defer signals during spawn until the cleanup block owns the child group.
+                cancellation.interruptible = True
+                cancellation.check()
                 fd = process.stdout.fileno()
                 output = bytearray()
-                while True:
-                    if not select.select([fd], [], [], remaining(deadline))[0]:
-                        raise TimeoutError("adapter did not finish stdout before deadline")
-                    chunk = os.read(fd, min(4096, PROTOCOL_LIMIT + 1 - len(output)))
-                    if not chunk:
-                        break
-                    output.extend(chunk)
-                    if len(output) > PROTOCOL_LIMIT:
-                        raise ValueError("adapter response exceeds byte limit")
-                if process.wait(timeout=remaining(deadline)):
+                with selectors.DefaultSelector() as selector:
+                    selector.register(fd, selectors.EVENT_READ)
+                    while True:
+                        if not selector.select(remaining(deadline)):
+                            raise TimeoutError("adapter did not finish stdout before deadline")
+                        chunk = os.read(fd, min(4096, PROTOCOL_LIMIT + 1 - len(output)))
+                        if not chunk:
+                            break
+                        output.extend(chunk)
+                        if len(output) > PROTOCOL_LIMIT:
+                            raise ValueError("adapter response exceeds byte limit")
+                try:
+                    status = process.wait(timeout=remaining(deadline))
+                except subprocess.TimeoutExpired:
+                    raise TimeoutError("adapter did not exit before deadline") from None
+                if status:
                     raise ValueError("adapter exited nonzero")
             finally:
-                # A descendant may still hold stdout open when the process deadline expires.
+                cancellation.interruptible = False
+                # A descendant can still hold stdout open after a timeout or cancellation.
                 try:
                     os.killpg(process.pid, signal.SIGKILL)
                 except ProcessLookupError:
@@ -128,7 +161,8 @@ def read_response(output, ok, diagnostic):
         error = errors[0]
         if (not isinstance(error.get("code"), str) or not error["code"]
                 or not {"path", "span", "phase"} <= error.keys()
-                or any(error[key] is not None for key in ("path", "span", "phase"))):
+                or any(error[key] is not None for key in ("path", "span", "phase"))
+                or ("message" in error and not isinstance(error["message"], str))):
             raise ValueError("invalid adapter rejection diagnostic")
     expect(status, ok, "ok")
     if diagnostic is not None:
@@ -316,16 +350,36 @@ def load():
             or len(ids) != meta["expected_test_count"]
             or {case["operation"] for case in cases} != OPERATIONS):
         raise ValueError("wrong case inventory")
-    preceding_sources = set()
+    preceding_sources = {}
     for case in cases:
         if case["operation"] == "project-source":
-            if tuple(case["input"]["decode_carriers"]) != CARRIERS:
+            inputs, expected = case["input"], case["expected"]
+            mappings = set(inputs["mappings"])
+            if (not mappings or len(mappings) != len(inputs["mappings"])
+                    or not mappings <= manifest["header_mappings"].keys()
+                    or expected.keys() != (mappings | {"native_addresses"})):
+                raise ValueError("source mappings must match the expected projections")
+            if tuple(inputs["decode_carriers"]) != CARRIERS or any(
+                    expected[mapping].keys() != {"records", *CARRIERS} for mapping in mappings):
                 raise ValueError("both source carriers must be encoded and decoded")
-            preceding_sources.add(case["id"])
+            preceding_sources[case["id"]] = mappings
         elif case["operation"] == "compare-project-source":
             left, right = case["input"]["cases"]
-            if left == right or not {left, right} <= preceding_sources:
+            if left == right or not {left, right} <= preceding_sources.keys():
                 raise ValueError("comparison must reference two distinct preceding projections")
+            shared_mappings = preceding_sources[left] & preceding_sources[right]
+            required = {f"{mapping}.{carrier}" for mapping in shared_mappings for carrier in CARRIERS}
+            fields_to_compare = case["expected"]["equal"]
+            if not required or set(fields_to_compare) != required or len(fields_to_compare) != len(required):
+                raise ValueError("source comparison must observe both carriers under every shared mapping")
+        elif case["operation"] == "admit-carriers":
+            inputs, expected = case["input"], case["expected"]
+            legacy_overlap = (inputs["asset"] == "mode-overlap" and
+                              inputs["input_mapping"] == inputs["route_mapping"] == "legacy")
+            required = ["film_hex"] if legacy_overlap else []
+            if ((legacy_overlap and expected["ok"] is not True)
+                    or expected.get("canonical_round_trip", []) != required):
+                raise ValueError("legacy Film admission must preserve its frozen canonical round trip")
     return manifest, suite, sha256(raw)
 
 
@@ -339,9 +393,11 @@ def main():
     parser.add_argument("--case", action="append", help="diagnostic subset, repeat for multiple IDs")
     args = parser.parse_args()
 
+    cancellation = Cancellation()
+    handlers = {}
     try:
-        if not math.isfinite(args.timeout) or args.timeout <= 0:
-            raise ValueError("timeout must be finite and positive")
+        if not math.isfinite(args.timeout) or not 0 < args.timeout <= MAX_TIMEOUT:
+            raise ValueError(f"timeout must be greater than zero and at most {MAX_TIMEOUT} seconds")
         if args.case and args.check:
             raise ValueError("--case requires --sut")
         if args.sut is not None:
@@ -350,12 +406,22 @@ def main():
                 raise ValueError("empty SUT command")
             if os.name != "posix":
                 raise ValueError("SUT execution requires a POSIX host")
+            for signum in (signal.SIGINT, signal.SIGTERM):
+                handlers[signum] = signal.signal(signum, cancellation.handle)
         manifest, suite, manifest_hash = load()
-        runner = Run(manifest, suite, lambda envelope: exchange(command, args.cwd, args.timeout, envelope))
+        runner = Run(manifest, suite,
+                     lambda envelope: exchange(command, args.cwd, args.timeout, envelope, cancellation))
         cases = runner.execute(args.case) if args.sut else []
+        cancellation.check()
+    except Cancelled as exc:
+        print("CTS run cancelled", file=sys.stderr)
+        return 128 + exc.args[0]
     except (OSError, ValueError, KeyError, TypeError, RecursionError) as exc:
         print(f"CTS harness error: {exc}", file=sys.stderr)
         return 2
+    finally:
+        for signum, handler in handlers.items():
+            signal.signal(signum, handler)
 
     status = "artifacts-validated"
     exit_code = 0
