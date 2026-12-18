@@ -36,6 +36,12 @@ protocol over a real HTTP exchange.
 Artifact verification and opt-in reference replay report separate results.
 The experimental intake remains available by explicit snapshot ID.
 
+## AES v1 header cutover preparation
+
+The [AES header cutover candidate](docs/conformance/aes-header-cutover-candidate.md)
+adds 33 opt-in AES, Telex and Film cases pinned to the canonical cutover draft.
+The artifact checks cover the fixture inventory. SUT qualification is pending.
+
 ## SANSA property selector preparation
 
 The [property-only preparation target](docs/protocol/v1/lane-sansa-properties-preparation.md)
