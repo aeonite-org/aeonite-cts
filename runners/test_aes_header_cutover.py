@@ -52,8 +52,10 @@ class HeaderCutoverArtifacts(unittest.TestCase):
         self.assertEqual(self.suite_entry["id"], self.suite["id"])
         self.assertEqual(self.suite_entry["content_sha256"],
                          hashlib.sha256(self.suite_bytes).hexdigest())
-        self.assertEqual(self.manifest["header_mappings"]["revised"]["specification_revision"],
-                         meta["specification_revision"])
+        self.assertEqual(self.manifest["header_mappings"], {
+            "legacy": {"specification_revision": "7a38fe417835c107e5a0539062120fdccb379bff"},
+            "revised": {"specification_revision": meta["specification_revision"], "status": "candidate"},
+        })
         self.assertEqual(meta["specification_revision"],
                          "197989f5f30a7181dd57f794f4ffdb96ea02a127")
         self.assertEqual(meta["specification_source"], {
