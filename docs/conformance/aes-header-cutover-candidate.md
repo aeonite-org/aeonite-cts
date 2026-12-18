@@ -11,7 +11,8 @@ The source is the [merged canonical candidate][spec] at
 SHA-256. The first seven source cases reproduce its native addresses and both
 ordered record streams. They also give exact canonical Telex text and Film bytes
 for each mapping. The remaining cases cover admission, migration and the selected
-Film layout.
+Film layout. Source cases use the manifest's Core contract, including its
+explicit empty quoted key rule.
 
 ## Context and comparisons
 
@@ -41,11 +42,11 @@ in a carrier asset's stream are part of its expected syntax result.
 
 | Operation | What to exercise and compare |
 | --- | --- |
-| `project-source` | Project the AEON source under each listed mapping, with provenance omitted. Compare native addresses, records and both canonical carriers. |
+| `project-source` | Project the AEON source under each listed mapping, with provenance omitted. Compare the native addresses and records, then encode and compare exact canonical bytes. Decode each actual output named by `decode_carriers` under the same mapping and Film layout and compare its full ordered record stream, including the address field and value. Run these checks for both carriers, including the empty first member. |
 | `compare-project-source` | Compare the actual output fields named in `equal` for the two referenced source cases. |
-| `admit-carriers` | Apply the input and route pins to each carrier of the same asset. Compare the reconstructed native addresses on success, or the stage and diagnostic on rejection. |
-| `validate-records` | Validate ordered records under the supplied mapping, profile and projection. A partial body still requires complete header ancestry. Compare admission and any diagnostic. |
-| `reproject-records` | Interpret the input under its source mapping and project to the target mapping, preserving planes and adjusting first-segment tags where required. Compare ordered records or the rejection. |
+| `admit-carriers` | Apply the input and route pins to each carrier of the same asset. Compare the reconstructed native addresses on success, or the stage and diagnostic on rejection. For every field in `canonical_round_trip`, compare the admitted carrier stream to the asset's expected stream, including explicit context flags, then re-encode and compare exact bytes to the asset. |
+| `validate-records` | Validate ordered records under the supplied mapping, profile and projection. When `node_layout` is `tagged`, apply the logical tagged-node rules at the manifest's tagged layout revision. A partial body still requires complete header ancestry. Compare admission and any diagnostic. |
+| `reproject-records` | Interpret the input under its source mapping and project to the target mapping, preserving planes and adjusting first-segment tags where required by the selected layout. Compare ordered records or the rejection. |
 | `decode-film-layout` | Decode the same frozen bytes under each selected Film layout. Compare the referenced stream on success and the stage and diagnostic on rejection. |
 | `verify-migration-evidence` | Model the admission decision for a matching digest without authenticated mapping binding. Treat the booleans as evidence inputs. The fixture does not specify a signing mechanism. |
 | `release-staged-transcode` | Exercise a staging-supported path. Feed the ordered records through terminal validation, require the diagnostic, discard the staged output and release zero bytes. |

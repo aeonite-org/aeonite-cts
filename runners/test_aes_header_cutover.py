@@ -54,7 +54,24 @@ class HeaderCutoverArtifacts(unittest.TestCase):
                          hashlib.sha256(self.suite_bytes).hexdigest())
         self.assertEqual(self.manifest["header_mappings"]["revised"]["specification_revision"],
                          meta["specification_revision"])
-        self.assertEqual(set(self.manifest["film_layouts"]), {"legacy", "tagged"})
+        self.assertEqual(meta["specification_revision"],
+                         "197989f5f30a7181dd57f794f4ffdb96ea02a127")
+        self.assertEqual(meta["specification_source"], {
+            "path": "sources/aes/v1/aes-header-projection-cutover-v1.aeon",
+            "sha256": "22519c998fbc633c838854a11b1c1aee8424648d9dc26669f4456d4cf4be0b8e",
+        })
+        self.assertEqual(self.manifest["core_contract"], {
+            "specification_revision": meta["specification_revision"],
+            "source": "sources/aeon/v1/structure-syntax-v1.aeon",
+        })
+        archived_layouts = {
+            "legacy": "film-cts.v1.snapshot-0.4.json",
+            "tagged": "film-tagged-node-carrier-cts.v1.snapshot-0.2.json",
+        }
+        self.assertEqual(self.manifest["film_layouts"], {
+            layout: {"specification_revision": read_json(FILM / path)["meta"]["specification_revision"]}
+            for layout, path in archived_layouts.items()
+        })
         self.assertEqual({case["operation"] for case in self.cases.values()}, {
             "project-source", "compare-project-source", "admit-carriers",
             "validate-records", "reproject-records", "decode-film-layout",
@@ -67,6 +84,7 @@ class HeaderCutoverArtifacts(unittest.TestCase):
         for case in sources:
             context = case["input"]
             self.assertEqual(context["film_layout"], "legacy")
+            self.assertEqual(context["decode_carriers"], ["telex", "film_hex"])
             self.assertEqual(set(case["expected"]), {"native_addresses", *context["mappings"]})
             for mapping in context["mappings"]:
                 with self.subTest(case=case["id"], mapping=mapping):
@@ -115,16 +133,29 @@ class HeaderCutoverArtifacts(unittest.TestCase):
             for case in relevant
         }
         self.assertEqual(len(outcomes), len(relevant))
-        self.assertEqual(outcomes[("legacy", "legacy")],
-                         {"ok": True, "native_addresses": ['$.<"aeon">.mode']})
-        self.assertEqual(outcomes[("revised", "revised")],
+        self.assertEqual(outcomes.pop(("legacy", "legacy")), {
+            "ok": True, "native_addresses": ['$.<"aeon">.mode'],
+            "canonical_round_trip": ["film_hex"],
+        })
+        self.assertEqual(outcomes.pop(("revised", "revised")),
                          {"ok": True, "native_addresses": ['$.<"aeon">.["aeon:mode"]']})
-        self.assertEqual(len(relevant), 7)
-        for case in relevant:
-            supplied, route = case["input"]["input_mapping"], case["input"]["route_mapping"]
-            if supplied != route:
-                self.assertFalse(case["expected"]["ok"])
-                self.assertEqual(case["expected"]["stage"], "context")
+        diagnostics = {
+            (None, "revised"): "AES_COMPAT_CONTEXT_REQUIRED",
+            ("revised", None): "AES_COMPAT_CONTEXT_REQUIRED",
+            ("unknown", "revised"): "AES_COMPAT_UNSUPPORTED_CONTRACT",
+            ("legacy", "revised"): "AES_COMPAT_MAPPING_MISMATCH",
+            ("revised", "legacy"): "AES_COMPAT_MAPPING_MISMATCH",
+        }
+        self.assertEqual(outcomes, {
+            pins: {"ok": False, "stage": "context", "diagnostic_code": diagnostic}
+            for pins, diagnostic in diagnostics.items()
+        })
+
+    def test_stale_tag_selects_the_tagged_node_rules(self):
+        stale = self.cases["stale-tag-under-revised-address"]
+        self.assertEqual(stale["input"]["node_layout"], "tagged")
+        self.assertEqual(stale["expected"],
+                         {"ok": False, "stage": "aes", "diagnostic_code": "AES_INVALID_TAG"})
 
     def test_film_assets_match_archived_layout_fixtures(self):
         frozen = {
