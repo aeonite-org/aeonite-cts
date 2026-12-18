@@ -1,0 +1,49 @@
+{
+  "meta": {
+    "version": "0.1.0",
+    "status": "experimental",
+    "lane": "aes-header-cutover",
+    "description": "Opt-in candidate vectors for the coordinated AES, Telex and Film v1 header mapping cutover",
+    "event_contract": "aes.events.v1",
+    "sut_protocol": "cts.protocol.v1",
+    "snapshot_id": "aes-header-cutover-cts-v1-snapshot-0.1",
+    "specification_revision": "197989f5f30a7181dd57f794f4ffdb96ea02a127",
+    "specification_source": {
+      "path": "sources/aes/v1/aes-header-projection-cutover-v1.aeon",
+      "sha256": "22519c998fbc633c838854a11b1c1aee8424648d9dc26669f4456d4cf4be0b8e"
+    },
+    "conformance": {
+      "surface": "experimental",
+      "experimental_default": "exclude"
+    },
+    "expected_test_count": 33
+  },
+  "header_mappings": {
+    "legacy": {
+      "specification_revision": "7a38fe417835c107e5a0539062120fdccb379bff"
+    },
+    "revised": {
+      "specification_revision": "197989f5f30a7181dd57f794f4ffdb96ea02a127",
+      "status": "candidate"
+    }
+  },
+  "film_layouts": {
+    "legacy": {
+      "specification_revision": "242daa4214237cdc70d512b593c126615ab0556b"
+    },
+    "tagged": {
+      "specification_revision": "7fd63f608aaa5925af21a49e5285ddc29f6910e6"
+    }
+  },
+  "default_context": {
+    "profile": "aes.complete.v1",
+    "projection": "aeon.document.v1"
+  },
+  "suites": [
+    {
+      "id": "header-projection-cutover",
+      "file": "suites/header-projection-cutover.json",
+      "content_sha256": "333b813f30efb61ccb10b3dadd5a458c5d1462d83d2ecf88e0b61fb7488957f6"
+    }
+  ]
+}

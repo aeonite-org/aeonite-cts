@@ -1,0 +1,160 @@
+"""Offline checks for the experimental AES v1 cutover artifacts."""
+
+import hashlib
+import json
+from pathlib import Path
+import unittest
+
+
+CTS = Path(__file__).resolve().parents[1] / "cts"
+AES = CTS / "aes/v1"
+FILM = CTS / "film/v1"
+
+
+def read_json(path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def sized(data):
+    # These golden records only exercise one-byte uvarints.
+    if len(data) >= 128:
+        raise ValueError("source fixture exceeds short Film field size")
+    return bytes([len(data)]) + data
+
+
+def film_record(row):
+    kind = {"NumberLiteral": 0x02, "ObjectNode": 0x11}[row["kind"]]
+    plane = "header" if "header" in row else "path"
+    fields = bytes([int(plane == "header"), kind])
+    fields += sized(row[plane].encode())
+    if kind == 0x02:
+        fields += sized(row["value"].encode())
+    return sized(fields)
+
+
+class HeaderCutoverArtifacts(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.manifest = read_json(AES / "aes-header-cutover-cts.v1.next.json")
+        (cls.suite_entry,) = cls.manifest["suites"]
+        cls.suite_bytes = (AES / cls.suite_entry["file"]).read_bytes()
+        cls.suite = json.loads(cls.suite_bytes)
+        cls.cases = {case["id"]: case for case in cls.suite["tests"]}
+
+    def test_opt_in_manifest_pins_exact_suite_and_context(self):
+        meta = self.manifest["meta"]
+        self.assertEqual(meta["status"], "experimental")
+        self.assertEqual(meta["conformance"], {
+            "surface": "experimental", "experimental_default": "exclude",
+        })
+        self.assertEqual(meta["expected_test_count"], len(self.cases))
+        self.assertEqual(len(self.cases), len(self.suite["tests"]))
+        self.assertEqual(self.suite_entry["id"], self.suite["id"])
+        self.assertEqual(self.suite_entry["content_sha256"],
+                         hashlib.sha256(self.suite_bytes).hexdigest())
+        self.assertEqual(self.manifest["header_mappings"]["revised"]["specification_revision"],
+                         meta["specification_revision"])
+        self.assertEqual(set(self.manifest["film_layouts"]), {"legacy", "tagged"})
+        self.assertEqual({case["operation"] for case in self.cases.values()}, {
+            "project-source", "compare-project-source", "admit-carriers",
+            "validate-records", "reproject-records", "decode-film-layout",
+            "verify-migration-evidence", "release-staged-transcode",
+        })
+
+    def test_source_cases_match_exact_short_carrier_encodings(self):
+        sources = [case for case in self.cases.values() if case["operation"] == "project-source"]
+        self.assertEqual(len(sources), 8)
+        for case in sources:
+            context = case["input"]
+            self.assertEqual(context["film_layout"], "legacy")
+            self.assertEqual(set(case["expected"]), {"native_addresses", *context["mappings"]})
+            for mapping in context["mappings"]:
+                with self.subTest(case=case["id"], mapping=mapping):
+                    expected = case["expected"][mapping]
+                    profile, projection = context["profile"], context["projection"]
+                    first_lines = f"telex.aes=1\nprofile={profile}\nprojection={projection}\n"
+                    records = expected["records"]
+                    telex_records = []
+                    for row in records:
+                        plane = "header" if "header" in row else "path"
+                        fields = [plane, "kind"]
+                        if row["kind"] == "NumberLiteral":
+                            fields.append("value")
+                        self.assertEqual(set(row), set(fields))
+                        telex_records.append("\n".join(f"{key}={row[key]}" for key in fields))
+                    self.assertEqual(expected["telex"], first_lines + "\n" +
+                                     "\n\n".join(telex_records) + "\n")
+                    film_prefix = bytes.fromhex("4f5f5fff0103") + sized(profile.encode())
+                    film_prefix += sized(projection.encode())
+                    self.assertEqual(bytes.fromhex(expected["film_hex"]),
+                                     film_prefix + b"".join(map(film_record, records)))
+
+    def test_equivalence_preserves_header_and_body_collision(self):
+        comparison = self.cases["equivalent-header-spellings"]
+        left, right = (self.cases[key]["expected"] for key in comparison["input"]["cases"])
+        fields = {"legacy.telex", "legacy.film_hex", "revised.telex", "revised.film_hex"}
+        self.assertEqual(set(comparison["expected"]["equal"]), fields)
+        for field in fields:
+            mapping, wire = field.split(".")
+            self.assertEqual(left[mapping][wire], right[mapping][wire])
+
+        collision = self.cases["literal-header-and-body"]["expected"]["revised"]["records"]
+        header, body = collision
+        self.assertEqual(header["header"], '$.["aeon:poem"]')
+        self.assertEqual(body["path"], header["header"])
+        self.assertEqual(header["value"], "1")
+        self.assertEqual(body["kind"], "ObjectNode")
+        self.assertNotIn("value", body)
+
+    def test_same_carrier_bytes_require_external_mapping_context(self):
+        relevant = [case for case in self.cases.values() if case["operation"] == "admit-carriers"]
+        self.assertEqual({case["input"]["asset"] for case in relevant}, {"mode-overlap"})
+        self.assertEqual({case["input"]["film_layout"] for case in relevant}, {"legacy"})
+        outcomes = {
+            (case["input"]["input_mapping"], case["input"]["route_mapping"]): case["expected"]
+            for case in relevant
+        }
+        self.assertEqual(len(outcomes), len(relevant))
+        self.assertEqual(outcomes[("legacy", "legacy")],
+                         {"ok": True, "native_addresses": ['$.<"aeon">.mode']})
+        self.assertEqual(outcomes[("revised", "revised")],
+                         {"ok": True, "native_addresses": ['$.<"aeon">.["aeon:mode"]']})
+        self.assertEqual(len(relevant), 7)
+        for case in relevant:
+            supplied, route = case["input"]["input_mapping"], case["input"]["route_mapping"]
+            if supplied != route:
+                self.assertFalse(case["expected"]["ok"])
+                self.assertEqual(case["expected"]["stage"], "context")
+
+    def test_film_assets_match_archived_layout_fixtures(self):
+        frozen = {
+            key: read_json(FILM / file) for key, file in {
+                "mode-overlap": "suites/02-records-and-transcoding.json",
+                "legacy-node": "suites/02-records-and-transcoding.json",
+                "tagged-node": "snapshots/0.2/tagged-node-carriers.json",
+            }.items()
+        }
+        for key, asset in self.suite["assets"].items():
+            with self.subTest(asset=key):
+                (original,) = [case for case in frozen[key]["tests"]
+                               if case["id"] == asset["fixture_id"]]
+                self.assertEqual(asset["film_hex"], original["input"]["film_hex"])
+                self.assertEqual(asset["stream"], original["expected"]["stream"])
+        self.assertEqual(set(self.suite["assets"]), set(frozen))
+        overlap = self.suite["assets"]["mode-overlap"]
+        self.assertEqual(overlap["telex"], 'telex.aes=1\nprojection=aeon.document.v1\n\n'
+                         'header=$.["aeon:mode"]\nkind=StringLiteral\nvalue=strict\n')
+
+        for layout, other in (("legacy", "tagged"), ("tagged", "legacy")):
+            asset = f"{layout}-node"
+            matching = self.cases[f"{asset}-on-matching-layout"]
+            wrong = self.cases[f"{asset}-on-other-layout"]
+            self.assertEqual(matching["input"], {"asset": asset, "film_layout": layout})
+            self.assertEqual(matching["expected"], {"ok": True, "stream_asset": asset})
+            self.assertEqual(wrong["input"], {"asset": asset, "film_layout": other})
+            self.assertEqual(wrong["expected"],
+                             {"ok": False, "stage": "film", "diagnostic_code": "FILM_INVALID_KIND"})
+
+
+if __name__ == "__main__":
+    unittest.main()

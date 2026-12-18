@@ -1,0 +1,970 @@
+{
+  "meta": {
+    "suite_id": "header-projection-cutover",
+    "lane": "aes-header-cutover",
+    "sut_protocol": "cts.protocol.v1",
+    "spec_refs": [
+      "aeonite-specs/sources/aes/v1/aes-header-projection-cutover-v1.aeon"
+    ]
+  },
+  "id": "header-projection-cutover",
+  "title": "Candidate AES header projection v1 cutover",
+  "assets": {
+    "mode-overlap": {
+      "telex": "telex.aes=1\nprojection=aeon.document.v1\n\nheader=$.[\"aeon:mode\"]\nkind=StringLiteral\nvalue=strict\n",
+      "film_hex": "4f5f5fff01021061656f6e2e646f63756d656e742e76311901010f242e5b2261656f6e3a6d6f6465225d06737472696374",
+      "stream": {
+        "profile": "aes.complete.v1",
+        "profile_explicit": false,
+        "projection": "aeon.document.v1",
+        "projection_explicit": true,
+        "records": [
+          {
+            "header": "$.[\"aeon:mode\"]",
+            "kind": "StringLiteral",
+            "value": "strict"
+          }
+        ]
+      },
+      "fixture_id": "film-record-003-header-plane"
+    },
+    "legacy-node": {
+      "film_hex": "4f5f5fff01010e6165732e7061727469616c2e763109001406242e6e6f6465",
+      "stream": {
+        "profile": "aes.partial.v1",
+        "profile_explicit": true,
+        "projection": null,
+        "projection_explicit": false,
+        "records": [
+          {
+            "path": "$.node",
+            "kind": "NodeLiteral"
+          }
+        ]
+      },
+      "fixture_id": "film-record-002-node-without-value"
+    },
+    "tagged-node": {
+      "film_hex": "4f5f5fff01000c001905242e74616703746167",
+      "stream": {
+        "profile": "aes.complete.v1",
+        "profile_explicit": false,
+        "projection": null,
+        "projection_explicit": false,
+        "records": [
+          {
+            "path": "$.tag",
+            "kind": "NodeLiteral",
+            "tag": "tag"
+          }
+        ]
+      },
+      "fixture_id": "film-tagged-node-empty-golden"
+    }
+  },
+  "tests": [
+    {
+      "id": "structured-literal-prefix",
+      "operation": "project-source",
+      "input": {
+        "source": "aeon:header = { \"aeon:poem\" = 1 }",
+        "profile": "aes.complete.v1",
+        "projection": "aeon.document.v1",
+        "mappings": [
+          "legacy",
+          "revised"
+        ],
+        "film_layout": "legacy",
+        "provenance": "omit"
+      },
+      "expected": {
+        "native_addresses": [
+          "$.<\"aeon\">.[\"aeon:poem\"]"
+        ],
+        "legacy": {
+          "records": [
+            {
+              "header": "$.[\"aeon:aeon:poem\"]",
+              "kind": "NumberLiteral",
+              "value": "1"
+            }
+          ],
+          "telex": "telex.aes=1\nprofile=aes.complete.v1\nprojection=aeon.document.v1\n\nheader=$.[\"aeon:aeon:poem\"]\nkind=NumberLiteral\nvalue=1\n",
+          "film_hex": "4f5f5fff01030f6165732e636f6d706c6574652e76311061656f6e2e646f63756d656e742e763119010214242e5b2261656f6e3a61656f6e3a706f656d225d0131"
+        },
+        "revised": {
+          "records": [
+            {
+              "header": "$.[\"aeon:poem\"]",
+              "kind": "NumberLiteral",
+              "value": "1"
+            }
+          ],
+          "telex": "telex.aes=1\nprofile=aes.complete.v1\nprojection=aeon.document.v1\n\nheader=$.[\"aeon:poem\"]\nkind=NumberLiteral\nvalue=1\n",
+          "film_hex": "4f5f5fff01030f6165732e636f6d706c6574652e76311061656f6e2e646f63756d656e742e76311401020f242e5b2261656f6e3a706f656d225d0131"
+        }
+      }
+    },
+    {
+      "id": "quoted-body-key",
+      "operation": "project-source",
+      "input": {
+        "source": "\"aeon:poem\" = {}",
+        "profile": "aes.complete.v1",
+        "projection": "aeon.document.v1",
+        "mappings": [
+          "legacy",
+          "revised"
+        ],
+        "film_layout": "legacy",
+        "provenance": "omit"
+      },
+      "expected": {
+        "native_addresses": [
+          "$.[\"aeon:poem\"]"
+        ],
+        "legacy": {
+          "records": [
+            {
+              "path": "$.[\"aeon:poem\"]",
+              "kind": "ObjectNode"
+            }
+          ],
+          "telex": "telex.aes=1\nprofile=aes.complete.v1\nprojection=aeon.document.v1\n\npath=$.[\"aeon:poem\"]\nkind=ObjectNode\n",
+          "film_hex": "4f5f5fff01030f6165732e636f6d706c6574652e76311061656f6e2e646f63756d656e742e76311200110f242e5b2261656f6e3a706f656d225d"
+        },
+        "revised": {
+          "records": [
+            {
+              "path": "$.[\"aeon:poem\"]",
+              "kind": "ObjectNode"
+            }
+          ],
+          "telex": "telex.aes=1\nprofile=aes.complete.v1\nprojection=aeon.document.v1\n\npath=$.[\"aeon:poem\"]\nkind=ObjectNode\n",
+          "film_hex": "4f5f5fff01030f6165732e636f6d706c6574652e76311061656f6e2e646f63756d656e742e76311200110f242e5b2261656f6e3a706f656d225d"
+        }
+      }
+    },
+    {
+      "id": "unquoted-shorthand",
+      "operation": "project-source",
+      "input": {
+        "source": "aeon:poem = {}",
+        "profile": "aes.complete.v1",
+        "projection": "aeon.document.v1",
+        "mappings": [
+          "legacy",
+          "revised"
+        ],
+        "film_layout": "legacy",
+        "provenance": "omit"
+      },
+      "expected": {
+        "native_addresses": [
+          "$.<\"aeon\">.poem"
+        ],
+        "legacy": {
+          "records": [
+            {
+              "header": "$.[\"aeon:poem\"]",
+              "kind": "ObjectNode"
+            }
+          ],
+          "telex": "telex.aes=1\nprofile=aes.complete.v1\nprojection=aeon.document.v1\n\nheader=$.[\"aeon:poem\"]\nkind=ObjectNode\n",
+          "film_hex": "4f5f5fff01030f6165732e636f6d706c6574652e76311061656f6e2e646f63756d656e742e76311201110f242e5b2261656f6e3a706f656d225d"
+        },
+        "revised": {
+          "records": [
+            {
+              "header": "$.poem",
+              "kind": "ObjectNode"
+            }
+          ],
+          "telex": "telex.aes=1\nprofile=aes.complete.v1\nprojection=aeon.document.v1\n\nheader=$.poem\nkind=ObjectNode\n",
+          "film_hex": "4f5f5fff01030f6165732e636f6d706c6574652e76311061656f6e2e646f63756d656e742e763109011106242e706f656d"
+        }
+      }
+    },
+    {
+      "id": "structured-shorthand-equivalent",
+      "operation": "project-source",
+      "input": {
+        "source": "aeon:header = { poem = {} }",
+        "profile": "aes.complete.v1",
+        "projection": "aeon.document.v1",
+        "mappings": [
+          "legacy",
+          "revised"
+        ],
+        "film_layout": "legacy",
+        "provenance": "omit"
+      },
+      "expected": {
+        "native_addresses": [
+          "$.<\"aeon\">.poem"
+        ],
+        "legacy": {
+          "records": [
+            {
+              "header": "$.[\"aeon:poem\"]",
+              "kind": "ObjectNode"
+            }
+          ],
+          "telex": "telex.aes=1\nprofile=aes.complete.v1\nprojection=aeon.document.v1\n\nheader=$.[\"aeon:poem\"]\nkind=ObjectNode\n",
+          "film_hex": "4f5f5fff01030f6165732e636f6d706c6574652e76311061656f6e2e646f63756d656e742e76311201110f242e5b2261656f6e3a706f656d225d"
+        },
+        "revised": {
+          "records": [
+            {
+              "header": "$.poem",
+              "kind": "ObjectNode"
+            }
+          ],
+          "telex": "telex.aes=1\nprofile=aes.complete.v1\nprojection=aeon.document.v1\n\nheader=$.poem\nkind=ObjectNode\n",
+          "film_hex": "4f5f5fff01030f6165732e636f6d706c6574652e76311061656f6e2e646f63756d656e742e763109011106242e706f656d"
+        }
+      }
+    },
+    {
+      "id": "quoted-body-header",
+      "operation": "project-source",
+      "input": {
+        "source": "\"aeon:header\" = { poem = 2 }",
+        "profile": "aes.complete.v1",
+        "projection": "aeon.document.v1",
+        "mappings": [
+          "legacy",
+          "revised"
+        ],
+        "film_layout": "legacy",
+        "provenance": "omit"
+      },
+      "expected": {
+        "native_addresses": [
+          "$.[\"aeon:header\"]",
+          "$.[\"aeon:header\"].poem"
+        ],
+        "legacy": {
+          "records": [
+            {
+              "path": "$.[\"aeon:header\"]",
+              "kind": "ObjectNode"
+            },
+            {
+              "path": "$.[\"aeon:header\"].poem",
+              "kind": "NumberLiteral",
+              "value": "2"
+            }
+          ],
+          "telex": "telex.aes=1\nprofile=aes.complete.v1\nprojection=aeon.document.v1\n\npath=$.[\"aeon:header\"]\nkind=ObjectNode\n\npath=$.[\"aeon:header\"].poem\nkind=NumberLiteral\nvalue=2\n",
+          "film_hex": "4f5f5fff01030f6165732e636f6d706c6574652e76311061656f6e2e646f63756d656e742e763114001111242e5b2261656f6e3a686561646572225d1b000216242e5b2261656f6e3a686561646572225d2e706f656d0132"
+        },
+        "revised": {
+          "records": [
+            {
+              "path": "$.[\"aeon:header\"]",
+              "kind": "ObjectNode"
+            },
+            {
+              "path": "$.[\"aeon:header\"].poem",
+              "kind": "NumberLiteral",
+              "value": "2"
+            }
+          ],
+          "telex": "telex.aes=1\nprofile=aes.complete.v1\nprojection=aeon.document.v1\n\npath=$.[\"aeon:header\"]\nkind=ObjectNode\n\npath=$.[\"aeon:header\"].poem\nkind=NumberLiteral\nvalue=2\n",
+          "film_hex": "4f5f5fff01030f6165732e636f6d706c6574652e76311061656f6e2e646f63756d656e742e763114001111242e5b2261656f6e3a686561646572225d1b000216242e5b2261656f6e3a686561646572225d2e706f656d0132"
+        }
+      }
+    },
+    {
+      "id": "literal-header-and-body",
+      "operation": "project-source",
+      "input": {
+        "source": "aeon:header = { \"aeon:poem\" = 1 }\n\"aeon:poem\" = {}",
+        "profile": "aes.complete.v1",
+        "projection": "aeon.document.v1",
+        "mappings": [
+          "legacy",
+          "revised"
+        ],
+        "film_layout": "legacy",
+        "provenance": "omit"
+      },
+      "expected": {
+        "native_addresses": [
+          "$.<\"aeon\">.[\"aeon:poem\"]",
+          "$.[\"aeon:poem\"]"
+        ],
+        "legacy": {
+          "records": [
+            {
+              "header": "$.[\"aeon:aeon:poem\"]",
+              "kind": "NumberLiteral",
+              "value": "1"
+            },
+            {
+              "path": "$.[\"aeon:poem\"]",
+              "kind": "ObjectNode"
+            }
+          ],
+          "telex": "telex.aes=1\nprofile=aes.complete.v1\nprojection=aeon.document.v1\n\nheader=$.[\"aeon:aeon:poem\"]\nkind=NumberLiteral\nvalue=1\n\npath=$.[\"aeon:poem\"]\nkind=ObjectNode\n",
+          "film_hex": "4f5f5fff01030f6165732e636f6d706c6574652e76311061656f6e2e646f63756d656e742e763119010214242e5b2261656f6e3a61656f6e3a706f656d225d01311200110f242e5b2261656f6e3a706f656d225d"
+        },
+        "revised": {
+          "records": [
+            {
+              "header": "$.[\"aeon:poem\"]",
+              "kind": "NumberLiteral",
+              "value": "1"
+            },
+            {
+              "path": "$.[\"aeon:poem\"]",
+              "kind": "ObjectNode"
+            }
+          ],
+          "telex": "telex.aes=1\nprofile=aes.complete.v1\nprojection=aeon.document.v1\n\nheader=$.[\"aeon:poem\"]\nkind=NumberLiteral\nvalue=1\n\npath=$.[\"aeon:poem\"]\nkind=ObjectNode\n",
+          "film_hex": "4f5f5fff01030f6165732e636f6d706c6574652e76311061656f6e2e646f63756d656e742e76311401020f242e5b2261656f6e3a706f656d225d01311200110f242e5b2261656f6e3a706f656d225d"
+        }
+      }
+    },
+    {
+      "id": "shorthand-and-body",
+      "operation": "project-source",
+      "input": {
+        "source": "aeon:poem = {}\n\"aeon:poem\" = {}",
+        "profile": "aes.complete.v1",
+        "projection": "aeon.document.v1",
+        "mappings": [
+          "legacy",
+          "revised"
+        ],
+        "film_layout": "legacy",
+        "provenance": "omit"
+      },
+      "expected": {
+        "native_addresses": [
+          "$.<\"aeon\">.poem",
+          "$.[\"aeon:poem\"]"
+        ],
+        "legacy": {
+          "records": [
+            {
+              "header": "$.[\"aeon:poem\"]",
+              "kind": "ObjectNode"
+            },
+            {
+              "path": "$.[\"aeon:poem\"]",
+              "kind": "ObjectNode"
+            }
+          ],
+          "telex": "telex.aes=1\nprofile=aes.complete.v1\nprojection=aeon.document.v1\n\nheader=$.[\"aeon:poem\"]\nkind=ObjectNode\n\npath=$.[\"aeon:poem\"]\nkind=ObjectNode\n",
+          "film_hex": "4f5f5fff01030f6165732e636f6d706c6574652e76311061656f6e2e646f63756d656e742e76311201110f242e5b2261656f6e3a706f656d225d1200110f242e5b2261656f6e3a706f656d225d"
+        },
+        "revised": {
+          "records": [
+            {
+              "header": "$.poem",
+              "kind": "ObjectNode"
+            },
+            {
+              "path": "$.[\"aeon:poem\"]",
+              "kind": "ObjectNode"
+            }
+          ],
+          "telex": "telex.aes=1\nprofile=aes.complete.v1\nprojection=aeon.document.v1\n\nheader=$.poem\nkind=ObjectNode\n\npath=$.[\"aeon:poem\"]\nkind=ObjectNode\n",
+          "film_hex": "4f5f5fff01030f6165732e636f6d706c6574652e76311061656f6e2e646f63756d656e742e763109011106242e706f656d1200110f242e5b2261656f6e3a706f656d225d"
+        }
+      }
+    },
+    {
+      "id": "empty-header-member",
+      "operation": "project-source",
+      "input": {
+        "source": "aeon:header = { \"\" = 1 }",
+        "profile": "aes.complete.v1",
+        "projection": "aeon.document.v1",
+        "mappings": [
+          "revised"
+        ],
+        "film_layout": "legacy",
+        "provenance": "omit"
+      },
+      "expected": {
+        "native_addresses": [
+          "$.<\"aeon\">.[\"\"]"
+        ],
+        "revised": {
+          "records": [
+            {
+              "header": "$.[\"\"]",
+              "kind": "NumberLiteral",
+              "value": "1"
+            }
+          ],
+          "telex": "telex.aes=1\nprofile=aes.complete.v1\nprojection=aeon.document.v1\n\nheader=$.[\"\"]\nkind=NumberLiteral\nvalue=1\n",
+          "film_hex": "4f5f5fff01030f6165732e636f6d706c6574652e76311061656f6e2e646f63756d656e742e76310b010206242e5b22225d0131"
+        }
+      }
+    },
+    {
+      "id": "empty-header-unrepresentable-in-legacy",
+      "operation": "reproject-records",
+      "input": {
+        "source_mapping": "revised",
+        "target_mapping": "legacy",
+        "records": [
+          {
+            "header": "$.[\"\"]",
+            "kind": "NumberLiteral",
+            "value": "1"
+          }
+        ]
+      },
+      "expected": {
+        "ok": false,
+        "stage": "reprojection",
+        "diagnostic_code": "AES_COMPAT_UNREPRESENTABLE"
+      }
+    },
+    {
+      "id": "equivalent-header-spellings",
+      "operation": "compare-project-source",
+      "input": {
+        "cases": [
+          "unquoted-shorthand",
+          "structured-shorthand-equivalent"
+        ]
+      },
+      "expected": {
+        "equal": [
+          "legacy.telex",
+          "legacy.film_hex",
+          "revised.telex",
+          "revised.film_hex"
+        ]
+      }
+    },
+    {
+      "id": "overlap-legacy-mode",
+      "operation": "admit-carriers",
+      "input": {
+        "asset": "mode-overlap",
+        "input_mapping": "legacy",
+        "route_mapping": "legacy",
+        "film_layout": "legacy"
+      },
+      "expected": {
+        "ok": true,
+        "native_addresses": [
+          "$.<\"aeon\">.mode"
+        ]
+      }
+    },
+    {
+      "id": "overlap-revised-literal-mode",
+      "operation": "admit-carriers",
+      "input": {
+        "asset": "mode-overlap",
+        "input_mapping": "revised",
+        "route_mapping": "revised",
+        "film_layout": "legacy"
+      },
+      "expected": {
+        "ok": true,
+        "native_addresses": [
+          "$.<\"aeon\">.[\"aeon:mode\"]"
+        ]
+      }
+    },
+    {
+      "id": "missing-input-mapping",
+      "operation": "admit-carriers",
+      "input": {
+        "asset": "mode-overlap",
+        "input_mapping": null,
+        "route_mapping": "revised",
+        "film_layout": "legacy"
+      },
+      "expected": {
+        "ok": false,
+        "stage": "context",
+        "diagnostic_code": "AES_COMPAT_CONTEXT_REQUIRED"
+      }
+    },
+    {
+      "id": "missing-route-mapping",
+      "operation": "admit-carriers",
+      "input": {
+        "asset": "mode-overlap",
+        "input_mapping": "revised",
+        "route_mapping": null,
+        "film_layout": "legacy"
+      },
+      "expected": {
+        "ok": false,
+        "stage": "context",
+        "diagnostic_code": "AES_COMPAT_CONTEXT_REQUIRED"
+      }
+    },
+    {
+      "id": "unknown-input-mapping",
+      "operation": "admit-carriers",
+      "input": {
+        "asset": "mode-overlap",
+        "input_mapping": "unknown",
+        "route_mapping": "revised",
+        "film_layout": "legacy"
+      },
+      "expected": {
+        "ok": false,
+        "stage": "context",
+        "diagnostic_code": "AES_COMPAT_UNSUPPORTED_CONTRACT"
+      }
+    },
+    {
+      "id": "legacy-input-revised-route-overlap",
+      "operation": "admit-carriers",
+      "input": {
+        "asset": "mode-overlap",
+        "input_mapping": "legacy",
+        "route_mapping": "revised",
+        "film_layout": "legacy"
+      },
+      "expected": {
+        "ok": false,
+        "stage": "context",
+        "diagnostic_code": "AES_COMPAT_MAPPING_MISMATCH"
+      }
+    },
+    {
+      "id": "revised-input-legacy-route-overlap",
+      "operation": "admit-carriers",
+      "input": {
+        "asset": "mode-overlap",
+        "input_mapping": "revised",
+        "route_mapping": "legacy",
+        "film_layout": "legacy"
+      },
+      "expected": {
+        "ok": false,
+        "stage": "context",
+        "diagnostic_code": "AES_COMPAT_MAPPING_MISMATCH"
+      }
+    },
+    {
+      "id": "legacy-rejects-revised-bare-address",
+      "operation": "validate-records",
+      "input": {
+        "mapping": "legacy",
+        "profile": "aes.partial.v1",
+        "projection": "aeon.document.v1",
+        "records": [
+          {
+            "header": "$.poem",
+            "kind": "ObjectNode"
+          }
+        ]
+      },
+      "expected": {
+        "ok": false,
+        "stage": "aes",
+        "diagnostic_code": "AES_INVALID_HEADER_PATH"
+      }
+    },
+    {
+      "id": "partial-body-complete-header",
+      "operation": "validate-records",
+      "input": {
+        "mapping": "revised",
+        "profile": "aes.partial.v1",
+        "projection": "aeon.document.v1",
+        "records": [
+          {
+            "header": "$.poem",
+            "kind": "ObjectNode"
+          },
+          {
+            "header": "$.poem.protocol",
+            "kind": "StringLiteral",
+            "value": "poem.v1"
+          }
+        ]
+      },
+      "expected": {
+        "ok": true
+      }
+    },
+    {
+      "id": "partial-body-orphan-header-with-body-parent",
+      "operation": "validate-records",
+      "input": {
+        "mapping": "revised",
+        "profile": "aes.partial.v1",
+        "projection": "aeon.document.v1",
+        "records": [
+          {
+            "header": "$.poem.protocol",
+            "kind": "StringLiteral",
+            "value": "poem.v1"
+          },
+          {
+            "path": "$.poem",
+            "kind": "ObjectNode"
+          }
+        ]
+      },
+      "expected": {
+        "ok": false,
+        "stage": "aes",
+        "diagnostic_code": "AES_MISSING_PARENT"
+      }
+    },
+    {
+      "id": "partial-body-allows-missing-body-parent",
+      "operation": "validate-records",
+      "input": {
+        "mapping": "revised",
+        "profile": "aes.partial.v1",
+        "projection": "aeon.document.v1",
+        "records": [
+          {
+            "path": "$.poem.protocol",
+            "kind": "StringLiteral",
+            "value": "poem.v1"
+          }
+        ]
+      },
+      "expected": {
+        "ok": true
+      }
+    },
+    {
+      "id": "duplicate-header",
+      "operation": "validate-records",
+      "input": {
+        "mapping": "revised",
+        "profile": "aes.partial.v1",
+        "projection": "aeon.document.v1",
+        "records": [
+          {
+            "header": "$.poem",
+            "kind": "ObjectNode"
+          },
+          {
+            "header": "$.poem",
+            "kind": "ObjectNode"
+          }
+        ]
+      },
+      "expected": {
+        "ok": false,
+        "stage": "aes",
+        "diagnostic_code": "AES_DUPLICATE_PATH"
+      }
+    },
+    {
+      "id": "late-header",
+      "operation": "validate-records",
+      "input": {
+        "mapping": "revised",
+        "profile": "aes.partial.v1",
+        "projection": "aeon.document.v1",
+        "records": [
+          {
+            "path": "$.poem",
+            "kind": "ObjectNode"
+          },
+          {
+            "header": "$.poem",
+            "kind": "ObjectNode"
+          }
+        ]
+      },
+      "expected": {
+        "ok": false,
+        "stage": "aes",
+        "diagnostic_code": "AES_HEADER_ORDER"
+      }
+    },
+    {
+      "id": "header-without-document-projection",
+      "operation": "validate-records",
+      "input": {
+        "mapping": "revised",
+        "profile": "aes.partial.v1",
+        "projection": null,
+        "records": [
+          {
+            "header": "$.poem",
+            "kind": "ObjectNode"
+          }
+        ]
+      },
+      "expected": {
+        "ok": false,
+        "stage": "aes",
+        "diagnostic_code": "AES_HEADER_REQUIRES_PROJECTION"
+      }
+    },
+    {
+      "id": "reproject-tagged-nodes-forward",
+      "operation": "reproject-records",
+      "input": {
+        "source_mapping": "legacy",
+        "target_mapping": "revised",
+        "film_layout": "tagged",
+        "records": [
+          {
+            "header": "$.[\"aeon:extra\"]",
+            "kind": "NodeLiteral",
+            "tag": "aeon:extra"
+          },
+          {
+            "header": "$.[\"aeon:extra\"][0]",
+            "kind": "NodeLiteral",
+            "tag": "indexed"
+          },
+          {
+            "header": "$.[\"aeon:aeon:extra\"]",
+            "kind": "NodeLiteral",
+            "tag": "aeon:aeon:extra"
+          },
+          {
+            "header": "$.[\"aeon:container\"]",
+            "kind": "ObjectNode"
+          },
+          {
+            "header": "$.[\"aeon:container\"].child",
+            "kind": "NodeLiteral",
+            "tag": "child"
+          },
+          {
+            "path": "$.extra",
+            "kind": "NodeLiteral",
+            "tag": "extra"
+          }
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "records": [
+          {
+            "header": "$.extra",
+            "kind": "NodeLiteral",
+            "tag": "extra"
+          },
+          {
+            "header": "$.extra[0]",
+            "kind": "NodeLiteral",
+            "tag": "indexed"
+          },
+          {
+            "header": "$.[\"aeon:extra\"]",
+            "kind": "NodeLiteral",
+            "tag": "aeon:extra"
+          },
+          {
+            "header": "$.container",
+            "kind": "ObjectNode"
+          },
+          {
+            "header": "$.container.child",
+            "kind": "NodeLiteral",
+            "tag": "child"
+          },
+          {
+            "path": "$.extra",
+            "kind": "NodeLiteral",
+            "tag": "extra"
+          }
+        ]
+      }
+    },
+    {
+      "id": "reproject-tagged-nodes-reverse",
+      "operation": "reproject-records",
+      "input": {
+        "source_mapping": "revised",
+        "target_mapping": "legacy",
+        "film_layout": "tagged",
+        "records": [
+          {
+            "header": "$.extra",
+            "kind": "NodeLiteral",
+            "tag": "extra"
+          },
+          {
+            "header": "$.extra[0]",
+            "kind": "NodeLiteral",
+            "tag": "indexed"
+          },
+          {
+            "header": "$.[\"aeon:extra\"]",
+            "kind": "NodeLiteral",
+            "tag": "aeon:extra"
+          },
+          {
+            "header": "$.container",
+            "kind": "ObjectNode"
+          },
+          {
+            "header": "$.container.child",
+            "kind": "NodeLiteral",
+            "tag": "child"
+          },
+          {
+            "path": "$.extra",
+            "kind": "NodeLiteral",
+            "tag": "extra"
+          }
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "records": [
+          {
+            "header": "$.[\"aeon:extra\"]",
+            "kind": "NodeLiteral",
+            "tag": "aeon:extra"
+          },
+          {
+            "header": "$.[\"aeon:extra\"][0]",
+            "kind": "NodeLiteral",
+            "tag": "indexed"
+          },
+          {
+            "header": "$.[\"aeon:aeon:extra\"]",
+            "kind": "NodeLiteral",
+            "tag": "aeon:aeon:extra"
+          },
+          {
+            "header": "$.[\"aeon:container\"]",
+            "kind": "ObjectNode"
+          },
+          {
+            "header": "$.[\"aeon:container\"].child",
+            "kind": "NodeLiteral",
+            "tag": "child"
+          },
+          {
+            "path": "$.extra",
+            "kind": "NodeLiteral",
+            "tag": "extra"
+          }
+        ]
+      }
+    },
+    {
+      "id": "stale-tag-under-revised-address",
+      "operation": "validate-records",
+      "input": {
+        "mapping": "revised",
+        "profile": "aes.complete.v1",
+        "projection": "aeon.document.v1",
+        "records": [
+          {
+            "header": "$.extra",
+            "kind": "NodeLiteral",
+            "tag": "aeon:extra"
+          }
+        ],
+        "node_layout": "tagged"
+      },
+      "expected": {
+        "ok": false,
+        "stage": "aes",
+        "diagnostic_code": "AES_INVALID_TAG"
+      }
+    },
+    {
+      "id": "legacy-node-on-matching-layout",
+      "operation": "decode-film-layout",
+      "input": {
+        "asset": "legacy-node",
+        "film_layout": "legacy"
+      },
+      "expected": {
+        "ok": true,
+        "stream_asset": "legacy-node"
+      }
+    },
+    {
+      "id": "legacy-node-on-other-layout",
+      "operation": "decode-film-layout",
+      "input": {
+        "asset": "legacy-node",
+        "film_layout": "tagged"
+      },
+      "expected": {
+        "ok": false,
+        "stage": "film",
+        "diagnostic_code": "FILM_INVALID_KIND"
+      }
+    },
+    {
+      "id": "tagged-node-on-matching-layout",
+      "operation": "decode-film-layout",
+      "input": {
+        "asset": "tagged-node",
+        "film_layout": "tagged"
+      },
+      "expected": {
+        "ok": true,
+        "stream_asset": "tagged-node"
+      }
+    },
+    {
+      "id": "tagged-node-on-other-layout",
+      "operation": "decode-film-layout",
+      "input": {
+        "asset": "tagged-node",
+        "film_layout": "legacy"
+      },
+      "expected": {
+        "ok": false,
+        "stage": "film",
+        "diagnostic_code": "FILM_INVALID_KIND"
+      }
+    },
+    {
+      "id": "cross-cutover-integrity-needs-revision-binding",
+      "operation": "verify-migration-evidence",
+      "input": {
+        "asset": "mode-overlap",
+        "source_mapping": "legacy",
+        "target_mapping": "revised",
+        "digest_matches": true,
+        "mapping_binding_authenticated": false
+      },
+      "expected": {
+        "ok": false,
+        "stage": "integrity"
+      }
+    },
+    {
+      "id": "late-header-discards-staged-output",
+      "operation": "release-staged-transcode",
+      "input": {
+        "mapping": "revised",
+        "records": [
+          {
+            "path": "$.poem",
+            "kind": "ObjectNode"
+          },
+          {
+            "header": "$.poem",
+            "kind": "ObjectNode"
+          }
+        ],
+        "terminal_validation": true,
+        "provisional_output": true
+      },
+      "expected": {
+        "ok": false,
+        "diagnostic_code": "AES_HEADER_ORDER",
+        "released_bytes": 0,
+        "discard_staging": true
+      }
+    }
+  ]
+}
