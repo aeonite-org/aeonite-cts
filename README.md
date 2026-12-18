@@ -40,7 +40,9 @@ The experimental intake remains available by explicit snapshot ID.
 
 The [AES header cutover candidate](docs/conformance/aes-header-cutover-candidate.md)
 adds 33 opt-in AES, Telex and Film cases pinned to the canonical cutover draft.
-The artifact checks cover the fixture inventory. SUT qualification is pending.
+Run the [experimental adapter lane](docs/protocol/v1/lane-aes-header-cutover.md)
+against an implementation to check the candidate. The published profiles retain
+their current mapping.
 
 ## SANSA property selector preparation
 

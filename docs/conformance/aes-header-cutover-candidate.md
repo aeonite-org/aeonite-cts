@@ -2,9 +2,9 @@
 
 The [experimental manifest](../../cts/aes/v1/aes-header-cutover-cts.v1.next.json)
 indexes 33 cases in the [candidate suite](../../cts/aes/v1/suites/header-projection-cutover.json).
-It is excluded from default selection. This mutable intake has no standard CTS
-SUT runner yet. Its checks verify the fixture artifacts. Semantic qualification
-requires a matching implementation and a runner that executes the operations below.
+It is excluded from default selection. The [experimental CTS runner][runner]
+executes these cases against a matching adapter. A passing run applies to this
+candidate only. The separate offline checks verify fixture artifacts.
 
 The source is the [merged canonical candidate][spec] at
 `197989f5f30a7181dd57f794f4ffdb96ea02a127`. The manifest pins the exact file by
@@ -67,3 +67,5 @@ encodings, the identical-byte overlap and layout controls, and the reused
 Film vectors against their source fixtures.
 
 [spec]: https://github.com/aeonite-org/aeonite-specs/blob/197989f5f30a7181dd57f794f4ffdb96ea02a127/sources/aes/v1/aes-header-projection-cutover-v1.aeon
+
+[runner]: ../protocol/v1/lane-aes-header-cutover.md
