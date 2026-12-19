@@ -57,7 +57,7 @@ class HeaderCutoverArtifacts(unittest.TestCase):
             "revised": {"specification_revision": "197989f5f30a7181dd57f794f4ffdb96ea02a127", "status": "candidate"},
         })
         self.assertEqual(meta["specification_revision"],
-                         "d0702ccbea8b7d71f21a8a7f22fc8b3db081b023")
+                         "f73c90fc57d4df726e149bee82d5fcc03317c966")
         self.assertEqual(meta["specification_source"], {
             "path": "sources/aes/v1/aes-header-projection-cutover-v1.aeon",
             "sha256": "a500abf8d2c4845ac86f2a40c4d68c27702ceab7697d8ce11cdedcc169392fb4",
