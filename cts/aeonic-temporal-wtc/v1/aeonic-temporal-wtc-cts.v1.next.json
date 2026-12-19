@@ -1,0 +1,102 @@
+{
+  "meta": {
+    "lane": "aeonic-temporal-wtc",
+    "binding": "aeonic.operations.temporal.wtc.v1",
+    "profile": "aeon.wtc.zone-resolution.v1",
+    "target": "aeonic-temporal-wtc-v1-next",
+    "conformance": {
+      "surface": "working-next",
+      "stable": false
+    },
+    "capabilities": {
+      "resolution": {
+        "id": "Aeonic.Operations.Temporal.WTC.Resolution",
+        "operation": "resolve"
+      },
+      "materialization": {
+        "id": "Aeonic.Operations.Temporal.WTC.GapMaterialization",
+        "operation": "materializeGap"
+      },
+      "export": {
+        "id": "Aeonic.Operations.Temporal.WTC.Export",
+        "operation": "export"
+      }
+    },
+    "specification_revision": "376aa9ba407cf5f970adfabf7372b055b20b751c",
+    "source": {
+      "path": "sources/aes/v1/aeonic-temporal-wtc-v1.aeon",
+      "sha256": "571fe8bc9efe68f1148d19af657f566e1918df136ca29b9eee994c7db2ae888f"
+    },
+    "schema": {
+      "path": "resources/aeonic-operations/v1/wtc-contract.schema.json",
+      "sha256": "4466b56be0cd096a41b2f9b909a4b3f1fd68f934097b225351a67d710afc6785"
+    },
+    "defaults": {
+      "path": "resources/aeonic-operations/v1/wtc-resource-defaults.json",
+      "sha256": "bbf959aefca9d18d39b8e2979412efa9be208147e005f3e4440ae38e1fdab964"
+    },
+    "transport": {
+      "path": "binding.schema.json",
+      "sha256": "75d749ec4bc338d8d6c7641886aa2d768f9a72715fa29144576df76cd53bc357"
+    },
+    "authority": {
+      "path": "fixtures/authority.json",
+      "sha256": "b59138db9ab45dab1e0d666fec85085c9a2a5b5242b363ecf9771f16d85ec017"
+    },
+    "helpers": {
+      "runners/run_aeonic_temporal_wtc.py": "10fcc4aca86974bcc9650f33453f36a0e9397e4b22fcc98db03ce68c2dc66835",
+      "runners/run_aeonic_arithmetic.py": "4688056a3753d67dbaa03902d2b39e760b385153869a646cf75c6ae43bcfc5e2",
+      "runners/run_aeonic_rational_arithmetic.py": "e1c74ff3f46d6d6ff9bbefd81eee44d2eddd14a664b97cf62eb983e98d78de90"
+    },
+    "resource_limits": {
+      "rawInputBytes": 65536,
+      "logicalRequestBytes": 65536,
+      "depth": 32,
+      "nodes": 8192,
+      "textBytes": 65536,
+      "assessmentBytes": 65536,
+      "candidatesPerQuery": 256,
+      "candidatesTotal": 512,
+      "authorityResponseBytes": 65536,
+      "authorityResponseBytesTotal": 131072,
+      "authorityWork": 8,
+      "verificationWork": 2,
+      "verificationInputBytes": 65536,
+      "verificationInputBytesTotal": 131072,
+      "verificationResponseBytes": 65536,
+      "verificationResponseBytesTotal": 131072,
+      "resultBytes": 262144,
+      "rawOutputBytes": 262144
+    }
+  },
+  "suites": [
+    {
+      "path": "suites/resolution.json",
+      "sha256": "d3b70af5143ca6b9d8afcc4a8b769ba53264fe68524a39761ac11c918afa8637"
+    },
+    {
+      "path": "suites/materialization.json",
+      "sha256": "b66fa1ad215a03be223cf9d21a827a187085823fdb57e123f0482f022949f4d4"
+    },
+    {
+      "path": "suites/export.json",
+      "sha256": "6c3014e5d8716d16401b19c38c57c7590dfdc64fd171d45c4a1786848706d233"
+    },
+    {
+      "path": "suites/admission.json",
+      "sha256": "290b85503817eb36db201ca77cff5807fda1440aea1aa30e53bd0416e89f41d8"
+    },
+    {
+      "path": "suites/resources.json",
+      "sha256": "b1f9ceea84388209cb70a591a983a6e492216f7231a15446a99c770606c85590"
+    },
+    {
+      "path": "suites/trust-controls.json",
+      "sha256": "36363249372f33e64cdb17de0b7fb2f84a2d5f37a13e733a2b5bea7ae764c2a5"
+    },
+    {
+      "path": "suites/chains.json",
+      "sha256": "34cb0c1296cbe45c70377d8829d98f0c122a2eca40b1f580187995cdcc3b2edd"
+    }
+  ]
+}
