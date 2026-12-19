@@ -93,3 +93,33 @@ Passing protocol execution, including deliberate fixture replay in runner tests,
 always reports `semantic_execution`, `provider_execution_verified` and
 `stable_conformance_claim` as false. Genuine implementations and native support
 require separate independent source-bound qualification before any snapshot.
+
+## Boundary oracles and completeness
+
+Every resource dimension has an exact/one-less pair. Depth/node/text cases use a
+recognized-assessment export so the full structured request controls the first
+guard without an authority response adding a deeper representation. Recognized
+native provenance supplements the request record; it does not remove its logical
+bytes or node occurrences. Assessment consumption has its separate byte pair.
+Verification input records follow the owning exact sequence: a materialization
+input is verified as the complete materialization, then independently authorized
+by receipt verification. Empty evidence and the closed accepted/evidence replies
+make byte thresholds reproducible. Total response/input cases cross the limit on
+the second check/response and preserve the first attempt. Candidate-total versus
+per-query limits are contrasted independently; current standalone operations have
+at most one nonempty mapping list, as the owning contract explains.
+
+The sharedDAG8/sharedDAG12 native recipes replace the request with a nested dense
+array whose two children reference the same previous array, starting with null.
+Use respectively 8 and 12 levels at nodes=31. sharedDAG3 is the admitted 15-node
+control and then fails request shape. These cases run for every capability;
+no operation can be read from the replacement root array. Observe the actual
+public rejection; independently source-qualify visits/allocations and hook
+counters before claiming bounded scanner work. A correct resource reason alone
+is not complexity evidence.
+
+The runner preserves an explicit minimum program inventory for this working
+binding, including every policy branch and boundary oracle. Removing one of
+those programs rejects even after repinning its suite. Valid additional mutable
+fixtures remain supported and have their own new manifest hash. This protects
+minimum coverage without forcing mutable suites to equal a frozen byte capture.

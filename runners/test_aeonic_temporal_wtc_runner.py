@@ -50,6 +50,27 @@ class Controls(unittest.TestCase):
  def test_missing_chains_reject(self):
   p=self.rewrite(lambda root,m:m.update(suites=[x for x in m['suites'] if 'chains' not in x['path']]))
   with self.assertRaises(ValueError):self.runner(manifest=p)
+ def test_required_conflict_branch_cannot_be_deleted(self):
+  def mutate(root,m):
+   p=root/'suites/resolution.json';x=json.loads(p.read_text());x['tests']=[t for t in x['tests'] if t['id']!='resolution-conflict-reject'];p.write_text(json.dumps(x))
+  with self.assertRaises(ValueError):self.runner(manifest=self.rewrite(mutate))
+ def test_mutable_next_can_add_valid_case(self):
+  def mutate(root,m):
+   p=root/'suites/resolution.json';x=json.loads(p.read_text());t=copy.deepcopy(x['tests'][0]);t['id']='future-valid-case';x['tests'].append(t);p.write_text(json.dumps(x))
+  self.assertEqual(self.runner(manifest=self.rewrite(mutate)).run(True)['status'],'artifacts-validated')
+ def test_every_resource_dimension_has_exact_and_one_less(self):
+  r=self.runner();cases={t['id']:t for t in r.tests}
+  for name in r.manifest['meta']['resource_limits']:
+   a,b=(cases['boundary-'+name+'-'+suffix] for suffix in ['exact','one-less'])
+   self.assertEqual(a['policy']['resourceLimits'][name],b['policy']['resourceLimits'][name]+1,name)
+   self.assertNotEqual(a['expected'][0]['result']['outcome'],'failure',name)
+   self.assertEqual(b['expected'][0]['result']['reason'],'resource_limit',name)
+ def test_verification_totals_cross_after_first_record(self):
+  r=self.runner();cases={t['id']:t for t in r.tests}
+  a=cases['boundary-verificationInputBytesTotal-one-less']['expected'][0]
+  b=cases['boundary-verificationResponseBytesTotal-one-less']['expected'][0]
+  self.assertEqual(a['trace'],['verifyAssessment']);self.assertEqual(a['result']['work']['verification'],'1')
+  self.assertEqual(b['trace'],['verifyAssessment','verifyReceipt']);self.assertEqual(b['result']['work']['verification'],'2')
  def test_capability_mask_cannot_skip_valid_case(self):
   def mutate(root,m):
    p=root/'suites/resolution.json';x=json.loads(p.read_text());x['tests'][0]['requires']=[];p.write_text(json.dumps(x))

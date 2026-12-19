@@ -29,7 +29,7 @@ def main():
   return observed(dict(outcome='value',assessment=a,target=t,outputPolicy=policy,transformations=list(trans),losses=list(losses)),trace,dict(assessment='reused',materialization='new',receipt=receipt))
  groups={k:[] for k in ['resolution','materialization','export','admission','resources','trust-controls','chains']}
  def case(group,id,request,expected,policy=None,**settings):
-  step=dict(request=request,**settings);caps=[k for k,(_,op) in CAPS.items() if request.get('operation')==op]
+  step=dict(request=request,**settings);caps=[] if settings.get('nativeRecipe') not in (None,'crossRealmLosses') else [k for k,(_,op) in CAPS.items() if request.get('operation')==op]
   x=dict(id=id,requires=caps,fixture={'steps':[step]},policy=policy or {},expected=[expected]);groups[group].append(x);return x
  case('resolution','resolution-normal',resolve(normal),assessed(normal))
  case('resolution','resolution-overlap',resolve(overlap),assessed(overlap))
@@ -145,10 +145,53 @@ def main():
  case('resolution','gp-context-retains-intrinsic',resolve(uz),assessed(uz,[]),contextState='context')
  edge=copy.deepcopy(z);edge.update(intrinsicInstant='9999-12-31T23:30:00Z',selected={'instant':'9999-12-31T23:30:00Z','offsetSeconds':'0','origin':'intrinsic'},projection=None,diagnostics=[dict(reason='target_year_out_of_range',scope='projection')]);edge['claim']['text']='9999-12-31T23:30:00Z&Test/Constant'
  case('resolution','projection-only-year-overflow',resolve(edge),assessed(edge,['projectInstant']))
+ # Exact/one-less oracles for every admitted resource dimension. Native setup
+ # is outside measurement; all counters below measure the public invocation.
+ def size(x):return len(json.dumps(x,ensure_ascii=False,separators=(',',':')).encode('utf8'))
+ def shape_metrics(x):
+  if isinstance(x,dict):
+   m=[shape_metrics(v) for v in x.values()];return (1+sum(v[0] for v in m),1+max((v[1] for v in m),default=0),sum(len(k.encode('utf8')) for k in x)+sum(v[2] for v in m))
+  if isinstance(x,list):
+   m=[shape_metrics(v) for v in x];return (1+sum(v[0] for v in m),1+max((v[1] for v in m),default=0),sum(v[2] for v in m))
+  return (1,0,len(x.encode('utf8')) if isinstance(x,str) else 0)
+ def bound(name,n,r,yes,no,settings=None,policy=None):
+  for delta,label in [(0,'exact'),(-1,'one-less')]:
+   caps=dict(policy or {});caps[name]=n+delta
+   t=case('resources','boundary-'+name+'-'+label,copy.deepcopy(r),copy.deepcopy(yes if delta==0 else no),policy={'resourceLimits':caps},**(settings or {}))
+   if name=='rawInputBytes':t['fixture']['steps'][0]={'requestText':json.dumps(r,ensure_ascii=False,separators=(',',':'))}
+ exreq=req('export',{'assessment':normal},outputPolicy=preserve)
+ exvalue=copy.deepcopy(next(t for t in groups['export'] if t['id']=='export-preserve')['expected'][0])
+ rn=copy.deepcopy(next(t for t in groups['resolution'] if t['id']=='resolution-normal')['expected'][0])
+ bound('rawInputBytes',size(base),base,rn,failure('resource_limit','admission','root'))
+ bound('logicalRequestBytes',size(base),base,rn,failure('resource_limit','admission','root'))
+ nodes,depth,texts=shape_metrics(exreq)
+ for name,n in [('nodes',nodes),('depth',depth),('textBytes',texts)]:bound(name,n,exreq,exvalue,failure('resource_limit','admission','root'),{'trust':'recognized'})
+ bound('assessmentBytes',size(normal),exreq,exvalue,failure('resource_limit','eligibility','assessment'),{'trust':'recognized'})
+ orq=resolve(overlap);ory=assessed(overlap)
+ for name in ['candidatesPerQuery','candidatesTotal']:bound(name,2,orq,ory,failure('resource_limit','query','authorityResponse',['mapLocal']),policy={'candidatesPerQuery':4,'candidatesTotal':4})
+ mapreply={'kind':'mapping','status':'ok','mapping':normal['zoneMapping'],'omittedOffsets':[]}
+ bound('authorityResponseBytes',size(mapreply),base,rn,failure('resource_limit','query','authorityResponse',['mapLocal']))
+ tp=next(t for t in groups['resolution'] if t['id']=='resolution-conflict-temporal');tr=tp['fixture']['steps'][0]['request'];ty=tp['expected'][0]
+ projectionreply={'kind':'projection','status':'ok','projection':ty['result']['assessment']['projection']}
+ bound('authorityResponseBytesTotal',size(mapreply)+size(projectionreply),tr,ty,failure('resource_limit','query','authorityResponse',['mapLocal','projectInstant']))
+ bound('authorityWork',2,tr,ty,failure('resource_limit','query','policy',['mapLocal']))
+ vy=copy.deepcopy(next(t for t in groups['trust-controls'] if t['id']=='verify-pair-success')['expected'][0])
+ bound('verificationWork',2,nr,vy,failure('resource_limit','trust','policy'),{'trust':'verifyBoth'})
+ ai={'kind':'assessment','record':material,'evidence':''};ri={'kind':'receipt','materialization':material,'evidence':''};vr={'accepted':True,'evidence':''}
+ bound('verificationInputBytes',max(size(ai),size(ri)),nr,vy,failure('resource_limit','trust','verificationInput',['verifyAssessment']),{'trust':'verifyBoth'})
+ bound('verificationInputBytesTotal',size(ai)+size(ri),nr,vy,failure('resource_limit','trust','verificationInput',['verifyAssessment']),{'trust':'verifyBoth'})
+ bound('verificationResponseBytes',size(vr),nr,vy,failure('resource_limit','trust','verificationResponse',['verifyAssessment']),{'trust':'verifyBoth'})
+ bound('verificationResponseBytesTotal',2*size(vr),nr,vy,failure('resource_limit','trust','verificationResponse',['verifyAssessment','verifyReceipt']),{'trust':'verifyBoth'})
+ for name in ['resultBytes','rawOutputBytes']:bound(name,size(rn['result']),base,rn,failure('resource_limit','output','target',['mapLocal']))
+ # Two modest shared graphs at the same small allowance plus an admitted small
+ # control. Rejection observations do not prove scanner complexity; native
+ # provider qualification must separately measure traversal/allocations.
+ for depth in [8,12]:case('resources','native-shared-DAG-'+str(depth),base,failure('resource_limit','admission','root'),policy={'resourceLimits':{'nodes':31}},nativeRecipe='sharedDAG'+str(depth))
+ case('resources','native-shared-DAG-small',base,failure('invalid_request','shape','root'),policy={'resourceLimits':{'nodes':31}},nativeRecipe='sharedDAG3')
  for group,tests in groups.items():write(BASE/('suites/'+group+'.json'),{'id':group,'tests':tests})
  schema=json.loads((s/'resources/aeonic-operations/v1/wtc-contract.schema.json').read_text());uri=schema['$id']
  def obj(props,required=None):return dict(type='object',properties=props,required=list(props) if required is None else required,additionalProperties=False)
- st={'request':{'type':'object'},'requestText':{'type':'string'},'use':obj({k:{'type':'string','pattern':'^(0|[1-9][0-9]*)$(?![\\s\\S])'} for k in ['assessmentFrom','materializationFrom','receiptFrom']},[]),'trust':{'enum':['recognized','missingReceipt','verifyBoth','verifyAssessment','unrecognized','verifyRefuses','verifyMalformed','verifyThrows']},'cache':{'type':'boolean'},'contextState':{'enum':['context','authority','zone','coverage','compatible','changedPin']},'nativeRecipe':{'enum':['accessor','sparseArray','cycle','scalarSubclass','crossRealmLosses']},'controls':obj({'cancelAt':{'enum':['beforeQuery','afterQuery','beforePublish']},'deadlineAt':{'enum':['beforeQuery','afterQuery','beforePublish']}},[])}
+ st={'request':{'type':'object'},'requestText':{'type':'string'},'use':obj({k:{'type':'string','pattern':'^(0|[1-9][0-9]*)$(?![\\s\\S])'} for k in ['assessmentFrom','materializationFrom','receiptFrom']},[]),'trust':{'enum':['recognized','missingReceipt','verifyBoth','verifyAssessment','unrecognized','verifyRefuses','verifyMalformed','verifyThrows']},'cache':{'type':'boolean'},'contextState':{'enum':['context','authority','zone','coverage','compatible','changedPin']},'nativeRecipe':{'enum':['accessor','sparseArray','cycle','scalarSubclass','crossRealmLosses','sharedDAG8','sharedDAG12','sharedDAG3']},'controls':obj({'cancelAt':{'enum':['beforeQuery','afterQuery','beforePublish']},'deadlineAt':{'enum':['beforeQuery','afterQuery','beforePublish']}},[])}
  step=obj(st,[]);step['oneOf']=[{'required':['request'],'not':{'required':['requestText']}},{'required':['requestText'],'not':{'required':['request']}}]
  binding=obj({'lane':{'const':LANE},'case_id':{'type':'string','minLength':1},'fixture':obj({'steps':{'type':'array','minItems':1,'items':step},'hostConfigurationTest':{'type':'boolean'}},['steps']),'policy':obj({'resourceLimits':{},'capabilities':{'type':'array','items':{'enum':list(CAPS)},'uniqueItems':True}},[])})
  binding['$schema']='https://json-schema.org/draft/2020-12/schema';write(BASE/'binding.schema.json',binding)
