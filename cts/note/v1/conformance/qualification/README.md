@@ -40,7 +40,7 @@ Each runtime handles 183 requests before exchange.
 - Import 12 AEON sources, including the [published example](../interop).
   Compare the retained positional tree, both file profiles and regenerated
   source. Exact rendering pins this implementation for regression testing.
-  The [adapter contract](../../specifications/interoperability.md) compares
+  The [adapter contract](https://github.com/AltoPelago/note/blob/v1.0/specifications/interoperability.md) compares
   semantics and permits other layouts.
 - Check six failed imports and four zero-record refusals. Rejection must
   occur during import. Four valid sources also require explicit refusal
