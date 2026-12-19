@@ -131,3 +131,22 @@ referenced state, rather than a failure or an absent receipt. Minimum inventory
 is supplemented by semantic coverage of all conflict/overlap policies, gap
 actions and successful export modes, so copying a normal case over a named
 policy branch is rejected.
+
+Program identities beginning `chain-` retain their continuation role regardless
+of suite placement; all suites must be nonempty. Valid regrouping is permitted,
+but moving a truncated chain elsewhere cannot turn it into a scalar operation.
+Assessment-only results cannot supply a materialization or authorization receipt;
+successful values must return their corresponding native assessment, and null
+values additionally require their matching receipt. These checks supplement
+source-state availability so a forged receipt flag cannot bootstrap a chain.
+
+`allowReassess` is trusted per-invocation permission, false by default. A changed-
+coverage context may then obtain a fresh assessment from its explicitly registered
+trusted source, whose complete fresh resolution recipe and callback are charged.
+The fixture source callback counts once and reports its single logical mapping;
+it need not be a locally claimed Resolution implementation. Its returned record
+uses the current narrower coverage and is validated before publication. With
+`assessmentSourceAvailable: false`, the consumer has no available source for
+required reassessment and returns assessment_context_mismatch. Reassessment
+never authorizes a null under the new assessment: an old receipt cannot be
+retargeted and the request fails authorization without creating a new null.

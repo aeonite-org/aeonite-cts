@@ -93,6 +93,30 @@ class Controls(unittest.TestCase):
   def mutate(root,m):
    p=root/'suites/resolution.json';x=json.loads(p.read_text());normal=next(t for t in x['tests'] if t['id']=='resolution-normal');i=next(i for i,t in enumerate(x['tests']) if t['id']=='resolution-conflict-reject');replacement=copy.deepcopy(normal);replacement['id']='resolution-conflict-reject';x['tests'][i]=replacement;p.write_text(json.dumps(x))
   with self.assertRaises(ValueError):self.runner(manifest=self.rewrite(mutate))
+ def test_relocated_truncated_chain_still_rejects(self):
+  def mutate(root,m):
+   p=root/'suites/chains.json';x=json.loads(p.read_text());t=next(t for t in x['tests'] if t['id']=='chain-resolution-export');x['tests'].remove(t);p.write_text(json.dumps(x))
+   t['fixture']['steps']=t['fixture']['steps'][:1];t['expected']=t['expected'][:1];t['requires']=['resolution']
+   p=root/'suites/resolution.json';x=json.loads(p.read_text());x['tests'].append(t);p.write_text(json.dumps(x))
+  with self.assertRaises(ValueError):self.runner(manifest=self.rewrite(mutate))
+ def test_empty_suite_cannot_hide_regrouped_valid_chains(self):
+  def mutate(root,m):
+   p=root/'suites/chains.json';x=json.loads(p.read_text());steps=x['tests'];x['tests']=[];p.write_text(json.dumps(x))
+   p=root/'suites/resolution.json';x=json.loads(p.read_text());x['tests'].extend(steps);p.write_text(json.dumps(x))
+  with self.assertRaises(ValueError):self.runner(manifest=self.rewrite(mutate))
+ def test_valid_chain_can_move_between_nonempty_suites(self):
+  def mutate(root,m):
+   p=root/'suites/chains.json';x=json.loads(p.read_text());t=x['tests'].pop();p.write_text(json.dumps(x))
+   p=root/'suites/resolution.json';x=json.loads(p.read_text());x['tests'].append(t);p.write_text(json.dumps(x))
+  self.assertEqual(self.runner(manifest=self.rewrite(mutate)).run(True)['status'],'artifacts-validated')
+ def test_assessment_cannot_claim_receipt_for_continuation(self):
+  def mutate(root,m):
+   p=root/'suites/resolution.json';x=json.loads(p.read_text());x['tests'][0]['expected'][0]['native']['receipt']='new';p.write_text(json.dumps(x))
+  with self.assertRaises(ValueError):self.runner(manifest=self.rewrite(mutate))
+ def test_reassessment_needs_explicit_permission(self):
+  def mutate(root,m):
+   p=root/'suites/trust-controls.json';x=json.loads(p.read_text());t=next(t for t in x['tests'] if t['id']=='reassessment-explicitly-allowed');t['fixture']['steps'][0].pop('allowReassess');p.write_text(json.dumps(x))
+  with self.assertRaises(ValueError):self.runner(manifest=self.rewrite(mutate))
  def test_capability_mask_cannot_skip_valid_case(self):
   def mutate(root,m):
    p=root/'suites/resolution.json';x=json.loads(p.read_text());x['tests'][0]['requires']=[];p.write_text(json.dumps(x))
