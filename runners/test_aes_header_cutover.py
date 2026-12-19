@@ -54,16 +54,16 @@ class HeaderCutoverArtifacts(unittest.TestCase):
                          hashlib.sha256(self.suite_bytes).hexdigest())
         self.assertEqual(self.manifest["header_mappings"], {
             "legacy": {"specification_revision": "7a38fe417835c107e5a0539062120fdccb379bff"},
-            "revised": {"specification_revision": meta["specification_revision"], "status": "candidate"},
+            "revised": {"specification_revision": "197989f5f30a7181dd57f794f4ffdb96ea02a127", "status": "candidate"},
         })
         self.assertEqual(meta["specification_revision"],
-                         "197989f5f30a7181dd57f794f4ffdb96ea02a127")
+                         "d0702ccbea8b7d71f21a8a7f22fc8b3db081b023")
         self.assertEqual(meta["specification_source"], {
             "path": "sources/aes/v1/aes-header-projection-cutover-v1.aeon",
-            "sha256": "22519c998fbc633c838854a11b1c1aee8424648d9dc26669f4456d4cf4be0b8e",
+            "sha256": "a500abf8d2c4845ac86f2a40c4d68c27702ceab7697d8ce11cdedcc169392fb4",
         })
         self.assertEqual(self.manifest["core_contract"], {
-            "specification_revision": meta["specification_revision"],
+            "specification_revision": "197989f5f30a7181dd57f794f4ffdb96ea02a127",
             "source": "sources/aeon/v1/structure-syntax-v1.aeon",
         })
         archived_layouts = {
