@@ -12,6 +12,14 @@ permissions:
   contents: read
 
 jobs:
+  note-v1:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: node --test cts/note/v1/conformance/*.test.mjs
   local-path-hygiene:
     runs-on: ubuntu-latest
     env:

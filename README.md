@@ -10,6 +10,12 @@ It is the source of truth for:
 - published lane manifests and compatibility support assets
 - conformance-pathway stress assets that are part of the official verification surface
 
+## Note 1.0
+
+The [Note CTS](cts/note/v1/README.md) contains the frozen binary and
+document cases, deterministic writer checks and optional AEON, Telex and
+Film qualification across Rust, Python, Node and Chromium.
+
 ## Civil-date temporal snapshot 0.1
 
 The [civil-date lane](docs/protocol/v1/lane-aeonic-temporal-civil-date.md) adds a
