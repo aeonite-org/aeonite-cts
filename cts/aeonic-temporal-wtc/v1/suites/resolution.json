@@ -467,6 +467,101 @@
       ]
     },
     {
+      "id": "overlap-reject",
+      "requires": [
+        "resolution"
+      ],
+      "fixture": {
+        "steps": [
+          {
+            "request": {
+              "binding": "aeonic.operations.temporal.wtc.v1",
+              "profile": "aeon.wtc.zone-resolution.v1",
+              "operation": "resolve",
+              "input": {
+                "claim": {
+                  "datatype": "wtc",
+                  "text": "2024-10-27T02:30:00-00:00&Test/Shift"
+                }
+              },
+              "policies": {
+                "disambiguation": "reject"
+              }
+            }
+          }
+        ]
+      },
+      "policy": {},
+      "expected": [
+        {
+          "result": {
+            "outcome": "assessment",
+            "assessment": {
+              "clockInterpretation": "directUTC",
+              "record": "assessment.v1",
+              "claim": {
+                "datatype": "wtc",
+                "text": "2024-10-27T02:30:00-00:00&Test/Shift"
+              },
+              "profile": "aeon.wtc.zone-resolution.v1",
+              "profileStatus": "admitted",
+              "authorityAssessment": "confirmed",
+              "authority": {
+                "provider": "cts:synthetic-wtc",
+                "release": "1",
+                "sha256": "b59138db9ab45dab1e0d666fec85085c9a2a5b5242b363ecf9771f16d85ec017",
+                "coverage": {
+                  "from": "0001-01-01",
+                  "untilExclusive": "10000-01-01"
+                }
+              },
+              "canonicalZone": null,
+              "zoneMapping": {
+                "cardinality": "many",
+                "candidates": [
+                  {
+                    "instant": "2024-10-27T00:30:00Z",
+                    "offsetSeconds": "7200"
+                  },
+                  {
+                    "instant": "2024-10-27T01:30:00Z",
+                    "offsetSeconds": "3600"
+                  }
+                ],
+                "omittedOutOfRange": "0"
+              },
+              "offsetAgreement": "unknown",
+              "disposition": "rejected",
+              "intrinsicInstant": null,
+              "selected": null,
+              "projection": null,
+              "effectivePolicies": {
+                "conflictAuthority": "reject",
+                "disambiguation": "reject",
+                "gapPolicy": "preserveClaim"
+              },
+              "intrinsicDisposition": "absent",
+              "diagnostics": []
+            },
+            "work": {
+              "authority": "1",
+              "verification": "0",
+              "providerCallbacks": "1",
+              "verifierCallbacks": "0"
+            }
+          },
+          "native": {
+            "assessment": "new",
+            "materialization": "none",
+            "receipt": "none"
+          },
+          "trace": [
+            "mapLocal"
+          ]
+        }
+      ]
+    },
+    {
       "id": "overlap-offset-matches",
       "requires": [
         "resolution"

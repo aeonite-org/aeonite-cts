@@ -123,3 +123,11 @@ binding, including every policy branch and boundary oracle. Removing one of
 those programs rejects even after repinning its suite. Valid additional mutable
 fixtures remain supported and have their own new manifest hash. This protects
 minimum coverage without forcing mutable suites to equal a frozen byte capture.
+
+A required chain also needs at least two steps and an actual link to available
+prior native state; retaining a chain ID while truncating/disconnecting its
+program does not satisfy coverage. Every linked source must have produced the
+referenced state, rather than a failure or an absent receipt. Minimum inventory
+is supplemented by semantic coverage of all conflict/overlap policies, gap
+actions and successful export modes, so copying a normal case over a named
+policy branch is rejected.

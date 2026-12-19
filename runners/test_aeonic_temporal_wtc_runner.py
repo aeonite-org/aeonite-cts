@@ -71,6 +71,28 @@ class Controls(unittest.TestCase):
   b=cases['boundary-verificationResponseBytesTotal-one-less']['expected'][0]
   self.assertEqual(a['trace'],['verifyAssessment']);self.assertEqual(a['result']['work']['verification'],'1')
   self.assertEqual(b['trace'],['verifyAssessment','verifyReceipt']);self.assertEqual(b['result']['work']['verification'],'2')
+ def test_named_chain_cannot_be_truncated(self):
+  def mutate(root,m):
+   p=root/'suites/chains.json';x=json.loads(p.read_text())
+   for t in x['tests']:
+    t['fixture']['steps']=t['fixture']['steps'][:1];t['expected']=t['expected'][:1];op=t['fixture']['steps'][0]['request']['operation'];t['requires']=[{'resolve':'resolution','materializeGap':'materialization','export':'export'}[op]]
+   p.write_text(json.dumps(x))
+  with self.assertRaises(ValueError):self.runner(manifest=self.rewrite(mutate))
+ def test_chain_requires_actual_state_link(self):
+  def mutate(root,m):
+   p=root/'suites/chains.json';x=json.loads(p.read_text());t=x['tests'][0]
+   for i,step in enumerate(t['fixture']['steps']):
+    step['request']=Runner.fill(step['request'],step.pop('use',{}),t['expected'][:i])
+   p.write_text(json.dumps(x))
+  with self.assertRaises(Exception):self.runner(manifest=self.rewrite(mutate))
+ def test_continuation_source_must_exist(self):
+  def mutate(root,m):
+   p=root/'suites/chains.json';x=json.loads(p.read_text());t=next(t for t in x['tests'] if t['id']=='chain-resolution-export');t['fixture']['steps'][1]['use']['receiptFrom']='0';p.write_text(json.dumps(x))
+  with self.assertRaises(ValueError):self.runner(manifest=self.rewrite(mutate))
+ def test_retained_id_cannot_replace_conflict_branch(self):
+  def mutate(root,m):
+   p=root/'suites/resolution.json';x=json.loads(p.read_text());normal=next(t for t in x['tests'] if t['id']=='resolution-normal');i=next(i for i,t in enumerate(x['tests']) if t['id']=='resolution-conflict-reject');replacement=copy.deepcopy(normal);replacement['id']='resolution-conflict-reject';x['tests'][i]=replacement;p.write_text(json.dumps(x))
+  with self.assertRaises(ValueError):self.runner(manifest=self.rewrite(mutate))
  def test_capability_mask_cannot_skip_valid_case(self):
   def mutate(root,m):
    p=root/'suites/resolution.json';x=json.loads(p.read_text());x['tests'][0]['requires']=[];p.write_text(json.dumps(x))

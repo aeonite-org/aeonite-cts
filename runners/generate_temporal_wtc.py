@@ -36,6 +36,7 @@ def main():
  case('resolution','resolution-gap',resolve(gap),assessed(gap))
  for mode,idx in [('earlier',0),('later',1)]:
   x=copy.deepcopy(overlap);x['effectivePolicies']['disambiguation']=mode;x['selected']=dict(x['zoneMapping']['candidates'][idx],origin='zoneCandidate');x['disposition']='selected';case('resolution','overlap-'+mode,resolve(x,policies={'disambiguation':mode}),assessed(x))
+ x=copy.deepcopy(overlap);x['effectivePolicies']['disambiguation']='reject';x['disposition']='rejected';case('resolution','overlap-reject',resolve(x,policies={'disambiguation':'reject'}),assessed(x))
  matched=copy.deepcopy(overlap);matched['claim']['text']=matched['claim']['text'].replace('-00:00','+02:00');matched.update(disposition='selected',selected=dict(matched['zoneMapping']['candidates'][0],origin='zoneCandidate'),offsetAgreement='matching',intrinsicInstant='2024-10-27T00:30:00Z',intrinsicDisposition='retained');case('resolution','overlap-offset-matches',resolve(matched),assessed(matched))
  for mode in ['reject','preserve','temporal','reference']:
   x=assessment('2024-01-01T10:00:00+00:00&Test/Constant',authorityAssessment='contradicted',offsetAgreement='nonmatching',intrinsicInstant='2024-01-01T10:00:00Z',intrinsicDisposition='retained');x['effectivePolicies']['conflictAuthority']=mode
