@@ -34,6 +34,7 @@ jobs:
       AEONIC_TEMPORAL_SPECS_ROOT: ${{ github.workspace }}/temporal-specs
       SANSA_PROPERTY_SPECS_ROOT: ${{ github.workspace }}/property-specs
       AEOS_PROPERTY_SPECS_ROOT: ${{ github.workspace }}/aeos-property-specs
+      AEONIC_CIVIL_DAY_SPECS_ROOT: ${{ github.workspace }}/civil-day-specs
       AEONIC_POEM_SPECS_ROOT: ${{ github.workspace }}/poem-specs
     defaults:
       run:
@@ -119,6 +120,13 @@ jobs:
           repository: aeonite-org/aeonite-specs
           ref: f73c90fc57d4df726e149bee82d5fcc03317c966
           path: known-offset-materialization-specs
+
+      - name: Checkout unpublished WTC civil-day specification dependency
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          repository: aeonite-org/aeonite-specs
+          ref: 729d7f4ba01be763fb4f34ca2219e96e0c302d58
+          path: civil-day-specs
 
       - name: Install semantic runner dependencies
         run: python3 -m pip install -r runners/requirements-aeonic-operations.txt -r runners/requirements-poem-websocket.txt
