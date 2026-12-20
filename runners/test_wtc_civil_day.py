@@ -12,6 +12,8 @@ import unittest
 
 from check_wtc_zone_resolution import compile_authority, zone
 import run_aeonic_temporal_wtc_civil_day as runner
+from wtc_civil_day_protocol import observe, verify, decode
+from wtc_civil_day_next import serialize, suites, integration, AUTHORITY
 from wtc_civil_day_vectors import SOURCE, FIRST, LAST, derived, request, size
 
 SPECS = Path(os.environ.get('AEONIC_CIVIL_DAY_SPECS_ROOT', runner.ROOT.parent / 'aeonite-specs'))
@@ -25,14 +27,14 @@ def response(expected):
 
 class CivilDayTests(unittest.TestCase):
     def setUp(self):
-        self.args = argparse.Namespace(check_only=False, integration=False, specs_root=SPECS,
+        self.args = argparse.Namespace(next=True, check_only=False, integration=False, specs_root=SPECS,
                                        sut='shift', resolver='resolve', timeout=10, cwd=runner.ROOT)
         self.outputs = {}
-        for suite in runner.suites():
+        for suite in suites():
             for row in suite['tests']:
                 for step in row.get('steps', [row]):
                     self.outputs[step['id']] = response(step['expected'])
-        for row in runner.integration()['tests']:
+        for row in integration()['tests']:
             self.outputs[row['id']] = response(row['projection'])
 
     def replay(self, command, args, envelope):
@@ -81,26 +83,26 @@ class CivilDayTests(unittest.TestCase):
         expected = deepcopy(diagnostic['result'])
         diagnostic['extra'] = True
         diagnostic['errors'][0].update(message='Reserved time scale', extension=True)
-        runner.verify(diagnostic, expected)
+        verify(diagnostic, expected)
         for key in ('code', 'path', 'phase', 'span'):
             broken = deepcopy(diagnostic)
             del broken['errors'][0][key]
             with self.assertRaises(ValueError):
-                runner.verify(broken, expected)
+                verify(broken, expected)
         diagnostic['result']['result']['message'] = 'not portable'
         with self.assertRaises(ValueError):
-            runner.verify(diagnostic, expected)
+            verify(diagnostic, expected)
 
     def test_lookup_count_is_exact_numeric_zero(self):
         ordinary = self.outputs['ordinary']
         text = json.dumps(ordinary)
         for token in ('0.0', '-0', '0e-9', '0', 'false', '1e-9999', '1', '"0"'):
-            actual = runner.decode(text.replace('"authorityLookups": 0', '"authorityLookups": ' + token))
+            actual = decode(text.replace('"authorityLookups": 0', '"authorityLookups": ' + token))
             if token in ('0.0', '-0', '0e-9', '0'):
-                runner.verify(actual, ordinary['result'])
+                verify(actual, ordinary['result'])
             else:
                 with self.assertRaises(ValueError):
-                    runner.verify(actual, ordinary['result'])
+                    verify(actual, ordinary['result'])
 
     def test_no_missing_chain_or_edited_expected(self):
         with TemporaryDirectory() as tmp:
@@ -110,9 +112,9 @@ class CivilDayTests(unittest.TestCase):
                 path = root / 'suites' / (name + '.json')
                 value = json.loads(path.read_bytes())
                 value['tests'].pop()
-                path.write_bytes(runner.serialize(value))
+                path.write_bytes(serialize(value))
                 with self.assertRaises(ValueError):
-                    runner.validate(root, SPECS)
+                    runner.prepare(root, SPECS, working=True)
 
     def test_capacity_controls(self):
         req = request()
@@ -135,7 +137,7 @@ class CivilDayTests(unittest.TestCase):
                 name = envelope['case_id'][8:]
                 prior = self.outputs[name]['result']['result']['derivedClaim']
                 self.assertIs(envelope['fixture']['claim'], prior)
-                self.assertEqual(envelope['policy']['authority']['sha256'], runner.TZDATA)
+                self.assertEqual(envelope['policy']['authority']['sha256'], AUTHORITY['sha256'])
             return self.replay(command, args, envelope)
         result = runner.run(self.args, probe)
         self.assertEqual((result['completed'], result['executions']), (4, 8))
@@ -145,7 +147,7 @@ class CivilDayTests(unittest.TestCase):
 
     @unittest.skipUnless(shutil.which('zic'), 'system zic needed only for integration oracle')
     def test_calendar_mappings_against_pinned_archive(self):
-        programs, _ = runner.validate(runner.LANE_ROOT, SPECS, True)
+        _, _, programs, _, _, _ = runner.prepare(runner.LANE_ROOT, SPECS, True, working=True)
         with TemporaryDirectory() as tmp:
             directory = compile_authority(runner.ARCHIVE, '2025b', Path(tmp))
             tz = zone(directory, 'Australia/Melbourne')
@@ -171,10 +173,10 @@ class CivilDayTests(unittest.TestCase):
             path = Path(tmp) / 'observe.py'
             path.write_text('import json,sys\nprint(json.dumps(json.load(sys.stdin)))\n', encoding='utf8')
             cmd = '"' + sys.executable + '" "' + str(path) + '"'
-            self.assertEqual(runner.observe(cmd, self.args, request()), request())
+            self.assertEqual(observe(cmd, self.args, request()), request())
             path.write_text('print(\'{"x":true,"x":true}\')', encoding='utf8')
             with self.assertRaises(ValueError):
-                runner.observe(cmd, self.args, request())
+                observe(cmd, self.args, request())
 
 
 if __name__ == '__main__':

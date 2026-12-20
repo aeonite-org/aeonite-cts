@@ -1,0 +1,1437 @@
+{
+  "id": "settings",
+  "tests": [
+    {
+      "id": "bad-count-0",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.temporal.wtc-civil-day.v1",
+          "operation": "shiftCivilDay",
+          "input": {
+            "claim": {
+              "datatype": "wtc",
+              "text": "2025-T09:00&local"
+            }
+          },
+          "policy": {
+            "profile": "aeon.wtc.civil-day.v1",
+            "count": "+1"
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "result": {
+          "outcome": "diagnostic",
+          "reason": "invalid_policy",
+          "stage": "policy",
+          "location": "policy",
+          "work": {
+            "calendar": "0"
+          }
+        },
+        "authorityLookups": 0
+      }
+    },
+    {
+      "id": "bad-count-1",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.temporal.wtc-civil-day.v1",
+          "operation": "shiftCivilDay",
+          "input": {
+            "claim": {
+              "datatype": "wtc",
+              "text": "2025-T09:00&local"
+            }
+          },
+          "policy": {
+            "profile": "aeon.wtc.civil-day.v1",
+            "count": "-0"
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "result": {
+          "outcome": "diagnostic",
+          "reason": "invalid_policy",
+          "stage": "policy",
+          "location": "policy",
+          "work": {
+            "calendar": "0"
+          }
+        },
+        "authorityLookups": 0
+      }
+    },
+    {
+      "id": "bad-count-2",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.temporal.wtc-civil-day.v1",
+          "operation": "shiftCivilDay",
+          "input": {
+            "claim": {
+              "datatype": "wtc",
+              "text": "2025-T09:00&local"
+            }
+          },
+          "policy": {
+            "profile": "aeon.wtc.civil-day.v1",
+            "count": "01"
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "result": {
+          "outcome": "diagnostic",
+          "reason": "invalid_policy",
+          "stage": "policy",
+          "location": "policy",
+          "work": {
+            "calendar": "0"
+          }
+        },
+        "authorityLookups": 0
+      }
+    },
+    {
+      "id": "bad-count-3",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.temporal.wtc-civil-day.v1",
+          "operation": "shiftCivilDay",
+          "input": {
+            "claim": {
+              "datatype": "wtc",
+              "text": "2025-T09:00&local"
+            }
+          },
+          "policy": {
+            "profile": "aeon.wtc.civil-day.v1",
+            "count": "1.5"
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "result": {
+          "outcome": "diagnostic",
+          "reason": "invalid_policy",
+          "stage": "policy",
+          "location": "policy",
+          "work": {
+            "calendar": "0"
+          }
+        },
+        "authorityLookups": 0
+      }
+    },
+    {
+      "id": "bad-count-4",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.temporal.wtc-civil-day.v1",
+          "operation": "shiftCivilDay",
+          "input": {
+            "claim": {
+              "datatype": "wtc",
+              "text": "2025-T09:00&local"
+            }
+          },
+          "policy": {
+            "profile": "aeon.wtc.civil-day.v1",
+            "count": ""
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "result": {
+          "outcome": "diagnostic",
+          "reason": "invalid_policy",
+          "stage": "policy",
+          "location": "policy",
+          "work": {
+            "calendar": "0"
+          }
+        },
+        "authorityLookups": 0
+      }
+    },
+    {
+      "id": "bad-count-5",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.temporal.wtc-civil-day.v1",
+          "operation": "shiftCivilDay",
+          "input": {
+            "claim": {
+              "datatype": "wtc",
+              "text": "2025-T09:00&local"
+            }
+          },
+          "policy": {
+            "profile": "aeon.wtc.civil-day.v1",
+            "count": "1\n"
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "result": {
+          "outcome": "diagnostic",
+          "reason": "invalid_policy",
+          "stage": "policy",
+          "location": "policy",
+          "work": {
+            "calendar": "0"
+          }
+        },
+        "authorityLookups": 0
+      }
+    },
+    {
+      "id": "bad-count-6",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.temporal.wtc-civil-day.v1",
+          "operation": "shiftCivilDay",
+          "input": {
+            "claim": {
+              "datatype": "wtc",
+              "text": "2025-T09:00&local"
+            }
+          },
+          "policy": {
+            "profile": "aeon.wtc.civil-day.v1",
+            "count": null
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "result": {
+          "outcome": "diagnostic",
+          "reason": "invalid_policy",
+          "stage": "policy",
+          "location": "policy",
+          "work": {
+            "calendar": "0"
+          }
+        },
+        "authorityLookups": 0
+      }
+    },
+    {
+      "id": "bad-count-7",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.temporal.wtc-civil-day.v1",
+          "operation": "shiftCivilDay",
+          "input": {
+            "claim": {
+              "datatype": "wtc",
+              "text": "2025-T09:00&local"
+            }
+          },
+          "policy": {
+            "profile": "aeon.wtc.civil-day.v1",
+            "count": true
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "result": {
+          "outcome": "diagnostic",
+          "reason": "invalid_policy",
+          "stage": "policy",
+          "location": "policy",
+          "work": {
+            "calendar": "0"
+          }
+        },
+        "authorityLookups": 0
+      }
+    },
+    {
+      "id": "bad-count-8",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.temporal.wtc-civil-day.v1",
+          "operation": "shiftCivilDay",
+          "input": {
+            "claim": {
+              "datatype": "wtc",
+              "text": "2025-T09:00&local"
+            }
+          },
+          "policy": {
+            "profile": "aeon.wtc.civil-day.v1",
+            "count": "00000000"
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "result": {
+          "outcome": "diagnostic",
+          "reason": "invalid_policy",
+          "stage": "policy",
+          "location": "policy",
+          "work": {
+            "calendar": "0"
+          }
+        },
+        "authorityLookups": 0
+      }
+    },
+    {
+      "id": "no-count",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.temporal.wtc-civil-day.v1",
+          "operation": "shiftCivilDay",
+          "input": {
+            "claim": {
+              "datatype": "wtc",
+              "text": "2025-10-04T09:00:00.250+10:00&Australia/Melbourne"
+            }
+          },
+          "policy": {
+            "profile": "aeon.wtc.civil-day.v1"
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "result": {
+          "outcome": "diagnostic",
+          "reason": "invalid_policy",
+          "stage": "policy",
+          "location": "policy",
+          "work": {
+            "calendar": "0"
+          }
+        },
+        "authorityLookups": 0
+      }
+    },
+    {
+      "id": "unknown-policy",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.temporal.wtc-civil-day.v1",
+          "operation": "shiftCivilDay",
+          "input": {
+            "claim": {
+              "datatype": "wtc",
+              "text": "2025-10-04T09:00:00.250+10:00&Australia/Melbourne"
+            }
+          },
+          "policy": {
+            "profile": "aeon.wtc.civil-day.v1",
+            "count": "1",
+            "gapPolicy": "reject"
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "result": {
+          "outcome": "diagnostic",
+          "reason": "invalid_policy",
+          "stage": "policy",
+          "location": "policy",
+          "work": {
+            "calendar": "0"
+          }
+        },
+        "authorityLookups": 0
+      }
+    },
+    {
+      "id": "no-profile",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.temporal.wtc-civil-day.v1",
+          "operation": "shiftCivilDay",
+          "input": {
+            "claim": {
+              "datatype": "wtc",
+              "text": "2025-10-04T09:00:00.250+10:00&Australia/Melbourne"
+            }
+          },
+          "policy": {
+            "count": "1"
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "result": {
+          "outcome": "diagnostic",
+          "reason": "invalid_policy",
+          "stage": "policy",
+          "location": "policy",
+          "work": {
+            "calendar": "0"
+          }
+        },
+        "authorityLookups": 0
+      }
+    },
+    {
+      "id": "unknown-profile",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.temporal.wtc-civil-day.v1",
+          "operation": "shiftCivilDay",
+          "input": {
+            "claim": {
+              "datatype": "wtc",
+              "text": "2025-10-04T09:00:00.250+10:00&Australia/Melbourne"
+            }
+          },
+          "policy": {
+            "count": "1",
+            "profile": "other"
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "result": {
+          "outcome": "diagnostic",
+          "reason": "unsupported_profile",
+          "stage": "policy",
+          "location": "policy",
+          "work": {
+            "calendar": "0"
+          }
+        },
+        "authorityLookups": 0
+      }
+    },
+    {
+      "id": "binding",
+      "fixture": {
+        "request": {
+          "binding": "other",
+          "operation": "shiftCivilDay",
+          "input": {
+            "claim": {
+              "datatype": "wtc",
+              "text": "2025-10-04T09:00:00.250+10:00&Australia/Melbourne"
+            }
+          },
+          "policy": {
+            "profile": "aeon.wtc.civil-day.v1",
+            "count": "1"
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "result": {
+          "outcome": "diagnostic",
+          "reason": "unsupported_binding",
+          "stage": "shape",
+          "location": "root",
+          "work": {
+            "calendar": "0"
+          }
+        },
+        "authorityLookups": 0
+      }
+    },
+    {
+      "id": "operation",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.temporal.wtc-civil-day.v1",
+          "operation": "resolve",
+          "input": {
+            "claim": {
+              "datatype": "wtc",
+              "text": "2025-10-04T09:00:00.250+10:00&Australia/Melbourne"
+            }
+          },
+          "policy": {
+            "profile": "aeon.wtc.civil-day.v1",
+            "count": "1"
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "result": {
+          "outcome": "diagnostic",
+          "reason": "unsupported_operation",
+          "stage": "shape",
+          "location": "root",
+          "work": {
+            "calendar": "0"
+          }
+        },
+        "authorityLookups": 0
+      }
+    },
+    {
+      "id": "extra-root",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.temporal.wtc-civil-day.v1",
+          "operation": "shiftCivilDay",
+          "input": {
+            "claim": {
+              "datatype": "wtc",
+              "text": "2025-10-04T09:00:00.250+10:00&Australia/Melbourne"
+            }
+          },
+          "policy": {
+            "profile": "aeon.wtc.civil-day.v1",
+            "count": "1"
+          },
+          "receipt": "trusted"
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "result": {
+          "outcome": "diagnostic",
+          "reason": "invalid_request",
+          "stage": "shape",
+          "location": "root",
+          "work": {
+            "calendar": "0"
+          }
+        },
+        "authorityLookups": 0
+      }
+    },
+    {
+      "id": "extra-input",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.temporal.wtc-civil-day.v1",
+          "operation": "shiftCivilDay",
+          "input": {
+            "claim": {
+              "datatype": "wtc",
+              "text": "2025-10-04T09:00:00.250+10:00&Australia/Melbourne"
+            },
+            "handle": true
+          },
+          "policy": {
+            "profile": "aeon.wtc.civil-day.v1",
+            "count": "1"
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "result": {
+          "outcome": "diagnostic",
+          "reason": "invalid_request",
+          "stage": "shape",
+          "location": "root",
+          "work": {
+            "calendar": "0"
+          }
+        },
+        "authorityLookups": 0
+      }
+    },
+    {
+      "id": "extra-claim",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.temporal.wtc-civil-day.v1",
+          "operation": "shiftCivilDay",
+          "input": {
+            "claim": {
+              "datatype": "wtc",
+              "text": "2025-10-04T09:00:00.250+10:00&Australia/Melbourne",
+              "receipt": true
+            }
+          },
+          "policy": {
+            "profile": "aeon.wtc.civil-day.v1",
+            "count": "1"
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "result": {
+          "outcome": "diagnostic",
+          "reason": "invalid_operand",
+          "stage": "input",
+          "location": "claim",
+          "work": {
+            "calendar": "0"
+          }
+        },
+        "authorityLookups": 0
+      }
+    },
+    {
+      "id": "wrong-type",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.temporal.wtc-civil-day.v1",
+          "operation": "shiftCivilDay",
+          "input": {
+            "claim": {
+              "datatype": "datetime",
+              "text": "2025-10-04T09:00:00.250+10:00&Australia/Melbourne"
+            }
+          },
+          "policy": {
+            "profile": "aeon.wtc.civil-day.v1",
+            "count": "1"
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "result": {
+          "outcome": "diagnostic",
+          "reason": "invalid_operand",
+          "stage": "input",
+          "location": "claim",
+          "work": {
+            "calendar": "0"
+          }
+        },
+        "authorityLookups": 0
+      }
+    },
+    {
+      "id": "override",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.temporal.wtc-civil-day.v1",
+          "operation": "shiftCivilDay",
+          "input": {
+            "claim": {
+              "datatype": "wtc",
+              "text": "2025-10-04T09:00:00.250+10:00&Australia/Melbourne"
+            }
+          },
+          "policy": {
+            "profile": "other",
+            "count": "1"
+          }
+        },
+        "context": {
+          "profile": "aeon.wtc.civil-day.v1"
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "result": {
+          "outcome": "diagnostic",
+          "reason": "unsupported_profile",
+          "stage": "policy",
+          "location": "policy",
+          "work": {
+            "calendar": "0"
+          }
+        },
+        "authorityLookups": 0
+      }
+    },
+    {
+      "id": "duplicate",
+      "fixture": {
+        "requestText": "{\"binding\":\"aeonic.operations.temporal.wtc-civil-day.v1\",\"input\":{\"claim\":{\"datatype\":\"wtc\",\"text\":\"2025-10-04T09:00:00.250+10:00&Australia/Melbourne\"}},\"operation\":\"shiftCivilDay\",\"policy\":{\"count\":\"1\",\"co\\u0075nt\":\"1\",\"profile\":\"aeon.wtc.civil-day.v1\"}}"
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "result": {
+          "outcome": "diagnostic",
+          "reason": "invalid_request",
+          "stage": "admission",
+          "location": "root",
+          "work": {
+            "calendar": "0"
+          }
+        },
+        "authorityLookups": 0
+      }
+    },
+    {
+      "id": "truncated",
+      "fixture": {
+        "requestText": "{\"binding\":\"aeonic.operations.temporal.wtc-civil-day.v1\",\"input\":{\"claim\":{\"datatype\":\"wtc\",\"text\":\"2025-10-04T09:00:00.250+10:00&Australia/Melbourne\"}},\"operation\":\"shiftCivilDay\",\"policy\":{\"count\":\"1\",\"profile\":\"aeon.wtc.civil-day.v1\"}"
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "result": {
+          "outcome": "diagnostic",
+          "reason": "invalid_request",
+          "stage": "admission",
+          "location": "root",
+          "work": {
+            "calendar": "0"
+          }
+        },
+        "authorityLookups": 0
+      }
+    },
+    {
+      "id": "number",
+      "fixture": {
+        "requestText": "{\"binding\":\"aeonic.operations.temporal.wtc-civil-day.v1\",\"input\":{\"claim\":{\"datatype\":\"wtc\",\"text\":\"2025-10-04T09:00:00.250+10:00&Australia/Melbourne\"}},\"operation\":\"shiftCivilDay\",\"policy\":{\"count\":1,\"profile\":\"aeon.wtc.civil-day.v1\"}}"
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "result": {
+          "outcome": "diagnostic",
+          "reason": "invalid_request",
+          "stage": "admission",
+          "location": "root",
+          "work": {
+            "calendar": "0"
+          }
+        },
+        "authorityLookups": 0
+      }
+    },
+    {
+      "id": "surrogate",
+      "fixture": {
+        "requestText": "{\"s\":\"\\ud800\"}"
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "result": {
+          "outcome": "diagnostic",
+          "reason": "invalid_request",
+          "stage": "admission",
+          "location": "root",
+          "work": {
+            "calendar": "0"
+          }
+        },
+        "authorityLookups": 0
+      }
+    },
+    {
+      "id": "bom",
+      "fixture": {
+        "requestText": "﻿{\"binding\":\"aeonic.operations.temporal.wtc-civil-day.v1\",\"input\":{\"claim\":{\"datatype\":\"wtc\",\"text\":\"2025-10-04T09:00:00.250+10:00&Australia/Melbourne\"}},\"operation\":\"shiftCivilDay\",\"policy\":{\"count\":\"1\",\"profile\":\"aeon.wtc.civil-day.v1\"}}"
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "result": {
+          "outcome": "diagnostic",
+          "reason": "invalid_request",
+          "stage": "admission",
+          "location": "root",
+          "work": {
+            "calendar": "0"
+          }
+        },
+        "authorityLookups": 0
+      }
+    },
+    {
+      "id": "node-tie-raw",
+      "fixture": {
+        "requestText": "{\"binding\":1}"
+      },
+      "policy": {
+        "resourceLimits": {
+          "nodes": 1
+        }
+      },
+      "expected": {
+        "result": {
+          "outcome": "diagnostic",
+          "reason": "resource_limit",
+          "stage": "admission",
+          "location": "root",
+          "work": {
+            "calendar": "0"
+          }
+        },
+        "authorityLookups": 0
+      }
+    },
+    {
+      "id": "node-tie-native",
+      "fixture": {
+        "request": {
+          "binding": 1
+        }
+      },
+      "policy": {
+        "resourceLimits": {
+          "nodes": 1
+        }
+      },
+      "expected": {
+        "result": {
+          "outcome": "diagnostic",
+          "reason": "resource_limit",
+          "stage": "admission",
+          "location": "root",
+          "work": {
+            "calendar": "0"
+          }
+        },
+        "authorityLookups": 0
+      }
+    },
+    {
+      "id": "node-scalar-only-raw",
+      "fixture": {
+        "requestText": "{\"binding\":1}"
+      },
+      "policy": {
+        "resourceLimits": {
+          "nodes": 2
+        }
+      },
+      "expected": {
+        "result": {
+          "outcome": "diagnostic",
+          "reason": "invalid_request",
+          "stage": "admission",
+          "location": "root",
+          "work": {
+            "calendar": "0"
+          }
+        },
+        "authorityLookups": 0
+      }
+    },
+    {
+      "id": "node-scalar-only-native",
+      "fixture": {
+        "request": {
+          "binding": 1
+        }
+      },
+      "policy": {
+        "resourceLimits": {
+          "nodes": 2
+        }
+      },
+      "expected": {
+        "result": {
+          "outcome": "diagnostic",
+          "reason": "invalid_request",
+          "stage": "admission",
+          "location": "root",
+          "work": {
+            "calendar": "0"
+          }
+        },
+        "authorityLookups": 0
+      }
+    },
+    {
+      "id": "node-budget-only-raw",
+      "fixture": {
+        "requestText": "{\"binding\":true}"
+      },
+      "policy": {
+        "resourceLimits": {
+          "nodes": 1
+        }
+      },
+      "expected": {
+        "result": {
+          "outcome": "diagnostic",
+          "reason": "resource_limit",
+          "stage": "admission",
+          "location": "root",
+          "work": {
+            "calendar": "0"
+          }
+        },
+        "authorityLookups": 0
+      }
+    },
+    {
+      "id": "node-budget-only-native",
+      "fixture": {
+        "request": {
+          "binding": true
+        }
+      },
+      "policy": {
+        "resourceLimits": {
+          "nodes": 1
+        }
+      },
+      "expected": {
+        "result": {
+          "outcome": "diagnostic",
+          "reason": "resource_limit",
+          "stage": "admission",
+          "location": "root",
+          "work": {
+            "calendar": "0"
+          }
+        },
+        "authorityLookups": 0
+      }
+    },
+    {
+      "id": "disabled",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.temporal.wtc-civil-day.v1",
+          "operation": "shiftCivilDay",
+          "input": {
+            "claim": {
+              "datatype": "wtc",
+              "text": "2025-10-04T09:00:00.250+10:00&Australia/Melbourne"
+            }
+          },
+          "policy": {
+            "profile": "aeon.wtc.civil-day.v1",
+            "count": "1"
+          }
+        },
+        "context": {
+          "capabilities": []
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "result": {
+          "outcome": "diagnostic",
+          "reason": "unsupported_capability",
+          "stage": "shape",
+          "location": "root",
+          "work": {
+            "calendar": "0"
+          }
+        },
+        "authorityLookups": 0
+      }
+    },
+    {
+      "id": "missing-policy",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.temporal.wtc-civil-day.v1",
+          "operation": "shiftCivilDay",
+          "input": {
+            "claim": {
+              "datatype": "wtc",
+              "text": "2025-10-04T09:00:00.250+10:00&Australia/Melbourne"
+            }
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "result": {
+          "outcome": "diagnostic",
+          "reason": "invalid_request",
+          "stage": "shape",
+          "location": "root",
+          "work": {
+            "calendar": "0"
+          }
+        },
+        "authorityLookups": 0
+      }
+    },
+    {
+      "id": "invalid-policy-object",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.temporal.wtc-civil-day.v1",
+          "operation": "shiftCivilDay",
+          "input": {
+            "claim": {
+              "datatype": "wtc",
+              "text": "2025-10-04T09:00:00.250+10:00&Australia/Melbourne"
+            }
+          },
+          "policy": null
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "result": {
+          "outcome": "diagnostic",
+          "reason": "invalid_policy",
+          "stage": "policy",
+          "location": "policy",
+          "work": {
+            "calendar": "0"
+          }
+        },
+        "authorityLookups": 0
+      }
+    },
+    {
+      "id": "profile-type",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.temporal.wtc-civil-day.v1",
+          "operation": "shiftCivilDay",
+          "input": {
+            "claim": {
+              "datatype": "wtc",
+              "text": "2025-10-04T09:00:00.250+10:00&Australia/Melbourne"
+            }
+          },
+          "policy": {
+            "profile": null,
+            "count": "1"
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "result": {
+          "outcome": "diagnostic",
+          "reason": "invalid_policy",
+          "stage": "policy",
+          "location": "policy",
+          "work": {
+            "calendar": "0"
+          }
+        },
+        "authorityLookups": 0
+      }
+    },
+    {
+      "id": "digits-without-sign",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.temporal.wtc-civil-day.v1",
+          "operation": "shiftCivilDay",
+          "input": {
+            "claim": {
+              "datatype": "wtc",
+              "text": "2025-10-04T09:00:00.250+10:00&Australia/Melbourne"
+            }
+          },
+          "policy": {
+            "profile": "aeon.wtc.civil-day.v1",
+            "count": "-1"
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {
+          "countDigits": 1
+        }
+      },
+      "expected": {
+        "result": {
+          "outcome": "derived",
+          "operation": "shiftCivilDay",
+          "count": "-1",
+          "claim": {
+            "datatype": "wtc",
+            "text": "2025-10-04T09:00:00.250+10:00&Australia/Melbourne"
+          },
+          "derivedClaim": {
+            "datatype": "wtc",
+            "text": "2025-10-03T09:00:00.250&Australia/Melbourne"
+          },
+          "offsetDisposition": "knownOffsetOmitted",
+          "work": {
+            "calendar": "1"
+          }
+        },
+        "authorityLookups": 0
+      }
+    },
+    {
+      "id": "work-before-zero",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.temporal.wtc-civil-day.v1",
+          "operation": "shiftCivilDay",
+          "input": {
+            "claim": {
+              "datatype": "wtc",
+              "text": "2025-10-04T09:00:00.250+10:00&Australia/Melbourne"
+            }
+          },
+          "policy": {
+            "profile": "aeon.wtc.civil-day.v1",
+            "count": "0"
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {
+          "calendarWork": 0
+        }
+      },
+      "expected": {
+        "result": {
+          "outcome": "diagnostic",
+          "reason": "resource_limit",
+          "stage": "calendar",
+          "location": "work",
+          "work": {
+            "calendar": "0"
+          },
+          "claim": {
+            "datatype": "wtc",
+            "text": "2025-10-04T09:00:00.250+10:00&Australia/Melbourne"
+          }
+        },
+        "authorityLookups": 0
+      }
+    },
+    {
+      "id": "input-before-work",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.temporal.wtc-civil-day.v1",
+          "operation": "shiftCivilDay",
+          "input": {
+            "claim": {
+              "datatype": "wtc",
+              "text": "bad"
+            }
+          },
+          "policy": {
+            "profile": "aeon.wtc.civil-day.v1",
+            "count": "1"
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {
+          "calendarWork": 0
+        }
+      },
+      "expected": {
+        "result": {
+          "outcome": "diagnostic",
+          "reason": "malformed_wtc",
+          "stage": "input",
+          "location": "claim",
+          "work": {
+            "calendar": "0"
+          }
+        },
+        "authorityLookups": 0
+      }
+    },
+    {
+      "id": "bounds-before-output",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.temporal.wtc-civil-day.v1",
+          "operation": "shiftCivilDay",
+          "input": {
+            "claim": {
+              "datatype": "wtc",
+              "text": "9999-12-31T23:59:59.999999999&Etc/UTC"
+            }
+          },
+          "policy": {
+            "profile": "aeon.wtc.civil-day.v1",
+            "count": "1"
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {
+          "resultBytes": 0
+        }
+      },
+      "expected": {
+        "result": {
+          "outcome": "diagnostic",
+          "reason": "target_year_out_of_range",
+          "stage": "calendar",
+          "location": "target",
+          "work": {
+            "calendar": "1"
+          },
+          "claim": {
+            "datatype": "wtc",
+            "text": "9999-12-31T23:59:59.999999999&Etc/UTC"
+          }
+        },
+        "authorityLookups": 0
+      }
+    },
+    {
+      "id": "malformed-before-second",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.temporal.wtc-civil-day.v1",
+          "operation": "shiftCivilDay",
+          "input": {
+            "claim": {
+              "datatype": "wtc",
+              "text": "2025-02-29T23:59:60&A/B"
+            }
+          },
+          "policy": {
+            "profile": "aeon.wtc.civil-day.v1",
+            "count": "1"
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "result": {
+          "outcome": "diagnostic",
+          "reason": "malformed_wtc",
+          "stage": "input",
+          "location": "claim",
+          "work": {
+            "calendar": "0"
+          }
+        },
+        "authorityLookups": 0
+      }
+    },
+    {
+      "id": "noncanonical-zero",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.temporal.wtc-civil-day.v1",
+          "operation": "shiftCivilDay",
+          "input": {
+            "claim": {
+              "datatype": "wtc",
+              "text": "2025-10-04T09:00:00.250+10:00&Australia/Melbourne"
+            }
+          },
+          "policy": {
+            "profile": "aeon.wtc.civil-day.v1",
+            "count": "-0"
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {
+          "countDigits": 0
+        }
+      },
+      "expected": {
+        "result": {
+          "outcome": "diagnostic",
+          "reason": "invalid_policy",
+          "stage": "policy",
+          "location": "policy",
+          "work": {
+            "calendar": "0"
+          }
+        },
+        "authorityLookups": 0
+      }
+    },
+    {
+      "id": "reserved-ut1",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.temporal.wtc-civil-day.v1",
+          "operation": "shiftCivilDay",
+          "input": {
+            "claim": {
+              "datatype": "wtc",
+              "text": "2025-01-01T00:00:00&UT1"
+            }
+          },
+          "policy": {
+            "profile": "aeon.wtc.civil-day.v1",
+            "count": "1"
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "result": {
+          "outcome": "diagnostic",
+          "reason": "unsupported_temporal_context",
+          "stage": "input",
+          "location": "claim",
+          "work": {
+            "calendar": "0"
+          }
+        },
+        "authorityLookups": 0
+      }
+    },
+    {
+      "id": "reserved-tai",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.temporal.wtc-civil-day.v1",
+          "operation": "shiftCivilDay",
+          "input": {
+            "claim": {
+              "datatype": "wtc",
+              "text": "2025-01-01T00:00:00&TAI"
+            }
+          },
+          "policy": {
+            "profile": "aeon.wtc.civil-day.v1",
+            "count": "1"
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "result": {
+          "outcome": "diagnostic",
+          "reason": "unsupported_temporal_context",
+          "stage": "input",
+          "location": "claim",
+          "work": {
+            "calendar": "0"
+          }
+        },
+        "authorityLookups": 0
+      }
+    },
+    {
+      "id": "reserved-tt",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.temporal.wtc-civil-day.v1",
+          "operation": "shiftCivilDay",
+          "input": {
+            "claim": {
+              "datatype": "wtc",
+              "text": "2025-01-01T00:00:00&TT"
+            }
+          },
+          "policy": {
+            "profile": "aeon.wtc.civil-day.v1",
+            "count": "1"
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "result": {
+          "outcome": "diagnostic",
+          "reason": "unsupported_temporal_context",
+          "stage": "input",
+          "location": "claim",
+          "work": {
+            "calendar": "0"
+          }
+        },
+        "authorityLookups": 0
+      }
+    },
+    {
+      "id": "reserved-gps",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.temporal.wtc-civil-day.v1",
+          "operation": "shiftCivilDay",
+          "input": {
+            "claim": {
+              "datatype": "wtc",
+              "text": "2025-01-01T00:00:00&GPS"
+            }
+          },
+          "policy": {
+            "profile": "aeon.wtc.civil-day.v1",
+            "count": "1"
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "result": {
+          "outcome": "diagnostic",
+          "reason": "unsupported_temporal_context",
+          "stage": "input",
+          "location": "claim",
+          "work": {
+            "calendar": "0"
+          }
+        },
+        "authorityLookups": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "meta": {
+    "lane": "aeonic-temporal-wtc-civil-day",
+    "binding": "aeonic.operations.temporal.wtc-civil-day.v1",
+    "profile": "aeon.wtc.civil-day.v1",
+    "capability": "Aeonic.Operations.Temporal.WTC.CivilDayShift",
+    "target": "aeonic-temporal-wtc-civil-day-v1-snapshot-0.1",
+    "snapshot_id": "aeonic-temporal-wtc-civil-day-cts-v1-snapshot-0.1",
+    "conformance": {
+      "surface": "frozen-snapshot",
+      "stable": true
+    },
+    "specification_revision": "9425a2a23aca415da977f538005d87ddff182e8a",
+    "integration_authority": {
+      "provider": "iana:tzdb",
+      "release": "2025b",
+      "sha256": "11810413345fc7805017e27ea9fa4885fd74cd61b2911711ad038f5d28d71474",
+      "coverage": {
+        "from": "2025-01-01",
+        "untilExclusive": "2026-01-01"
+      }
+    },
+    "source": {
+      "path": "resources/aeonic-operations/v1/snapshots/0.1/aeonic-temporal-wtc-civil-day-v1.aeon",
+      "sha256": "4b920ac52ac81cc5a6b093053eb40e745433416807aa9a45c4421503d711d460"
+    },
+    "schema": {
+      "path": "resources/aeonic-operations/v1/snapshots/0.1/wtc-civil-day-contract.schema.json",
+      "sha256": "24003b1502c878aa9b80166d2fa80dceda432eb755d5e1730f4064c320731d3d"
+    },
+    "defaults": {
+      "path": "resources/aeonic-operations/v1/snapshots/0.1/wtc-civil-day-resource-defaults.json",
+      "sha256": "8a50804ed7f742a2930387349f25d81ad16433e6f104fcbeac8ce92dea2d6183"
+    },
+    "spec_snapshot_id": "aeonic-temporal-wtc-civil-day-specs-v1-snapshot-0.1",
+    "resource_limits": {
+      "rawInputBytes": 65536,
+      "logicalRequestBytes": 65536,
+      "depth": 32,
+      "nodes": 8192,
+      "textBytes": 65536,
+      "countDigits": 7,
+      "calendarWork": 1,
+      "resultBytes": 262144,
+      "rawOutputBytes": 262144
+    },
+    "checker_sha256": {
+      "runners/wtc_civil_day_protocol.py": "2bb1f82078cf25672b316b46ad26c6faf156ef732964990adfba93897445452e",
+      "runners/run_aeonic_arithmetic.py": "4688056a3753d67dbaa03902d2b39e760b385153869a646cf75c6ae43bcfc5e2",
+      "runners/run_aeonic_rational_arithmetic.py": "e1c74ff3f46d6d6ff9bbefd81eee44d2eddd14a664b97cf62eb983e98d78de90"
+    }
+  },
+  "suites": [
+    {
+      "id": "shifts",
+      "file": "snapshots/0.1/suites/shifts.json",
+      "content_sha256": "466b05f54c2b7198c8b097589b8be397a3a84a08f797e79bb594b6752ade007f"
+    },
+    {
+      "id": "refusals",
+      "file": "snapshots/0.1/suites/refusals.json",
+      "content_sha256": "8e7173b740c7f842424c26f09038b9f661747ae2e5c77a4d8ff62a9b53999cbd"
+    },
+    {
+      "id": "settings",
+      "file": "snapshots/0.1/suites/settings.json",
+      "content_sha256": "321207de97b40d3c35034181d2d77fe8db1fc3ff4281140e526a1a8914299967"
+    },
+    {
+      "id": "limits",
+      "file": "snapshots/0.1/suites/limits.json",
+      "content_sha256": "aba4fcc7dbb30b0292043698c6ca69ea8d56fbfbc8886f8c64b797a0644d3469"
+    },
+    {
+      "id": "chains",
+      "file": "snapshots/0.1/suites/chains.json",
+      "content_sha256": "695468c6c3b4e29dc975fe774881b2f4446135f2482b54d49ea384ac9d3a8a01"
+    },
+    {
+      "id": "integration",
+      "file": "snapshots/0.1/suites/integration.json",
+      "content_sha256": "ef81a7934b4c0f1f3d32cdfe92451eac05aadfdc97246e731681b6e772694539"
+    }
+  ]
+}
