@@ -2,6 +2,9 @@
 
 The opt-in reader-operation gate selects 18 read and validation cases from the
 [unchanged experimental snapshot 0.1](../../cts/aes/v1/aes-header-cutover-cts.v1.next.json).
+The [post-merge reconciliation](aes-header-cutover-canonical-reconciliation.md)
+replays this gate after canonical v1 adoption without changing the historical
+snapshot or its original receipts.
 At the pinned AEON source tree, TypeScript and Rust each passed all 18 cases
 with 24 adapter calls. The runner permits only `admit-carriers`,
 `validate-records`, and `decode-film-layout` requests to reach the adapter;
@@ -60,8 +63,7 @@ Python 3.14.3, Node 24.22.2, pnpm 10.34.4, and Rust/Cargo 1.93.1 on Darwin
 
 The gate is a candidate-only result and keeps `stable_conformance_claim: false`.
 It does not test a deployed reader, signed mapping commitments, migration claim
-issuance, or a reader-only binary. It does not change the published AES, Telex,
-Film, or POEM v1 mappings. Before canonical carrier promotion, the owners still
-need to review the coordinated v1 contract revisions and the reader rollout;
-Film durable writers remain gated on deployed and compatibility-reviewed
-readers. ADTP stays on hold.
+issuance, or a reader-only binary. The original gate did not change any
+published mapping. Canonical AES, Telex and Film v1 now adopt the revision;
+POEM v1 keeps its historical pin. Film durable writers remain gated on deployed
+and compatibility-reviewed readers. ADTP stays on hold.

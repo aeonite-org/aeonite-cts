@@ -5,7 +5,9 @@ candidate: 139 adapter calls per run, zero failed cases. Each also passed a
 19-case reader-oriented selection in 27 calls. These are results for the
 [candidate manifest](../../cts/aes/v1/aes-header-cutover-cts.v1.next.json),
 which remains excluded from default CTS selection. They do not promote the
-candidate, change the published AES mapping, or approve durable writers.
+candidate or approve durable writers. They preceded canonical v1 adoption;
+the [post-merge reconciliation](aes-header-cutover-canonical-reconciliation.md)
+records new runs while retaining the original manifest and receipts.
 A separate [reader-operation gate](aes-header-cutover-reader-qualification.md)
 exercises only read and validation requests from the same snapshot.
 
@@ -79,11 +81,12 @@ receipts record `stable_conformance_claim: false`.
 
 ## Gate status and limits
 
-The cross-language candidate and reader-oriented cases pass at the pinned
-revisions. This is evidence for owner review of the coordinated AES, Telex,
-and Film v1 contract change. It is not a canonical carrier adoption or a
-deployment cutover. The Rust source projector omits provenance. The migration
-case supplies digest and binding-authentication outcomes as fixture booleans;
+The cross-language candidate and reader-oriented cases passed at the pinned
+revisions and supplied evidence for the later coordinated AES, Telex, and Film
+v1 contract change. This historical receipt did not itself adopt that contract
+or perform a deployment cutover. The Rust source projector omits provenance.
+The migration case supplies digest and binding-authentication outcomes as
+fixture booleans;
 neither adapter proves a signing mechanism or target claim issuance. A
 deployment still needs its trusted mapping and Film layout commitments,
 reader rollout, authenticated migration policy, and a separate decision to

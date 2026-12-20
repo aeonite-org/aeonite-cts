@@ -42,13 +42,14 @@ protocol over a real HTTP exchange.
 Artifact verification and opt-in reference replay report separate results.
 The experimental intake remains available by explicit snapshot ID.
 
-## AES v1 header cutover preparation
+## AES v1 header cutover reconciliation
 
 The [AES header cutover candidate](docs/conformance/aes-header-cutover-candidate.md)
-adds 37 opt-in AES, Telex and Film cases pinned to the canonical cutover draft.
+adds 37 opt-in AES, Telex and Film cases pinned to the original cutover proposal.
 Run the [experimental adapter lane](docs/protocol/v1/lane-aes-header-cutover.md)
-against an implementation to check the candidate. The published profiles retain
-their current mapping. [Pinned TypeScript and Rust results](docs/conformance/aes-header-cutover-implementation-results.md)
+against an implementation to check the candidate. The [canonical v1 reconciliation](docs/conformance/aes-header-cutover-canonical-reconciliation.md)
+pins the merged AES, Telex and Film source revisions and records fresh TypeScript
+and Rust runs against the unchanged candidate. [Original TypeScript and Rust results](docs/conformance/aes-header-cutover-implementation-results.md)
 record complete candidate and reader-oriented runs without promoting the snapshot.
 The [reader-operation gate](docs/conformance/aes-header-cutover-reader-qualification.md)
 selects read and validation requests from that candidate.
