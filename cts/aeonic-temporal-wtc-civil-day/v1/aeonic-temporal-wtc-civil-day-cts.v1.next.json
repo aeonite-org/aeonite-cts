@@ -1,0 +1,68 @@
+{
+  "meta": {
+    "lane": "aeonic-temporal-wtc-civil-day",
+    "binding": "aeonic.operations.temporal.wtc-civil-day.v1",
+    "profile": "aeon.wtc.civil-day.v1",
+    "capability": "Aeonic.Operations.Temporal.WTC.CivilDayShift",
+    "target": "aeonic-temporal-wtc-civil-day-v1-next",
+    "snapshot_id": "aeonic-temporal-wtc-civil-day-cts-v1-snapshot-0.1",
+    "conformance": {
+      "surface": "working-next",
+      "stable": false
+    },
+    "specification_revision": "729d7f4ba01be763fb4f34ca2219e96e0c302d58",
+    "integration_authority": {
+      "provider": "iana:tzdb",
+      "release": "2025b",
+      "sha256": "11810413345fc7805017e27ea9fa4885fd74cd61b2911711ad038f5d28d71474",
+      "coverage": {
+        "from": "2025-01-01",
+        "untilExclusive": "2026-01-01"
+      }
+    },
+    "source": {
+      "path": "sources/aes/v1/aeonic-temporal-wtc-civil-day-v1.aeon",
+      "sha256": "3de6f8ad4e58230814196b38e6d78f69004c9a50c274fd27a072ff9a7721ea62"
+    },
+    "schema": {
+      "path": "resources/aeonic-operations/v1/wtc-civil-day-contract.schema.json",
+      "sha256": "4a7a572872ed670156ce04f23b8138e76deb364a9c36f4d6120c7df43181156a"
+    },
+    "defaults": {
+      "path": "resources/aeonic-operations/v1/wtc-civil-day-resource-defaults.json",
+      "sha256": "8a50804ed7f742a2930387349f25d81ad16433e6f104fcbeac8ce92dea2d6183"
+    }
+  },
+  "suites": [
+    {
+      "id": "shifts",
+      "file": "suites/shifts.json",
+      "content_sha256": "466b05f54c2b7198c8b097589b8be397a3a84a08f797e79bb594b6752ade007f"
+    },
+    {
+      "id": "refusals",
+      "file": "suites/refusals.json",
+      "content_sha256": "7de532e957aa4fadfcffc81ef9c20e8976470158040a2b67384ad568a45dc597"
+    },
+    {
+      "id": "settings",
+      "file": "suites/settings.json",
+      "content_sha256": "321207de97b40d3c35034181d2d77fe8db1fc3ff4281140e526a1a8914299967"
+    },
+    {
+      "id": "limits",
+      "file": "suites/limits.json",
+      "content_sha256": "aba4fcc7dbb30b0292043698c6ca69ea8d56fbfbc8886f8c64b797a0644d3469"
+    },
+    {
+      "id": "chains",
+      "file": "suites/chains.json",
+      "content_sha256": "695468c6c3b4e29dc975fe774881b2f4446135f2482b54d49ea384ac9d3a8a01"
+    },
+    {
+      "id": "integration",
+      "file": "suites/integration.json",
+      "content_sha256": "ef81a7934b4c0f1f3d32cdfe92451eac05aadfdc97246e731681b6e772694539"
+    }
+  ]
+}

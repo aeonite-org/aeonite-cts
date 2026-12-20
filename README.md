@@ -600,3 +600,10 @@ work/data limits and cancellation checkpoints. Use the lane's explicit
 `--specs-root` command; no released or frozen conformance claim follows from
 artifact validation or protocol replay. Existing Sun-dial IANA qualification
 fixtures and every frozen target remain independent.
+
+## Named-zone WTC civil-day shift
+
+The [unpublished working lane](cts/aeonic-temporal-wtc-civil-day/v1/README.md)
+checks calendar shifts without timezone lookups. A separate integration run
+checks the handoff to Sun-dial under pinned IANA 2025b rules. Both remain
+mutable and leave WTC snapshot 0.1 unchanged.

@@ -1,0 +1,398 @@
+{
+  "id": "chains",
+  "tests": [
+    {
+      "id": "chain-known",
+      "steps": [
+        {
+          "id": "known-forward",
+          "fixture": {
+            "request": {
+              "binding": "aeonic.operations.temporal.wtc-civil-day.v1",
+              "operation": "shiftCivilDay",
+              "input": {
+                "claim": {
+                  "datatype": "wtc",
+                  "text": "2025-10-04T09:00:00.250+10:00&Australia/Melbourne"
+                }
+              },
+              "policy": {
+                "profile": "aeon.wtc.civil-day.v1",
+                "count": "1"
+              }
+            }
+          },
+          "policy": {
+            "resourceLimits": {}
+          },
+          "expected": {
+            "result": {
+              "outcome": "derived",
+              "operation": "shiftCivilDay",
+              "count": "1",
+              "claim": {
+                "datatype": "wtc",
+                "text": "2025-10-04T09:00:00.250+10:00&Australia/Melbourne"
+              },
+              "derivedClaim": {
+                "datatype": "wtc",
+                "text": "2025-10-05T09:00:00.250&Australia/Melbourne"
+              },
+              "offsetDisposition": "knownOffsetOmitted",
+              "work": {
+                "calendar": "1"
+              }
+            },
+            "authorityLookups": 0
+          }
+        },
+        {
+          "id": "known-inverse",
+          "fixture": {
+            "request": {
+              "binding": "aeonic.operations.temporal.wtc-civil-day.v1",
+              "operation": "shiftCivilDay",
+              "input": {
+                "claim": {
+                  "datatype": "wtc",
+                  "text": "2025-10-05T09:00:00.250&Australia/Melbourne"
+                }
+              },
+              "policy": {
+                "profile": "aeon.wtc.civil-day.v1",
+                "count": "-1"
+              }
+            }
+          },
+          "policy": {
+            "resourceLimits": {}
+          },
+          "expected": {
+            "result": {
+              "outcome": "derived",
+              "operation": "shiftCivilDay",
+              "count": "-1",
+              "claim": {
+                "datatype": "wtc",
+                "text": "2025-10-05T09:00:00.250&Australia/Melbourne"
+              },
+              "derivedClaim": {
+                "datatype": "wtc",
+                "text": "2025-10-04T09:00:00.250&Australia/Melbourne"
+              },
+              "offsetDisposition": "absent",
+              "work": {
+                "calendar": "1"
+              }
+            },
+            "authorityLookups": 0
+          }
+        },
+        {
+          "id": "known-zero",
+          "fixture": {
+            "request": {
+              "binding": "aeonic.operations.temporal.wtc-civil-day.v1",
+              "operation": "shiftCivilDay",
+              "input": {
+                "claim": {
+                  "datatype": "wtc",
+                  "text": "2025-10-04T09:00:00.250+10:00&Australia/Melbourne"
+                }
+              },
+              "policy": {
+                "profile": "aeon.wtc.civil-day.v1",
+                "count": "0"
+              }
+            }
+          },
+          "policy": {
+            "resourceLimits": {}
+          },
+          "expected": {
+            "result": {
+              "outcome": "derived",
+              "operation": "shiftCivilDay",
+              "count": "0",
+              "claim": {
+                "datatype": "wtc",
+                "text": "2025-10-04T09:00:00.250+10:00&Australia/Melbourne"
+              },
+              "derivedClaim": {
+                "datatype": "wtc",
+                "text": "2025-10-04T09:00:00.250+10:00&Australia/Melbourne"
+              },
+              "offsetDisposition": "preserved",
+              "work": {
+                "calendar": "1"
+              }
+            },
+            "authorityLookups": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "chain-unknown",
+      "steps": [
+        {
+          "id": "unknown-forward",
+          "fixture": {
+            "request": {
+              "binding": "aeonic.operations.temporal.wtc-civil-day.v1",
+              "operation": "shiftCivilDay",
+              "input": {
+                "claim": {
+                  "datatype": "wtc",
+                  "text": "2025-10-04T09:00:00.250-00:00&Australia/Melbourne"
+                }
+              },
+              "policy": {
+                "profile": "aeon.wtc.civil-day.v1",
+                "count": "1"
+              }
+            }
+          },
+          "policy": {
+            "resourceLimits": {}
+          },
+          "expected": {
+            "result": {
+              "outcome": "derived",
+              "operation": "shiftCivilDay",
+              "count": "1",
+              "claim": {
+                "datatype": "wtc",
+                "text": "2025-10-04T09:00:00.250-00:00&Australia/Melbourne"
+              },
+              "derivedClaim": {
+                "datatype": "wtc",
+                "text": "2025-10-05T09:00:00.250-00:00&Australia/Melbourne"
+              },
+              "offsetDisposition": "unknownPreserved",
+              "work": {
+                "calendar": "1"
+              }
+            },
+            "authorityLookups": 0
+          }
+        },
+        {
+          "id": "unknown-inverse",
+          "fixture": {
+            "request": {
+              "binding": "aeonic.operations.temporal.wtc-civil-day.v1",
+              "operation": "shiftCivilDay",
+              "input": {
+                "claim": {
+                  "datatype": "wtc",
+                  "text": "2025-10-05T09:00:00.250-00:00&Australia/Melbourne"
+                }
+              },
+              "policy": {
+                "profile": "aeon.wtc.civil-day.v1",
+                "count": "-1"
+              }
+            }
+          },
+          "policy": {
+            "resourceLimits": {}
+          },
+          "expected": {
+            "result": {
+              "outcome": "derived",
+              "operation": "shiftCivilDay",
+              "count": "-1",
+              "claim": {
+                "datatype": "wtc",
+                "text": "2025-10-05T09:00:00.250-00:00&Australia/Melbourne"
+              },
+              "derivedClaim": {
+                "datatype": "wtc",
+                "text": "2025-10-04T09:00:00.250-00:00&Australia/Melbourne"
+              },
+              "offsetDisposition": "unknownPreserved",
+              "work": {
+                "calendar": "1"
+              }
+            },
+            "authorityLookups": 0
+          }
+        },
+        {
+          "id": "unknown-zero",
+          "fixture": {
+            "request": {
+              "binding": "aeonic.operations.temporal.wtc-civil-day.v1",
+              "operation": "shiftCivilDay",
+              "input": {
+                "claim": {
+                  "datatype": "wtc",
+                  "text": "2025-10-04T09:00:00.250-00:00&Australia/Melbourne"
+                }
+              },
+              "policy": {
+                "profile": "aeon.wtc.civil-day.v1",
+                "count": "0"
+              }
+            }
+          },
+          "policy": {
+            "resourceLimits": {}
+          },
+          "expected": {
+            "result": {
+              "outcome": "derived",
+              "operation": "shiftCivilDay",
+              "count": "0",
+              "claim": {
+                "datatype": "wtc",
+                "text": "2025-10-04T09:00:00.250-00:00&Australia/Melbourne"
+              },
+              "derivedClaim": {
+                "datatype": "wtc",
+                "text": "2025-10-04T09:00:00.250-00:00&Australia/Melbourne"
+              },
+              "offsetDisposition": "preserved",
+              "work": {
+                "calendar": "1"
+              }
+            },
+            "authorityLookups": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "chain-absent",
+      "steps": [
+        {
+          "id": "absent-forward",
+          "fixture": {
+            "request": {
+              "binding": "aeonic.operations.temporal.wtc-civil-day.v1",
+              "operation": "shiftCivilDay",
+              "input": {
+                "claim": {
+                  "datatype": "wtc",
+                  "text": "2025-10-04T09:00:00.250&Australia/Melbourne"
+                }
+              },
+              "policy": {
+                "profile": "aeon.wtc.civil-day.v1",
+                "count": "1"
+              }
+            }
+          },
+          "policy": {
+            "resourceLimits": {}
+          },
+          "expected": {
+            "result": {
+              "outcome": "derived",
+              "operation": "shiftCivilDay",
+              "count": "1",
+              "claim": {
+                "datatype": "wtc",
+                "text": "2025-10-04T09:00:00.250&Australia/Melbourne"
+              },
+              "derivedClaim": {
+                "datatype": "wtc",
+                "text": "2025-10-05T09:00:00.250&Australia/Melbourne"
+              },
+              "offsetDisposition": "absent",
+              "work": {
+                "calendar": "1"
+              }
+            },
+            "authorityLookups": 0
+          }
+        },
+        {
+          "id": "absent-inverse",
+          "fixture": {
+            "request": {
+              "binding": "aeonic.operations.temporal.wtc-civil-day.v1",
+              "operation": "shiftCivilDay",
+              "input": {
+                "claim": {
+                  "datatype": "wtc",
+                  "text": "2025-10-05T09:00:00.250&Australia/Melbourne"
+                }
+              },
+              "policy": {
+                "profile": "aeon.wtc.civil-day.v1",
+                "count": "-1"
+              }
+            }
+          },
+          "policy": {
+            "resourceLimits": {}
+          },
+          "expected": {
+            "result": {
+              "outcome": "derived",
+              "operation": "shiftCivilDay",
+              "count": "-1",
+              "claim": {
+                "datatype": "wtc",
+                "text": "2025-10-05T09:00:00.250&Australia/Melbourne"
+              },
+              "derivedClaim": {
+                "datatype": "wtc",
+                "text": "2025-10-04T09:00:00.250&Australia/Melbourne"
+              },
+              "offsetDisposition": "absent",
+              "work": {
+                "calendar": "1"
+              }
+            },
+            "authorityLookups": 0
+          }
+        },
+        {
+          "id": "absent-zero",
+          "fixture": {
+            "request": {
+              "binding": "aeonic.operations.temporal.wtc-civil-day.v1",
+              "operation": "shiftCivilDay",
+              "input": {
+                "claim": {
+                  "datatype": "wtc",
+                  "text": "2025-10-04T09:00:00.250&Australia/Melbourne"
+                }
+              },
+              "policy": {
+                "profile": "aeon.wtc.civil-day.v1",
+                "count": "0"
+              }
+            }
+          },
+          "policy": {
+            "resourceLimits": {}
+          },
+          "expected": {
+            "result": {
+              "outcome": "derived",
+              "operation": "shiftCivilDay",
+              "count": "0",
+              "claim": {
+                "datatype": "wtc",
+                "text": "2025-10-04T09:00:00.250&Australia/Melbourne"
+              },
+              "derivedClaim": {
+                "datatype": "wtc",
+                "text": "2025-10-04T09:00:00.250&Australia/Melbourne"
+              },
+              "offsetDisposition": "preserved",
+              "work": {
+                "calendar": "1"
+              }
+            },
+            "authorityLookups": 0
+          }
+        }
+      ]
+    }
+  ]
+}
