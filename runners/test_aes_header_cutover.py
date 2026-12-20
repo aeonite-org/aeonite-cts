@@ -5,6 +5,8 @@ import json
 from pathlib import Path
 import unittest
 
+from runners.run_aes_header_cutover import Mismatch, Run
+
 
 CTS = Path(__file__).resolve().parents[1] / "cts"
 AES = CTS / "aes/v1"
@@ -22,13 +24,18 @@ def sized(data):
     return bytes([len(data)]) + data
 
 
-def film_record(row):
-    kind = {"NumberLiteral": 0x02, "ObjectNode": 0x11}[row["kind"]]
+def film_record(row, layout):
+    kind = {"NumberLiteral": 0x02, "ObjectNode": 0x11,
+            "NodeLiteral": 0x19}[row["kind"]]
+    if kind == 0x19 and layout != "tagged":
+        raise ValueError("tagged node requires the tagged Film layout")
     plane = "header" if "header" in row else "path"
     fields = bytes([int(plane == "header"), kind])
     fields += sized(row[plane].encode())
     if kind == 0x02:
         fields += sized(row["value"].encode())
+    elif kind == 0x19:
+        fields += sized(row["tag"].encode())
     return sized(fields)
 
 
@@ -81,11 +88,13 @@ class HeaderCutoverArtifacts(unittest.TestCase):
         })
 
     def test_source_cases_match_exact_short_carrier_encodings(self):
-        sources = [case for case in self.cases.values() if case["operation"] == "project-source"]
-        self.assertEqual(len(sources), 8)
+        sources = [case for case in self.cases.values()
+                   if case["operation"] == "project-source"
+                   and "native_addresses" in case["expected"]]
+        self.assertEqual(len(sources), 11)
         for case in sources:
             context = case["input"]
-            self.assertEqual(context["film_layout"], "legacy")
+            self.assertIn(context["film_layout"], ("legacy", "tagged"))
             self.assertEqual(context["decode_carriers"], ["telex", "film_hex"])
             self.assertEqual(set(case["expected"]), {"native_addresses", *context["mappings"]})
             for mapping in context["mappings"]:
@@ -100,6 +109,8 @@ class HeaderCutoverArtifacts(unittest.TestCase):
                         fields = [plane, "kind"]
                         if row["kind"] == "NumberLiteral":
                             fields.append("value")
+                        elif row["kind"] == "NodeLiteral":
+                            fields.append("tag")
                         self.assertEqual(set(row), set(fields))
                         telex_records.append("\n".join(f"{key}={row[key]}" for key in fields))
                     self.assertEqual(expected["telex"], first_lines + "\n" +
@@ -107,7 +118,62 @@ class HeaderCutoverArtifacts(unittest.TestCase):
                     film_prefix = bytes.fromhex("4f5f5fff0103") + sized(profile.encode())
                     film_prefix += sized(projection.encode())
                     self.assertEqual(bytes.fromhex(expected["film_hex"]),
-                                     film_prefix + b"".join(map(film_record, records)))
+                                     film_prefix + b"".join(
+                                         film_record(row, context["film_layout"]) for row in records))
+
+    def test_named_header_source_identity_and_duplicate_rejection(self):
+        ordinary = self.cases["named-header-ordinary-node"]
+        literal = self.cases["named-header-literal-prefix-node"]
+        mixed = self.cases["named-header-distinct-with-body"]
+        duplicate = self.cases["named-header-duplicate-decoded-member"]
+        self.assertEqual(ordinary["expected"]["native_addresses"], ['$.<"aeon">.extra'])
+        self.assertEqual(literal["expected"]["native_addresses"],
+                         ['$.<"aeon">.["aeon:extra"]'])
+        self.assertEqual(mixed["expected"]["native_addresses"],
+                         [*ordinary["expected"]["native_addresses"],
+                          *literal["expected"]["native_addresses"], '$.["aeon:extra"]'])
+        for mapping in ("legacy", "revised"):
+            expected = mixed["expected"][mapping]["records"]
+            self.assertEqual(expected[:2],
+                             [ordinary["expected"][mapping]["records"][0],
+                              literal["expected"][mapping]["records"][0]])
+            self.assertEqual(expected[2], {"path": '$.["aeon:extra"]',
+                                            "kind": "NumberLiteral", "value": "1"})
+            self.assertEqual(duplicate["expected"][mapping],
+                             {"ok": False, "stage": "aes",
+                              "diagnostic_code": "DUPLICATE_KEY"})
+        self.assertEqual(duplicate["input"]["decode_carriers"], [])
+
+    def test_named_source_runner_rejects_wrong_tag_and_duplicate_outcome(self):
+        literal = self.cases["named-header-literal-prefix-node"]
+        inputs = {**literal["input"], "mappings": ["revised"]}
+        expected = {"native_addresses": literal["expected"]["native_addresses"],
+                    "revised": literal["expected"]["revised"]}
+        wrong_record = {**expected["revised"]["records"][0], "tag": "extra"}
+
+        def wrong_tag(_request):
+            return {"ok": True, "errors": [], "warnings": [], "result": {
+                "native_addresses": expected["native_addresses"], "records": [wrong_record],
+            }}
+
+        with self.assertRaises(Mismatch):
+            Run(self.manifest, self.suite, wrong_tag).project(literal["id"], inputs, expected)
+
+        duplicate = self.cases["named-header-duplicate-decoded-member"]
+
+        def response(*, ok=False, code="DUPLICATE_KEY", stage="aes"):
+            return {"ok": ok, "errors": [] if ok else [{
+                "code": code, "path": None, "span": None, "phase": None,
+            }], "warnings": [], "result": {"stage": stage}}
+
+        control = Run(self.manifest, self.suite, lambda _request: response())
+        control.project(duplicate["id"], duplicate["input"], duplicate["expected"])
+        self.assertEqual(control.calls, 2)
+        for incorrect in (response(ok=True), response(code="OTHER"), response(stage="source")):
+            with self.subTest(incorrect=incorrect):
+                with self.assertRaises(Mismatch):
+                    Run(self.manifest, self.suite, lambda _request: incorrect).project(
+                        duplicate["id"], duplicate["input"], duplicate["expected"])
 
     def test_equivalence_preserves_header_and_body_collision(self):
         comparison = self.cases["equivalent-header-spellings"]

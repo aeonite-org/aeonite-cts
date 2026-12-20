@@ -45,7 +45,7 @@ The experimental intake remains available by explicit snapshot ID.
 ## AES v1 header cutover preparation
 
 The [AES header cutover candidate](docs/conformance/aes-header-cutover-candidate.md)
-adds 33 opt-in AES, Telex and Film cases pinned to the canonical cutover draft.
+adds 37 opt-in AES, Telex and Film cases pinned to the canonical cutover draft.
 Run the [experimental adapter lane](docs/protocol/v1/lane-aes-header-cutover.md)
 against an implementation to check the candidate. The published profiles retain
 their current mapping.

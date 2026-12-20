@@ -1,6 +1,6 @@
 # AES header cutover adapter
 
-This lane runs the 33 cases in the [experimental cutover candidate][cases]
+This lane runs the 37 cases in the [experimental cutover candidate][cases]
 through [CTS protocol v1][protocol]. A successful full run applies to this
 candidate and the adapter you ran. It carries no stable conformance claim.
 
@@ -76,7 +76,7 @@ The unknown-pin case sends an unrecognized revision of forty `f` characters.
 
 | Operation | Fixture inputs | Return in `result` |
 | --- | --- | --- |
-| `project-source` | `source`, `core_revision`, `mapping_revision`, `profile`, `projection`, `provenance` | Ordered `native_addresses` and `records` from the actual projection. |
+| `project-source` | `source`, `core_revision`, `mapping_revision`, `profile`, `projection`, `provenance` | On success, ordered `native_addresses` and `records`; on a duplicate decoded header member, a rejection at `stage: "aes"` with `DUPLICATE_KEY`. |
 | `encode-carrier` | `carrier`, `mapping_revision`, `film_layout_revision`, `stream` | Canonical `wire`. The source-spelling comparison uses the observed encodings from the two source cases. |
 | `decode-carrier` | `carrier`, `mapping_revision`, `film_layout_revision`, `wire` | Fully validated `stream` decoded from the preceding encode call's actual wire. |
 | `admit-carriers` | `carrier`, `wire`, `input_mapping_revision`, `route_mapping_revision`, `film_layout_revision` | `native_addresses` on success and `stage` on rejection. A successful legacy Film decode also returns the `stream`, which the runner sends to `encode-carrier` to compare canonical bytes. |

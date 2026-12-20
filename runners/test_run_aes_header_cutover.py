@@ -39,8 +39,12 @@ class CandidateDispatch(unittest.TestCase):
             label = "legacy" if fixture["mapping_revision"] == self.runner.revision("legacy") else "revised"
             projection = expected[label]
             if operation == "project-source":
-                response = envelope({"native_addresses": expected["native_addresses"],
-                                     "records": projection["records"]})
+                if projection.get("ok") is False:
+                    response = envelope({"stage": projection["stage"]}, False,
+                                        projection["diagnostic_code"])
+                else:
+                    response = envelope({"native_addresses": expected["native_addresses"],
+                                         "records": projection["records"]})
             elif operation == "encode-carrier":
                 response = envelope({"wire": projection[fixture["carrier"]]})
             else:
@@ -67,10 +71,15 @@ class CandidateDispatch(unittest.TestCase):
 
     def test_full_dispatch_uses_observed_bytes_and_external_pins(self):
         outcomes = self.runner.execute(None)
-        self.assertEqual(len(outcomes), 33)
+        self.assertEqual(len(outcomes), 37)
         self.assertEqual({row["status"] for row in outcomes}, {"pass"})
-        self.assertEqual(len(self.requests), 107)
-        self.assertEqual(len([r for r in self.requests if r["fixture"]["operation"] == "decode-carrier"]), 30)
+        self.assertEqual(len(self.requests), 139)
+        self.assertEqual(len([r for r in self.requests if r["fixture"]["operation"] == "decode-carrier"]), 42)
+        duplicate_requests = [r["fixture"] for r in self.requests
+                              if r["case_id"] == "named-header-duplicate-decoded-member"]
+        self.assertEqual(len(duplicate_requests), 2)
+        self.assertTrue(all(request["operation"] == "project-source"
+                            for request in duplicate_requests))
         self.assertTrue(all(set(request) == {"lane", "case_id", "fixture", "policy"} for request in self.requests))
         self.assertTrue(all("expected" not in request["fixture"] for request in self.requests))
         overlap = self.suite["assets"]["mode-overlap"]
