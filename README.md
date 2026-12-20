@@ -390,6 +390,14 @@ The [WTC preparation target](cts/wtc-zone-resolution/v1/README.md) packages
 default CTS selection while independent resolver and boundary qualification
 are tracked in [roadmap #193](https://github.com/AltoPelago/roadmap/issues/193).
 
+## Working sources with aligned tables
+
+Use specification revision `f73c90fc57d4df726e149bee82d5fcc03317c966` for
+the mutable arithmetic, civil-date, civil date-time, civil-anchor and known-offset
+materialization manifests and the experimental AES header cutover manifest.
+The source files differ only in table padding. This refresh preserves the AES
+mapping and Core selectors, suite contents, schemas and immutable snapshots.
+
 ## Caption-only working-source refresh (historical)
 
 The coordinated refresh updated the then-mutable arithmetic, civil-date and
