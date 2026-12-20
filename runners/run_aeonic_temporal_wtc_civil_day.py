@@ -9,9 +9,9 @@ import subprocess
 import sys
 
 from jsonschema import Draft202012Validator
-from run_aeonic_arithmetic import require, pairs
+from run_aeonic_arithmetic import require, pairs, decode, equal
 from run_aeonic_rational_arithmetic import Runner as Transport
-from wtc_civil_day_vectors import (LANE, BINDING, PROFILE, CAPABILITY, compact,
+from wtc_civil_day_vectors import (LANE, BINDING, PROFILE, CAPABILITY,
                                    suites, integration, size)
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -116,16 +116,24 @@ def validate(root, specs, with_resolution=False):
 def observe(command, args, envelope):
     bridge = Transport.__new__(Transport)
     bridge.args = argparse.Namespace(sut=command, cwd=args.cwd, timeout=args.timeout)
-    return parse(bridge.execute(envelope))
+    return decode(bridge.execute(envelope))
 
 
 def verify(response, expected, resolving=False):
     require(isinstance(response, dict), 'Invalid protocol response')
     ok = resolving or expected['result']['outcome'] == 'derived'
-    errors = [] if ok else [dict(code=expected['result']['reason'], path=None, span=None, phase=None)]
+    errors = response.get('errors')
     require(response.get('ok') is ok and response.get('warnings') == [] and
-            response.get('errors') == errors, 'Protocol status or diagnostic mismatch')
-    require(compact(response.get('result')) == compact(expected),
+            isinstance(errors, list) and len(errors) == (0 if ok else 1),
+            'Protocol status or diagnostic mismatch')
+    if not ok:
+        fields = dict(code=expected['result']['reason'], path=None, span=None, phase=None)
+        require(isinstance(errors[0], dict) and all(
+            key in errors[0] and equal(errors[0][key], value) for key, value in fields.items()
+        ), 'Protocol diagnostic mismatch')
+    # Transport extensions and messages are non-normative. The observation
+    # itself is closed. Exact decoding avoids rounding a tiny nonzero to zero.
+    require(equal(response.get('result'), expected),
             'Incorrect resolution projection' if resolving else 'Incorrect shift result or authority count')
 
 
@@ -183,8 +191,8 @@ def main():
     parser.add_argument('--integration', action='store_true')
     parser.add_argument('--resolver')
     args = parser.parse_args()
-    if not 0 < args.timeout < float('inf') or (args.sut is not None and not args.sut.strip()):
-        parser.error('Expected a positive finite timeout and nonempty SUT command')
+    if not 0 < args.timeout <= 86400 or (args.sut is not None and not args.sut.strip()):
+        parser.error('Expected timeout in (0, 86400] and nonempty SUT command')
     if args.resolver is not None and not args.resolver.strip():
         parser.error('Empty resolver command')
     if (args.resolver is not None) != (args.integration and not args.check_only):
@@ -200,4 +208,3 @@ def main():
 
 if __name__ == '__main__':
     sys.exit(main())
-

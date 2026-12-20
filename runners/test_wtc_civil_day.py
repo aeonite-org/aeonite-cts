@@ -76,6 +76,32 @@ class CivilDayTests(unittest.TestCase):
         self.outputs['anchor-first']['warnings'] = ['fallback']
         self.assertEqual(len(runner.run(self.args, self.replay)['failures']), 9)
 
+    def test_transport_extensions_do_not_relax_result_matching(self):
+        diagnostic = self.outputs['reserved']
+        expected = deepcopy(diagnostic['result'])
+        diagnostic['extra'] = True
+        diagnostic['errors'][0].update(message='Reserved time scale', extension=True)
+        runner.verify(diagnostic, expected)
+        for key in ('code', 'path', 'phase', 'span'):
+            broken = deepcopy(diagnostic)
+            del broken['errors'][0][key]
+            with self.assertRaises(ValueError):
+                runner.verify(broken, expected)
+        diagnostic['result']['result']['message'] = 'not portable'
+        with self.assertRaises(ValueError):
+            runner.verify(diagnostic, expected)
+
+    def test_lookup_count_is_exact_numeric_zero(self):
+        ordinary = self.outputs['ordinary']
+        text = json.dumps(ordinary)
+        for token in ('0.0', '-0', '0e-9', '0', 'false', '1e-9999', '1', '"0"'):
+            actual = runner.decode(text.replace('"authorityLookups": 0', '"authorityLookups": ' + token))
+            if token in ('0.0', '-0', '0e-9', '0'):
+                runner.verify(actual, ordinary['result'])
+            else:
+                with self.assertRaises(ValueError):
+                    runner.verify(actual, ordinary['result'])
+
     def test_no_missing_chain_or_edited_expected(self):
         with TemporaryDirectory() as tmp:
             root = Path(tmp)

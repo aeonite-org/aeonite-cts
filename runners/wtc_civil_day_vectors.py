@@ -264,4 +264,3 @@ def integration():
                         candidates=candidates)
         rows.append(dict(id='resolve-' + row['id'], shift=row, projection=expected))
     return program('integration', rows)
-

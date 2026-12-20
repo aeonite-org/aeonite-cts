@@ -22,7 +22,7 @@ returned by the first. Neither resolution nor zone data is needed to run shifts.
 
 Use cts.protocol.v1, one UTF-8 JSON object on stdin and one on stdout per
 process, without a shell. Use `--cwd` for commands and `--timeout` for per-call
-seconds (default 20). Harness limits on process time and post-process file
+seconds (positive, at most 86400, default 20). Harness limits on process time and post-process file
 size are independent of profile capacity. Run only trusted adapters.
 
 - Shift envelope fields are `lane` (aeonic-temporal-wtc-civil-day), `case_id`,
@@ -39,7 +39,8 @@ size are independent of profile capacity. Run only trusted adapters.
   containing its reason as code and null path, span and phase. Both exit
   successfully. The protocol result is a closed observation containing
   `result` (the complete operation envelope) and numeric `authorityLookups`
-  (observed calls, required to be zero). Instrument all authority paths,
+  (observed calls, required to be zero). Ignore transport extensions and optional error messages. Match numeric zero
+  exactly, including 0.0, without accepting booleans. Instrument all authority paths,
   including cache hits and registration checks. No expected answers travel
   in the fixture. Native input traps, shared graph behavior, trust boundaries
   and actual absence of lookups require separate implementation review.
