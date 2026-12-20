@@ -35,6 +35,18 @@ class Controls(unittest.TestCase):
  def test_wrong_suite_identity_rejected(self):
   p=self.rewrite(lambda root,m:m['suites'][0].update(id='wrong-suite'))
   with self.assertRaises(ValueError):self.runner(manifest=p)
+ def test_all_artifact_digests_are_required(self):
+  refs=[('meta',name,'sha256') for name in ['source','schema','defaults','transport','authority']]
+  refs += [('meta','helpers','runners/run_aeonic_arithmetic.py'),('suites',0,'content_sha256')]
+  for outer,inner,field in refs:
+   for bad in [None,'','0'*63,'G'*64,123]:
+    with self.subTest(reference=inner,bad=bad):
+     p=self.rewrite(lambda root,m:None);m=json.loads(p.read_text());m[outer][inner][field]=bad;p.write_text(json.dumps(m))
+     with self.assertRaises(ValueError):self.runner(manifest=p)
+ def test_changed_suite_with_null_digest_rejected(self):
+  p=self.rewrite(lambda root,m:None);m=json.loads(p.read_text());item=m['suites'][0]
+  suite=p.parent/item['file'];suite.write_bytes(suite.read_bytes()+b'\n');item['content_sha256']=None;p.write_text(json.dumps(m))
+  with self.assertRaises(ValueError):self.runner(manifest=p)
  def test_artifacts_do_not_execute(self):
   r=self.runner();o=r.run(True);self.assertEqual(o['status'],'artifacts-validated');self.assertFalse(o['complete_passing_execution']);self.assertFalse(o['protocol_execution'])
  def test_replay_never_qualifies(self):

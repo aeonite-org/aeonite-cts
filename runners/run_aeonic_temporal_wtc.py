@@ -152,6 +152,8 @@ class Runner(BoundedTransport):
 
     def pin_relative(self,base,item,json_data=True):
         require(set(item)=={'path','sha256'},'Invalid pinned reference')
+        require(isinstance(item['path'],str) and bool(item['path']),'Invalid artifact path')
+        require(isinstance(item['sha256'],str) and re.fullmatch('[0-9a-f]{64}',item['sha256']) is not None,'Invalid artifact digest')
         base=Path(base).resolve();p=(base/item['path']).resolve();require(base in p.parents,'Artifact escapes owning root')
         return self.pinned(p,item['sha256'],json_data)
 
