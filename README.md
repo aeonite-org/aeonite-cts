@@ -50,6 +50,8 @@ Run the [experimental adapter lane](docs/protocol/v1/lane-aes-header-cutover.md)
 against an implementation to check the candidate. The published profiles retain
 their current mapping. [Pinned TypeScript and Rust results](docs/conformance/aes-header-cutover-implementation-results.md)
 record complete candidate and reader-oriented runs without promoting the snapshot.
+The [reader-operation gate](docs/conformance/aes-header-cutover-reader-qualification.md)
+selects read and validation requests from that candidate.
 
 ## SANSA property selector preparation
 
