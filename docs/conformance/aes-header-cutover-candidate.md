@@ -7,8 +7,10 @@ executes these cases against a matching adapter. A passing run applies to this
 candidate only. The separate offline checks verify fixture artifacts.
 
 The source is the [merged canonical candidate][spec] at
-`197989f5f30a7181dd57f794f4ffdb96ea02a127`. The manifest pins the exact file by
-SHA-256. The first seven source cases reproduce its native addresses and both
+`f73c90fc57d4df726e149bee82d5fcc03317c966`. The manifest pins the exact file by
+SHA-256. Table padding changed the source bytes. The revised mapping and Core
+contract still use `197989f5f30a7181dd57f794f4ffdb96ea02a127` for adapter selection.
+The first seven source cases reproduce its native addresses and both
 ordered record streams. They also give exact canonical Telex text and Film bytes
 for each mapping. The remaining cases cover admission, migration and the selected
 Film layout. Source cases use the manifest's Core contract, including its
@@ -66,6 +68,6 @@ The focused tests verify the manifest digest, the short source examples' wire
 encodings, the identical-byte overlap and layout controls, and the reused
 Film vectors against their source fixtures.
 
-[spec]: https://github.com/aeonite-org/aeonite-specs/blob/197989f5f30a7181dd57f794f4ffdb96ea02a127/sources/aes/v1/aes-header-projection-cutover-v1.aeon
+[spec]: https://github.com/aeonite-org/aeonite-specs/blob/f73c90fc57d4df726e149bee82d5fcc03317c966/sources/aes/v1/aes-header-projection-cutover-v1.aeon
 
 [runner]: ../protocol/v1/lane-aes-header-cutover.md
