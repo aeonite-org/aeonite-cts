@@ -32,6 +32,8 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - run: python3 -m pip install -r runners/requirements-aeonic-operations.txt
+      - name: Repository manifest and immutable-suite validation
+        run: python3 runners/validate_cts_repo.py
       - name: Runner sensitivity and actual replay non-qualification
         run: python3 -m unittest discover -s runners -p test_aeonic_temporal_wtc_runner.py -v
       - name: Check complete mutable capability partitions

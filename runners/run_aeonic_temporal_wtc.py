@@ -113,9 +113,9 @@ class Runner(BoundedTransport):
         self.args=args;self.artifacts={};self.manifest_path=args.manifest.resolve()
         self.manifest=self.pinned(self.manifest_path,None)
         require(set(self.manifest)=={'meta','suites'},'Unknown manifest fields')
-        m=self.manifest['meta'];require(set(m)=={'lane','binding','profile','target','conformance','capabilities','specification_revision','source','schema','defaults','transport','authority','helpers','resource_limits'},'Unknown/missing target metadata')
+        m=self.manifest['meta'];require(set(m)=={'lane','binding','profile','target','snapshot_id','conformance','capabilities','specification_revision','source','schema','defaults','transport','authority','helpers','resource_limits'},'Unknown/missing target metadata')
         require(m['lane']==LANE and m['binding']==BINDING and m['profile']==PROFILE,'Wrong binding target')
-        require(m['conformance']=={'surface':'working-next','stable':False} and m['target']==LANE+'-v1-next','Only mutable next supported')
+        require(m['conformance']=={'surface':'working-next','stable':False} and m['target']==LANE+'-v1-next' and m['snapshot_id']==LANE+'-cts-v1-snapshot-0.1','Only mutable next supported')
         require(m['capabilities']=={k:{'id':CAP_IDS[k],'operation':v} for k,v in CAPS.items()},'Capability declaration mismatch')
         require(re.fullmatch('[0-9a-f]{40}',m['specification_revision']) is not None,'Exact owning revision required')
         schema=self.pin_relative(args.specs_root,m['schema']);self.pin_relative(args.specs_root,m['source'],False)
@@ -131,7 +131,9 @@ class Runner(BoundedTransport):
         require(self.authority['kind']=='synthetic' and self.authority['profile']==PROFILE,'Not a synthetic profile authority')
         self.tests=[];groups=set();ids=set()
         for item in self.manifest['suites']:
-            group=self.pin_relative(self.manifest_path.parent,item)
+            require(set(item)=={'id','file','content_sha256'},'Unknown/missing suite reference fields')
+            group=self.pin_relative(self.manifest_path.parent,{'path':item['file'],'sha256':item['content_sha256']})
+            require(group['id']==item['id'],'Suite identity mismatch')
             require(set(group)=={'id','tests'} and isinstance(group['tests'],list) and group['tests'],'Invalid/empty suite')
             require(group['id'] not in groups,'Duplicate suite');groups.add(group['id'])
             for case in group['tests']:

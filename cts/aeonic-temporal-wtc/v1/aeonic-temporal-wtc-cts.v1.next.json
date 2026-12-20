@@ -4,6 +4,7 @@
     "binding": "aeonic.operations.temporal.wtc.v1",
     "profile": "aeon.wtc.zone-resolution.v1",
     "target": "aeonic-temporal-wtc-v1-next",
+    "snapshot_id": "aeonic-temporal-wtc-cts-v1-snapshot-0.1",
     "conformance": {
       "surface": "working-next",
       "stable": false
@@ -44,7 +45,7 @@
       "sha256": "b59138db9ab45dab1e0d666fec85085c9a2a5b5242b363ecf9771f16d85ec017"
     },
     "helpers": {
-      "runners/run_aeonic_temporal_wtc.py": "38ae3935091d22ce1de9c49bcfa82f4fab172c6541d5b7bee17968cdbd4e5e67",
+      "runners/run_aeonic_temporal_wtc.py": "f53be4cc7e68f3a3c8c8b827dd3aef3e0eab010ff1991a9e2b9c0146a5c4bb5b",
       "runners/run_aeonic_arithmetic.py": "4688056a3753d67dbaa03902d2b39e760b385153869a646cf75c6ae43bcfc5e2",
       "runners/run_aeonic_rational_arithmetic.py": "e1c74ff3f46d6d6ff9bbefd81eee44d2eddd14a664b97cf62eb983e98d78de90"
     },
@@ -71,32 +72,39 @@
   },
   "suites": [
     {
-      "path": "suites/resolution.json",
-      "sha256": "c8197f85a9a61ada514c06fcd3157ff518b4cc70db5c656337bef2950746bcf9"
+      "id": "resolution",
+      "file": "suites/resolution.json",
+      "content_sha256": "c8197f85a9a61ada514c06fcd3157ff518b4cc70db5c656337bef2950746bcf9"
     },
     {
-      "path": "suites/materialization.json",
-      "sha256": "b66fa1ad215a03be223cf9d21a827a187085823fdb57e123f0482f022949f4d4"
+      "id": "materialization",
+      "file": "suites/materialization.json",
+      "content_sha256": "b66fa1ad215a03be223cf9d21a827a187085823fdb57e123f0482f022949f4d4"
     },
     {
-      "path": "suites/export.json",
-      "sha256": "6c3014e5d8716d16401b19c38c57c7590dfdc64fd171d45c4a1786848706d233"
+      "id": "export",
+      "file": "suites/export.json",
+      "content_sha256": "6c3014e5d8716d16401b19c38c57c7590dfdc64fd171d45c4a1786848706d233"
     },
     {
-      "path": "suites/admission.json",
-      "sha256": "351a121124e517957e92298c59dd07deb5891b30a24b2a332563635e19a1c08a"
+      "id": "admission",
+      "file": "suites/admission.json",
+      "content_sha256": "351a121124e517957e92298c59dd07deb5891b30a24b2a332563635e19a1c08a"
     },
     {
-      "path": "suites/resources.json",
-      "sha256": "1b848f54e4da3a4f85a4cd5996f4066a616e54b7fe18ccdb6e5af5ffcc635bc2"
+      "id": "resources",
+      "file": "suites/resources.json",
+      "content_sha256": "1b848f54e4da3a4f85a4cd5996f4066a616e54b7fe18ccdb6e5af5ffcc635bc2"
     },
     {
-      "path": "suites/trust-controls.json",
-      "sha256": "9cc76fefd9b9075c89c6fd76978b870d3a55d66c88b2b2ba42921c67689afedf"
+      "id": "trust-controls",
+      "file": "suites/trust-controls.json",
+      "content_sha256": "9cc76fefd9b9075c89c6fd76978b870d3a55d66c88b2b2ba42921c67689afedf"
     },
     {
-      "path": "suites/chains.json",
-      "sha256": "34cb0c1296cbe45c70377d8829d98f0c122a2eca40b1f580187995cdcc3b2edd"
+      "id": "chains",
+      "file": "suites/chains.json",
+      "content_sha256": "34cb0c1296cbe45c70377d8829d98f0c122a2eca40b1f580187995cdcc3b2edd"
     }
   ]
 }

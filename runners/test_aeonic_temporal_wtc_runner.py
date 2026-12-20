@@ -21,8 +21,20 @@ class Controls(unittest.TestCase):
   import shutil
   tmp=tempfile.TemporaryDirectory();self.addCleanup(tmp.cleanup);root=Path(tmp.name)/'target';shutil.copytree(DEFAULT.parent,root)
   p=root/DEFAULT.name;m=json.loads(p.read_text());fn(root,m)
-  for suite in m['suites']:suite['sha256']=hashlib.sha256((root/suite['path']).read_bytes()).hexdigest()
+  for suite in m['suites']:suite['content_sha256']=hashlib.sha256((root/suite['file']).read_bytes()).hexdigest()
   p.write_text(json.dumps(m));return p
+ def test_manifest_uses_repository_conventions(self):
+  import validate_cts_repo as repo
+  r=self.runner();errors=[]
+  repo.validate_manifest_metadata(DEFAULT,r.manifest,{},errors)
+  repo.validate_external_suite_manifest(DEFAULT,r.manifest,errors)
+  self.assertEqual(errors,[])
+ def test_wrong_snapshot_identity_rejected(self):
+  p=self.rewrite(lambda root,m:m['meta'].update(snapshot_id='aeonic-temporal-wtc-cts-v1-snapshot-9.9'))
+  with self.assertRaises(ValueError):self.runner(manifest=p)
+ def test_wrong_suite_identity_rejected(self):
+  p=self.rewrite(lambda root,m:m['suites'][0].update(id='wrong-suite'))
+  with self.assertRaises(ValueError):self.runner(manifest=p)
  def test_artifacts_do_not_execute(self):
   r=self.runner();o=r.run(True);self.assertEqual(o['status'],'artifacts-validated');self.assertFalse(o['complete_passing_execution']);self.assertFalse(o['protocol_execution'])
  def test_replay_never_qualifies(self):
@@ -48,7 +60,7 @@ class Controls(unittest.TestCase):
     if 'result' in v and 'target' in v['result'] and v['result']['target']['kind']=='temporal':v['result']['target']['text']='2024-01-01T00:00:00&Test/Constant'
   self.assertFalse(self.replay(self.runner(),mutate).run()['complete_passing_execution'])
  def test_missing_chains_reject(self):
-  p=self.rewrite(lambda root,m:m.update(suites=[x for x in m['suites'] if 'chains' not in x['path']]))
+  p=self.rewrite(lambda root,m:m.update(suites=[x for x in m['suites'] if 'chains' not in x['file']]))
   with self.assertRaises(ValueError):self.runner(manifest=p)
  def test_required_conflict_branch_cannot_be_deleted(self):
   def mutate(root,m):
@@ -128,7 +140,7 @@ class Controls(unittest.TestCase):
  def test_valid_raw_positives_count_toward_coverage(self):
   def mutate(root,m):
    for suite in m['suites']:
-    p=root/suite['path'];x=json.loads(p.read_text())
+    p=root/suite['file'];x=json.loads(p.read_text())
     for t in x['tests']:
      for step in t['fixture']['steps']:
       if 'request' in step:step['requestText']=json.dumps(step.pop('request'))
