@@ -24,11 +24,11 @@ CANONICAL_MANIFEST = ROOT / "cts/aes/v1/aes-header-cutover-canonical-cts.v1.next
 CANONICAL_TARGET = "aes-header-cutover-canonical-cts-v1-snapshot-0.2"
 CANONICAL_REVISION = "08397dcbd5a77ab3357906befac4757b9c07496e"
 CANONICAL_SOURCES = {
-    "sources/aes/v1/aes-events-v1.aeon",
-    "sources/aes/v1/telex-aes-v1.aeon",
-    "sources/aes/v1/film-aes-v1.aeon",
-    "sources/aes/v1/aes-compatibility-v1.aeon",
-    "sources/aes/v1/aes-integrity-v1.aeon",
+    "sources/aes/v1/aes-events-v1.aeon": "823eb14b2d25fc538e4c9cb04dda4bf236a95d9471c49388f63e3182f7d7876a",
+    "sources/aes/v1/telex-aes-v1.aeon": "331c4d8cc688cdf8bf37b23dfc2df9b31fddb12efe7c8f98f9705a186f6547c7",
+    "sources/aes/v1/film-aes-v1.aeon": "e4d807319c8d444812cb9bcc12f4026f26048e21b9becd8ada8a05a64f0838fb",
+    "sources/aes/v1/aes-compatibility-v1.aeon": "7171ccb9641f5743cce51d588a08ed19a56e2897371baaead0a30df18079abe7",
+    "sources/aes/v1/aes-integrity-v1.aeon": "979061c1882a754d5adb4f4b324b485258fa38483790fd106b11bbb5858c632d",
 }
 SUITE_FILE = "suites/header-projection-cutover.json"
 CARRIERS = ("telex", "film_hex")
@@ -347,7 +347,7 @@ OPERATIONS = {
 }
 
 
-def load(manifest_path=MANIFEST, target=TARGET):
+def load(manifest_path=CANONICAL_MANIFEST, target=CANONICAL_TARGET):
     raw = manifest_path.read_bytes()
     manifest = parse_json(raw)
     meta = manifest["meta"]
@@ -356,9 +356,7 @@ def load(manifest_path=MANIFEST, target=TARGET):
             or manifest["header_mappings"]["revised"] != {
                 "specification_revision": CANONICAL_REVISION, "status": "canonical"}
             or canonical["specification_revision"] != CANONICAL_REVISION
-            or set(canonical["sources_sha256"]) != CANONICAL_SOURCES
-            or any(not re.fullmatch(r"[0-9a-f]{64}", digest)
-                   for digest in canonical["sources_sha256"].values())
+            or canonical["sources_sha256"] != CANONICAL_SOURCES
             or meta["specification_source"] != {
                 "path": "sources/aes/v1/aes-events-v1.aeon",
                 "sha256": canonical["sources_sha256"]["sources/aes/v1/aes-events-v1.aeon"]}):

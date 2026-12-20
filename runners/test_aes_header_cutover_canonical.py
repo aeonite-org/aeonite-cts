@@ -30,6 +30,15 @@ class CanonicalTarget(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "canonical source pins"):
                 canonical.load(Path(stream.name), canonical.CANONICAL_TARGET)
 
+    def test_rejects_changed_source_digest(self):
+        manifest = json.loads(canonical.CANONICAL_MANIFEST.read_text())
+        manifest["canonical_contracts"]["sources_sha256"]["sources/aes/v1/telex-aes-v1.aeon"] = "0" * 64
+        with tempfile.NamedTemporaryFile(mode="w", suffix=".json", dir=canonical.CANONICAL_MANIFEST.parent) as stream:
+            json.dump(manifest, stream)
+            stream.flush()
+            with self.assertRaisesRegex(ValueError, "canonical source pins"):
+                canonical.load(Path(stream.name), canonical.CANONICAL_TARGET)
+
 
 if __name__ == "__main__":
     unittest.main()
