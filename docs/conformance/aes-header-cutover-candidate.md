@@ -64,6 +64,10 @@ The suite keeps existing archived fixtures and qualification results intact.
 The revised mapping remains a coordinated candidate pending canonical carrier
 adoption. POEM v1 retains its frozen mapping and ADTP is on hold.
 
+Both TypeScript and Rust have [pinned experimental implementation results](aes-header-cutover-implementation-results.md)
+for the complete 37-case candidate and a reader-oriented selection. Those
+results are evidence for review, not default selection or durable writer approval.
+
 ## Verify the artifacts
 
 ```sh
