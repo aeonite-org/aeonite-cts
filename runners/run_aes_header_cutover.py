@@ -212,11 +212,16 @@ class Run:
         for mapping in inputs["mappings"]:
             pins = {"mapping_revision": self.revision(mapping),
                     "film_layout_revision": self.layout(inputs["film_layout"])}
+            rejection = expected.get(mapping, {}).get("ok") is False
             result = self.exchange(case_id, "project-source", {
                 "source": inputs["source"], "provenance": inputs["provenance"],
                 "core_revision": self.manifest["core_contract"]["specification_revision"],
                 "mapping_revision": pins["mapping_revision"], **self.context(inputs),
-            })
+            }, ok=not rejection,
+                diagnostic=expected[mapping]["diagnostic_code"] if rejection else None)
+            if rejection:
+                fields(result, {"stage": expected[mapping]["stage"]})
+                continue
             fields(result, {"native_addresses": expected["native_addresses"],
                             "records": expected[mapping]["records"]})
             stream = dict(self.context(inputs), records=result["records"],
@@ -230,7 +235,8 @@ class Run:
                 })
                 fields(decoded, {"stream": stream})
                 actual[mapping][carrier] = encoded
-        self.projected[case_id] = actual
+        if actual:
+            self.projected[case_id] = actual
 
     def compare(self, inputs, expected):
         left, right = [self.projected[case] for case in inputs["cases"]]
@@ -358,15 +364,26 @@ def load():
         if case["operation"] == "project-source":
             inputs, expected = case["input"], case["expected"]
             mappings = set(inputs["mappings"])
+            rejection = "native_addresses" not in expected
+            expected_keys = mappings if rejection else mappings | {"native_addresses"}
             if (not mappings or len(mappings) != len(inputs["mappings"])
                     or not mappings <= mapping_pins.keys() or not isinstance(expected, dict)
-                    or expected.keys() != (mappings | {"native_addresses"})):
+                    or expected.keys() != expected_keys):
                 raise ValueError("source mappings must match the expected projections")
-            if tuple(inputs["decode_carriers"]) != CARRIERS or any(
-                    not isinstance(expected[mapping], dict)
-                    or expected[mapping].keys() != {"records", *CARRIERS} for mapping in mappings):
-                raise ValueError("both source carriers must be encoded and decoded")
-            preceding_sources[case["id"]] = mappings
+            if rejection:
+                if inputs["decode_carriers"] != [] or any(
+                        expected[mapping].keys() != {"ok", "stage", "diagnostic_code"}
+                        or expected[mapping]["ok"] is not False
+                        or not isinstance(expected[mapping]["stage"], str)
+                        or not isinstance(expected[mapping]["diagnostic_code"], str)
+                        for mapping in mappings):
+                    raise ValueError("source rejection must identify its stage and diagnostic")
+            else:
+                if tuple(inputs["decode_carriers"]) != CARRIERS or any(
+                        not isinstance(expected[mapping], dict)
+                        or expected[mapping].keys() != {"records", *CARRIERS} for mapping in mappings):
+                    raise ValueError("both source carriers must be encoded and decoded")
+                preceding_sources[case["id"]] = mappings
         elif case["operation"] == "compare-project-source":
             left, right = case["input"]["cases"]
             if left == right or not {left, right} <= preceding_sources.keys():
