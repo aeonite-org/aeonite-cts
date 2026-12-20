@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Run civil-day snapshot 0.1 by default. Mutable next requires --next."""
 import argparse
+import builtins
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -22,6 +23,27 @@ def checked(path, digest):
     return data
 
 
+def frozen_protocol(helpers):
+    """Resolve the three pinned sources locally, without pyc or global import changes."""
+    modules = {}
+
+    def local_import(name, globals=None, locals=None, fromlist=(), level=0):
+        if not level and name in modules:
+            return modules[name]
+        return builtins.__import__(name, globals, locals, fromlist, level)
+
+    # The transport also imports the comparator. Load in dependency order.
+    for name in ('run_aeonic_arithmetic', 'run_aeonic_rational_arithmetic',
+                 'wtc_civil_day_protocol'):
+        path = f'runners/{name}.py'
+        module = types.ModuleType(name)
+        module.__file__ = str(ROOT / path)
+        module.__builtins__ = dict(vars(builtins), __import__=local_import)
+        exec(compile(helpers[path], module.__file__, 'exec'), module.__dict__)
+        modules[name] = module
+    return modules['wtc_civil_day_protocol']
+
+
 def prepare(root, specs, integration=False, *, working=False):
     """Read once, validate from those bytes and retain identities for the final check."""
     pins = {}
@@ -41,10 +63,7 @@ def prepare(root, specs, integration=False, *, working=False):
         manifest = json.loads(raw)
         helpers = {name: acquire(ROOT / name, digest)
                    for name, digest in manifest['meta']['checker_sha256'].items()}
-        # Load the verified checker directly, independent of mutable vectors or pyc.
-        name = 'runners/wtc_civil_day_protocol.py'
-        protocol = types.ModuleType('civil_day_frozen_protocol')
-        exec(compile(helpers[name], str(ROOT / name), 'exec'), protocol.__dict__)
+        protocol = frozen_protocol(helpers)
     meta = manifest['meta']
     resources = {}
     for key in ('source', 'schema', 'defaults'):

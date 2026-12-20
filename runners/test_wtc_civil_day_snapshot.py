@@ -79,6 +79,18 @@ class Snapshot(unittest.TestCase):
         original = Path.read_bytes
         return lambda path: original(path) + (b' ' if path == target else b'')
 
+    def test_frozen_checker_ignores_cached_helpers(self):
+        import run_aeonic_arithmetic as common
+        import run_aeonic_rational_arithmetic as transport
+
+        with patch.object(common, 'equal', return_value=True), patch.object(transport, 'Runner', None):
+            protocol = runner.prepare(LANE, SPECS)[0]
+            self.assertFalse(protocol.equal([1], [1, 2]))
+            self.assertIsNotNone(protocol.Transport)
+            self.assertIs(protocol.Transport.execute.__globals__['equal'], protocol.equal)
+            self.assertIsNone(transport.Runner)
+            self.assertTrue(common.equal([1], [1, 2]))
+
     def test_archive_only_required_for_integration(self):
         with patch.object(runner, 'ARCHIVE', self.root / runner.FROZEN):
             runner.prepare(self.root, SPECS)
@@ -122,7 +134,7 @@ class Snapshot(unittest.TestCase):
     def test_capture(self):
         folder = runner.ROOT / 'docs/conformance/wtc-civil-day-snapshot-0.1'
         evidence = read(folder / 'verification.json',
-                        '4787ac3c878dea4d2567e8fee3bd009c6880c48fd5fa74f6a50da9d3f5e2ec2f')
+                        '8da0cb8b214bee10f1447ee5e512e0e1600cac0a5b37d62c53707516125e0a74')
         provider = evidence['implementation']
         self.assertEqual(provider['tree'], provider['reviewed_tree'])
         frozen = read(LANE / runner.FROZEN, evidence['frozen_manifest_sha256'])
