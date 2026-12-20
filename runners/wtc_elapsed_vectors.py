@@ -364,7 +364,24 @@ def suites():
         target = (
             position(M2, MID, name, 3600, "1972-01-02T01:00:00") if t == LAST else position(M3, END, name)
         )
-        one("timeline", key, shift(claim(local, name), secs), shifted(src, secs, target))
+        if t == before:
+            # The rollback repeats 00:59:58. Bind the first occurrence to cross midnight.
+            raw = assessment(local, name, choices=[candidate(before, 3600), candidate(local)])
+            src = established(raw, src["current"], resolution=dict(BASE, disambiguation="earlier"))
+            one(
+                "timeline",
+                "rollback-preserved",
+                shift(claim(local, name), secs),
+                fail("unresolved_instant", "selection", "source", a=1, m=2),
+            )
+            one(
+                "timeline",
+                key,
+                shift(claim(local, name), secs, source=dict(disambiguation="earlier")),
+                shifted(src, secs, target, work(2, 4)),
+            )
+        else:
+            one("timeline", key, shift(claim(local, name), secs), shifted(src, secs, target))
         if t == LAST:
             target = position(exact((M2 - 1) * 10 + 5, -1), LAST, name, 1172, local, True, "5")
             one(
@@ -450,9 +467,10 @@ def suites():
     one(
         "resolution",
         "overlap-unselected-capacity",
-        shift(foldclaim, source=dict(disambiguation="earlier")),
+        # 63161000 normalizes to 63161, but 63164600 to 631646.
+        shift(claim("1972-01-02T01:43:09", "Test/DST"), source=dict(disambiguation="earlier")),
         limited("mapping", "source", a=1, m=2),
-        dict(coefficientDigits=7),
+        dict(coefficientDigits=5),
     )
     # Local 23:59:59 has two UTC occurrences. The first is deleted.
     fold_src = claim(REMOVED, "Test/Fold")

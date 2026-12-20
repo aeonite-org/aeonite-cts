@@ -88,6 +88,25 @@ class Controls(unittest.TestCase):
         for path, content in run.corpus().items():
             self.assertEqual(content, (run.ROOT / path).read_bytes())
 
+    def test_rollback_and_unselected_capacity(self):
+        negative = self.programs["timeline-negative-transition"]["steps"][0]
+        record = negative["expected"]["result"]["value"]
+        self.assertEqual(record["assessment"]["zoneMapping"]["cardinality"], "many")
+        self.assertEqual(record["resolution"]["disambiguation"], "earlier")
+        self.assertEqual(negative["expected"]["result"]["work"]["mapping"], "4")
+        self.assertEqual(
+            self.programs["timeline-rollback-preserved"]["steps"][0]["expected"]["result"]["reason"],
+            "unresolved_instant",
+        )
+        fixture = self.programs["resolution-overlap-unselected-capacity"]["steps"][0]["fixture"]
+        from datetime import datetime
+
+        local = datetime.fromisoformat(fixture["request"]["input"]["source"]["text"].split("&")[0])
+        elapsed = int((local - datetime(1972, 1, 2)).total_seconds())
+        widths = [len(str(run.v.M2 + elapsed - off).rstrip("0")) for off in (3600, 0)]
+        self.assertLessEqual(widths[0], fixture["limits"]["coefficientDigits"])
+        self.assertGreater(widths[1], fixture["limits"]["coefficientDigits"])
+
     def test_leap_midnights(self):
         from datetime import date
 

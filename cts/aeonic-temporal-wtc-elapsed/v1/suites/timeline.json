@@ -2888,7 +2888,7 @@
       ]
     },
     {
-      "id": "timeline-negative-transition",
+      "id": "timeline-rollback-preserved",
       "steps": [
         {
           "fixture": {
@@ -2909,6 +2909,54 @@
               },
               "policy": {
                 "profile": "aeon.wtc.elapsed.v1"
+              }
+            },
+            "limits": {}
+          },
+          "expected": {
+            "result": {
+              "outcome": "diagnostic",
+              "reason": "unresolved_instant",
+              "stage": "selection",
+              "location": "source",
+              "work": {
+                "authority": "1",
+                "mapping": "2",
+                "verification": "0",
+                "providerCallbacks": "1",
+                "verifierCallbacks": "0"
+              }
+            },
+            "handle": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "timeline-negative-transition",
+      "steps": [
+        {
+          "fixture": {
+            "request": {
+              "binding": "aeonic.operations.temporal.wtc-elapsed.v1",
+              "operation": "shiftElapsed",
+              "input": {
+                "source": {
+                  "datatype": "wtc",
+                  "text": "1972-01-03T00:59:58&Test/Seconds"
+                },
+                "duration": {
+                  "number": {
+                    "category": "finiteNumber",
+                    "value": "1"
+                  }
+                }
+              },
+              "policy": {
+                "profile": "aeon.wtc.elapsed.v1",
+                "source": {
+                  "disambiguation": "earlier"
+                }
               }
             },
             "limits": {}
@@ -2940,23 +2988,23 @@
                   },
                   "canonicalZone": null,
                   "zoneMapping": {
-                    "cardinality": "one",
+                    "cardinality": "many",
                     "candidates": [
                       {
                         "instant": "1972-01-02T23:59:58Z",
                         "offsetSeconds": "3600"
+                      },
+                      {
+                        "instant": "1972-01-03T00:59:58Z",
+                        "offsetSeconds": "0"
                       }
                     ],
                     "omittedOutOfRange": "0"
                   },
                   "offsetAgreement": "absent",
-                  "disposition": "selected",
+                  "disposition": "preserved",
                   "intrinsicInstant": null,
-                  "selected": {
-                    "instant": "1972-01-02T23:59:58Z",
-                    "offsetSeconds": "3600",
-                    "origin": "zoneCandidate"
-                  },
+                  "selected": null,
                   "projection": null,
                   "effectivePolicies": {
                     "conflictAuthority": "preserve",
@@ -2968,7 +3016,7 @@
                 },
                 "resolution": {
                   "conflictAuthority": "reject",
-                  "disambiguation": "preserve",
+                  "disambiguation": "earlier",
                   "gap": {
                     "action": "preserveClaim"
                   }
@@ -3053,7 +3101,7 @@
               },
               "work": {
                 "authority": "2",
-                "mapping": "3",
+                "mapping": "4",
                 "verification": "0",
                 "providerCallbacks": "2",
                 "verifierCallbacks": "0"
