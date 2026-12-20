@@ -53,6 +53,10 @@ and Rust runs against the unchanged candidate. [Original TypeScript and Rust res
 record complete candidate and reader-oriented runs without promoting the snapshot.
 The [reader-operation gate](docs/conformance/aes-header-cutover-reader-qualification.md)
 selects read and validation requests from that candidate.
+The [canonical-pinned experimental target](docs/conformance/aes-header-cutover-canonical-target.md)
+selects the merged contract revision with the same 37 vectors. TypeScript and
+Rust one-shot adapters each pass its full suite; it remains opt-in without a
+stable conformance or deployed-reader claim.
 
 ## SANSA property selector preparation
 

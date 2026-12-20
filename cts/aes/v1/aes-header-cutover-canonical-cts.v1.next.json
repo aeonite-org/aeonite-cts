@@ -1,0 +1,63 @@
+{
+  "meta": {
+    "version": "0.2.0",
+    "status": "experimental",
+    "lane": "aes-header-cutover",
+    "description": "Opt-in canonical-pinned AES, Telex and Film v1 header mapping cutover vectors",
+    "event_contract": "aes.events.v1",
+    "sut_protocol": "cts.protocol.v1",
+    "snapshot_id": "aes-header-cutover-canonical-cts-v1-snapshot-0.2",
+    "specification_revision": "08397dcbd5a77ab3357906befac4757b9c07496e",
+    "specification_source": {
+      "path": "sources/aes/v1/aes-events-v1.aeon",
+      "sha256": "823eb14b2d25fc538e4c9cb04dda4bf236a95d9471c49388f63e3182f7d7876a"
+    },
+    "conformance": {
+      "surface": "experimental",
+      "experimental_default": "exclude"
+    },
+    "expected_test_count": 37
+  },
+  "header_mappings": {
+    "legacy": {
+      "specification_revision": "7a38fe417835c107e5a0539062120fdccb379bff"
+    },
+    "revised": {
+      "specification_revision": "08397dcbd5a77ab3357906befac4757b9c07496e",
+      "status": "canonical"
+    }
+  },
+  "film_layouts": {
+    "legacy": {
+      "specification_revision": "242daa4214237cdc70d512b593c126615ab0556b"
+    },
+    "tagged": {
+      "specification_revision": "7fd63f608aaa5925af21a49e5285ddc29f6910e6"
+    }
+  },
+  "default_context": {
+    "profile": "aes.complete.v1",
+    "projection": "aeon.document.v1"
+  },
+  "suites": [
+    {
+      "id": "header-projection-cutover",
+      "file": "suites/header-projection-cutover.json",
+      "content_sha256": "72b6d45807a6a7332bc226455e86f53766bb79efe7fade8e9896743695340a7e"
+    }
+  ],
+  "core_contract": {
+    "specification_revision": "197989f5f30a7181dd57f794f4ffdb96ea02a127",
+    "source": "sources/aeon/v1/structure-syntax-v1.aeon"
+  },
+  "canonical_contracts": {
+    "specification_revision": "08397dcbd5a77ab3357906befac4757b9c07496e",
+    "sources_sha256": {
+      "sources/aes/v1/aes-events-v1.aeon": "823eb14b2d25fc538e4c9cb04dda4bf236a95d9471c49388f63e3182f7d7876a",
+      "sources/aes/v1/telex-aes-v1.aeon": "331c4d8cc688cdf8bf37b23dfc2df9b31fddb12efe7c8f98f9705a186f6547c7",
+      "sources/aes/v1/film-aes-v1.aeon": "e4d807319c8d444812cb9bcc12f4026f26048e21b9becd8ada8a05a64f0838fb",
+      "sources/aes/v1/aes-compatibility-v1.aeon": "7171ccb9641f5743cce51d588a08ed19a56e2897371baaead0a30df18079abe7",
+      "sources/aes/v1/aes-integrity-v1.aeon": "979061c1882a754d5adb4f4b324b485258fa38483790fd106b11bbb5858c632d"
+    }
+  }
+}
