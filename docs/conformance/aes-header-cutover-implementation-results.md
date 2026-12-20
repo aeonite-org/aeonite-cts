@@ -6,6 +6,8 @@ candidate: 139 adapter calls per run, zero failed cases. Each also passed a
 [candidate manifest](../../cts/aes/v1/aes-header-cutover-cts.v1.next.json),
 which remains excluded from default CTS selection. They do not promote the
 candidate, change the published AES mapping, or approve durable writers.
+A separate [reader-operation gate](aes-header-cutover-reader-qualification.md)
+exercises only read and validation requests from the same snapshot.
 
 | Implementation | Full candidate | Reader-oriented selection | Evidence |
 | --- | ---: | ---: | --- |

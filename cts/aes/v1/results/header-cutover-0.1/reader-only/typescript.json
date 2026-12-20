@@ -1,0 +1,107 @@
+{
+  "kind": "experimental-aes-header-cutover-reader-operation-run",
+  "candidate_snapshot": "aes-header-cutover-cts-v1-snapshot-0.1",
+  "cts_base_revision": "5979bb5131cba597d5012347ad6e51ee7e6237d0",
+  "aeon_revision": "6428420318f518089fa976aa47f3b3439d6137c1",
+  "aeon_merge_revision": "667135dc2fe47d50128a7db8eeb9b9717db51a2f",
+  "aeon_tree": "254feb8db029326507b7557e7f8d3a7103eaf73c",
+  "language": "typescript",
+  "adapter_source_path": "scripts/aes-header-cutover-reader-cts.mjs",
+  "adapter_source_sha256": "0cb35ddeacade7c435719d19aa1b7b6495024e820053344c91dfc3e75231e413",
+  "runner_command": "python3 -m runners.aes_header_cutover_reader_gate --sut \"node $AEON_CHECKOUT/scripts/aes-header-cutover-reader-cts.mjs\"",
+  "result": {
+    "status": "reader-candidate-passed",
+    "target": "aes-header-cutover-cts-v1-snapshot-0.1",
+    "reader_only_operations": true,
+    "stable_conformance_claim": false,
+    "manifest_sha256": "f7471d0274d7979a01e9d7e24aa613d83aeb757fa1855421718863bba5933959",
+    "suite_sha256": "72b6d45807a6a7332bc226455e86f53766bb79efe7fade8e9896743695340a7e",
+    "specification_revision": "f73c90fc57d4df726e149bee82d5fcc03317c966",
+    "candidate_runner_sha256": "fbdc25160dad31558535bad3f3c4b5c68a9258f99b63c8e37744693c5155eab4",
+    "reader_runner_sha256": "24de7a6d54c8d3ed84c6e66babaa7d22497e2c2ac94adfa7b22294b2d7f788e3",
+    "fixture_cases": 37,
+    "selected_cases": 18,
+    "adapter_calls": 24,
+    "timeout_seconds": 5,
+    "adapter_byte_limit": 32768,
+    "cases": [
+      {
+        "id": "overlap-revised-literal-mode",
+        "status": "pass"
+      },
+      {
+        "id": "missing-input-mapping",
+        "status": "pass"
+      },
+      {
+        "id": "missing-route-mapping",
+        "status": "pass"
+      },
+      {
+        "id": "unknown-input-mapping",
+        "status": "pass"
+      },
+      {
+        "id": "legacy-input-revised-route-overlap",
+        "status": "pass"
+      },
+      {
+        "id": "revised-input-legacy-route-overlap",
+        "status": "pass"
+      },
+      {
+        "id": "legacy-rejects-revised-bare-address",
+        "status": "pass"
+      },
+      {
+        "id": "partial-body-complete-header",
+        "status": "pass"
+      },
+      {
+        "id": "partial-body-orphan-header-with-body-parent",
+        "status": "pass"
+      },
+      {
+        "id": "partial-body-allows-missing-body-parent",
+        "status": "pass"
+      },
+      {
+        "id": "duplicate-header",
+        "status": "pass"
+      },
+      {
+        "id": "late-header",
+        "status": "pass"
+      },
+      {
+        "id": "header-without-document-projection",
+        "status": "pass"
+      },
+      {
+        "id": "stale-tag-under-revised-address",
+        "status": "pass"
+      },
+      {
+        "id": "legacy-node-on-matching-layout",
+        "status": "pass"
+      },
+      {
+        "id": "legacy-node-on-other-layout",
+        "status": "pass"
+      },
+      {
+        "id": "tagged-node-on-matching-layout",
+        "status": "pass"
+      },
+      {
+        "id": "tagged-node-on-other-layout",
+        "status": "pass"
+      }
+    ]
+  },
+  "limits": [
+    "Only 18 selected read/validation cases; the legacy Film canonical round-trip case requires an encode operation and is excluded.",
+    "The adapter may contain writer routes; this run sends no writer operation.",
+    "No deployment, stable conformance, or durable-writer approval is claimed."
+  ]
+}
