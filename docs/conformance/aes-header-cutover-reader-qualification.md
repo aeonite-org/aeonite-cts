@@ -5,7 +5,8 @@ The opt-in reader-operation gate selects 18 read and validation cases from the
 At the pinned AEON source tree, TypeScript and Rust each passed all 18 cases
 with 24 adapter calls. The runner permits only `admit-carriers`,
 `validate-records`, and `decode-film-layout` requests to reach the adapter;
-it fails if a selected case or a later runner change attempts an encode or
+it rejects changes to the pinned manifest, suite, or candidate runner and
+fails if a selected case or a later runner change attempts an encode or
 other writer operation. This is a qualification of those reader operations,
 not proof that the adapter contains no writer code or that readers are deployed.
 

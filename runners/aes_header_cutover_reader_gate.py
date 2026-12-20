@@ -13,6 +13,9 @@ from runners import run_aes_header_cutover as candidate
 
 
 READ_OPERATIONS = frozenset({"admit-carriers", "validate-records", "decode-film-layout"})
+MANIFEST_SHA256 = "f7471d0274d7979a01e9d7e24aa613d83aeb757fa1855421718863bba5933959"
+SUITE_SHA256 = "72b6d45807a6a7332bc226455e86f53766bb79efe7fade8e9896743695340a7e"
+CANDIDATE_RUNNER_SHA256 = "fbdc25160dad31558535bad3f3c4b5c68a9258f99b63c8e37744693c5155eab4"
 READER_CASE_IDS = (
     "overlap-revised-literal-mode",
     "missing-input-mapping",
@@ -34,6 +37,17 @@ READER_CASE_IDS = (
     "tagged-node-on-other-layout",
 )
 
+
+def pinned_inputs():
+    """Reject modified candidate artifacts before loading or running the suite."""
+    inputs = (
+        (candidate.MANIFEST, MANIFEST_SHA256),
+        (candidate.MANIFEST.parent / candidate.SUITE_FILE, SUITE_SHA256),
+        (Path(candidate.__file__), CANDIDATE_RUNNER_SHA256),
+    )
+    for path, expected in inputs:
+        if candidate.sha256(path.read_bytes()) != expected:
+            raise ValueError(f"reader gate input digest changed: {path.name}")
 
 def reader_cases(suite):
     """Freeze this gate's inventory and reject any case that requires a writer."""
@@ -72,6 +86,7 @@ def main(argv=None):
     try:
         if not math.isfinite(args.timeout) or not 0 < args.timeout <= candidate.MAX_TIMEOUT:
             raise ValueError("timeout must be greater than zero and at most 300 seconds")
+        pinned_inputs()
         manifest, suite, manifest_hash = candidate.load()
         selected = reader_cases(suite)
         command = None

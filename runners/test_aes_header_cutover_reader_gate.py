@@ -1,9 +1,13 @@
 """Reader gate inventory and negative controls for the experimental cutover."""
 
 import copy
+from contextlib import redirect_stderr
+import io
 import json
 from pathlib import Path
+import tempfile
 import unittest
+from unittest import mock
 
 from runners import aes_header_cutover_reader_gate as gate
 from runners import run_aes_header_cutover as candidate
@@ -53,6 +57,9 @@ class HeaderCutoverReaderGate(unittest.TestCase):
                 receipt = json.loads(path.read_text())
                 result = receipt["result"]
                 self.assertEqual(result["reader_runner_sha256"], runner_hash)
+                self.assertEqual(result["manifest_sha256"], gate.MANIFEST_SHA256)
+                self.assertEqual(result["suite_sha256"], gate.SUITE_SHA256)
+                self.assertEqual(result["candidate_runner_sha256"], gate.CANDIDATE_RUNNER_SHA256)
                 self.assertEqual(result["selected_cases"], len(expected))
                 self.assertEqual([case["id"] for case in result["cases"]], list(expected))
                 self.assertEqual({case["status"] for case in result["cases"]}, {"pass"})
@@ -66,6 +73,23 @@ class HeaderCutoverReaderGate(unittest.TestCase):
         outcomes = run.execute(gate.reader_cases(self.suite))
         self.assertTrue(any(case["status"] == "mismatch" for case in outcomes))
         self.assertNotEqual({case["status"] for case in outcomes}, {"pass"})
+
+    def test_self_consistent_changed_snapshot_is_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            suite_path = root / candidate.SUITE_FILE
+            suite_path.parent.mkdir(parents=True)
+            suite = copy.deepcopy(self.suite)
+            changed = next(case for case in suite["tests"]
+                           if case["id"] == "partial-body-complete-header")
+            changed["expected"]["ok"] = False
+            suite_path.write_text(json.dumps(suite))
+            manifest = copy.deepcopy(self.manifest)
+            manifest["suites"][0]["content_sha256"] = candidate.sha256(suite_path.read_bytes())
+            manifest_path = root / candidate.MANIFEST.name
+            manifest_path.write_text(json.dumps(manifest))
+            with mock.patch.object(candidate, "MANIFEST", manifest_path), redirect_stderr(io.StringIO()):
+                self.assertEqual(gate.main(["--check"]), 2)
 
 
 if __name__ == "__main__":
