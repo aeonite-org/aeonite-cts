@@ -68,8 +68,8 @@ python3 runners/run_aes_header_cutover.py \
   --sut "$AEON_CHECKOUT/implementations/rust/target/debug/examples/header_cutover_source_cts"
 ```
 
-For the reader-oriented result, repeat either command with `--case ID` for
-every `reader_oriented_subset.case_ids` entry in its recorded result file. The invocations used
+For the reader-oriented result, append all 19 `--case ID` options from
+`reader_oriented_subset.case_ids` to one invocation of either command. The invocations used
 Python 3.14.3, Node.js 24.22.2, pnpm 10.34.4, and Rust/Cargo 1.93.1 on
 Darwin 25.3.0 arm64. The runner's default deadline was five seconds per
 adapter call; each request and response had a 32,768-byte cap. The raw
