@@ -5,6 +5,8 @@ indexes 37 cases in the [candidate suite](../../cts/aes/v1/suites/header-project
 It is excluded from default selection. The [experimental CTS runner][runner]
 executes these cases against a matching adapter. A passing run applies to this
 candidate only. The separate offline checks verify fixture artifacts.
+The [post-merge reconciliation](aes-header-cutover-canonical-reconciliation.md)
+pins the adopted canonical v1 sources and replays the unchanged candidate.
 
 The source is the [merged canonical candidate][spec] at
 `f73c90fc57d4df726e149bee82d5fcc03317c966`. The manifest pins the exact file by
@@ -61,8 +63,10 @@ in a carrier asset's stream are part of its expected syntax result.
 | `release-staged-transcode` | Exercise a staging-supported path. Feed the ordered records through terminal validation, require the diagnostic, discard the staged output and release zero bytes. |
 
 The suite keeps existing archived fixtures and qualification results intact.
-The revised mapping remains a coordinated candidate pending canonical carrier
-adoption. POEM v1 retains its frozen mapping and ADTP is on hold.
+The canonical AES, Telex and Film v1 contracts now adopt the revised mapping.
+This 0.1 manifest remains a proposal-pinned experimental candidate; it is not
+a new canonical-pinned or stable CTS target. POEM v1 retains its frozen mapping
+and ADTP is on hold.
 
 Both TypeScript and Rust have [pinned experimental implementation results](aes-header-cutover-implementation-results.md)
 for the complete 37-case candidate and a reader-oriented selection. Those

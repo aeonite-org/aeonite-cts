@@ -1,0 +1,588 @@
+{
+  "kind": "experimental-aes-header-canonical-spec-reconciliation",
+  "status": "candidate-replay-passed",
+  "stable_conformance_claim": false,
+  "recorded_utc": "2026-12-20T10:44:08Z",
+  "canonical_specs": {
+    "repository": "aeonite-org/aeonite-specs",
+    "merge_revision": "08397dcbd5a77ab3357906befac4757b9c07496e",
+    "tree": "7f4dce2f36cd3f9831565841fd588e3fd6d51df9",
+    "sources_sha256": {
+      "sources/aes/v1/aes-events-v1.aeon": "823eb14b2d25fc538e4c9cb04dda4bf236a95d9471c49388f63e3182f7d7876a",
+      "sources/aes/v1/telex-aes-v1.aeon": "331c4d8cc688cdf8bf37b23dfc2df9b31fddb12efe7c8f98f9705a186f6547c7",
+      "sources/aes/v1/film-aes-v1.aeon": "e4d807319c8d444812cb9bcc12f4026f26048e21b9becd8ada8a05a64f0838fb",
+      "sources/aes/v1/aes-compatibility-v1.aeon": "7171ccb9641f5743cce51d588a08ed19a56e2897371baaead0a30df18079abe7",
+      "sources/aes/v1/aes-integrity-v1.aeon": "979061c1882a754d5adb4f4b324b485258fa38483790fd106b11bbb5858c632d"
+    }
+  },
+  "candidate": {
+    "repository": "aeonite-org/aeonite-cts",
+    "execution_revision": "68554ccef8d33727c1305887e493522e88917d62",
+    "snapshot_id": "aes-header-cutover-cts-v1-snapshot-0.1",
+    "historical_proposal_revision": "f73c90fc57d4df726e149bee82d5fcc03317c966",
+    "manifest_sha256": "f7471d0274d7979a01e9d7e24aa613d83aeb757fa1855421718863bba5933959",
+    "suite_sha256": "72b6d45807a6a7332bc226455e86f53766bb79efe7fade8e9896743695340a7e",
+    "runner_sha256": "fbdc25160dad31558535bad3f3c4b5c68a9258f99b63c8e37744693c5155eab4",
+    "reader_gate_sha256": "24de7a6d54c8d3ed84c6e66babaa7d22497e2c2ac94adfa7b22294b2d7f788e3",
+    "suite_cases": 37,
+    "default_selection": "exclude"
+  },
+  "implementation": {
+    "repository": "AltoPelago/aeon",
+    "revision": "6428420318f518089fa976aa47f3b3439d6137c1",
+    "tree": "254feb8db029326507b7557e7f8d3a7103eaf73c",
+    "rust_aes_provider_revision": "33c176eaaf63de7293760e0c41f1dd0daa81a349"
+  },
+  "environment": {
+    "platform": "Darwin 25.3.0 arm64",
+    "python": "3.9.6",
+    "node": "24.22.2",
+    "pnpm": "10.34.4",
+    "rustc": "1.93.1",
+    "cargo": "1.93.1"
+  },
+  "runs": {
+    "typescript": {
+      "adapter_source": "scripts/aes-header-cutover-reader-cts.mjs",
+      "adapter_source_sha256": "0cb35ddeacade7c435719d19aa1b7b6495024e820053344c91dfc3e75231e413",
+      "build_command": "corepack pnpm --filter '@altopelago/aeon-aes...' build",
+      "runs": {
+        "full": {
+          "command": "python3 runners/run_aes_header_cutover.py --sut \"node $AEON_CHECKOUT/scripts/aes-header-cutover-reader-cts.mjs\"",
+          "exit_code": 0,
+          "result": {
+            "status": "candidate-passed",
+            "target": "aes-header-cutover-cts-v1-snapshot-0.1",
+            "stable_conformance_claim": false,
+            "manifest_sha256": "f7471d0274d7979a01e9d7e24aa613d83aeb757fa1855421718863bba5933959",
+            "suite_sha256": "72b6d45807a6a7332bc226455e86f53766bb79efe7fade8e9896743695340a7e",
+            "specification_revision": "f73c90fc57d4df726e149bee82d5fcc03317c966",
+            "runner_sha256": "fbdc25160dad31558535bad3f3c4b5c68a9258f99b63c8e37744693c5155eab4",
+            "fixture_cases": 37,
+            "adapter_calls": 139,
+            "timeout_seconds": 5,
+            "adapter_byte_limit": 32768,
+            "cases": [
+              {
+                "id": "structured-literal-prefix",
+                "status": "pass"
+              },
+              {
+                "id": "quoted-body-key",
+                "status": "pass"
+              },
+              {
+                "id": "unquoted-shorthand",
+                "status": "pass"
+              },
+              {
+                "id": "structured-shorthand-equivalent",
+                "status": "pass"
+              },
+              {
+                "id": "quoted-body-header",
+                "status": "pass"
+              },
+              {
+                "id": "literal-header-and-body",
+                "status": "pass"
+              },
+              {
+                "id": "shorthand-and-body",
+                "status": "pass"
+              },
+              {
+                "id": "empty-header-member",
+                "status": "pass"
+              },
+              {
+                "id": "named-header-ordinary-node",
+                "status": "pass"
+              },
+              {
+                "id": "named-header-literal-prefix-node",
+                "status": "pass"
+              },
+              {
+                "id": "named-header-distinct-with-body",
+                "status": "pass"
+              },
+              {
+                "id": "named-header-duplicate-decoded-member",
+                "status": "pass"
+              },
+              {
+                "id": "empty-header-unrepresentable-in-legacy",
+                "status": "pass"
+              },
+              {
+                "id": "equivalent-header-spellings",
+                "status": "pass"
+              },
+              {
+                "id": "overlap-legacy-mode",
+                "status": "pass"
+              },
+              {
+                "id": "overlap-revised-literal-mode",
+                "status": "pass"
+              },
+              {
+                "id": "missing-input-mapping",
+                "status": "pass"
+              },
+              {
+                "id": "missing-route-mapping",
+                "status": "pass"
+              },
+              {
+                "id": "unknown-input-mapping",
+                "status": "pass"
+              },
+              {
+                "id": "legacy-input-revised-route-overlap",
+                "status": "pass"
+              },
+              {
+                "id": "revised-input-legacy-route-overlap",
+                "status": "pass"
+              },
+              {
+                "id": "legacy-rejects-revised-bare-address",
+                "status": "pass"
+              },
+              {
+                "id": "partial-body-complete-header",
+                "status": "pass"
+              },
+              {
+                "id": "partial-body-orphan-header-with-body-parent",
+                "status": "pass"
+              },
+              {
+                "id": "partial-body-allows-missing-body-parent",
+                "status": "pass"
+              },
+              {
+                "id": "duplicate-header",
+                "status": "pass"
+              },
+              {
+                "id": "late-header",
+                "status": "pass"
+              },
+              {
+                "id": "header-without-document-projection",
+                "status": "pass"
+              },
+              {
+                "id": "reproject-tagged-nodes-forward",
+                "status": "pass"
+              },
+              {
+                "id": "reproject-tagged-nodes-reverse",
+                "status": "pass"
+              },
+              {
+                "id": "stale-tag-under-revised-address",
+                "status": "pass"
+              },
+              {
+                "id": "legacy-node-on-matching-layout",
+                "status": "pass"
+              },
+              {
+                "id": "legacy-node-on-other-layout",
+                "status": "pass"
+              },
+              {
+                "id": "tagged-node-on-matching-layout",
+                "status": "pass"
+              },
+              {
+                "id": "tagged-node-on-other-layout",
+                "status": "pass"
+              },
+              {
+                "id": "cross-cutover-integrity-needs-revision-binding",
+                "status": "pass"
+              },
+              {
+                "id": "late-header-discards-staged-output",
+                "status": "pass"
+              }
+            ]
+          }
+        },
+        "reader": {
+          "command": "python3 -m runners.aes_header_cutover_reader_gate --sut \"node $AEON_CHECKOUT/scripts/aes-header-cutover-reader-cts.mjs\"",
+          "exit_code": 0,
+          "result": {
+            "status": "reader-candidate-passed",
+            "target": "aes-header-cutover-cts-v1-snapshot-0.1",
+            "reader_only_operations": true,
+            "stable_conformance_claim": false,
+            "manifest_sha256": "f7471d0274d7979a01e9d7e24aa613d83aeb757fa1855421718863bba5933959",
+            "suite_sha256": "72b6d45807a6a7332bc226455e86f53766bb79efe7fade8e9896743695340a7e",
+            "specification_revision": "f73c90fc57d4df726e149bee82d5fcc03317c966",
+            "candidate_runner_sha256": "fbdc25160dad31558535bad3f3c4b5c68a9258f99b63c8e37744693c5155eab4",
+            "reader_runner_sha256": "24de7a6d54c8d3ed84c6e66babaa7d22497e2c2ac94adfa7b22294b2d7f788e3",
+            "fixture_cases": 37,
+            "selected_cases": 18,
+            "adapter_calls": 24,
+            "timeout_seconds": 5,
+            "adapter_byte_limit": 32768,
+            "cases": [
+              {
+                "id": "overlap-revised-literal-mode",
+                "status": "pass"
+              },
+              {
+                "id": "missing-input-mapping",
+                "status": "pass"
+              },
+              {
+                "id": "missing-route-mapping",
+                "status": "pass"
+              },
+              {
+                "id": "unknown-input-mapping",
+                "status": "pass"
+              },
+              {
+                "id": "legacy-input-revised-route-overlap",
+                "status": "pass"
+              },
+              {
+                "id": "revised-input-legacy-route-overlap",
+                "status": "pass"
+              },
+              {
+                "id": "legacy-rejects-revised-bare-address",
+                "status": "pass"
+              },
+              {
+                "id": "partial-body-complete-header",
+                "status": "pass"
+              },
+              {
+                "id": "partial-body-orphan-header-with-body-parent",
+                "status": "pass"
+              },
+              {
+                "id": "partial-body-allows-missing-body-parent",
+                "status": "pass"
+              },
+              {
+                "id": "duplicate-header",
+                "status": "pass"
+              },
+              {
+                "id": "late-header",
+                "status": "pass"
+              },
+              {
+                "id": "header-without-document-projection",
+                "status": "pass"
+              },
+              {
+                "id": "stale-tag-under-revised-address",
+                "status": "pass"
+              },
+              {
+                "id": "legacy-node-on-matching-layout",
+                "status": "pass"
+              },
+              {
+                "id": "legacy-node-on-other-layout",
+                "status": "pass"
+              },
+              {
+                "id": "tagged-node-on-matching-layout",
+                "status": "pass"
+              },
+              {
+                "id": "tagged-node-on-other-layout",
+                "status": "pass"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "rust": {
+      "adapter_source": "implementations/rust/experiments/header-cutover-source/examples/header_cutover_source_cts.rs",
+      "adapter_source_sha256": "7dc19b3020910dd59c8d6bcd27c41374745688a6f6c9782434aa51b1cf081f0c",
+      "build_command": "cargo build --locked --manifest-path implementations/rust/Cargo.toml -p aeon-header-cutover-source-experiment --example header_cutover_source_cts",
+      "runs": {
+        "full": {
+          "command": "python3 runners/run_aes_header_cutover.py --sut \"$AEON_CHECKOUT/implementations/rust/target/debug/examples/header_cutover_source_cts\"",
+          "exit_code": 0,
+          "result": {
+            "status": "candidate-passed",
+            "target": "aes-header-cutover-cts-v1-snapshot-0.1",
+            "stable_conformance_claim": false,
+            "manifest_sha256": "f7471d0274d7979a01e9d7e24aa613d83aeb757fa1855421718863bba5933959",
+            "suite_sha256": "72b6d45807a6a7332bc226455e86f53766bb79efe7fade8e9896743695340a7e",
+            "specification_revision": "f73c90fc57d4df726e149bee82d5fcc03317c966",
+            "runner_sha256": "fbdc25160dad31558535bad3f3c4b5c68a9258f99b63c8e37744693c5155eab4",
+            "fixture_cases": 37,
+            "adapter_calls": 139,
+            "timeout_seconds": 5,
+            "adapter_byte_limit": 32768,
+            "cases": [
+              {
+                "id": "structured-literal-prefix",
+                "status": "pass"
+              },
+              {
+                "id": "quoted-body-key",
+                "status": "pass"
+              },
+              {
+                "id": "unquoted-shorthand",
+                "status": "pass"
+              },
+              {
+                "id": "structured-shorthand-equivalent",
+                "status": "pass"
+              },
+              {
+                "id": "quoted-body-header",
+                "status": "pass"
+              },
+              {
+                "id": "literal-header-and-body",
+                "status": "pass"
+              },
+              {
+                "id": "shorthand-and-body",
+                "status": "pass"
+              },
+              {
+                "id": "empty-header-member",
+                "status": "pass"
+              },
+              {
+                "id": "named-header-ordinary-node",
+                "status": "pass"
+              },
+              {
+                "id": "named-header-literal-prefix-node",
+                "status": "pass"
+              },
+              {
+                "id": "named-header-distinct-with-body",
+                "status": "pass"
+              },
+              {
+                "id": "named-header-duplicate-decoded-member",
+                "status": "pass"
+              },
+              {
+                "id": "empty-header-unrepresentable-in-legacy",
+                "status": "pass"
+              },
+              {
+                "id": "equivalent-header-spellings",
+                "status": "pass"
+              },
+              {
+                "id": "overlap-legacy-mode",
+                "status": "pass"
+              },
+              {
+                "id": "overlap-revised-literal-mode",
+                "status": "pass"
+              },
+              {
+                "id": "missing-input-mapping",
+                "status": "pass"
+              },
+              {
+                "id": "missing-route-mapping",
+                "status": "pass"
+              },
+              {
+                "id": "unknown-input-mapping",
+                "status": "pass"
+              },
+              {
+                "id": "legacy-input-revised-route-overlap",
+                "status": "pass"
+              },
+              {
+                "id": "revised-input-legacy-route-overlap",
+                "status": "pass"
+              },
+              {
+                "id": "legacy-rejects-revised-bare-address",
+                "status": "pass"
+              },
+              {
+                "id": "partial-body-complete-header",
+                "status": "pass"
+              },
+              {
+                "id": "partial-body-orphan-header-with-body-parent",
+                "status": "pass"
+              },
+              {
+                "id": "partial-body-allows-missing-body-parent",
+                "status": "pass"
+              },
+              {
+                "id": "duplicate-header",
+                "status": "pass"
+              },
+              {
+                "id": "late-header",
+                "status": "pass"
+              },
+              {
+                "id": "header-without-document-projection",
+                "status": "pass"
+              },
+              {
+                "id": "reproject-tagged-nodes-forward",
+                "status": "pass"
+              },
+              {
+                "id": "reproject-tagged-nodes-reverse",
+                "status": "pass"
+              },
+              {
+                "id": "stale-tag-under-revised-address",
+                "status": "pass"
+              },
+              {
+                "id": "legacy-node-on-matching-layout",
+                "status": "pass"
+              },
+              {
+                "id": "legacy-node-on-other-layout",
+                "status": "pass"
+              },
+              {
+                "id": "tagged-node-on-matching-layout",
+                "status": "pass"
+              },
+              {
+                "id": "tagged-node-on-other-layout",
+                "status": "pass"
+              },
+              {
+                "id": "cross-cutover-integrity-needs-revision-binding",
+                "status": "pass"
+              },
+              {
+                "id": "late-header-discards-staged-output",
+                "status": "pass"
+              }
+            ]
+          }
+        },
+        "reader": {
+          "command": "python3 -m runners.aes_header_cutover_reader_gate --sut \"$AEON_CHECKOUT/implementations/rust/target/debug/examples/header_cutover_source_cts\"",
+          "exit_code": 0,
+          "result": {
+            "status": "reader-candidate-passed",
+            "target": "aes-header-cutover-cts-v1-snapshot-0.1",
+            "reader_only_operations": true,
+            "stable_conformance_claim": false,
+            "manifest_sha256": "f7471d0274d7979a01e9d7e24aa613d83aeb757fa1855421718863bba5933959",
+            "suite_sha256": "72b6d45807a6a7332bc226455e86f53766bb79efe7fade8e9896743695340a7e",
+            "specification_revision": "f73c90fc57d4df726e149bee82d5fcc03317c966",
+            "candidate_runner_sha256": "fbdc25160dad31558535bad3f3c4b5c68a9258f99b63c8e37744693c5155eab4",
+            "reader_runner_sha256": "24de7a6d54c8d3ed84c6e66babaa7d22497e2c2ac94adfa7b22294b2d7f788e3",
+            "fixture_cases": 37,
+            "selected_cases": 18,
+            "adapter_calls": 24,
+            "timeout_seconds": 5,
+            "adapter_byte_limit": 32768,
+            "cases": [
+              {
+                "id": "overlap-revised-literal-mode",
+                "status": "pass"
+              },
+              {
+                "id": "missing-input-mapping",
+                "status": "pass"
+              },
+              {
+                "id": "missing-route-mapping",
+                "status": "pass"
+              },
+              {
+                "id": "unknown-input-mapping",
+                "status": "pass"
+              },
+              {
+                "id": "legacy-input-revised-route-overlap",
+                "status": "pass"
+              },
+              {
+                "id": "revised-input-legacy-route-overlap",
+                "status": "pass"
+              },
+              {
+                "id": "legacy-rejects-revised-bare-address",
+                "status": "pass"
+              },
+              {
+                "id": "partial-body-complete-header",
+                "status": "pass"
+              },
+              {
+                "id": "partial-body-orphan-header-with-body-parent",
+                "status": "pass"
+              },
+              {
+                "id": "partial-body-allows-missing-body-parent",
+                "status": "pass"
+              },
+              {
+                "id": "duplicate-header",
+                "status": "pass"
+              },
+              {
+                "id": "late-header",
+                "status": "pass"
+              },
+              {
+                "id": "header-without-document-projection",
+                "status": "pass"
+              },
+              {
+                "id": "stale-tag-under-revised-address",
+                "status": "pass"
+              },
+              {
+                "id": "legacy-node-on-matching-layout",
+                "status": "pass"
+              },
+              {
+                "id": "legacy-node-on-other-layout",
+                "status": "pass"
+              },
+              {
+                "id": "tagged-node-on-matching-layout",
+                "status": "pass"
+              },
+              {
+                "id": "tagged-node-on-other-layout",
+                "status": "pass"
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "limits": [
+    "Candidate snapshot 0.1 retains its proposal pin; replay results do not themselves test or select the merged canonical specification.",
+    "Canonical source reconciliation is a documented contract comparison, not a new stable CTS target.",
+    "Adapters may contain writer routes; the reader gate only selects reader and validation operations.",
+    "No deployed reader, authenticated migration proof, durable writer approval, POEM v1 remapping, or ADTP adoption is established."
+  ]
+}
