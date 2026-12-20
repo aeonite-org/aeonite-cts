@@ -16,6 +16,13 @@ or namespace is required for an annotation to appear in the stream.
 
 ## Development fixture and result
 
+The `cts.protocol.v1` envelope uses `lane: "annotations"`, the test ID
+as `case_id` and the test input as `fixture`. Compare `result.annotations`
+after checking the [common envelope](runner-contract.md). The direct CLI
+adapter writes the source to a temporary file and reads the result object
+below from stdout. It checks the process exit status and compares the array
+directly. The CLI alone does not implement the stdin envelope.
+
 Each test supplies `input.source` and may include options or a whitespace
 variant. For example, `/( build )/` as the entire source produces this record
 in the `annotations` array returned by `inspect --json --annotations-only`.
