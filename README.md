@@ -564,3 +564,13 @@ verification or stable conformance; even a replay process can satisfy protocol
 assertions. Returned-value success and selector-mismatch chains are mandatory.
 Protected report writing, exact pinned helpers and existing frozen assets remain
 unchanged. Consumer command/claim adoption follows owning snapshot merge.
+
+## Portable Sun-dial binding — mutable next
+
+The [WTC lane](docs/protocol/v1/lane-aeonic-temporal-wtc.md) adds separately
+claimable complete Resolution, Gap Materialization and Export coverage with
+pinned synthetic authority, native trust/receipt continuations, exact results,
+work/data limits and cancellation checkpoints. Use the lane's explicit
+`--specs-root` command; no released or frozen conformance claim follows from
+artifact validation or protocol replay. Existing Sun-dial IANA qualification
+fixtures and every frozen target remain independent.
