@@ -81,6 +81,28 @@ class FrozenControls(unittest.TestCase):
   root=self.copy_runner_root();(root/'runners/wtc_snapshot_0_1.py').write_text('not valid python [')
   p=subprocess.run([sys.executable,str(root/'runners/run_aeonic_temporal_wtc.py'),'--specs-root',str(SPECS),'--check'],text=True,capture_output=True)
   self.assertEqual(p.returncode,2,p.stderr);self.assertIn('Immutable WTC checker changed',json.loads(p.stdout)['failure'])
+ def test_manifest_replacement_during_loading_cannot_change_trusted_facts(self):
+  import builtins
+  from unittest.mock import patch
+  root=self.clone_lane();manifest=root/driver.DEFAULT.name;compiled=[]
+  def checkpoint(source,filename,mode):
+   compiled.append(hashlib.sha256(source).hexdigest());m=json.loads(manifest.read_text());m['meta']['specification_revision']='0'*40;manifest.write_text(json.dumps(m,indent=2)+'\n');return builtins.compile(source,filename,mode)
+  with patch.object(driver,'compile',side_effect=checkpoint,create=True):
+   with self.assertRaisesRegex(ValueError,'manifest changed during validation'):self.runner(manifest=manifest)
+  self.assertEqual(compiled,[driver.FROZEN_CHECKER_SHA256])
+ def test_checker_replacement_does_not_execute_reacquired_source(self):
+  import builtins
+  from unittest.mock import patch
+  root=self.copy_runner_root();checker=root/'runners/wtc_snapshot_0_1.py';compiled=[]
+  def checkpoint(source,filename,mode):
+   compiled.append(hashlib.sha256(source).hexdigest());checker.write_text('invalid replacement [');return builtins.compile(source,filename,mode)
+  with patch.object(driver,'ROOT',root),patch.object(driver,'compile',side_effect=checkpoint,create=True):
+   with self.assertRaisesRegex(ValueError,'hash mismatch'):self.runner(manifest=root/'cts/aeonic-temporal-wtc/v1'/driver.DEFAULT.name)
+  self.assertEqual(compiled,[driver.FROZEN_CHECKER_SHA256])
+ def test_verified_checker_loading_does_not_use_sourcefile_cache(self):
+  from unittest.mock import patch
+  from importlib.machinery import SourceFileLoader
+  with patch.object(SourceFileLoader,'exec_module',side_effect=AssertionError('Unverified loader/cache path')):self.assertEqual(self.runner().run(True)['status'],'artifacts-validated')
  def test_post_run_manifest_integrity_checked(self):
   root=self.clone_lane();p=root/driver.DEFAULT.name;r=self.runner(manifest=p);r=self.replay(r);execute=r.execute
   def changed(e):

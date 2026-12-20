@@ -109,9 +109,10 @@ def validate_assessment(a):
         if c['untilExclusive']!='10000-01-01':date.fromisoformat(c['untilExclusive'])
 
 class Runner(BoundedTransport):
-    def __init__(self,args):
+    def __init__(self,args,verified_manifest_bytes):
         self.args=args;self.artifacts={};self.manifest_path=args.manifest.resolve()
-        self.manifest=self.pinned(self.manifest_path,None)
+        self.artifacts[self.manifest_path]=hashlib.sha256(verified_manifest_bytes).hexdigest()
+        self.manifest=decode(verified_manifest_bytes.decode('utf8'))
         require(set(self.manifest)=={'meta','suites'},'Unknown manifest fields')
         m=self.manifest['meta'];require(set(m)=={'lane','binding','profile','target','snapshot_id','conformance','capabilities','specification_revision','source','schema','defaults','transport','authority','helpers','resource_limits','spec_snapshot_id'},'Unknown/missing target metadata')
         require(m['lane']==LANE and m['binding']==BINDING and m['profile']==PROFILE,'Wrong binding target')

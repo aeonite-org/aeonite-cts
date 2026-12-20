@@ -1,14 +1,16 @@
-# Mutable portable Sun-dial binding lane
+# Portable Sun-dial binding snapshot and mutable lane
 
 Lane `aeonic-temporal-wtc` uses `cts.protocol.v1` with a closed binding schema.
 The owning unpublished source/schema is selected by the manifest's exact Specs
-revision and file hashes. No existing snapshots are altered. The default target
-is mutable next; it cannot earn stable conformance. Artifact-only checking, replay
-and genuine source-bound provider qualification are different observations.
+revision and file hashes. The default target is recognized immutable snapshot
+0.1; use `--next` explicitly for mutable next 0.2. Earlier snapshots are unchanged.
+Artifact-only checking, protocol execution/replay and genuine source-bound native
+qualification are different observations; raw reports do not grant stable claims.
 
 ```sh
 python3 runners/run_aeonic_temporal_wtc.py --specs-root ../aeonite-specs --check
 python3 runners/run_aeonic_temporal_wtc.py --specs-root ../aeonite-specs --sut '<adapter command>' --cwd /provider/checkout
+python3 runners/run_aeonic_temporal_wtc.py --specs-root ../aeonite-specs --next --check
 ```
 
 Complete claims are `resolution`, `materialization` and `export`, or `all`.

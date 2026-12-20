@@ -4,7 +4,9 @@ Frozen on 2026-12-20 as `aeonic-temporal-wtc-cts-v1-snapshot-0.1`, matching
 `aeonic-temporal-wtc-specs-v1-snapshot-0.1`. The default manifest is recognized
 by exact bytes. Seven suites, transport and synthetic authority are isolated
 under `cts/aeonic-temporal-wtc/v1/snapshots/0.1/`. The immutable checker is
-`runners/wtc_snapshot_0_1.py`; its exact digest is verified before loading.
+`runners/wtc_snapshot_0_1.py`; its exact digest is verified before loading. The checked source bytes are compiled
+directly, and manifest validation uses the already verified bytes. Current-path
+and post-run integrity checks reject concurrent changes without trusting a reread.
 The two existing shared transport/arithmetic helpers remain pinned unchanged.
 Mutable next 0.2 uses a separate checker and explicit target selection.
 

@@ -2,7 +2,7 @@
 """Recognized WTC snapshot0.1 and explicit mutable next; no transcript-based qualification."""
 import argparse
 import hashlib
-import importlib.util
+import types
 import json
 from pathlib import Path
 import sys
@@ -12,8 +12,8 @@ from wtc_binding_checks import (Runner as MutableRunner,logical_bytes,validate_a
 ROOT=Path(__file__).resolve().parents[1]
 NEXT=ROOT/'cts'/LANE/'v1'/f'{LANE}-cts.v1.next.json'
 DEFAULT=ROOT/'cts'/LANE/'v1'/f'{LANE}-cts.v1.snapshot-0.1.json'
-FROZEN_MANIFEST_SHA256='5c4165e63d8ac2149878f1188a9de9d9f851cb4a749fc5e21a0d8fe8e76ced5f'
-FROZEN_CHECKER_SHA256='dd608a52a0660db29d472326b6cc4abeb8590f83019922fa102a1d26127758de'
+FROZEN_MANIFEST_SHA256='a627eb27b16e2121dc7039cf9e264c9205c155af246722b3ce3cb2a74ab8a418'
+FROZEN_CHECKER_SHA256='f4a5a06c5c9ffeaa3b5638c1b0afa73bbc0ba97306c3d89828dfa46e5c6fc452'
 
 class Runner:
     fill=staticmethod(MutableRunner.fill)
@@ -28,10 +28,13 @@ class Runner:
         if not frozen:return MutableRunner(args)
         require(hashlib.sha256(raw).hexdigest()==FROZEN_MANIFEST_SHA256,'Unrecognized or modified immutable WTC manifest')
         checker=ROOT/'runners/wtc_snapshot_0_1.py'
-        require(digest(checker)==FROZEN_CHECKER_SHA256,'Immutable WTC checker changed')
-        spec=importlib.util.spec_from_file_location('aeonic_wtc_snapshot_0_1',checker)
-        module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
-        runner=module.Runner(args)
+        checker_bytes=checker.read_bytes()
+        require(hashlib.sha256(checker_bytes).hexdigest()==FROZEN_CHECKER_SHA256,'Immutable WTC checker changed')
+        # Execute the verified source, without a second path acquisition or pyc cache.
+        module=types.ModuleType('aeonic_wtc_snapshot_0_1');module.__file__=str(checker)
+        exec(compile(checker_bytes,str(checker),'exec'),module.__dict__)
+        runner=module.Runner(args,raw)
+        require(digest(path)==FROZEN_MANIFEST_SHA256,'Immutable WTC manifest changed during validation')
         # The dispatcher may evolve, but must not change during an execution.
         runner.artifacts[Path(__file__).resolve()]=digest(Path(__file__).resolve())
         return runner
