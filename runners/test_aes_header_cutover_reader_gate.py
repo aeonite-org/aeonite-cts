@@ -5,6 +5,9 @@ from contextlib import redirect_stderr
 import io
 import json
 from pathlib import Path
+import shutil
+import subprocess
+import sys
 import tempfile
 import unittest
 from unittest import mock
@@ -44,13 +47,13 @@ class HeaderCutoverReaderGate(unittest.TestCase):
 
     def test_unexpected_adapter_writer_operation_is_blocked_before_call(self):
         with self.assertRaisesRegex(ValueError, "writer operation"):
-            gate.invoke_reader(["never-run"], None, 5, candidate.Cancellation(),
+            gate.invoke_reader(candidate, ["never-run"], None, 5, candidate.Cancellation(),
                                {"fixture": {"operation": "encode-carrier"}})
 
     def test_saved_receipts_are_pinned_to_this_reader_gate(self):
         expected = gate.reader_cases(self.suite)
         root = Path(__file__).resolve().parents[1]
-        runner_hash = candidate.sha256(Path(gate.__file__).read_bytes())
+        runner_hash = gate.hash_file(Path(gate.__file__))
         for language in ("typescript", "rust"):
             with self.subTest(language=language):
                 path = root / f"cts/aes/v1/results/header-cutover-0.1/reader-only/{language}.json"
@@ -88,8 +91,38 @@ class HeaderCutoverReaderGate(unittest.TestCase):
             manifest["suites"][0]["content_sha256"] = candidate.sha256(suite_path.read_bytes())
             manifest_path = root / candidate.MANIFEST.name
             manifest_path.write_text(json.dumps(manifest))
-            with mock.patch.object(candidate, "MANIFEST", manifest_path), redirect_stderr(io.StringIO()):
+            with mock.patch.object(gate, "MANIFEST_PATH", manifest_path), redirect_stderr(io.StringIO()):
                 self.assertEqual(gate.main(["--check"]), 2)
+
+    def test_changed_runner_is_rejected_before_import(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            runners = root / "runners"
+            runners.mkdir()
+            (runners / "__init__.py").write_text("")
+            shutil.copy2(Path(gate.__file__), runners / "aes_header_cutover_reader_gate.py")
+            altered = Path(candidate.__file__).read_text() + '\nprint("IMPORT_SIDE_EFFECT")\n'
+            (runners / "run_aes_header_cutover.py").write_text(altered)
+            manifest = root / "cts/aes/v1/aes-header-cutover-cts.v1.next.json"
+            manifest.parent.mkdir(parents=True)
+            shutil.copy2(gate.MANIFEST_PATH, manifest)
+            suite = manifest.parent / "suites/header-projection-cutover.json"
+            suite.parent.mkdir()
+            shutil.copy2(gate.SUITE_PATH, suite)
+            result = subprocess.run([sys.executable, "-m", "runners.aes_header_cutover_reader_gate",
+                                     "--check"], cwd=root, capture_output=True, text=True, check=False)
+            self.assertEqual(result.returncode, 2)
+            self.assertIn("run_aes_header_cutover.py", result.stderr)
+            self.assertNotIn("IMPORT_SIDE_EFFECT", result.stdout)
+
+    def test_changed_manifest_is_hashed_without_read_bytes(self):
+        with tempfile.TemporaryDirectory() as directory:
+            manifest = Path(directory) / "changed.json"
+            manifest.write_bytes(b"changed" * 20_000)
+            with mock.patch.object(gate, "MANIFEST_PATH", manifest), mock.patch.object(
+                    Path, "read_bytes", side_effect=AssertionError("whole-file read")):
+                with self.assertRaisesRegex(ValueError, "changed.json"):
+                    gate.pinned_inputs()
 
 
 if __name__ == "__main__":

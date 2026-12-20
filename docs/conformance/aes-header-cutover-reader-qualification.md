@@ -25,8 +25,9 @@ qualify positive legacy carrier admission without re-encoding.
 
 ## Reproduce
 
-Use CTS at `5979bb5131cba597d5012347ad6e51ee7e6237d0` or this PR's
-final tree, with the manifest, suite and original candidate runner unchanged.
+Use a CTS checkout containing this reader gate. It was based on CTS main
+`5979bb5131cba597d5012347ad6e51ee7e6237d0`; that base alone does not
+contain the gate. The manifest, suite and original candidate runner remain unchanged.
 Set `CTS_CHECKOUT` to the CTS checkout and `AEON_CHECKOUT` to AEON
 `6428420318f518089fa976aa47f3b3439d6137c1` or its tree-identical merge
 `667135dc2fe47d50128a7db8eeb9b9717db51a2f`. Build both adapters from that
