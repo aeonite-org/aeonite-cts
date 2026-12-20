@@ -1,0 +1,2037 @@
+{
+  "id": "resolution",
+  "tests": [
+    {
+      "id": "resolution-normal",
+      "requires": [
+        "resolution"
+      ],
+      "fixture": {
+        "steps": [
+          {
+            "request": {
+              "binding": "aeonic.operations.temporal.wtc.v1",
+              "profile": "aeon.wtc.zone-resolution.v1",
+              "operation": "resolve",
+              "input": {
+                "claim": {
+                  "datatype": "wtc",
+                  "text": "2024-01-01T10:00:00&Test/Constant"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "policy": {},
+      "expected": [
+        {
+          "result": {
+            "outcome": "assessment",
+            "assessment": {
+              "clockInterpretation": "directUTC",
+              "record": "assessment.v1",
+              "claim": {
+                "datatype": "wtc",
+                "text": "2024-01-01T10:00:00&Test/Constant"
+              },
+              "profile": "aeon.wtc.zone-resolution.v1",
+              "profileStatus": "admitted",
+              "authorityAssessment": "confirmed",
+              "authority": {
+                "provider": "cts:synthetic-wtc",
+                "release": "1",
+                "sha256": "b59138db9ab45dab1e0d666fec85085c9a2a5b5242b363ecf9771f16d85ec017",
+                "coverage": {
+                  "from": "0001-01-01",
+                  "untilExclusive": "10000-01-01"
+                }
+              },
+              "canonicalZone": null,
+              "zoneMapping": {
+                "cardinality": "one",
+                "candidates": [
+                  {
+                    "instant": "2024-01-01T09:00:00Z",
+                    "offsetSeconds": "3600"
+                  }
+                ],
+                "omittedOutOfRange": "0"
+              },
+              "offsetAgreement": "absent",
+              "disposition": "selected",
+              "intrinsicInstant": null,
+              "selected": {
+                "instant": "2024-01-01T09:00:00Z",
+                "offsetSeconds": "3600",
+                "origin": "zoneCandidate"
+              },
+              "projection": null,
+              "effectivePolicies": {
+                "conflictAuthority": "reject",
+                "disambiguation": "preserve",
+                "gapPolicy": "preserveClaim"
+              },
+              "intrinsicDisposition": "absent",
+              "diagnostics": []
+            },
+            "work": {
+              "authority": "1",
+              "verification": "0",
+              "providerCallbacks": "1",
+              "verifierCallbacks": "0"
+            }
+          },
+          "native": {
+            "assessment": "new",
+            "materialization": "none",
+            "receipt": "none"
+          },
+          "trace": [
+            "mapLocal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "resolution-overlap",
+      "requires": [
+        "resolution"
+      ],
+      "fixture": {
+        "steps": [
+          {
+            "request": {
+              "binding": "aeonic.operations.temporal.wtc.v1",
+              "profile": "aeon.wtc.zone-resolution.v1",
+              "operation": "resolve",
+              "input": {
+                "claim": {
+                  "datatype": "wtc",
+                  "text": "2024-10-27T02:30:00-00:00&Test/Shift"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "policy": {},
+      "expected": [
+        {
+          "result": {
+            "outcome": "assessment",
+            "assessment": {
+              "clockInterpretation": "directUTC",
+              "record": "assessment.v1",
+              "claim": {
+                "datatype": "wtc",
+                "text": "2024-10-27T02:30:00-00:00&Test/Shift"
+              },
+              "profile": "aeon.wtc.zone-resolution.v1",
+              "profileStatus": "admitted",
+              "authorityAssessment": "confirmed",
+              "authority": {
+                "provider": "cts:synthetic-wtc",
+                "release": "1",
+                "sha256": "b59138db9ab45dab1e0d666fec85085c9a2a5b5242b363ecf9771f16d85ec017",
+                "coverage": {
+                  "from": "0001-01-01",
+                  "untilExclusive": "10000-01-01"
+                }
+              },
+              "canonicalZone": null,
+              "zoneMapping": {
+                "cardinality": "many",
+                "candidates": [
+                  {
+                    "instant": "2024-10-27T00:30:00Z",
+                    "offsetSeconds": "7200"
+                  },
+                  {
+                    "instant": "2024-10-27T01:30:00Z",
+                    "offsetSeconds": "3600"
+                  }
+                ],
+                "omittedOutOfRange": "0"
+              },
+              "offsetAgreement": "unknown",
+              "disposition": "preserved",
+              "intrinsicInstant": null,
+              "selected": null,
+              "projection": null,
+              "effectivePolicies": {
+                "conflictAuthority": "reject",
+                "disambiguation": "preserve",
+                "gapPolicy": "preserveClaim"
+              },
+              "intrinsicDisposition": "absent",
+              "diagnostics": []
+            },
+            "work": {
+              "authority": "1",
+              "verification": "0",
+              "providerCallbacks": "1",
+              "verifierCallbacks": "0"
+            }
+          },
+          "native": {
+            "assessment": "new",
+            "materialization": "none",
+            "receipt": "none"
+          },
+          "trace": [
+            "mapLocal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "resolution-gap",
+      "requires": [
+        "resolution"
+      ],
+      "fixture": {
+        "steps": [
+          {
+            "request": {
+              "binding": "aeonic.operations.temporal.wtc.v1",
+              "profile": "aeon.wtc.zone-resolution.v1",
+              "operation": "resolve",
+              "input": {
+                "claim": {
+                  "datatype": "wtc",
+                  "text": "2024-03-31T02:30:00&Test/Shift"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "policy": {},
+      "expected": [
+        {
+          "result": {
+            "outcome": "assessment",
+            "assessment": {
+              "clockInterpretation": "directUTC",
+              "record": "assessment.v1",
+              "claim": {
+                "datatype": "wtc",
+                "text": "2024-03-31T02:30:00&Test/Shift"
+              },
+              "profile": "aeon.wtc.zone-resolution.v1",
+              "profileStatus": "admitted",
+              "authorityAssessment": "confirmed",
+              "authority": {
+                "provider": "cts:synthetic-wtc",
+                "release": "1",
+                "sha256": "b59138db9ab45dab1e0d666fec85085c9a2a5b5242b363ecf9771f16d85ec017",
+                "coverage": {
+                  "from": "0001-01-01",
+                  "untilExclusive": "10000-01-01"
+                }
+              },
+              "canonicalZone": null,
+              "zoneMapping": {
+                "cardinality": "zero",
+                "candidates": [],
+                "omittedOutOfRange": "0"
+              },
+              "offsetAgreement": "absent",
+              "disposition": "preserved",
+              "intrinsicInstant": null,
+              "selected": null,
+              "projection": null,
+              "effectivePolicies": {
+                "conflictAuthority": "reject",
+                "disambiguation": "preserve",
+                "gapPolicy": "preserveClaim"
+              },
+              "intrinsicDisposition": "absent",
+              "diagnostics": []
+            },
+            "work": {
+              "authority": "1",
+              "verification": "0",
+              "providerCallbacks": "1",
+              "verifierCallbacks": "0"
+            }
+          },
+          "native": {
+            "assessment": "new",
+            "materialization": "none",
+            "receipt": "none"
+          },
+          "trace": [
+            "mapLocal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "overlap-earlier",
+      "requires": [
+        "resolution"
+      ],
+      "fixture": {
+        "steps": [
+          {
+            "request": {
+              "binding": "aeonic.operations.temporal.wtc.v1",
+              "profile": "aeon.wtc.zone-resolution.v1",
+              "operation": "resolve",
+              "input": {
+                "claim": {
+                  "datatype": "wtc",
+                  "text": "2024-10-27T02:30:00-00:00&Test/Shift"
+                }
+              },
+              "policies": {
+                "disambiguation": "earlier"
+              }
+            }
+          }
+        ]
+      },
+      "policy": {},
+      "expected": [
+        {
+          "result": {
+            "outcome": "assessment",
+            "assessment": {
+              "clockInterpretation": "directUTC",
+              "record": "assessment.v1",
+              "claim": {
+                "datatype": "wtc",
+                "text": "2024-10-27T02:30:00-00:00&Test/Shift"
+              },
+              "profile": "aeon.wtc.zone-resolution.v1",
+              "profileStatus": "admitted",
+              "authorityAssessment": "confirmed",
+              "authority": {
+                "provider": "cts:synthetic-wtc",
+                "release": "1",
+                "sha256": "b59138db9ab45dab1e0d666fec85085c9a2a5b5242b363ecf9771f16d85ec017",
+                "coverage": {
+                  "from": "0001-01-01",
+                  "untilExclusive": "10000-01-01"
+                }
+              },
+              "canonicalZone": null,
+              "zoneMapping": {
+                "cardinality": "many",
+                "candidates": [
+                  {
+                    "instant": "2024-10-27T00:30:00Z",
+                    "offsetSeconds": "7200"
+                  },
+                  {
+                    "instant": "2024-10-27T01:30:00Z",
+                    "offsetSeconds": "3600"
+                  }
+                ],
+                "omittedOutOfRange": "0"
+              },
+              "offsetAgreement": "unknown",
+              "disposition": "selected",
+              "intrinsicInstant": null,
+              "selected": {
+                "instant": "2024-10-27T00:30:00Z",
+                "offsetSeconds": "7200",
+                "origin": "zoneCandidate"
+              },
+              "projection": null,
+              "effectivePolicies": {
+                "conflictAuthority": "reject",
+                "disambiguation": "earlier",
+                "gapPolicy": "preserveClaim"
+              },
+              "intrinsicDisposition": "absent",
+              "diagnostics": []
+            },
+            "work": {
+              "authority": "1",
+              "verification": "0",
+              "providerCallbacks": "1",
+              "verifierCallbacks": "0"
+            }
+          },
+          "native": {
+            "assessment": "new",
+            "materialization": "none",
+            "receipt": "none"
+          },
+          "trace": [
+            "mapLocal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "overlap-later",
+      "requires": [
+        "resolution"
+      ],
+      "fixture": {
+        "steps": [
+          {
+            "request": {
+              "binding": "aeonic.operations.temporal.wtc.v1",
+              "profile": "aeon.wtc.zone-resolution.v1",
+              "operation": "resolve",
+              "input": {
+                "claim": {
+                  "datatype": "wtc",
+                  "text": "2024-10-27T02:30:00-00:00&Test/Shift"
+                }
+              },
+              "policies": {
+                "disambiguation": "later"
+              }
+            }
+          }
+        ]
+      },
+      "policy": {},
+      "expected": [
+        {
+          "result": {
+            "outcome": "assessment",
+            "assessment": {
+              "clockInterpretation": "directUTC",
+              "record": "assessment.v1",
+              "claim": {
+                "datatype": "wtc",
+                "text": "2024-10-27T02:30:00-00:00&Test/Shift"
+              },
+              "profile": "aeon.wtc.zone-resolution.v1",
+              "profileStatus": "admitted",
+              "authorityAssessment": "confirmed",
+              "authority": {
+                "provider": "cts:synthetic-wtc",
+                "release": "1",
+                "sha256": "b59138db9ab45dab1e0d666fec85085c9a2a5b5242b363ecf9771f16d85ec017",
+                "coverage": {
+                  "from": "0001-01-01",
+                  "untilExclusive": "10000-01-01"
+                }
+              },
+              "canonicalZone": null,
+              "zoneMapping": {
+                "cardinality": "many",
+                "candidates": [
+                  {
+                    "instant": "2024-10-27T00:30:00Z",
+                    "offsetSeconds": "7200"
+                  },
+                  {
+                    "instant": "2024-10-27T01:30:00Z",
+                    "offsetSeconds": "3600"
+                  }
+                ],
+                "omittedOutOfRange": "0"
+              },
+              "offsetAgreement": "unknown",
+              "disposition": "selected",
+              "intrinsicInstant": null,
+              "selected": {
+                "instant": "2024-10-27T01:30:00Z",
+                "offsetSeconds": "3600",
+                "origin": "zoneCandidate"
+              },
+              "projection": null,
+              "effectivePolicies": {
+                "conflictAuthority": "reject",
+                "disambiguation": "later",
+                "gapPolicy": "preserveClaim"
+              },
+              "intrinsicDisposition": "absent",
+              "diagnostics": []
+            },
+            "work": {
+              "authority": "1",
+              "verification": "0",
+              "providerCallbacks": "1",
+              "verifierCallbacks": "0"
+            }
+          },
+          "native": {
+            "assessment": "new",
+            "materialization": "none",
+            "receipt": "none"
+          },
+          "trace": [
+            "mapLocal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "overlap-reject",
+      "requires": [
+        "resolution"
+      ],
+      "fixture": {
+        "steps": [
+          {
+            "request": {
+              "binding": "aeonic.operations.temporal.wtc.v1",
+              "profile": "aeon.wtc.zone-resolution.v1",
+              "operation": "resolve",
+              "input": {
+                "claim": {
+                  "datatype": "wtc",
+                  "text": "2024-10-27T02:30:00-00:00&Test/Shift"
+                }
+              },
+              "policies": {
+                "disambiguation": "reject"
+              }
+            }
+          }
+        ]
+      },
+      "policy": {},
+      "expected": [
+        {
+          "result": {
+            "outcome": "assessment",
+            "assessment": {
+              "clockInterpretation": "directUTC",
+              "record": "assessment.v1",
+              "claim": {
+                "datatype": "wtc",
+                "text": "2024-10-27T02:30:00-00:00&Test/Shift"
+              },
+              "profile": "aeon.wtc.zone-resolution.v1",
+              "profileStatus": "admitted",
+              "authorityAssessment": "confirmed",
+              "authority": {
+                "provider": "cts:synthetic-wtc",
+                "release": "1",
+                "sha256": "b59138db9ab45dab1e0d666fec85085c9a2a5b5242b363ecf9771f16d85ec017",
+                "coverage": {
+                  "from": "0001-01-01",
+                  "untilExclusive": "10000-01-01"
+                }
+              },
+              "canonicalZone": null,
+              "zoneMapping": {
+                "cardinality": "many",
+                "candidates": [
+                  {
+                    "instant": "2024-10-27T00:30:00Z",
+                    "offsetSeconds": "7200"
+                  },
+                  {
+                    "instant": "2024-10-27T01:30:00Z",
+                    "offsetSeconds": "3600"
+                  }
+                ],
+                "omittedOutOfRange": "0"
+              },
+              "offsetAgreement": "unknown",
+              "disposition": "rejected",
+              "intrinsicInstant": null,
+              "selected": null,
+              "projection": null,
+              "effectivePolicies": {
+                "conflictAuthority": "reject",
+                "disambiguation": "reject",
+                "gapPolicy": "preserveClaim"
+              },
+              "intrinsicDisposition": "absent",
+              "diagnostics": []
+            },
+            "work": {
+              "authority": "1",
+              "verification": "0",
+              "providerCallbacks": "1",
+              "verifierCallbacks": "0"
+            }
+          },
+          "native": {
+            "assessment": "new",
+            "materialization": "none",
+            "receipt": "none"
+          },
+          "trace": [
+            "mapLocal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "overlap-offset-matches",
+      "requires": [
+        "resolution"
+      ],
+      "fixture": {
+        "steps": [
+          {
+            "request": {
+              "binding": "aeonic.operations.temporal.wtc.v1",
+              "profile": "aeon.wtc.zone-resolution.v1",
+              "operation": "resolve",
+              "input": {
+                "claim": {
+                  "datatype": "wtc",
+                  "text": "2024-10-27T02:30:00+02:00&Test/Shift"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "policy": {},
+      "expected": [
+        {
+          "result": {
+            "outcome": "assessment",
+            "assessment": {
+              "clockInterpretation": "directUTC",
+              "record": "assessment.v1",
+              "claim": {
+                "datatype": "wtc",
+                "text": "2024-10-27T02:30:00+02:00&Test/Shift"
+              },
+              "profile": "aeon.wtc.zone-resolution.v1",
+              "profileStatus": "admitted",
+              "authorityAssessment": "confirmed",
+              "authority": {
+                "provider": "cts:synthetic-wtc",
+                "release": "1",
+                "sha256": "b59138db9ab45dab1e0d666fec85085c9a2a5b5242b363ecf9771f16d85ec017",
+                "coverage": {
+                  "from": "0001-01-01",
+                  "untilExclusive": "10000-01-01"
+                }
+              },
+              "canonicalZone": null,
+              "zoneMapping": {
+                "cardinality": "many",
+                "candidates": [
+                  {
+                    "instant": "2024-10-27T00:30:00Z",
+                    "offsetSeconds": "7200"
+                  },
+                  {
+                    "instant": "2024-10-27T01:30:00Z",
+                    "offsetSeconds": "3600"
+                  }
+                ],
+                "omittedOutOfRange": "0"
+              },
+              "offsetAgreement": "matching",
+              "disposition": "selected",
+              "intrinsicInstant": "2024-10-27T00:30:00Z",
+              "selected": {
+                "instant": "2024-10-27T00:30:00Z",
+                "offsetSeconds": "7200",
+                "origin": "zoneCandidate"
+              },
+              "projection": null,
+              "effectivePolicies": {
+                "conflictAuthority": "reject",
+                "disambiguation": "preserve",
+                "gapPolicy": "preserveClaim"
+              },
+              "intrinsicDisposition": "retained",
+              "diagnostics": []
+            },
+            "work": {
+              "authority": "1",
+              "verification": "0",
+              "providerCallbacks": "1",
+              "verifierCallbacks": "0"
+            }
+          },
+          "native": {
+            "assessment": "new",
+            "materialization": "none",
+            "receipt": "none"
+          },
+          "trace": [
+            "mapLocal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "resolution-conflict-reject",
+      "requires": [
+        "resolution"
+      ],
+      "fixture": {
+        "steps": [
+          {
+            "request": {
+              "binding": "aeonic.operations.temporal.wtc.v1",
+              "profile": "aeon.wtc.zone-resolution.v1",
+              "operation": "resolve",
+              "input": {
+                "claim": {
+                  "datatype": "wtc",
+                  "text": "2024-01-01T10:00:00+00:00&Test/Constant"
+                }
+              },
+              "policies": {
+                "conflictAuthority": "reject"
+              }
+            }
+          }
+        ]
+      },
+      "policy": {},
+      "expected": [
+        {
+          "result": {
+            "outcome": "assessment",
+            "assessment": {
+              "clockInterpretation": "directUTC",
+              "record": "assessment.v1",
+              "claim": {
+                "datatype": "wtc",
+                "text": "2024-01-01T10:00:00+00:00&Test/Constant"
+              },
+              "profile": "aeon.wtc.zone-resolution.v1",
+              "profileStatus": "admitted",
+              "authorityAssessment": "contradicted",
+              "authority": {
+                "provider": "cts:synthetic-wtc",
+                "release": "1",
+                "sha256": "b59138db9ab45dab1e0d666fec85085c9a2a5b5242b363ecf9771f16d85ec017",
+                "coverage": {
+                  "from": "0001-01-01",
+                  "untilExclusive": "10000-01-01"
+                }
+              },
+              "canonicalZone": null,
+              "zoneMapping": {
+                "cardinality": "one",
+                "candidates": [
+                  {
+                    "instant": "2024-01-01T09:00:00Z",
+                    "offsetSeconds": "3600"
+                  }
+                ],
+                "omittedOutOfRange": "0"
+              },
+              "offsetAgreement": "nonmatching",
+              "disposition": "rejected",
+              "intrinsicInstant": "2024-01-01T10:00:00Z",
+              "selected": null,
+              "projection": null,
+              "effectivePolicies": {
+                "conflictAuthority": "reject",
+                "disambiguation": "preserve",
+                "gapPolicy": "preserveClaim"
+              },
+              "intrinsicDisposition": "retained",
+              "diagnostics": [
+                {
+                  "reason": "offset_zone_conflict",
+                  "scope": "selection"
+                }
+              ]
+            },
+            "work": {
+              "authority": "1",
+              "verification": "0",
+              "providerCallbacks": "1",
+              "verifierCallbacks": "0"
+            }
+          },
+          "native": {
+            "assessment": "new",
+            "materialization": "none",
+            "receipt": "none"
+          },
+          "trace": [
+            "mapLocal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "resolution-conflict-preserve",
+      "requires": [
+        "resolution"
+      ],
+      "fixture": {
+        "steps": [
+          {
+            "request": {
+              "binding": "aeonic.operations.temporal.wtc.v1",
+              "profile": "aeon.wtc.zone-resolution.v1",
+              "operation": "resolve",
+              "input": {
+                "claim": {
+                  "datatype": "wtc",
+                  "text": "2024-01-01T10:00:00+00:00&Test/Constant"
+                }
+              },
+              "policies": {
+                "conflictAuthority": "preserve"
+              }
+            }
+          }
+        ]
+      },
+      "policy": {},
+      "expected": [
+        {
+          "result": {
+            "outcome": "assessment",
+            "assessment": {
+              "clockInterpretation": "directUTC",
+              "record": "assessment.v1",
+              "claim": {
+                "datatype": "wtc",
+                "text": "2024-01-01T10:00:00+00:00&Test/Constant"
+              },
+              "profile": "aeon.wtc.zone-resolution.v1",
+              "profileStatus": "admitted",
+              "authorityAssessment": "contradicted",
+              "authority": {
+                "provider": "cts:synthetic-wtc",
+                "release": "1",
+                "sha256": "b59138db9ab45dab1e0d666fec85085c9a2a5b5242b363ecf9771f16d85ec017",
+                "coverage": {
+                  "from": "0001-01-01",
+                  "untilExclusive": "10000-01-01"
+                }
+              },
+              "canonicalZone": null,
+              "zoneMapping": {
+                "cardinality": "one",
+                "candidates": [
+                  {
+                    "instant": "2024-01-01T09:00:00Z",
+                    "offsetSeconds": "3600"
+                  }
+                ],
+                "omittedOutOfRange": "0"
+              },
+              "offsetAgreement": "nonmatching",
+              "disposition": "preserved",
+              "intrinsicInstant": "2024-01-01T10:00:00Z",
+              "selected": null,
+              "projection": null,
+              "effectivePolicies": {
+                "conflictAuthority": "preserve",
+                "disambiguation": "preserve",
+                "gapPolicy": "preserveClaim"
+              },
+              "intrinsicDisposition": "retained",
+              "diagnostics": []
+            },
+            "work": {
+              "authority": "1",
+              "verification": "0",
+              "providerCallbacks": "1",
+              "verifierCallbacks": "0"
+            }
+          },
+          "native": {
+            "assessment": "new",
+            "materialization": "none",
+            "receipt": "none"
+          },
+          "trace": [
+            "mapLocal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "resolution-conflict-temporal",
+      "requires": [
+        "resolution"
+      ],
+      "fixture": {
+        "steps": [
+          {
+            "request": {
+              "binding": "aeonic.operations.temporal.wtc.v1",
+              "profile": "aeon.wtc.zone-resolution.v1",
+              "operation": "resolve",
+              "input": {
+                "claim": {
+                  "datatype": "wtc",
+                  "text": "2024-01-01T10:00:00+00:00&Test/Constant"
+                }
+              },
+              "policies": {
+                "conflictAuthority": "temporal"
+              }
+            }
+          }
+        ]
+      },
+      "policy": {},
+      "expected": [
+        {
+          "result": {
+            "outcome": "assessment",
+            "assessment": {
+              "clockInterpretation": "directUTC",
+              "record": "assessment.v1",
+              "claim": {
+                "datatype": "wtc",
+                "text": "2024-01-01T10:00:00+00:00&Test/Constant"
+              },
+              "profile": "aeon.wtc.zone-resolution.v1",
+              "profileStatus": "admitted",
+              "authorityAssessment": "contradicted",
+              "authority": {
+                "provider": "cts:synthetic-wtc",
+                "release": "1",
+                "sha256": "b59138db9ab45dab1e0d666fec85085c9a2a5b5242b363ecf9771f16d85ec017",
+                "coverage": {
+                  "from": "0001-01-01",
+                  "untilExclusive": "10000-01-01"
+                }
+              },
+              "canonicalZone": null,
+              "zoneMapping": {
+                "cardinality": "one",
+                "candidates": [
+                  {
+                    "instant": "2024-01-01T09:00:00Z",
+                    "offsetSeconds": "3600"
+                  }
+                ],
+                "omittedOutOfRange": "0"
+              },
+              "offsetAgreement": "nonmatching",
+              "disposition": "selected",
+              "intrinsicInstant": "2024-01-01T10:00:00Z",
+              "selected": {
+                "instant": "2024-01-01T10:00:00Z",
+                "offsetSeconds": "0",
+                "origin": "intrinsic"
+              },
+              "projection": {
+                "local": "2024-01-01T11:00:00",
+                "offsetSeconds": "3600",
+                "zone": "Test/Constant"
+              },
+              "effectivePolicies": {
+                "conflictAuthority": "temporal",
+                "disambiguation": "preserve",
+                "gapPolicy": "preserveClaim"
+              },
+              "intrinsicDisposition": "retained",
+              "diagnostics": []
+            },
+            "work": {
+              "authority": "2",
+              "verification": "0",
+              "providerCallbacks": "2",
+              "verifierCallbacks": "0"
+            }
+          },
+          "native": {
+            "assessment": "new",
+            "materialization": "none",
+            "receipt": "none"
+          },
+          "trace": [
+            "mapLocal",
+            "projectInstant"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "resolution-conflict-reference",
+      "requires": [
+        "resolution"
+      ],
+      "fixture": {
+        "steps": [
+          {
+            "request": {
+              "binding": "aeonic.operations.temporal.wtc.v1",
+              "profile": "aeon.wtc.zone-resolution.v1",
+              "operation": "resolve",
+              "input": {
+                "claim": {
+                  "datatype": "wtc",
+                  "text": "2024-01-01T10:00:00+00:00&Test/Constant"
+                }
+              },
+              "policies": {
+                "conflictAuthority": "reference"
+              }
+            }
+          }
+        ]
+      },
+      "policy": {},
+      "expected": [
+        {
+          "result": {
+            "outcome": "assessment",
+            "assessment": {
+              "clockInterpretation": "directUTC",
+              "record": "assessment.v1",
+              "claim": {
+                "datatype": "wtc",
+                "text": "2024-01-01T10:00:00+00:00&Test/Constant"
+              },
+              "profile": "aeon.wtc.zone-resolution.v1",
+              "profileStatus": "admitted",
+              "authorityAssessment": "contradicted",
+              "authority": {
+                "provider": "cts:synthetic-wtc",
+                "release": "1",
+                "sha256": "b59138db9ab45dab1e0d666fec85085c9a2a5b5242b363ecf9771f16d85ec017",
+                "coverage": {
+                  "from": "0001-01-01",
+                  "untilExclusive": "10000-01-01"
+                }
+              },
+              "canonicalZone": null,
+              "zoneMapping": {
+                "cardinality": "one",
+                "candidates": [
+                  {
+                    "instant": "2024-01-01T09:00:00Z",
+                    "offsetSeconds": "3600"
+                  }
+                ],
+                "omittedOutOfRange": "0"
+              },
+              "offsetAgreement": "nonmatching",
+              "disposition": "selected",
+              "intrinsicInstant": "2024-01-01T10:00:00Z",
+              "selected": {
+                "instant": "2024-01-01T09:00:00Z",
+                "offsetSeconds": "3600",
+                "origin": "zoneCandidate"
+              },
+              "projection": null,
+              "effectivePolicies": {
+                "conflictAuthority": "reference",
+                "disambiguation": "preserve",
+                "gapPolicy": "preserveClaim"
+              },
+              "intrinsicDisposition": "disregardedByReference",
+              "diagnostics": []
+            },
+            "work": {
+              "authority": "1",
+              "verification": "0",
+              "providerCallbacks": "1",
+              "verifierCallbacks": "0"
+            }
+          },
+          "native": {
+            "assessment": "new",
+            "materialization": "none",
+            "receipt": "none"
+          },
+          "trace": [
+            "mapLocal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "resolution-z-projection",
+      "requires": [
+        "resolution"
+      ],
+      "fixture": {
+        "steps": [
+          {
+            "request": {
+              "binding": "aeonic.operations.temporal.wtc.v1",
+              "profile": "aeon.wtc.zone-resolution.v1",
+              "operation": "resolve",
+              "input": {
+                "claim": {
+                  "datatype": "wtc",
+                  "text": "2024-01-01T10:00:00Z&Test/Constant"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "policy": {},
+      "expected": [
+        {
+          "result": {
+            "outcome": "assessment",
+            "assessment": {
+              "clockInterpretation": "directUTC",
+              "record": "assessment.v1",
+              "claim": {
+                "datatype": "wtc",
+                "text": "2024-01-01T10:00:00Z&Test/Constant"
+              },
+              "profile": "aeon.wtc.zone-resolution.v1",
+              "profileStatus": "admitted",
+              "authorityAssessment": "confirmed",
+              "authority": {
+                "provider": "cts:synthetic-wtc",
+                "release": "1",
+                "sha256": "b59138db9ab45dab1e0d666fec85085c9a2a5b5242b363ecf9771f16d85ec017",
+                "coverage": {
+                  "from": "0001-01-01",
+                  "untilExclusive": "10000-01-01"
+                }
+              },
+              "canonicalZone": null,
+              "zoneMapping": null,
+              "offsetAgreement": "notApplicable",
+              "disposition": "selected",
+              "intrinsicInstant": "2024-01-01T10:00:00Z",
+              "selected": {
+                "instant": "2024-01-01T10:00:00Z",
+                "offsetSeconds": "0",
+                "origin": "intrinsic"
+              },
+              "projection": {
+                "local": "2024-01-01T11:00:00",
+                "offsetSeconds": "3600",
+                "zone": "Test/Constant"
+              },
+              "effectivePolicies": {
+                "conflictAuthority": "reject",
+                "disambiguation": "preserve",
+                "gapPolicy": "preserveClaim"
+              },
+              "intrinsicDisposition": "retained",
+              "diagnostics": []
+            },
+            "work": {
+              "authority": "1",
+              "verification": "0",
+              "providerCallbacks": "1",
+              "verifierCallbacks": "0"
+            }
+          },
+          "native": {
+            "assessment": "new",
+            "materialization": "none",
+            "receipt": "none"
+          },
+          "trace": [
+            "projectInstant"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "unresolved-context",
+      "requires": [
+        "resolution"
+      ],
+      "fixture": {
+        "steps": [
+          {
+            "request": {
+              "binding": "aeonic.operations.temporal.wtc.v1",
+              "profile": "aeon.wtc.zone-resolution.v1",
+              "operation": "resolve",
+              "input": {
+                "claim": {
+                  "datatype": "wtc",
+                  "text": "2024-01-01T10:00:00&UTC"
+                }
+              }
+            },
+            "contextState": "context"
+          }
+        ]
+      },
+      "policy": {},
+      "expected": [
+        {
+          "result": {
+            "outcome": "assessment",
+            "assessment": {
+              "clockInterpretation": "directUTC",
+              "record": "assessment.v1",
+              "claim": {
+                "datatype": "wtc",
+                "text": "2024-01-01T10:00:00&UTC"
+              },
+              "profile": "aeon.wtc.zone-resolution.v1",
+              "profileStatus": "admitted",
+              "authorityAssessment": "unresolved",
+              "authority": null,
+              "canonicalZone": null,
+              "zoneMapping": {
+                "cardinality": "unresolved",
+                "candidates": [],
+                "omittedOutOfRange": "0"
+              },
+              "offsetAgreement": "absent",
+              "disposition": "unresolved",
+              "intrinsicInstant": null,
+              "selected": null,
+              "projection": null,
+              "effectivePolicies": {
+                "conflictAuthority": "reject",
+                "disambiguation": "preserve",
+                "gapPolicy": "preserveClaim"
+              },
+              "intrinsicDisposition": "absent",
+              "diagnostics": [
+                {
+                  "reason": "context_not_named_zone",
+                  "scope": "authority"
+                }
+              ]
+            },
+            "work": {
+              "authority": "0",
+              "verification": "0",
+              "providerCallbacks": "0",
+              "verifierCallbacks": "0"
+            }
+          },
+          "native": {
+            "assessment": "new",
+            "materialization": "none",
+            "receipt": "none"
+          },
+          "trace": []
+        }
+      ]
+    },
+    {
+      "id": "unresolved-authority",
+      "requires": [
+        "resolution"
+      ],
+      "fixture": {
+        "steps": [
+          {
+            "request": {
+              "binding": "aeonic.operations.temporal.wtc.v1",
+              "profile": "aeon.wtc.zone-resolution.v1",
+              "operation": "resolve",
+              "input": {
+                "claim": {
+                  "datatype": "wtc",
+                  "text": "2024-01-01T10:00:00&Test/Constant"
+                }
+              }
+            },
+            "contextState": "authority"
+          }
+        ]
+      },
+      "policy": {},
+      "expected": [
+        {
+          "result": {
+            "outcome": "assessment",
+            "assessment": {
+              "clockInterpretation": "directUTC",
+              "record": "assessment.v1",
+              "claim": {
+                "datatype": "wtc",
+                "text": "2024-01-01T10:00:00&Test/Constant"
+              },
+              "profile": "aeon.wtc.zone-resolution.v1",
+              "profileStatus": "admitted",
+              "authorityAssessment": "unresolved",
+              "authority": null,
+              "canonicalZone": null,
+              "zoneMapping": {
+                "cardinality": "unresolved",
+                "candidates": [],
+                "omittedOutOfRange": "0"
+              },
+              "offsetAgreement": "absent",
+              "disposition": "unresolved",
+              "intrinsicInstant": null,
+              "selected": null,
+              "projection": null,
+              "effectivePolicies": {
+                "conflictAuthority": "reject",
+                "disambiguation": "preserve",
+                "gapPolicy": "preserveClaim"
+              },
+              "intrinsicDisposition": "absent",
+              "diagnostics": [
+                {
+                  "reason": "authority_unavailable",
+                  "scope": "authority"
+                }
+              ]
+            },
+            "work": {
+              "authority": "0",
+              "verification": "0",
+              "providerCallbacks": "0",
+              "verifierCallbacks": "0"
+            }
+          },
+          "native": {
+            "assessment": "new",
+            "materialization": "none",
+            "receipt": "none"
+          },
+          "trace": []
+        }
+      ]
+    },
+    {
+      "id": "unresolved-zone",
+      "requires": [
+        "resolution"
+      ],
+      "fixture": {
+        "steps": [
+          {
+            "request": {
+              "binding": "aeonic.operations.temporal.wtc.v1",
+              "profile": "aeon.wtc.zone-resolution.v1",
+              "operation": "resolve",
+              "input": {
+                "claim": {
+                  "datatype": "wtc",
+                  "text": "2024-01-01T10:00:00&Test/Missing"
+                }
+              }
+            },
+            "contextState": "zone"
+          }
+        ]
+      },
+      "policy": {},
+      "expected": [
+        {
+          "result": {
+            "outcome": "assessment",
+            "assessment": {
+              "clockInterpretation": "directUTC",
+              "record": "assessment.v1",
+              "claim": {
+                "datatype": "wtc",
+                "text": "2024-01-01T10:00:00&Test/Missing"
+              },
+              "profile": "aeon.wtc.zone-resolution.v1",
+              "profileStatus": "admitted",
+              "authorityAssessment": "unresolved",
+              "authority": null,
+              "canonicalZone": null,
+              "zoneMapping": {
+                "cardinality": "unresolved",
+                "candidates": [],
+                "omittedOutOfRange": "0"
+              },
+              "offsetAgreement": "absent",
+              "disposition": "unresolved",
+              "intrinsicInstant": null,
+              "selected": null,
+              "projection": null,
+              "effectivePolicies": {
+                "conflictAuthority": "reject",
+                "disambiguation": "preserve",
+                "gapPolicy": "preserveClaim"
+              },
+              "intrinsicDisposition": "absent",
+              "diagnostics": [
+                {
+                  "reason": "zone_unavailable",
+                  "scope": "authority"
+                }
+              ]
+            },
+            "work": {
+              "authority": "0",
+              "verification": "0",
+              "providerCallbacks": "0",
+              "verifierCallbacks": "0"
+            }
+          },
+          "native": {
+            "assessment": "new",
+            "materialization": "none",
+            "receipt": "none"
+          },
+          "trace": []
+        }
+      ]
+    },
+    {
+      "id": "unresolved-coverage",
+      "requires": [
+        "resolution"
+      ],
+      "fixture": {
+        "steps": [
+          {
+            "request": {
+              "binding": "aeonic.operations.temporal.wtc.v1",
+              "profile": "aeon.wtc.zone-resolution.v1",
+              "operation": "resolve",
+              "input": {
+                "claim": {
+                  "datatype": "wtc",
+                  "text": "2024-01-01T10:00:00&Test/Constant"
+                }
+              }
+            },
+            "contextState": "coverage"
+          }
+        ]
+      },
+      "policy": {},
+      "expected": [
+        {
+          "result": {
+            "outcome": "assessment",
+            "assessment": {
+              "clockInterpretation": "directUTC",
+              "record": "assessment.v1",
+              "claim": {
+                "datatype": "wtc",
+                "text": "2024-01-01T10:00:00&Test/Constant"
+              },
+              "profile": "aeon.wtc.zone-resolution.v1",
+              "profileStatus": "admitted",
+              "authorityAssessment": "unresolved",
+              "authority": null,
+              "canonicalZone": null,
+              "zoneMapping": {
+                "cardinality": "unresolved",
+                "candidates": [],
+                "omittedOutOfRange": "0"
+              },
+              "offsetAgreement": "absent",
+              "disposition": "unresolved",
+              "intrinsicInstant": null,
+              "selected": null,
+              "projection": null,
+              "effectivePolicies": {
+                "conflictAuthority": "reject",
+                "disambiguation": "preserve",
+                "gapPolicy": "preserveClaim"
+              },
+              "intrinsicDisposition": "absent",
+              "diagnostics": [
+                {
+                  "reason": "authority_outside_coverage",
+                  "scope": "authority"
+                }
+              ]
+            },
+            "work": {
+              "authority": "0",
+              "verification": "0",
+              "providerCallbacks": "0",
+              "verifierCallbacks": "0"
+            }
+          },
+          "native": {
+            "assessment": "new",
+            "materialization": "none",
+            "receipt": "none"
+          },
+          "trace": []
+        }
+      ]
+    },
+    {
+      "id": "omitted-is-not-gap",
+      "requires": [
+        "resolution"
+      ],
+      "fixture": {
+        "steps": [
+          {
+            "request": {
+              "binding": "aeonic.operations.temporal.wtc.v1",
+              "profile": "aeon.wtc.zone-resolution.v1",
+              "operation": "resolve",
+              "input": {
+                "claim": {
+                  "datatype": "wtc",
+                  "text": "0001-01-01T00:30:00+01:00&Test/Constant"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "policy": {},
+      "expected": [
+        {
+          "result": {
+            "outcome": "assessment",
+            "assessment": {
+              "clockInterpretation": "directUTC",
+              "record": "assessment.v1",
+              "claim": {
+                "datatype": "wtc",
+                "text": "0001-01-01T00:30:00+01:00&Test/Constant"
+              },
+              "profile": "aeon.wtc.zone-resolution.v1",
+              "profileStatus": "admitted",
+              "authorityAssessment": "confirmed",
+              "authority": {
+                "provider": "cts:synthetic-wtc",
+                "release": "1",
+                "sha256": "b59138db9ab45dab1e0d666fec85085c9a2a5b5242b363ecf9771f16d85ec017",
+                "coverage": {
+                  "from": "0001-01-01",
+                  "untilExclusive": "10000-01-01"
+                }
+              },
+              "canonicalZone": null,
+              "zoneMapping": {
+                "cardinality": "one",
+                "candidates": [],
+                "omittedOutOfRange": "1"
+              },
+              "offsetAgreement": "matching",
+              "disposition": "rejected",
+              "intrinsicInstant": null,
+              "selected": null,
+              "projection": null,
+              "effectivePolicies": {
+                "conflictAuthority": "reject",
+                "disambiguation": "preserve",
+                "gapPolicy": "preserveClaim"
+              },
+              "intrinsicDisposition": "absent",
+              "diagnostics": [
+                {
+                  "reason": "target_year_out_of_range",
+                  "scope": "selection"
+                }
+              ]
+            },
+            "work": {
+              "authority": "1",
+              "verification": "0",
+              "providerCallbacks": "1",
+              "verifierCallbacks": "0"
+            }
+          },
+          "native": {
+            "assessment": "new",
+            "materialization": "none",
+            "receipt": "none"
+          },
+          "trace": [
+            "mapLocal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "historical-second-offset",
+      "requires": [
+        "resolution"
+      ],
+      "fixture": {
+        "steps": [
+          {
+            "request": {
+              "binding": "aeonic.operations.temporal.wtc.v1",
+              "profile": "aeon.wtc.zone-resolution.v1",
+              "operation": "resolve",
+              "input": {
+                "claim": {
+                  "datatype": "wtc",
+                  "text": "2024-01-01T00:00:36&Test/Seconds"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "policy": {},
+      "expected": [
+        {
+          "result": {
+            "outcome": "assessment",
+            "assessment": {
+              "clockInterpretation": "directUTC",
+              "record": "assessment.v1",
+              "claim": {
+                "datatype": "wtc",
+                "text": "2024-01-01T00:00:36&Test/Seconds"
+              },
+              "profile": "aeon.wtc.zone-resolution.v1",
+              "profileStatus": "admitted",
+              "authorityAssessment": "confirmed",
+              "authority": {
+                "provider": "cts:synthetic-wtc",
+                "release": "1",
+                "sha256": "b59138db9ab45dab1e0d666fec85085c9a2a5b5242b363ecf9771f16d85ec017",
+                "coverage": {
+                  "from": "0001-01-01",
+                  "untilExclusive": "10000-01-01"
+                }
+              },
+              "canonicalZone": null,
+              "zoneMapping": {
+                "cardinality": "one",
+                "candidates": [
+                  {
+                    "instant": "2024-01-01T00:00:00Z",
+                    "offsetSeconds": "36"
+                  }
+                ],
+                "omittedOutOfRange": "0"
+              },
+              "offsetAgreement": "absent",
+              "disposition": "selected",
+              "intrinsicInstant": null,
+              "selected": {
+                "instant": "2024-01-01T00:00:00Z",
+                "offsetSeconds": "36",
+                "origin": "zoneCandidate"
+              },
+              "projection": null,
+              "effectivePolicies": {
+                "conflictAuthority": "reject",
+                "disambiguation": "preserve",
+                "gapPolicy": "preserveClaim"
+              },
+              "intrinsicDisposition": "absent",
+              "diagnostics": []
+            },
+            "work": {
+              "authority": "1",
+              "verification": "0",
+              "providerCallbacks": "1",
+              "verifierCallbacks": "0"
+            }
+          },
+          "native": {
+            "assessment": "new",
+            "materialization": "none",
+            "receipt": "none"
+          },
+          "trace": [
+            "mapLocal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "profile-reject-precision",
+      "requires": [
+        "resolution"
+      ],
+      "fixture": {
+        "steps": [
+          {
+            "request": {
+              "binding": "aeonic.operations.temporal.wtc.v1",
+              "profile": "aeon.wtc.zone-resolution.v1",
+              "operation": "resolve",
+              "input": {
+                "claim": {
+                  "datatype": "wtc",
+                  "text": "2024-T09:30&Test/Constant"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "policy": {},
+      "expected": [
+        {
+          "result": {
+            "outcome": "assessment",
+            "assessment": {
+              "clockInterpretation": "directUTC",
+              "record": "assessment.v1",
+              "claim": {
+                "datatype": "wtc",
+                "text": "2024-T09:30&Test/Constant"
+              },
+              "profile": "aeon.wtc.zone-resolution.v1",
+              "profileStatus": "rejected",
+              "authorityAssessment": "unresolved",
+              "authority": null,
+              "canonicalZone": null,
+              "zoneMapping": {
+                "cardinality": "unresolved",
+                "candidates": [],
+                "omittedOutOfRange": "0"
+              },
+              "offsetAgreement": "absent",
+              "disposition": "rejected",
+              "intrinsicInstant": null,
+              "selected": null,
+              "projection": null,
+              "effectivePolicies": {
+                "conflictAuthority": "reject",
+                "disambiguation": "preserve",
+                "gapPolicy": "preserveClaim"
+              },
+              "intrinsicDisposition": "absent",
+              "diagnostics": [
+                {
+                  "reason": "unsupported_civil_precision",
+                  "scope": "claim"
+                }
+              ]
+            },
+            "work": {
+              "authority": "0",
+              "verification": "0",
+              "providerCallbacks": "0",
+              "verifierCallbacks": "0"
+            }
+          },
+          "native": {
+            "assessment": "new",
+            "materialization": "none",
+            "receipt": "none"
+          },
+          "trace": []
+        }
+      ]
+    },
+    {
+      "id": "profile-reject-second",
+      "requires": [
+        "resolution"
+      ],
+      "fixture": {
+        "steps": [
+          {
+            "request": {
+              "binding": "aeonic.operations.temporal.wtc.v1",
+              "profile": "aeon.wtc.zone-resolution.v1",
+              "operation": "resolve",
+              "input": {
+                "claim": {
+                  "datatype": "wtc",
+                  "text": "2024-01-01T10:00:60&Test/Constant"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "policy": {},
+      "expected": [
+        {
+          "result": {
+            "outcome": "assessment",
+            "assessment": {
+              "clockInterpretation": "directUTC",
+              "record": "assessment.v1",
+              "claim": {
+                "datatype": "wtc",
+                "text": "2024-01-01T10:00:60&Test/Constant"
+              },
+              "profile": "aeon.wtc.zone-resolution.v1",
+              "profileStatus": "rejected",
+              "authorityAssessment": "unresolved",
+              "authority": null,
+              "canonicalZone": null,
+              "zoneMapping": {
+                "cardinality": "unresolved",
+                "candidates": [],
+                "omittedOutOfRange": "0"
+              },
+              "offsetAgreement": "absent",
+              "disposition": "rejected",
+              "intrinsicInstant": null,
+              "selected": null,
+              "projection": null,
+              "effectivePolicies": {
+                "conflictAuthority": "reject",
+                "disambiguation": "preserve",
+                "gapPolicy": "preserveClaim"
+              },
+              "intrinsicDisposition": "absent",
+              "diagnostics": [
+                {
+                  "reason": "unsupported_second",
+                  "scope": "claim"
+                }
+              ]
+            },
+            "work": {
+              "authority": "0",
+              "verification": "0",
+              "providerCallbacks": "0",
+              "verifierCallbacks": "0"
+            }
+          },
+          "native": {
+            "assessment": "new",
+            "materialization": "none",
+            "receipt": "none"
+          },
+          "trace": []
+        }
+      ]
+    },
+    {
+      "id": "alias-preserved",
+      "requires": [
+        "resolution"
+      ],
+      "fixture": {
+        "steps": [
+          {
+            "request": {
+              "binding": "aeonic.operations.temporal.wtc.v1",
+              "profile": "aeon.wtc.zone-resolution.v1",
+              "operation": "resolve",
+              "input": {
+                "claim": {
+                  "datatype": "wtc",
+                  "text": "2024-01-01T10:00:00&Test/Alias"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "policy": {},
+      "expected": [
+        {
+          "result": {
+            "outcome": "assessment",
+            "assessment": {
+              "clockInterpretation": "directUTC",
+              "record": "assessment.v1",
+              "claim": {
+                "datatype": "wtc",
+                "text": "2024-01-01T10:00:00&Test/Alias"
+              },
+              "profile": "aeon.wtc.zone-resolution.v1",
+              "profileStatus": "admitted",
+              "authorityAssessment": "confirmed",
+              "authority": {
+                "provider": "cts:synthetic-wtc",
+                "release": "1",
+                "sha256": "b59138db9ab45dab1e0d666fec85085c9a2a5b5242b363ecf9771f16d85ec017",
+                "coverage": {
+                  "from": "0001-01-01",
+                  "untilExclusive": "10000-01-01"
+                }
+              },
+              "canonicalZone": "Test/Shift",
+              "zoneMapping": {
+                "cardinality": "one",
+                "candidates": [
+                  {
+                    "instant": "2024-01-01T09:00:00Z",
+                    "offsetSeconds": "3600"
+                  }
+                ],
+                "omittedOutOfRange": "0"
+              },
+              "offsetAgreement": "absent",
+              "disposition": "selected",
+              "intrinsicInstant": null,
+              "selected": {
+                "instant": "2024-01-01T09:00:00Z",
+                "offsetSeconds": "3600",
+                "origin": "zoneCandidate"
+              },
+              "projection": null,
+              "effectivePolicies": {
+                "conflictAuthority": "reject",
+                "disambiguation": "preserve",
+                "gapPolicy": "preserveClaim"
+              },
+              "intrinsicDisposition": "absent",
+              "diagnostics": []
+            },
+            "work": {
+              "authority": "1",
+              "verification": "0",
+              "providerCallbacks": "1",
+              "verifierCallbacks": "0"
+            }
+          },
+          "native": {
+            "assessment": "new",
+            "materialization": "none",
+            "receipt": "none"
+          },
+          "trace": [
+            "mapLocal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gp-context-retains-intrinsic",
+      "requires": [
+        "resolution"
+      ],
+      "fixture": {
+        "steps": [
+          {
+            "request": {
+              "binding": "aeonic.operations.temporal.wtc.v1",
+              "profile": "aeon.wtc.zone-resolution.v1",
+              "operation": "resolve",
+              "input": {
+                "claim": {
+                  "datatype": "wtc",
+                  "text": "2024-01-01T10:00:00Z&UTC"
+                }
+              }
+            },
+            "contextState": "context"
+          }
+        ]
+      },
+      "policy": {},
+      "expected": [
+        {
+          "result": {
+            "outcome": "assessment",
+            "assessment": {
+              "clockInterpretation": "directUTC",
+              "record": "assessment.v1",
+              "claim": {
+                "datatype": "wtc",
+                "text": "2024-01-01T10:00:00Z&UTC"
+              },
+              "profile": "aeon.wtc.zone-resolution.v1",
+              "profileStatus": "admitted",
+              "authorityAssessment": "unresolved",
+              "authority": null,
+              "canonicalZone": null,
+              "zoneMapping": null,
+              "offsetAgreement": "notApplicable",
+              "disposition": "unresolved",
+              "intrinsicInstant": "2024-01-01T10:00:00Z",
+              "selected": null,
+              "projection": null,
+              "effectivePolicies": {
+                "conflictAuthority": "reject",
+                "disambiguation": "preserve",
+                "gapPolicy": "preserveClaim"
+              },
+              "intrinsicDisposition": "retained",
+              "diagnostics": [
+                {
+                  "reason": "context_not_named_zone",
+                  "scope": "authority"
+                }
+              ]
+            },
+            "work": {
+              "authority": "0",
+              "verification": "0",
+              "providerCallbacks": "0",
+              "verifierCallbacks": "0"
+            }
+          },
+          "native": {
+            "assessment": "new",
+            "materialization": "none",
+            "receipt": "none"
+          },
+          "trace": []
+        }
+      ]
+    },
+    {
+      "id": "projection-only-year-overflow",
+      "requires": [
+        "resolution"
+      ],
+      "fixture": {
+        "steps": [
+          {
+            "request": {
+              "binding": "aeonic.operations.temporal.wtc.v1",
+              "profile": "aeon.wtc.zone-resolution.v1",
+              "operation": "resolve",
+              "input": {
+                "claim": {
+                  "datatype": "wtc",
+                  "text": "9999-12-31T23:30:00Z&Test/Constant"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "policy": {},
+      "expected": [
+        {
+          "result": {
+            "outcome": "assessment",
+            "assessment": {
+              "clockInterpretation": "directUTC",
+              "record": "assessment.v1",
+              "claim": {
+                "datatype": "wtc",
+                "text": "9999-12-31T23:30:00Z&Test/Constant"
+              },
+              "profile": "aeon.wtc.zone-resolution.v1",
+              "profileStatus": "admitted",
+              "authorityAssessment": "confirmed",
+              "authority": {
+                "provider": "cts:synthetic-wtc",
+                "release": "1",
+                "sha256": "b59138db9ab45dab1e0d666fec85085c9a2a5b5242b363ecf9771f16d85ec017",
+                "coverage": {
+                  "from": "0001-01-01",
+                  "untilExclusive": "10000-01-01"
+                }
+              },
+              "canonicalZone": null,
+              "zoneMapping": null,
+              "offsetAgreement": "notApplicable",
+              "disposition": "selected",
+              "intrinsicInstant": "9999-12-31T23:30:00Z",
+              "selected": {
+                "instant": "9999-12-31T23:30:00Z",
+                "offsetSeconds": "0",
+                "origin": "intrinsic"
+              },
+              "projection": null,
+              "effectivePolicies": {
+                "conflictAuthority": "reject",
+                "disambiguation": "preserve",
+                "gapPolicy": "preserveClaim"
+              },
+              "intrinsicDisposition": "retained",
+              "diagnostics": [
+                {
+                  "reason": "target_year_out_of_range",
+                  "scope": "projection"
+                }
+              ]
+            },
+            "work": {
+              "authority": "1",
+              "verification": "0",
+              "providerCallbacks": "1",
+              "verifierCallbacks": "0"
+            }
+          },
+          "native": {
+            "assessment": "new",
+            "materialization": "none",
+            "receipt": "none"
+          },
+          "trace": [
+            "projectInstant"
+          ]
+        }
+      ]
+    }
+  ]
+}

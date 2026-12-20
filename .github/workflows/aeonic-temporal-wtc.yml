@@ -1,4 +1,4 @@
-name: Portable Sun-dial WTC mutable binding
+name: Portable Sun-dial WTC snapshot and next
 on:
   pull_request:
   push:
@@ -7,7 +7,7 @@ on:
 permissions:
   contents: read
 jobs:
-  mutable-binding:
+  snapshot-and-next:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     strategy:
@@ -16,6 +16,7 @@ jobs:
         python: ['3.9', '3.14']
     env:
       AEONIC_WTC_SPECS_ROOT: ${{ github.workspace }}/aeonite-specs
+      AEONIC_WTC_PROVIDER_ROOT: ${{ github.workspace }}/aeonic
     defaults:
       run:
         working-directory: aeonite-cts
@@ -26,22 +27,44 @@ jobs:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
         with:
           repository: aeonite-org/aeonite-specs
-          ref: b26d27d1e9a9b8a4acf3336fe226bf17713073ca
+          ref: bec75abf2e0886e0eb510bc0862e38e435fe1ae9
           path: aeonite-specs
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: ${{ matrix.python }}
       - run: python3 -m pip install -r runners/requirements-aeonic-operations.txt
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          repository: AltoPelago/aeonic
+          ref: a69c21b57b42c5ae86e28a1115a63035b5b1d1a5
+          path: aeonic
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
       - name: Repository manifest and immutable-suite validation
         run: python3 runners/validate_cts_repo.py
       - name: Runner sensitivity and actual replay non-qualification
         run: python3 -m unittest discover -s runners -p test_aeonic_temporal_wtc_runner.py -v
-      - name: Check complete mutable capability partitions
+      - name: Frozen identity and replay sensitivity
+        run: python3 -m unittest discover -s runners -p test_wtc_snapshot_0_1.py -v
+      - name: Source-bound capture evidence
+        run: python3 -m unittest discover -s runners -p test_wtc_snapshot_evidence.py -v
+      - name: Check complete frozen and mutable capability partitions
         run: |
-          python3 runners/run_aeonic_temporal_wtc.py --specs-root ../aeonite-specs --check
-          python3 runners/run_aeonic_temporal_wtc.py --specs-root ../aeonite-specs --check --capability-set resolution
-          python3 runners/run_aeonic_temporal_wtc.py --specs-root ../aeonite-specs --check --capability-set materialization
-          python3 runners/run_aeonic_temporal_wtc.py --specs-root ../aeonite-specs --check --capability-set export
+          for capability in all resolution materialization export; do
+            python3 runners/run_aeonic_temporal_wtc.py --specs-root ../aeonite-specs --check --capability-set "$capability"
+            python3 runners/run_aeonic_temporal_wtc.py --specs-root ../aeonite-specs --next --check --capability-set "$capability"
+          done
+      - name: Genuine pinned JavaScript and Python executions
+        run: |
+          for capability in all resolution materialization export; do
+            for target in frozen next; do
+              choice=""
+              if [ "$target" = next ]; then choice="--next"; fi
+              python3 runners/run_aeonic_temporal_wtc.py --specs-root ../aeonite-specs $choice --capability-set "$capability" --cwd ../aeonic --sut 'node scripts/wtc-cts-adapter.mjs'
+              python3 runners/run_aeonic_temporal_wtc.py --specs-root ../aeonite-specs $choice --capability-set "$capability" --cwd ../aeonic --sut 'python3 scripts/wtc-cts-adapter.py'
+            done
+          done
       - name: Verify reproducible mutable preparation
         run: |
           python3 runners/generate_temporal_wtc.py --specs-root ../aeonite-specs

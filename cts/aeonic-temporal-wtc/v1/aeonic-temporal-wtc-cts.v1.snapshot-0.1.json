@@ -1,0 +1,111 @@
+{
+  "meta": {
+    "lane": "aeonic-temporal-wtc",
+    "binding": "aeonic.operations.temporal.wtc.v1",
+    "profile": "aeon.wtc.zone-resolution.v1",
+    "target": "aeonic-temporal-wtc-v1-snapshot-0.1",
+    "snapshot_id": "aeonic-temporal-wtc-cts-v1-snapshot-0.1",
+    "conformance": {
+      "surface": "frozen-snapshot",
+      "stable": true
+    },
+    "capabilities": {
+      "resolution": {
+        "id": "Aeonic.Operations.Temporal.WTC.Resolution",
+        "operation": "resolve"
+      },
+      "materialization": {
+        "id": "Aeonic.Operations.Temporal.WTC.GapMaterialization",
+        "operation": "materializeGap"
+      },
+      "export": {
+        "id": "Aeonic.Operations.Temporal.WTC.Export",
+        "operation": "export"
+      }
+    },
+    "specification_revision": "bec75abf2e0886e0eb510bc0862e38e435fe1ae9",
+    "source": {
+      "path": "resources/aeonic-operations/v1/snapshots/0.1/aeonic-temporal-wtc-v1.aeon",
+      "sha256": "00e1962cc7ef78d75917ef56db717186637c68a40c7dd5b88ca141b4daced26b"
+    },
+    "schema": {
+      "path": "resources/aeonic-operations/v1/snapshots/0.1/wtc-contract.schema.json",
+      "sha256": "db89bcbf805385bc847e486692ee39f86e92640a67783861c97f463caf6141ea"
+    },
+    "defaults": {
+      "path": "resources/aeonic-operations/v1/snapshots/0.1/wtc-resource-defaults.json",
+      "sha256": "bbf959aefca9d18d39b8e2979412efa9be208147e005f3e4440ae38e1fdab964"
+    },
+    "transport": {
+      "path": "snapshots/0.1/cts-binding.schema.json",
+      "sha256": "aedc3cfda9726e9755857d8e811f8ec946249f77b568c0b1e3a3c89b482cdf59"
+    },
+    "authority": {
+      "path": "snapshots/0.1/authority.json",
+      "sha256": "b59138db9ab45dab1e0d666fec85085c9a2a5b5242b363ecf9771f16d85ec017"
+    },
+    "helpers": {
+      "runners/wtc_snapshot_0_1.py": "f4a5a06c5c9ffeaa3b5638c1b0afa73bbc0ba97306c3d89828dfa46e5c6fc452",
+      "runners/run_aeonic_arithmetic.py": "4688056a3753d67dbaa03902d2b39e760b385153869a646cf75c6ae43bcfc5e2",
+      "runners/run_aeonic_rational_arithmetic.py": "e1c74ff3f46d6d6ff9bbefd81eee44d2eddd14a664b97cf62eb983e98d78de90"
+    },
+    "resource_limits": {
+      "rawInputBytes": 65536,
+      "logicalRequestBytes": 65536,
+      "depth": 32,
+      "nodes": 8192,
+      "textBytes": 65536,
+      "assessmentBytes": 65536,
+      "candidatesPerQuery": 256,
+      "candidatesTotal": 512,
+      "authorityResponseBytes": 65536,
+      "authorityResponseBytesTotal": 131072,
+      "authorityWork": 8,
+      "verificationWork": 2,
+      "verificationInputBytes": 65536,
+      "verificationInputBytesTotal": 131072,
+      "verificationResponseBytes": 65536,
+      "verificationResponseBytesTotal": 131072,
+      "resultBytes": 262144,
+      "rawOutputBytes": 262144
+    },
+    "spec_snapshot_id": "aeonic-temporal-wtc-specs-v1-snapshot-0.1"
+  },
+  "suites": [
+    {
+      "id": "resolution",
+      "file": "snapshots/0.1/suites/resolution.json",
+      "content_sha256": "c8197f85a9a61ada514c06fcd3157ff518b4cc70db5c656337bef2950746bcf9"
+    },
+    {
+      "id": "materialization",
+      "file": "snapshots/0.1/suites/materialization.json",
+      "content_sha256": "b66fa1ad215a03be223cf9d21a827a187085823fdb57e123f0482f022949f4d4"
+    },
+    {
+      "id": "export",
+      "file": "snapshots/0.1/suites/export.json",
+      "content_sha256": "6c3014e5d8716d16401b19c38c57c7590dfdc64fd171d45c4a1786848706d233"
+    },
+    {
+      "id": "admission",
+      "file": "snapshots/0.1/suites/admission.json",
+      "content_sha256": "351a121124e517957e92298c59dd07deb5891b30a24b2a332563635e19a1c08a"
+    },
+    {
+      "id": "resources",
+      "file": "snapshots/0.1/suites/resources.json",
+      "content_sha256": "1b848f54e4da3a4f85a4cd5996f4066a616e54b7fe18ccdb6e5af5ffcc635bc2"
+    },
+    {
+      "id": "trust-controls",
+      "file": "snapshots/0.1/suites/trust-controls.json",
+      "content_sha256": "9cc76fefd9b9075c89c6fd76978b870d3a55d66c88b2b2ba42921c67689afedf"
+    },
+    {
+      "id": "chains",
+      "file": "snapshots/0.1/suites/chains.json",
+      "content_sha256": "34cb0c1296cbe45c70377d8829d98f0c122a2eca40b1f580187995cdcc3b2edd"
+    }
+  ]
+}
