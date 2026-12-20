@@ -383,12 +383,34 @@ establish neither SUT conformance nor native capacity. Earlier snapshots and
 their default targets remain unchanged. Timezone/WTC and elapsed-time authority
 are separate from this unqualified civil-coordinate contract.
 
-## WTC zone-resolution qualification
+## Portable Sun-dial WTC snapshot 0.1 and mutable next
 
-The [WTC preparation target](cts/wtc-zone-resolution/v1/README.md) packages
-69 draft cases with pinned offline IANA timezone data. It is excluded from
-default CTS selection while independent resolver and boundary qualification
-are tracked in [roadmap #193](https://github.com/AltoPelago/roadmap/issues/193).
+The default target is `aeonic-temporal-wtc-cts-v1-snapshot-0.1`, paired with
+`aeonic-temporal-wtc-specs-v1-snapshot-0.1`. Its source/schema/defaults, seven
+program suites, synthetic authority, binding and versioned checker are isolated
+and hash-pinned. The [capture record](docs/conformance/wtc-snapshot-0.1.md)
+separates actual provider/native qualification from protocol observations.
+
+```sh
+python3 runners/run_aeonic_temporal_wtc.py --specs-root ../aeonite-specs --check
+python3 runners/run_aeonic_temporal_wtc.py --specs-root ../aeonite-specs --sut 'node scripts/wtc-cts-adapter.mjs' --cwd ../aeonic
+python3 runners/run_aeonic_temporal_wtc.py --specs-root ../aeonite-specs --capability-set resolution --sut 'python3 scripts/wtc-cts-adapter.py' --cwd ../aeonic
+python3 runners/run_aeonic_temporal_wtc.py --specs-root ../aeonite-specs --next --check
+```
+
+`--next` selects mutable 0.2; `--manifest` selects an explicit target and is
+mutually exclusive with `--next`. Complete capability selections are `all`,
+`resolution`, `materialization` and `export`. A frozen manifest must match its
+recognized bytes. Valid next-only cases never change frozen expectations.
+No report file is written by this lane: JSON goes to stdout.
+
+Raw reports keep `stable_conformance_claim`, `semantic_execution` and
+`provider_execution_verified` false even for a genuine passing process.
+`frozen_artifact_execution` describes complete frozen protocol execution only;
+replay can satisfy it. The separate source-bound qualification record identifies
+native source, independent review and genuine captured runs. No synthetic fixture
+certifies an IANA release, external service or physical UTC clock. Existing
+Sun-dial preparation/resolution evidence is a separate lane.
 
 ## Working sources with aligned tables
 

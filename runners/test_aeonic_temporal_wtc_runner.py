@@ -1,7 +1,7 @@
 """Sensitivity controls for the mutable WTC checker; no provider qualification."""
 import argparse,copy,hashlib,json,os,sys,tempfile,unittest
 from pathlib import Path
-from run_aeonic_temporal_wtc import Runner,DEFAULT,logical_bytes,validate_assessment
+from run_aeonic_temporal_wtc import Runner,NEXT as DEFAULT,logical_bytes,validate_assessment
 SPECS=Path(os.environ.get('AEONIC_WTC_SPECS_ROOT',Path(__file__).resolve().parents[2]/'aeonite-specs'))
 
 @unittest.skipUnless((SPECS/'resources/aeonic-operations/v1/wtc-contract.schema.json').exists(),'Explicit WTC owning candidate required')

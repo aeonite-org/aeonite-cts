@@ -150,3 +150,19 @@ uses the current narrower coverage and is validated before publication. With
 required reassessment and returns assessment_context_mismatch. Reassessment
 never authorizes a null under the new assessment: an old receipt cannot be
 retargeted and the request fails authorization without creating a new null.
+
+
+## Snapshot selection and evidence
+
+The default runner selects recognized immutable snapshot 0.1. `--next` explicitly
+selects mutable next 0.2; `--manifest` and `--next` cannot be combined. Transport
+request/observation fields and all 146 programs retain their capture meanings.
+The frozen checker is versioned separately from mutable validation so future
+next additions do not invalidate frozen bytes. Exact source/schema/defaults,
+transport, synthetic authority, suites and checker helpers are pinned.
+
+A complete passing frozen report may set `frozen_artifact_execution: true`;
+this is only protocol execution against recognized bytes. Fixture replay may
+satisfy it, so automatic native/provider/semantic/stable flags stay false.
+Source-bound qualification uses independently reviewed native code and real
+returned-state execution, with separate exact source/input/report identities.
