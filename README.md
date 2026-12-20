@@ -10,6 +10,13 @@ It is the source of truth for:
 - published lane manifests and compatibility support assets
 - conformance-pathway stress assets that are part of the official verification surface
 
+## Annotation stream development target
+
+The [annotations lane](docs/protocol/v1/lane-annotations.md) checks all six
+direct kinds in line and block form, including unknown payloads. The 16-case
+`annotation-stream-cts.v1.next.json` also uses native header paths.
+The original 0.1 snapshot remains available for earlier implementations.
+
 ## Note 1.0
 
 The [Note CTS](cts/note/v1/README.md) contains the frozen binary and

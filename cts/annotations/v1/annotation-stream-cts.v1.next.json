@@ -1,0 +1,647 @@
+{
+  "meta": {
+    "version": "0.2.0",
+    "lane": "annotations",
+    "sut_protocol": "cts.protocol.v1",
+    "description": "Development target for six direct annotation kinds and native AEON header paths",
+    "scope": "source + emitted annotation stream only",
+    "snapshot_id": "annotation-stream-next-cts-v1-snapshot-0.2",
+    "conformance": {
+      "surface": "experimental",
+      "experimental_default": "exclude"
+    },
+    "spec_sources": [
+      {
+        "path": "sources/aeon/v1/comments-annotations-v1.aeon",
+        "sha256": "86e9ad4c298cfb4632261e6419637f562640ef3ce9d4a54c71f442b4b55a6edb"
+      },
+      {
+        "path": "sources/aeon/v1/AEON-v1-compliance.aeon",
+        "sha256": "302b1fa9136cc75d1f3028ed6362f7b9b27618b45bc76d3ccfb6e6d3b345eab5"
+      }
+    ]
+  },
+  "suites": [
+    {
+      "id": "annotation-binding",
+      "title": "Annotation Binding and Ordering",
+      "specCitations": [
+        "sources/aeon/v1/comments-annotations-v1.aeon",
+        "sources/aeon/v1/AEON-v1-compliance.aeon"
+      ],
+      "testSpecMap": {
+        "annotations-001-inline-trailing": [
+          "sources/aeon/v1/comments-annotations-v1.aeon"
+        ],
+        "annotations-002-infix": [
+          "sources/aeon/v1/comments-annotations-v1.aeon"
+        ],
+        "annotations-003-standalone-forward": [
+          "sources/aeon/v1/comments-annotations-v1.aeon"
+        ],
+        "annotations-004-eof-unbound": [
+          "sources/aeon/v1/comments-annotations-v1.aeon"
+        ],
+        "annotations-005-multiple-runs": [
+          "sources/aeon/v1/comments-annotations-v1.aeon"
+        ],
+        "annotations-006-postfix-container": [
+          "sources/aeon/v1/comments-annotations-v1.aeon"
+        ],
+        "annotations-007-prefix-container": [
+          "sources/aeon/v1/comments-annotations-v1.aeon"
+        ],
+        "annotations-008-empty-container-fallback": [
+          "sources/aeon/v1/comments-annotations-v1.aeon"
+        ],
+        "annotations-009-reference-trivia": [
+          "sources/aeon/v1/comments-annotations-v1.aeon"
+        ],
+        "annotations-010-deterministic-source-order": [
+          "sources/aeon/v1/comments-annotations-v1.aeon"
+        ],
+        "annotations-011-shebang-and-host-are-not-annotation-records": [
+          "sources/aeon/v1/comments-annotations-v1.aeon"
+        ],
+        "annotations-012-bom-shebang-and-host-are-not-annotation-records": [
+          "sources/aeon/v1/comments-annotations-v1.aeon"
+        ],
+        "annotations-013-slash-channel-structured-comments-bind-deterministically": [
+          "sources/aeon/v1/comments-annotations-v1.aeon"
+        ],
+        "annotations-014-tokenized-structured-header-trivia": [
+          "sources/aeon/v1/comments-annotations-v1.aeon"
+        ],
+        "annotations-direct-line": [
+          "sources/aeon/v1/comments-annotations-v1.aeon"
+        ],
+        "annotations-direct-block": [
+          "sources/aeon/v1/comments-annotations-v1.aeon"
+        ]
+      },
+      "tests": [
+        {
+          "id": "annotations-001-inline-trailing",
+          "description": "Inline trailing line comment binds backward to same-line assignment",
+          "input": {
+            "source": "a = 1 //? x: number = [>0]"
+          },
+          "expectedAnnotations": [
+            {
+              "kind": "hint",
+              "form": "line",
+              "raw": "//? x: number = [>0]",
+              "target": {
+                "kind": "path",
+                "path": "$.a"
+              }
+            }
+          ]
+        },
+        {
+          "id": "annotations-002-infix",
+          "description": "Infix block comment binds to nearest indexed element inside a container",
+          "input": {
+            "source": "a = [1, /? in-list ?/ 2]"
+          },
+          "expectedAnnotations": [
+            {
+              "kind": "hint",
+              "form": "block",
+              "raw": "/? in-list ?/",
+              "target": {
+                "kind": "path",
+                "path": "$.a[1]"
+              }
+            }
+          ]
+        },
+        {
+          "id": "annotations-003-standalone-forward",
+          "description": "Standalone doc comment binds forward to next assignment",
+          "input": {
+            "source": "//# docs\na = 1"
+          },
+          "expectedAnnotations": [
+            {
+              "kind": "doc",
+              "form": "line",
+              "raw": "//# docs",
+              "target": {
+                "kind": "path",
+                "path": "$.a"
+              }
+            }
+          ]
+        },
+        {
+          "id": "annotations-004-eof-unbound",
+          "description": "EOF comment without a forward bindable emits unbound eof target",
+          "input": {
+            "source": "a = 1\n//? x"
+          },
+          "expectedAnnotations": [
+            {
+              "kind": "hint",
+              "form": "line",
+              "raw": "//? x",
+              "target": {
+                "kind": "unbound",
+                "reason": "eof"
+              }
+            }
+          ]
+        },
+        {
+          "id": "annotations-005-multiple-runs",
+          "description": "Multiple structured comments preserve source-order emission",
+          "input": {
+            "source": "//# one\n//@ two\na = 1 //? three"
+          },
+          "expectedAnnotations": [
+            {
+              "kind": "doc",
+              "form": "line",
+              "raw": "//# one",
+              "target": {
+                "kind": "path",
+                "path": "$.a"
+              }
+            },
+            {
+              "kind": "annotation",
+              "form": "line",
+              "raw": "//@ two",
+              "target": {
+                "kind": "path",
+                "path": "$.a"
+              }
+            },
+            {
+              "kind": "hint",
+              "form": "line",
+              "raw": "//? three",
+              "target": {
+                "kind": "path",
+                "path": "$.a"
+              }
+            }
+          ]
+        },
+        {
+          "id": "annotations-006-postfix-container",
+          "description": "Postfix container comment binds to first indexed element path",
+          "input": {
+            "source": "a = [1 /# post #/, 2]"
+          },
+          "expectedAnnotations": [
+            {
+              "kind": "doc",
+              "form": "block",
+              "raw": "/# post #/",
+              "target": {
+                "kind": "path",
+                "path": "$.a[0]"
+              }
+            }
+          ]
+        },
+        {
+          "id": "annotations-007-prefix-container",
+          "description": "Prefix container comment binds to following indexed element path",
+          "input": {
+            "source": "a = [1, /# pre #/ 2]"
+          },
+          "expectedAnnotations": [
+            {
+              "kind": "doc",
+              "form": "block",
+              "raw": "/# pre #/",
+              "target": {
+                "kind": "path",
+                "path": "$.a[1]"
+              }
+            }
+          ]
+        },
+        {
+          "id": "annotations-008-empty-container-fallback",
+          "description": "Empty container comment falls back to enclosing container path",
+          "input": {
+            "source": "a = [ /# empty #/ ]"
+          },
+          "expectedAnnotations": [
+            {
+              "kind": "doc",
+              "form": "block",
+              "raw": "/# empty #/",
+              "target": {
+                "kind": "path",
+                "path": "$.a"
+              }
+            }
+          ]
+        },
+        {
+          "id": "annotations-009-reference-trivia",
+          "description": "Trivia inside references remains legal and comment binds deterministically",
+          "input": {
+            "source": "a = [1, 2]\nb = ~ /? inside ?/ a[1]"
+          },
+          "expectedAnnotations": [
+            {
+              "kind": "hint",
+              "form": "block",
+              "raw": "/? inside ?/",
+              "target": {
+                "kind": "path",
+                "path": "$.b"
+              }
+            }
+          ]
+        },
+        {
+          "id": "annotations-010-deterministic-source-order",
+          "description": "Deterministic emission order is stable across runs and whitespace variants",
+          "input": {
+            "source": "//@ first\na = 1 /? second ?/\n//# third",
+            "whitespace_variant": "//@ first\na=1 /? second ?/\n//# third"
+          },
+          "expectedAnnotations": [
+            {
+              "kind": "annotation",
+              "form": "line",
+              "raw": "//@ first",
+              "target": {
+                "kind": "path",
+                "path": "$.a"
+              }
+            },
+            {
+              "kind": "hint",
+              "form": "block",
+              "raw": "/? second ?/",
+              "target": {
+                "kind": "path",
+                "path": "$.a"
+              }
+            },
+            {
+              "kind": "doc",
+              "form": "line",
+              "raw": "//# third",
+              "target": {
+                "kind": "unbound",
+                "reason": "eof"
+              }
+            }
+          ],
+          "assert": {
+            "targets_invariant_whitespace_variant": true,
+            "stable_order": true
+          }
+        },
+        {
+          "id": "annotations-011-shebang-and-host-are-not-annotation-records",
+          "description": "Leading shebang and file-header host directive are ignored by the annotation stream",
+          "input": {
+            "source": "#!/usr/bin/env aeon\n//! format:aeon.test.v1\na = 1"
+          },
+          "expectedAnnotations": []
+        },
+        {
+          "id": "annotations-012-bom-shebang-and-host-are-not-annotation-records",
+          "description": "A leading UTF BOM is ignored and does not cause shebang or host directives to enter the annotation stream",
+          "input": {
+            "source": "﻿#!/usr/bin/env aeon\n//! format:aeon.test.v1\na = 1"
+          },
+          "expectedAnnotations": []
+        },
+        {
+          "id": "annotations-013-slash-channel-structured-comments-bind-deterministically",
+          "description": "Slash-channel structured comments bind to deterministic targets across bindings, containers, and references",
+          "input": {
+            "source": "//!/bin/aeon --profile=ts.object.v1\n\n/# Comment Stress (r5 target forms) #/\naeon:header = {\n  version = \"2.1\"\n  mode = \"transport\"\n  profile = \"ts.object.v1\"\n}\n\n//# line doc\n/# block doc #/\na:int32 = 1 //? line hint\n/? block hint ?/\n\n//@ line annotation\n/@ block annotation @/\nb:int32 = 2\n\n//{ line structure\n/{ block structure }/\n\n//[ line profile\n/[ block profile ]/\n\n//( line instructions\n/( block instructions )/\n\n// plain line comment\n/* plain block comment */\n\nlist:list<int32> = [\n  1 /# postfix element doc #/\n  /# prefix element doc #/ 2\n  3\n]\n\nmixed = ~ /? reference hint ?/ list[1]\n\n/# block doc for container #/\nemptyList:list<int32> = [ /# container fallback #/ ]\n\n/? orphan eof ?/\n"
+          },
+          "expectedAnnotations": [
+            {
+              "kind": "doc",
+              "form": "block",
+              "raw": "/# Comment Stress (r5 target forms) #/",
+              "target": {
+                "kind": "path",
+                "path": "$.<\"aeon\">.version"
+              }
+            },
+            {
+              "kind": "doc",
+              "form": "line",
+              "raw": "//# line doc",
+              "target": {
+                "kind": "path",
+                "path": "$.a"
+              }
+            },
+            {
+              "kind": "doc",
+              "form": "block",
+              "raw": "/# block doc #/",
+              "target": {
+                "kind": "path",
+                "path": "$.a"
+              }
+            },
+            {
+              "kind": "hint",
+              "form": "line",
+              "raw": "//? line hint",
+              "target": {
+                "kind": "path",
+                "path": "$.a"
+              }
+            },
+            {
+              "kind": "hint",
+              "form": "block",
+              "raw": "/? block hint ?/",
+              "target": {
+                "kind": "path",
+                "path": "$.b"
+              }
+            },
+            {
+              "kind": "annotation",
+              "form": "line",
+              "raw": "//@ line annotation",
+              "target": {
+                "kind": "path",
+                "path": "$.b"
+              }
+            },
+            {
+              "kind": "annotation",
+              "form": "block",
+              "raw": "/@ block annotation @/",
+              "target": {
+                "kind": "path",
+                "path": "$.b"
+              }
+            },
+            {
+              "kind": "structure",
+              "form": "line",
+              "raw": "//{ line structure",
+              "target": {
+                "kind": "path",
+                "path": "$.list"
+              }
+            },
+            {
+              "kind": "structure",
+              "form": "block",
+              "raw": "/{ block structure }/",
+              "target": {
+                "kind": "path",
+                "path": "$.list"
+              }
+            },
+            {
+              "kind": "profile",
+              "form": "line",
+              "raw": "//[ line profile",
+              "target": {
+                "kind": "path",
+                "path": "$.list"
+              }
+            },
+            {
+              "kind": "profile",
+              "form": "block",
+              "raw": "/[ block profile ]/",
+              "target": {
+                "kind": "path",
+                "path": "$.list"
+              }
+            },
+            {
+              "kind": "instructions",
+              "form": "line",
+              "raw": "//( line instructions",
+              "target": {
+                "kind": "path",
+                "path": "$.list"
+              }
+            },
+            {
+              "kind": "instructions",
+              "form": "block",
+              "raw": "/( block instructions )/",
+              "target": {
+                "kind": "path",
+                "path": "$.list"
+              }
+            },
+            {
+              "kind": "doc",
+              "form": "block",
+              "raw": "/# postfix element doc #/",
+              "target": {
+                "kind": "path",
+                "path": "$.list[0]"
+              }
+            },
+            {
+              "kind": "doc",
+              "form": "block",
+              "raw": "/# prefix element doc #/",
+              "target": {
+                "kind": "path",
+                "path": "$.list[1]"
+              }
+            },
+            {
+              "kind": "hint",
+              "form": "block",
+              "raw": "/? reference hint ?/",
+              "target": {
+                "kind": "path",
+                "path": "$.mixed"
+              }
+            },
+            {
+              "kind": "doc",
+              "form": "block",
+              "raw": "/# block doc for container #/",
+              "target": {
+                "kind": "path",
+                "path": "$.emptyList"
+              }
+            },
+            {
+              "kind": "doc",
+              "form": "block",
+              "raw": "/# container fallback #/",
+              "target": {
+                "kind": "path",
+                "path": "$.emptyList"
+              }
+            },
+            {
+              "kind": "hint",
+              "form": "block",
+              "raw": "/? orphan eof ?/",
+              "target": {
+                "kind": "unbound",
+                "reason": "eof"
+              }
+            }
+          ]
+        },
+        {
+          "id": "annotations-014-tokenized-structured-header-trivia",
+          "description": "Annotation stream binds structured-header separator trivia to normalized header field paths",
+          "input": {
+            "source": "aeon\n:\nheader /# gap #/= {\n  mode:\nstring = \"strict\"\n  encoding:string = \"utf-8\"\n}\napp:string = \"ok\""
+          },
+          "expectedAnnotations": [
+            {
+              "kind": "doc",
+              "form": "block",
+              "raw": "/# gap #/",
+              "target": {
+                "kind": "path",
+                "path": "$.<\"aeon\">.mode"
+              }
+            }
+          ]
+        },
+        {
+          "id": "annotations-direct-line",
+          "description": "The same opaque payload in all six line channels preserves order, kind and unbound status.",
+          "input": {
+            "source": "//# local = ?\n//@ local = ?\n//? local = ?\n//{ local = ?\n//[ local = ?\n//( local = ?"
+          },
+          "expectedAnnotations": [
+            {
+              "kind": "doc",
+              "form": "line",
+              "raw": "//# local = ?",
+              "target": {
+                "kind": "unbound",
+                "reason": "no_bindable"
+              }
+            },
+            {
+              "kind": "annotation",
+              "form": "line",
+              "raw": "//@ local = ?",
+              "target": {
+                "kind": "unbound",
+                "reason": "no_bindable"
+              }
+            },
+            {
+              "kind": "hint",
+              "form": "line",
+              "raw": "//? local = ?",
+              "target": {
+                "kind": "unbound",
+                "reason": "no_bindable"
+              }
+            },
+            {
+              "kind": "structure",
+              "form": "line",
+              "raw": "//{ local = ?",
+              "target": {
+                "kind": "unbound",
+                "reason": "no_bindable"
+              }
+            },
+            {
+              "kind": "profile",
+              "form": "line",
+              "raw": "//[ local = ?",
+              "target": {
+                "kind": "unbound",
+                "reason": "no_bindable"
+              }
+            },
+            {
+              "kind": "instructions",
+              "form": "line",
+              "raw": "//( local = ?",
+              "target": {
+                "kind": "unbound",
+                "reason": "no_bindable"
+              }
+            }
+          ]
+        },
+        {
+          "id": "annotations-direct-block",
+          "description": "The same opaque payload in all six block channels preserves order, kind and unbound status.",
+          "input": {
+            "source": "/# local = ? #/\n/@ local = ? @/\n/? local = ? ?/\n/{ local = ? }/\n/[ local = ? ]/\n/( local = ? )/"
+          },
+          "expectedAnnotations": [
+            {
+              "kind": "doc",
+              "form": "block",
+              "raw": "/# local = ? #/",
+              "target": {
+                "kind": "unbound",
+                "reason": "no_bindable"
+              }
+            },
+            {
+              "kind": "annotation",
+              "form": "block",
+              "raw": "/@ local = ? @/",
+              "target": {
+                "kind": "unbound",
+                "reason": "no_bindable"
+              }
+            },
+            {
+              "kind": "hint",
+              "form": "block",
+              "raw": "/? local = ? ?/",
+              "target": {
+                "kind": "unbound",
+                "reason": "no_bindable"
+              }
+            },
+            {
+              "kind": "structure",
+              "form": "block",
+              "raw": "/{ local = ? }/",
+              "target": {
+                "kind": "unbound",
+                "reason": "no_bindable"
+              }
+            },
+            {
+              "kind": "profile",
+              "form": "block",
+              "raw": "/[ local = ? ]/",
+              "target": {
+                "kind": "unbound",
+                "reason": "no_bindable"
+              }
+            },
+            {
+              "kind": "instructions",
+              "form": "block",
+              "raw": "/( local = ? )/",
+              "target": {
+                "kind": "unbound",
+                "reason": "no_bindable"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
