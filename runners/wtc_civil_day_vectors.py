@@ -121,7 +121,8 @@ def refusals():
         ('missing-context', '2025-01-01T09:00:00', 'malformed_wtc'),
     ]:
         rows.append(case(name, failure(reason), request(text, '0' if name == 'anchor-first' else '1')))
-    for name, text, count in [('overflow', LAST, '1'), ('underflow', FIRST, '-1'),
+    for name, text, count in [('overflow', '9999-12-31T09:00:00' + ZONE, '1'),
+                              ('underflow', '0001-01-01T09:00:00' + ZONE, '-1'),
                               ('large', SOURCE, '-9999999')]:
         rows.append(case(name, failure('target_year_out_of_range', 'calendar/target', text),
                          request(text, count)))
