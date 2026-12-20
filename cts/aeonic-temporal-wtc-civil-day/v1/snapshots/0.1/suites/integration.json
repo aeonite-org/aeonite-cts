@@ -1,0 +1,250 @@
+{
+  "id": "integration",
+  "tests": [
+    {
+      "id": "resolve-ordinary",
+      "shift": {
+        "id": "ordinary",
+        "fixture": {
+          "request": {
+            "binding": "aeonic.operations.temporal.wtc-civil-day.v1",
+            "operation": "shiftCivilDay",
+            "input": {
+              "claim": {
+                "datatype": "wtc",
+                "text": "2025-01-14T09:00:00&Australia/Melbourne"
+              }
+            },
+            "policy": {
+              "profile": "aeon.wtc.civil-day.v1",
+              "count": "1"
+            }
+          }
+        },
+        "policy": {
+          "resourceLimits": {}
+        },
+        "expected": {
+          "result": {
+            "outcome": "derived",
+            "operation": "shiftCivilDay",
+            "count": "1",
+            "claim": {
+              "datatype": "wtc",
+              "text": "2025-01-14T09:00:00&Australia/Melbourne"
+            },
+            "derivedClaim": {
+              "datatype": "wtc",
+              "text": "2025-01-15T09:00:00&Australia/Melbourne"
+            },
+            "offsetDisposition": "absent",
+            "work": {
+              "calendar": "1"
+            }
+          },
+          "authorityLookups": 0
+        }
+      },
+      "projection": {
+        "claim": {
+          "datatype": "wtc",
+          "text": "2025-01-15T09:00:00&Australia/Melbourne"
+        },
+        "cardinality": "one",
+        "disposition": "selected",
+        "selected": {
+          "instant": "2025-01-14T22:00:00Z",
+          "offsetSeconds": "39600"
+        },
+        "candidates": [
+          {
+            "instant": "2025-01-14T22:00:00Z",
+            "offsetSeconds": "39600"
+          }
+        ]
+      }
+    },
+    {
+      "id": "resolve-known",
+      "shift": {
+        "id": "known",
+        "fixture": {
+          "request": {
+            "binding": "aeonic.operations.temporal.wtc-civil-day.v1",
+            "operation": "shiftCivilDay",
+            "input": {
+              "claim": {
+                "datatype": "wtc",
+                "text": "2025-10-04T09:00:00.250+10:00&Australia/Melbourne"
+              }
+            },
+            "policy": {
+              "profile": "aeon.wtc.civil-day.v1",
+              "count": "1"
+            }
+          }
+        },
+        "policy": {
+          "resourceLimits": {}
+        },
+        "expected": {
+          "result": {
+            "outcome": "derived",
+            "operation": "shiftCivilDay",
+            "count": "1",
+            "claim": {
+              "datatype": "wtc",
+              "text": "2025-10-04T09:00:00.250+10:00&Australia/Melbourne"
+            },
+            "derivedClaim": {
+              "datatype": "wtc",
+              "text": "2025-10-05T09:00:00.250&Australia/Melbourne"
+            },
+            "offsetDisposition": "knownOffsetOmitted",
+            "work": {
+              "calendar": "1"
+            }
+          },
+          "authorityLookups": 0
+        }
+      },
+      "projection": {
+        "claim": {
+          "datatype": "wtc",
+          "text": "2025-10-05T09:00:00.250&Australia/Melbourne"
+        },
+        "cardinality": "one",
+        "disposition": "selected",
+        "selected": {
+          "instant": "2025-10-04T22:00:00.25Z",
+          "offsetSeconds": "39600"
+        },
+        "candidates": [
+          {
+            "instant": "2025-10-04T22:00:00.25Z",
+            "offsetSeconds": "39600"
+          }
+        ]
+      }
+    },
+    {
+      "id": "resolve-gap",
+      "shift": {
+        "id": "gap",
+        "fixture": {
+          "request": {
+            "binding": "aeonic.operations.temporal.wtc-civil-day.v1",
+            "operation": "shiftCivilDay",
+            "input": {
+              "claim": {
+                "datatype": "wtc",
+                "text": "2025-10-04T02:30:00&Australia/Melbourne"
+              }
+            },
+            "policy": {
+              "profile": "aeon.wtc.civil-day.v1",
+              "count": "1"
+            }
+          }
+        },
+        "policy": {
+          "resourceLimits": {}
+        },
+        "expected": {
+          "result": {
+            "outcome": "derived",
+            "operation": "shiftCivilDay",
+            "count": "1",
+            "claim": {
+              "datatype": "wtc",
+              "text": "2025-10-04T02:30:00&Australia/Melbourne"
+            },
+            "derivedClaim": {
+              "datatype": "wtc",
+              "text": "2025-10-05T02:30:00&Australia/Melbourne"
+            },
+            "offsetDisposition": "absent",
+            "work": {
+              "calendar": "1"
+            }
+          },
+          "authorityLookups": 0
+        }
+      },
+      "projection": {
+        "claim": {
+          "datatype": "wtc",
+          "text": "2025-10-05T02:30:00&Australia/Melbourne"
+        },
+        "cardinality": "zero",
+        "disposition": "preserved",
+        "selected": null,
+        "candidates": []
+      }
+    },
+    {
+      "id": "resolve-overlap",
+      "shift": {
+        "id": "overlap",
+        "fixture": {
+          "request": {
+            "binding": "aeonic.operations.temporal.wtc-civil-day.v1",
+            "operation": "shiftCivilDay",
+            "input": {
+              "claim": {
+                "datatype": "wtc",
+                "text": "2025-04-05T02:30:00-00:00&Australia/Melbourne"
+              }
+            },
+            "policy": {
+              "profile": "aeon.wtc.civil-day.v1",
+              "count": "1"
+            }
+          }
+        },
+        "policy": {
+          "resourceLimits": {}
+        },
+        "expected": {
+          "result": {
+            "outcome": "derived",
+            "operation": "shiftCivilDay",
+            "count": "1",
+            "claim": {
+              "datatype": "wtc",
+              "text": "2025-04-05T02:30:00-00:00&Australia/Melbourne"
+            },
+            "derivedClaim": {
+              "datatype": "wtc",
+              "text": "2025-04-06T02:30:00-00:00&Australia/Melbourne"
+            },
+            "offsetDisposition": "unknownPreserved",
+            "work": {
+              "calendar": "1"
+            }
+          },
+          "authorityLookups": 0
+        }
+      },
+      "projection": {
+        "claim": {
+          "datatype": "wtc",
+          "text": "2025-04-06T02:30:00-00:00&Australia/Melbourne"
+        },
+        "cardinality": "many",
+        "disposition": "preserved",
+        "selected": null,
+        "candidates": [
+          {
+            "instant": "2025-04-05T15:30:00Z",
+            "offsetSeconds": "39600"
+          },
+          {
+            "instant": "2025-04-05T16:30:00Z",
+            "offsetSeconds": "36000"
+          }
+        ]
+      }
+    }
+  ]
+}

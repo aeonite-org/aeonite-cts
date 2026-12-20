@@ -1,11 +1,13 @@
-# Named-zone civil-day shift · mutable next
+# Named-zone civil-day shift · snapshot 0.1 and mutable next
 
-The unpublished [contract](https://github.com/aeonite-org/aeonite-specs/blob/729d7f4ba01be763fb4f34ca2219e96e0c302d58/sources/aes/v1/aeonic-temporal-wtc-civil-day-v1.aeon)
+The unpublished [contract](https://github.com/aeonite-org/aeonite-specs/blob/9425a2a23aca415da977f538005d87ddff182e8a/resources/aeonic-operations/v1/snapshots/0.1/aeonic-temporal-wtc-civil-day-v1.aeon)
 defines one capability, `Aeonic.Operations.Temporal.WTC.CivilDayShift`. Use
 Python 3.9+ and `runners/requirements-aeonic-operations.txt` from the CTS root.
-Supply an owning checkout at `729d7f4ba01be763fb4f34ca2219e96e0c302d58`
+Supply an owning checkout at `9425a2a23aca415da977f538005d87ddff182e8a`
 or later with identical files. The runner checks all three content hashes.
-The manifest's snapshot ID is a planning identifier. No snapshot is frozen.
+The default is [frozen 0.1](aeonic-temporal-wtc-civil-day-cts.v1.snapshot-0.1.json).
+Add `--next` to any command for mutable 0.2. Its ID is a planning identifier.
+See the [capture evidence](../../../docs/conformance/wtc-civil-day-snapshot-0.1.md).
 
 ```sh
 python3 runners/run_aeonic_temporal_wtc_civil_day.py --specs-root ../aeonite-specs --check-only
@@ -51,7 +53,7 @@ size are independent of profile capacity. Run only trusted adapters.
   adapter with the pinned archive at
   `cts/wtc-zone-resolution/v1/fixtures/tzdata2025b.tar.gz`. Never infer host rules.
   Return ok true, empty errors and warnings, and the projection in
-  `suites/integration.json` as result. Echo the exact typed claim consumed.
+  the selected integration suite as result. Echo the exact typed claim consumed.
   Project cardinality and ordered candidates from zoneMapping, disposition and
   selected from the assessment. Project each candidate as canonical instant
   and signed offsetSeconds text. Null selected indicates no selection.
@@ -59,14 +61,16 @@ size are independent of profile capacity. Run only trusted adapters.
 
 ## Maintenance
 
-The exact required matrix lives in `runners/wtc_civil_day_vectors.py`.
+Frozen runs check the pinned manifest, six suites, owning files and checker
+inputs before and after execution. Keep pinned files immutable. Fork the
+protocol for next if its behavior changes. The mutable matrix lives in `runners/wtc_civil_day_vectors.py`.
 Regenerate the reviewed artifacts from the CTS root after intentional changes:
 
 ```sh
-PYTHONPATH=runners python3 -c 'from run_aeonic_temporal_wtc_civil_day import LANE_ROOT, corpus; [(LANE_ROOT / name).write_bytes(data) for name, data in corpus().items()]'
+PYTHONPATH=runners python3 -c 'from run_aeonic_temporal_wtc_civil_day import LANE_ROOT; from wtc_civil_day_next import corpus; [(LANE_ROOT / name).write_bytes(data) for name, data in corpus().items()]'
 ```
 
-The runner compares these bytes before dispatch, including all suites, chains
+The working runner compares these bytes before dispatch, including all suites, chains
 and the separate integration expectations. The integration run also checks the
 archive digest. Exit 0 means the requested check passed, 1 indicates execution
 failures, and 2 indicates setup or artifact errors. Artifact validation never
