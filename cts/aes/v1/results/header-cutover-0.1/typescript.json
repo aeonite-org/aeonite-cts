@@ -1,0 +1,304 @@
+{
+  "kind": "experimental-aes-header-cutover-run",
+  "candidate_snapshot": "aes-header-cutover-cts-v1-snapshot-0.1",
+  "cts_revision": "cefe78601af2bc6f4b662a42de71ea3102d78dd6",
+  "candidate_assets_revision": "bafd696b09c1b18b0b67e7ceca4fe2263be0e4b1",
+  "aeon_revision": "6428420318f518089fa976aa47f3b3439d6137c1",
+  "aeon_merge_revision": "667135dc2fe47d50128a7db8eeb9b9717db51a2f",
+  "aeon_tree": "254feb8db029326507b7557e7f8d3a7103eaf73c",
+  "stable_conformance_claim": false,
+  "environment": {
+    "platform": "Darwin 25.3.0 arm64",
+    "python": "3.14.3",
+    "node": "24.22.2",
+    "pnpm": "10.34.4",
+    "rustc": "1.93.1"
+  },
+  "language": "typescript",
+  "adapter_source_path": "scripts/aes-header-cutover-reader-cts.mjs",
+  "adapter_source_sha256": "0cb35ddeacade7c435719d19aa1b7b6495024e820053344c91dfc3e75231e413",
+  "build_command": "corepack pnpm --filter '@altopelago/aeon-aes...' build",
+  "runner_command": "python3 runners/run_aes_header_cutover.py --sut \"node $AEON_CHECKOUT/scripts/aes-header-cutover-reader-cts.mjs\"",
+  "result": {
+    "status": "candidate-passed",
+    "target": "aes-header-cutover-cts-v1-snapshot-0.1",
+    "stable_conformance_claim": false,
+    "manifest_sha256": "f7471d0274d7979a01e9d7e24aa613d83aeb757fa1855421718863bba5933959",
+    "suite_sha256": "72b6d45807a6a7332bc226455e86f53766bb79efe7fade8e9896743695340a7e",
+    "specification_revision": "f73c90fc57d4df726e149bee82d5fcc03317c966",
+    "runner_sha256": "fbdc25160dad31558535bad3f3c4b5c68a9258f99b63c8e37744693c5155eab4",
+    "fixture_cases": 37,
+    "adapter_calls": 139,
+    "timeout_seconds": 5,
+    "adapter_byte_limit": 32768,
+    "cases": [
+      {
+        "id": "structured-literal-prefix",
+        "status": "pass"
+      },
+      {
+        "id": "quoted-body-key",
+        "status": "pass"
+      },
+      {
+        "id": "unquoted-shorthand",
+        "status": "pass"
+      },
+      {
+        "id": "structured-shorthand-equivalent",
+        "status": "pass"
+      },
+      {
+        "id": "quoted-body-header",
+        "status": "pass"
+      },
+      {
+        "id": "literal-header-and-body",
+        "status": "pass"
+      },
+      {
+        "id": "shorthand-and-body",
+        "status": "pass"
+      },
+      {
+        "id": "empty-header-member",
+        "status": "pass"
+      },
+      {
+        "id": "named-header-ordinary-node",
+        "status": "pass"
+      },
+      {
+        "id": "named-header-literal-prefix-node",
+        "status": "pass"
+      },
+      {
+        "id": "named-header-distinct-with-body",
+        "status": "pass"
+      },
+      {
+        "id": "named-header-duplicate-decoded-member",
+        "status": "pass"
+      },
+      {
+        "id": "empty-header-unrepresentable-in-legacy",
+        "status": "pass"
+      },
+      {
+        "id": "equivalent-header-spellings",
+        "status": "pass"
+      },
+      {
+        "id": "overlap-legacy-mode",
+        "status": "pass"
+      },
+      {
+        "id": "overlap-revised-literal-mode",
+        "status": "pass"
+      },
+      {
+        "id": "missing-input-mapping",
+        "status": "pass"
+      },
+      {
+        "id": "missing-route-mapping",
+        "status": "pass"
+      },
+      {
+        "id": "unknown-input-mapping",
+        "status": "pass"
+      },
+      {
+        "id": "legacy-input-revised-route-overlap",
+        "status": "pass"
+      },
+      {
+        "id": "revised-input-legacy-route-overlap",
+        "status": "pass"
+      },
+      {
+        "id": "legacy-rejects-revised-bare-address",
+        "status": "pass"
+      },
+      {
+        "id": "partial-body-complete-header",
+        "status": "pass"
+      },
+      {
+        "id": "partial-body-orphan-header-with-body-parent",
+        "status": "pass"
+      },
+      {
+        "id": "partial-body-allows-missing-body-parent",
+        "status": "pass"
+      },
+      {
+        "id": "duplicate-header",
+        "status": "pass"
+      },
+      {
+        "id": "late-header",
+        "status": "pass"
+      },
+      {
+        "id": "header-without-document-projection",
+        "status": "pass"
+      },
+      {
+        "id": "reproject-tagged-nodes-forward",
+        "status": "pass"
+      },
+      {
+        "id": "reproject-tagged-nodes-reverse",
+        "status": "pass"
+      },
+      {
+        "id": "stale-tag-under-revised-address",
+        "status": "pass"
+      },
+      {
+        "id": "legacy-node-on-matching-layout",
+        "status": "pass"
+      },
+      {
+        "id": "legacy-node-on-other-layout",
+        "status": "pass"
+      },
+      {
+        "id": "tagged-node-on-matching-layout",
+        "status": "pass"
+      },
+      {
+        "id": "tagged-node-on-other-layout",
+        "status": "pass"
+      },
+      {
+        "id": "cross-cutover-integrity-needs-revision-binding",
+        "status": "pass"
+      },
+      {
+        "id": "late-header-discards-staged-output",
+        "status": "pass"
+      }
+    ]
+  },
+  "reader_oriented_subset": {
+    "operations": [
+      "admit-carriers",
+      "validate-records",
+      "decode-film-layout"
+    ],
+    "case_ids": [
+      "overlap-legacy-mode",
+      "overlap-revised-literal-mode",
+      "missing-input-mapping",
+      "missing-route-mapping",
+      "unknown-input-mapping",
+      "legacy-input-revised-route-overlap",
+      "revised-input-legacy-route-overlap",
+      "legacy-rejects-revised-bare-address",
+      "partial-body-complete-header",
+      "partial-body-orphan-header-with-body-parent",
+      "partial-body-allows-missing-body-parent",
+      "duplicate-header",
+      "late-header",
+      "header-without-document-projection",
+      "stale-tag-under-revised-address",
+      "legacy-node-on-matching-layout",
+      "legacy-node-on-other-layout",
+      "tagged-node-on-matching-layout",
+      "tagged-node-on-other-layout"
+    ],
+    "result": {
+      "status": "subset-passed",
+      "target": "aes-header-cutover-cts-v1-snapshot-0.1",
+      "stable_conformance_claim": false,
+      "manifest_sha256": "f7471d0274d7979a01e9d7e24aa613d83aeb757fa1855421718863bba5933959",
+      "suite_sha256": "72b6d45807a6a7332bc226455e86f53766bb79efe7fade8e9896743695340a7e",
+      "specification_revision": "f73c90fc57d4df726e149bee82d5fcc03317c966",
+      "runner_sha256": "fbdc25160dad31558535bad3f3c4b5c68a9258f99b63c8e37744693c5155eab4",
+      "fixture_cases": 37,
+      "adapter_calls": 27,
+      "timeout_seconds": 5,
+      "adapter_byte_limit": 32768,
+      "cases": [
+        {
+          "id": "overlap-legacy-mode",
+          "status": "pass"
+        },
+        {
+          "id": "overlap-revised-literal-mode",
+          "status": "pass"
+        },
+        {
+          "id": "missing-input-mapping",
+          "status": "pass"
+        },
+        {
+          "id": "missing-route-mapping",
+          "status": "pass"
+        },
+        {
+          "id": "unknown-input-mapping",
+          "status": "pass"
+        },
+        {
+          "id": "legacy-input-revised-route-overlap",
+          "status": "pass"
+        },
+        {
+          "id": "revised-input-legacy-route-overlap",
+          "status": "pass"
+        },
+        {
+          "id": "legacy-rejects-revised-bare-address",
+          "status": "pass"
+        },
+        {
+          "id": "partial-body-complete-header",
+          "status": "pass"
+        },
+        {
+          "id": "partial-body-orphan-header-with-body-parent",
+          "status": "pass"
+        },
+        {
+          "id": "partial-body-allows-missing-body-parent",
+          "status": "pass"
+        },
+        {
+          "id": "duplicate-header",
+          "status": "pass"
+        },
+        {
+          "id": "late-header",
+          "status": "pass"
+        },
+        {
+          "id": "header-without-document-projection",
+          "status": "pass"
+        },
+        {
+          "id": "stale-tag-under-revised-address",
+          "status": "pass"
+        },
+        {
+          "id": "legacy-node-on-matching-layout",
+          "status": "pass"
+        },
+        {
+          "id": "legacy-node-on-other-layout",
+          "status": "pass"
+        },
+        {
+          "id": "tagged-node-on-matching-layout",
+          "status": "pass"
+        },
+        {
+          "id": "tagged-node-on-other-layout",
+          "status": "pass"
+        }
+      ]
+    }
+  }
+}
