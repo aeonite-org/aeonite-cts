@@ -1,40 +1,51 @@
-# Lane Contract: Annotations (`cts/annotations/v1`)
+# Annotation stream lane
 
-This lane validates annotation extraction and deterministic binding.
+The lane checks extraction, source order and deterministic binding. The
+consumer decides how to interpret each payload. No vocabulary, registration
+or namespace is required for an annotation to appear in the stream.
 
-## Input Fixture Shape
-```json
-{
-  "source": "aeon text",
-  "options": {}
-}
-```
+## Targets
 
-Rules:
-- `source` required (string).
-- `options` optional object for lane-scoped toggles.
+- `cts/annotations/v1/annotation-stream-cts.v1.json` is the historical 0.1
+  snapshot. It groups structure, profile and instructions under `reserved`
+  with a `subtype` and uses earlier header paths.
+- `cts/annotations/v1/annotation-stream-cts.v1.next.json` is the development
+  target for six direct kinds and native header paths such as `$.<"aeon">.mode`.
+  Record the exact revision used. A run against one target makes no claim
+  about the other.
 
-## Output `result` Shape
+## Development fixture and result
+
+Each test supplies `input.source` and may include options or a whitespace
+variant. For example, `/( build )/` as the entire source produces this record
+in the `annotations` array returned by `inspect --json --annotations-only`.
+
 ```json
 {
   "annotations": [
     {
-      "kind": "doc|annotation|hint|reserved",
-      "target_path": "$.path",
-      "value": "text"
+      "kind": "instructions",
+      "form": "block",
+      "raw": "/( build )/",
+      "span": {
+        "start": { "offset": 0, "line": 1, "column": 1 },
+        "end": { "offset": 11, "line": 1, "column": 12 }
+      },
+      "target": { "kind": "unbound", "reason": "no_bindable" }
     }
   ]
 }
 ```
 
-Rules:
-- `result.annotations` required (array, may be empty).
-- `target_path` MUST be canonical path or `null` for unbound records if suite allows them.
-
-## Matching Notes
-- Annotation order is normative when emitted order is part of the suite expectation.
-- Whitespace normalization policy must be encoded in suite expectation fields, not inferred by runner.
-
-## Adapter Note
-- Lane may be backed by CLI inspect output or envelope-native SUT.
-- Runner MUST normalize adapter output to this result shape before compare.
+- Delimiters select `doc`, `annotation`, `hint`, `structure`, `profile` or
+  `instructions`. Each kind supports `line` and `block`. Omit `subtype`
+  entirely. Even `null` fails the development target.
+- Compare `raw` verbatim, including delimiters. Plain comments, shebangs and
+  host directives produce no records. The array may be empty.
+- A target contains a canonical `path`, a `span`, or an unbound reason
+  (`eof` or `no_bindable`), identified by its own `kind`. Additional
+  placement metadata may accompany the target on the record.
+- Return records in source order with source spans. Exact span comparisons
+  apply when strict matching is enabled and the fixture supplies a span.
+  Compare the emitted shape directly. Adapters must preserve the distinction
+  between a missing field and an explicit null.
