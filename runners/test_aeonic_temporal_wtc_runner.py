@@ -47,6 +47,17 @@ class Controls(unittest.TestCase):
   p=self.rewrite(lambda root,m:None);m=json.loads(p.read_text());item=m['suites'][0]
   suite=p.parent/item['file'];suite.write_bytes(suite.read_bytes()+b'\n');item['content_sha256']=None;p.write_text(json.dumps(m))
   with self.assertRaises(ValueError):self.runner(manifest=p)
+ def test_expected_query_refusals_fit_closed_failure_contract(self):
+  from jsonschema import Draft202012Validator
+  schema=json.loads((SPECS/'resources/aeonic-operations/v1/wtc-contract.schema.json').read_text())
+  def validator(name):return Draft202012Validator({'$defs':schema['$defs'],'$ref':'#/$defs/'+name})
+  response,failure=validator('providerResponse'),validator('failure')
+  work=dict(authority='1',verification='0',providerCallbacks='1',verifierCallbacks='0')
+  for kind in ['gapBounds','mapping']:
+   for status in ['authority_unavailable','zone_unavailable','authority_outside_coverage','target_year_out_of_range']:
+    with self.subTest(kind=kind,status=status):
+     response.validate(dict(kind=kind,status=status));failure.validate(dict(outcome='failure',reason=status,stage='output',location='target',work=work))
+  self.assertFalse(failure.is_valid(dict(outcome='failure',reason='unregistered_status',stage='output',location='target',work=work)))
  def test_artifacts_do_not_execute(self):
   r=self.runner();o=r.run(True);self.assertEqual(o['status'],'artifacts-validated');self.assertFalse(o['complete_passing_execution']);self.assertFalse(o['protocol_execution'])
  def test_replay_never_qualifies(self):
