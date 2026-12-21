@@ -1,23 +1,27 @@
-# Named-zone WTC elapsed arithmetic · mutable next 0.1
+# Named-zone WTC elapsed arithmetic · snapshot 0.1 and next 0.2
 
-The [working contract](https://github.com/aeonite-org/aeonite-specs/blob/16c6570e8fbd9f1ff30aca866bf5d659acd0596a/sources/aes/v1/aeonic-temporal-wtc-elapsed-v1.aeon)
+The [frozen contract](https://github.com/aeonite-org/aeonite-specs/blob/a6e38169799564e5d135f5367656cf0ea306f0a2/resources/aeonic-operations/v1/snapshots/0.1/aeonic-temporal-wtc-elapsed-v1.aeon)
 requires both operations. Use Python 3.9+ with runners/requirements-aeonic-operations.txt
 and a Specs checkout at the linked commit. From the CTS checkout run
 
 ```sh
 python3 runners/run_aeonic_temporal_wtc_elapsed.py --specs-root ../aeonite-specs --check
-AEONIC_ELAPSED_SPECS_ROOT=../aeonite-specs python3 -m unittest discover -s runners -p test_wtc_elapsed.py
+AEONIC_ELAPSED_SPECS_ROOT=../aeonite-specs python3 -m unittest discover -s runners -p 'test_wtc_elapsed*.py'
 python3 runners/run_aeonic_temporal_wtc_elapsed.py --specs-root ../aeonite-specs --sut 'node adapter.mjs'
 ```
 
-Supply your own trusted STDIO command for the third example. The controller
-checks four Specs files by SHA-256, both Draft 2020-12 schemas and the full
+Supply your own trusted STDIO command for the third example. The default target is frozen 0.1. Add `--next` to either runner command for
+working 0.2. The frozen manifest pins the complete suites, authority controls,
+checker and transport helpers. The dispatcher checks those inputs and four
+Specs files before execution and rechecks their hashes before reporting.
+Both targets validate the schemas and programs. The mutable controller also
+checks the full
 checked-in matrix against the deterministic constructors in
 runners/wtc_elapsed_vectors.py. Update those constructors first, then write the
-relative paths and bytes from run_aeonic_temporal_wtc_elapsed.corpus() into
+relative paths and bytes from wtc_elapsed_next.corpus() into
 this directory. Never regenerate from provider answers. The next manifest
-names a prospective version only. No frozen target, real provider verification
-or stable claim is implied. Expected results are test data. A replay can
+names a prospective version only. Neither target verifies provider identity or awards
+a stable claim automatically. Expected results are test data. A replay can
 satisfy protocol checks. Review implementations independently.
 
 ## Program binding

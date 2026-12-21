@@ -620,8 +620,10 @@ zero timezone lookups. Separate integration checks hand the derived claim to
 Sun-dial under pinned IANA 2025b rules. See the [capture evidence](docs/conformance/wtc-civil-day-snapshot-0.1.md).
 The owning contract remains unpublished and WTC snapshot 0.1 is unchanged.
 
-### Named-zone elapsed arithmetic (working next)
+### Named-zone elapsed arithmetic (snapshot 0.1 and next 0.2)
 
-The [mutable WTC elapsed suite](cts/aeonic-temporal-wtc-elapsed/v1/README.md)
+The [WTC elapsed suite](cts/aeonic-temporal-wtc-elapsed/v1/README.md)
 covers shiftElapsed and differenceElapsed. Use its pinned unpublished Specs
 inputs. Artifact validation and protocol exercises carry no stable claim.
+The runner defaults to frozen 0.1. Select working 0.2 with `--next`.
+See the [capture evidence](docs/conformance/wtc-elapsed-snapshot-0.1.md).

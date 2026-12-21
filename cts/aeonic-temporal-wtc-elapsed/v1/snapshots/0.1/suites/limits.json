@@ -1,0 +1,3207 @@
+{
+  "id": "limits",
+  "tests": [
+    {
+      "id": "limits-zero-exponent-too-large",
+      "steps": [
+        {
+          "fixture": {
+            "request": {
+              "binding": "aeonic.operations.temporal.wtc-elapsed.v1",
+              "operation": "shiftElapsed",
+              "input": {
+                "source": {
+                  "datatype": "wtc",
+                  "text": "1972-01-01T00:00:00&Etc/UTC"
+                },
+                "duration": {
+                  "number": {
+                    "category": "finiteNumber",
+                    "value": "0e1000001"
+                  }
+                }
+              },
+              "policy": {
+                "profile": "aeon.wtc.elapsed.v1"
+              }
+            },
+            "limits": {}
+          },
+          "expected": {
+            "result": {
+              "outcome": "diagnostic",
+              "reason": "resource_limit",
+              "stage": "operand",
+              "location": "duration",
+              "work": {
+                "authority": "0",
+                "mapping": "0",
+                "verification": "0",
+                "providerCallbacks": "0",
+                "verifierCallbacks": "0"
+              }
+            },
+            "handle": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "limits-zero-exponent-width",
+      "steps": [
+        {
+          "fixture": {
+            "request": {
+              "binding": "aeonic.operations.temporal.wtc-elapsed.v1",
+              "operation": "shiftElapsed",
+              "input": {
+                "source": {
+                  "datatype": "wtc",
+                  "text": "1972-01-01T00:00:00&Etc/UTC"
+                },
+                "duration": {
+                  "number": {
+                    "category": "finiteNumber",
+                    "value": "0e00000000"
+                  }
+                }
+              },
+              "policy": {
+                "profile": "aeon.wtc.elapsed.v1"
+              }
+            },
+            "limits": {}
+          },
+          "expected": {
+            "result": {
+              "outcome": "diagnostic",
+              "reason": "resource_limit",
+              "stage": "operand",
+              "location": "duration",
+              "work": {
+                "authority": "0",
+                "mapping": "0",
+                "verification": "0",
+                "providerCallbacks": "0",
+                "verifierCallbacks": "0"
+              }
+            },
+            "handle": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "limits-past",
+      "steps": [
+        {
+          "fixture": {
+            "request": {
+              "binding": "aeonic.operations.temporal.wtc-elapsed.v1",
+              "operation": "shiftElapsed",
+              "input": {
+                "source": {
+                  "datatype": "wtc",
+                  "text": "1972-01-01T00:00:00&Etc/UTC"
+                },
+                "duration": {
+                  "number": {
+                    "category": "finiteNumber",
+                    "value": "-1"
+                  }
+                }
+              },
+              "policy": {
+                "profile": "aeon.wtc.elapsed.v1"
+              }
+            },
+            "limits": {
+              "workspaceDigits": 0
+            }
+          },
+          "expected": {
+            "result": {
+              "outcome": "diagnostic",
+              "reason": "authority_coverage_unavailable",
+              "stage": "coverage",
+              "location": "result",
+              "work": {
+                "authority": "1",
+                "mapping": "2",
+                "verification": "0",
+                "providerCallbacks": "1",
+                "verifierCallbacks": "0"
+              }
+            },
+            "handle": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "limits-exact-end",
+      "steps": [
+        {
+          "fixture": {
+            "request": {
+              "binding": "aeonic.operations.temporal.wtc-elapsed.v1",
+              "operation": "shiftElapsed",
+              "input": {
+                "source": {
+                  "datatype": "wtc",
+                  "text": "1972-01-01T00:00:00&Etc/UTC"
+                },
+                "duration": {
+                  "number": {
+                    "category": "finiteNumber",
+                    "value": "259200"
+                  }
+                }
+              },
+              "policy": {
+                "profile": "aeon.wtc.elapsed.v1"
+              }
+            },
+            "limits": {
+              "workspaceDigits": 0
+            }
+          },
+          "expected": {
+            "result": {
+              "outcome": "diagnostic",
+              "reason": "authority_coverage_unavailable",
+              "stage": "coverage",
+              "location": "result",
+              "work": {
+                "authority": "1",
+                "mapping": "2",
+                "verification": "0",
+                "providerCallbacks": "1",
+                "verifierCallbacks": "0"
+              }
+            },
+            "handle": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "limits-compact-huge",
+      "steps": [
+        {
+          "fixture": {
+            "request": {
+              "binding": "aeonic.operations.temporal.wtc-elapsed.v1",
+              "operation": "shiftElapsed",
+              "input": {
+                "source": {
+                  "datatype": "wtc",
+                  "text": "1972-01-01T00:00:00&Etc/UTC"
+                },
+                "duration": {
+                  "number": {
+                    "category": "finiteNumber",
+                    "value": "1e1000000"
+                  }
+                }
+              },
+              "policy": {
+                "profile": "aeon.wtc.elapsed.v1"
+              }
+            },
+            "limits": {
+              "workspaceDigits": 0
+            }
+          },
+          "expected": {
+            "result": {
+              "outcome": "diagnostic",
+              "reason": "authority_coverage_unavailable",
+              "stage": "coverage",
+              "location": "result",
+              "work": {
+                "authority": "1",
+                "mapping": "2",
+                "verification": "0",
+                "providerCallbacks": "1",
+                "verifierCallbacks": "0"
+              }
+            },
+            "handle": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "limits-no-work",
+      "steps": [
+        {
+          "fixture": {
+            "request": {
+              "binding": "aeonic.operations.temporal.wtc-elapsed.v1",
+              "operation": "shiftElapsed",
+              "input": {
+                "source": {
+                  "datatype": "wtc",
+                  "text": "1972-01-01T00:00:00&Etc/UTC"
+                },
+                "duration": {
+                  "number": {
+                    "category": "finiteNumber",
+                    "value": "0"
+                  }
+                }
+              },
+              "policy": {
+                "profile": "aeon.wtc.elapsed.v1"
+              }
+            },
+            "limits": {
+              "authorityWork": 0
+            }
+          },
+          "expected": {
+            "result": {
+              "outcome": "diagnostic",
+              "reason": "resource_limit",
+              "stage": "resolution",
+              "location": "source",
+              "work": {
+                "authority": "0",
+                "mapping": "0",
+                "verification": "0",
+                "providerCallbacks": "0",
+                "verifierCallbacks": "0"
+              }
+            },
+            "handle": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "limits-no-map",
+      "steps": [
+        {
+          "fixture": {
+            "request": {
+              "binding": "aeonic.operations.temporal.wtc-elapsed.v1",
+              "operation": "shiftElapsed",
+              "input": {
+                "source": {
+                  "datatype": "wtc",
+                  "text": "1972-01-01T00:00:00&Etc/UTC"
+                },
+                "duration": {
+                  "number": {
+                    "category": "finiteNumber",
+                    "value": "0"
+                  }
+                }
+              },
+              "policy": {
+                "profile": "aeon.wtc.elapsed.v1"
+              }
+            },
+            "limits": {
+              "mappingWork": 0
+            }
+          },
+          "expected": {
+            "result": {
+              "outcome": "diagnostic",
+              "reason": "resource_limit",
+              "stage": "mapping",
+              "location": "source",
+              "work": {
+                "authority": "1",
+                "mapping": "0",
+                "verification": "0",
+                "providerCallbacks": "1",
+                "verifierCallbacks": "0"
+              }
+            },
+            "handle": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "limits-no-coverage",
+      "steps": [
+        {
+          "fixture": {
+            "request": {
+              "binding": "aeonic.operations.temporal.wtc-elapsed.v1",
+              "operation": "shiftElapsed",
+              "input": {
+                "source": {
+                  "datatype": "wtc",
+                  "text": "1972-01-01T00:00:00&Etc/UTC"
+                },
+                "duration": {
+                  "number": {
+                    "category": "finiteNumber",
+                    "value": "0"
+                  }
+                }
+              },
+              "policy": {
+                "profile": "aeon.wtc.elapsed.v1"
+              }
+            },
+            "limits": {
+              "mappingWork": 1
+            }
+          },
+          "expected": {
+            "result": {
+              "outcome": "diagnostic",
+              "reason": "resource_limit",
+              "stage": "coverage",
+              "location": "result",
+              "work": {
+                "authority": "1",
+                "mapping": "1",
+                "verification": "0",
+                "providerCallbacks": "1",
+                "verifierCallbacks": "0"
+              }
+            },
+            "handle": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "limits-no-reverse",
+      "steps": [
+        {
+          "fixture": {
+            "request": {
+              "binding": "aeonic.operations.temporal.wtc-elapsed.v1",
+              "operation": "shiftElapsed",
+              "input": {
+                "source": {
+                  "datatype": "wtc",
+                  "text": "1972-01-01T00:00:00&Etc/UTC"
+                },
+                "duration": {
+                  "number": {
+                    "category": "finiteNumber",
+                    "value": "0"
+                  }
+                }
+              },
+              "policy": {
+                "profile": "aeon.wtc.elapsed.v1"
+              }
+            },
+            "limits": {
+              "mappingWork": 2
+            }
+          },
+          "expected": {
+            "result": {
+              "outcome": "diagnostic",
+              "reason": "resource_limit",
+              "stage": "mapping",
+              "location": "result",
+              "work": {
+                "authority": "1",
+                "mapping": "2",
+                "verification": "0",
+                "providerCallbacks": "1",
+                "verifierCallbacks": "0"
+              }
+            },
+            "handle": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "limits-no-projection",
+      "steps": [
+        {
+          "fixture": {
+            "request": {
+              "binding": "aeonic.operations.temporal.wtc-elapsed.v1",
+              "operation": "shiftElapsed",
+              "input": {
+                "source": {
+                  "datatype": "wtc",
+                  "text": "1972-01-01T00:00:00&Etc/UTC"
+                },
+                "duration": {
+                  "number": {
+                    "category": "finiteNumber",
+                    "value": "0"
+                  }
+                }
+              },
+              "policy": {
+                "profile": "aeon.wtc.elapsed.v1"
+              }
+            },
+            "limits": {
+              "authorityWork": 1
+            }
+          },
+          "expected": {
+            "result": {
+              "outcome": "diagnostic",
+              "reason": "resource_limit",
+              "stage": "projection",
+              "location": "result",
+              "work": {
+                "authority": "1",
+                "mapping": "3",
+                "verification": "0",
+                "providerCallbacks": "1",
+                "verifierCallbacks": "0"
+              }
+            },
+            "handle": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "limits-input-capacity",
+      "steps": [
+        {
+          "fixture": {
+            "request": {
+              "binding": "aeonic.operations.temporal.wtc-elapsed.v1",
+              "operation": "shiftElapsed",
+              "input": {
+                "source": {
+                  "datatype": "wtc",
+                  "text": "1972-01-01T00:00:00&Etc/UTC"
+                },
+                "duration": {
+                  "number": {
+                    "category": "finiteNumber",
+                    "value": "0"
+                  }
+                }
+              },
+              "policy": {
+                "profile": "aeon.wtc.elapsed.v1"
+              }
+            },
+            "limits": {
+              "coefficientDigits": 6
+            }
+          },
+          "expected": {
+            "result": {
+              "outcome": "diagnostic",
+              "reason": "resource_limit",
+              "stage": "mapping",
+              "location": "source",
+              "work": {
+                "authority": "1",
+                "mapping": "1",
+                "verification": "0",
+                "providerCallbacks": "1",
+                "verifierCallbacks": "0"
+              }
+            },
+            "handle": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "limits-depth",
+      "steps": [
+        {
+          "fixture": {
+            "request": {
+              "binding": "aeonic.operations.temporal.wtc-elapsed.v1",
+              "operation": "shiftElapsed",
+              "input": {
+                "source": {
+                  "datatype": "wtc",
+                  "text": "1972-01-01T00:00:00&Etc/UTC"
+                },
+                "duration": {
+                  "number": {
+                    "category": "finiteNumber",
+                    "value": "0"
+                  }
+                }
+              },
+              "policy": {
+                "profile": "aeon.wtc.elapsed.v1"
+              }
+            },
+            "limits": {
+              "depth": 1
+            }
+          },
+          "expected": {
+            "result": {
+              "outcome": "diagnostic",
+              "reason": "resource_limit",
+              "stage": "admission",
+              "location": "root",
+              "work": {
+                "authority": "0",
+                "mapping": "0",
+                "verification": "0",
+                "providerCallbacks": "0",
+                "verifierCallbacks": "0"
+              }
+            },
+            "handle": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "limits-nodes",
+      "steps": [
+        {
+          "fixture": {
+            "request": {
+              "binding": "aeonic.operations.temporal.wtc-elapsed.v1",
+              "operation": "shiftElapsed",
+              "input": {
+                "source": {
+                  "datatype": "wtc",
+                  "text": "1972-01-01T00:00:00&Etc/UTC"
+                },
+                "duration": {
+                  "number": {
+                    "category": "finiteNumber",
+                    "value": "0"
+                  }
+                }
+              },
+              "policy": {
+                "profile": "aeon.wtc.elapsed.v1"
+              }
+            },
+            "limits": {
+              "nodes": 1
+            }
+          },
+          "expected": {
+            "result": {
+              "outcome": "diagnostic",
+              "reason": "resource_limit",
+              "stage": "admission",
+              "location": "root",
+              "work": {
+                "authority": "0",
+                "mapping": "0",
+                "verification": "0",
+                "providerCallbacks": "0",
+                "verifierCallbacks": "0"
+              }
+            },
+            "handle": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "limits-text",
+      "steps": [
+        {
+          "fixture": {
+            "request": {
+              "binding": "aeonic.operations.temporal.wtc-elapsed.v1",
+              "operation": "shiftElapsed",
+              "input": {
+                "source": {
+                  "datatype": "wtc",
+                  "text": "1972-01-01T00:00:00&Etc/UTC"
+                },
+                "duration": {
+                  "number": {
+                    "category": "finiteNumber",
+                    "value": "0"
+                  }
+                }
+              },
+              "policy": {
+                "profile": "aeon.wtc.elapsed.v1"
+              }
+            },
+            "limits": {
+              "textBytes": 1
+            }
+          },
+          "expected": {
+            "result": {
+              "outcome": "diagnostic",
+              "reason": "resource_limit",
+              "stage": "admission",
+              "location": "root",
+              "work": {
+                "authority": "0",
+                "mapping": "0",
+                "verification": "0",
+                "providerCallbacks": "0",
+                "verifierCallbacks": "0"
+              }
+            },
+            "handle": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "limits-response",
+      "steps": [
+        {
+          "fixture": {
+            "request": {
+              "binding": "aeonic.operations.temporal.wtc-elapsed.v1",
+              "operation": "shiftElapsed",
+              "input": {
+                "source": {
+                  "datatype": "wtc",
+                  "text": "1972-01-01T00:00:00&Etc/UTC"
+                },
+                "duration": {
+                  "number": {
+                    "category": "finiteNumber",
+                    "value": "0"
+                  }
+                }
+              },
+              "policy": {
+                "profile": "aeon.wtc.elapsed.v1"
+              }
+            },
+            "limits": {
+              "authorityResponseBytes": 1
+            }
+          },
+          "expected": {
+            "result": {
+              "outcome": "diagnostic",
+              "reason": "resource_limit",
+              "stage": "resolution",
+              "location": "source",
+              "work": {
+                "authority": "1",
+                "mapping": "0",
+                "verification": "0",
+                "providerCallbacks": "1",
+                "verifierCallbacks": "0"
+              }
+            },
+            "handle": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "limits-candidate",
+      "steps": [
+        {
+          "fixture": {
+            "request": {
+              "binding": "aeonic.operations.temporal.wtc-elapsed.v1",
+              "operation": "shiftElapsed",
+              "input": {
+                "source": {
+                  "datatype": "wtc",
+                  "text": "1972-01-01T00:00:00&Etc/UTC"
+                },
+                "duration": {
+                  "number": {
+                    "category": "finiteNumber",
+                    "value": "0"
+                  }
+                }
+              },
+              "policy": {
+                "profile": "aeon.wtc.elapsed.v1"
+              }
+            },
+            "limits": {
+              "candidatesPerQuery": 0
+            }
+          },
+          "expected": {
+            "result": {
+              "outcome": "diagnostic",
+              "reason": "resource_limit",
+              "stage": "resolution",
+              "location": "source",
+              "work": {
+                "authority": "1",
+                "mapping": "0",
+                "verification": "0",
+                "providerCallbacks": "1",
+                "verifierCallbacks": "0"
+              }
+            },
+            "handle": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "limits-total-response",
+      "steps": [
+        {
+          "fixture": {
+            "request": {
+              "binding": "aeonic.operations.temporal.wtc-elapsed.v1",
+              "operation": "shiftElapsed",
+              "input": {
+                "source": {
+                  "datatype": "wtc",
+                  "text": "1972-01-01T00:00:00&Etc/UTC"
+                },
+                "duration": {
+                  "number": {
+                    "category": "finiteNumber",
+                    "value": "0"
+                  }
+                }
+              },
+              "policy": {
+                "profile": "aeon.wtc.elapsed.v1"
+              }
+            },
+            "limits": {
+              "authorityResponseBytesTotal": 1
+            }
+          },
+          "expected": {
+            "result": {
+              "outcome": "diagnostic",
+              "reason": "resource_limit",
+              "stage": "resolution",
+              "location": "source",
+              "work": {
+                "authority": "1",
+                "mapping": "0",
+                "verification": "0",
+                "providerCallbacks": "1",
+                "verifierCallbacks": "0"
+              }
+            },
+            "handle": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "limits-raw-short",
+      "steps": [
+        {
+          "fixture": {
+            "limits": {
+              "rawInputBytes": 261
+            },
+            "raw": "{\"binding\":\"aeonic.operations.temporal.wtc-elapsed.v1\",\"input\":{\"duration\":{\"number\":{\"category\":\"finiteNumber\",\"value\":\"0\"}},\"source\":{\"datatype\":\"wtc\",\"text\":\"1972-01-01T00:00:00&Etc/UTC\"}},\"operation\":\"shiftElapsed\",\"policy\":{\"profile\":\"aeon.wtc.elapsed.v1\"}}"
+          },
+          "expected": {
+            "result": {
+              "outcome": "diagnostic",
+              "reason": "resource_limit",
+              "stage": "admission",
+              "location": "root",
+              "work": {
+                "authority": "0",
+                "mapping": "0",
+                "verification": "0",
+                "providerCallbacks": "0",
+                "verifierCallbacks": "0"
+              }
+            },
+            "handle": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "limits-raw-exact",
+      "steps": [
+        {
+          "fixture": {
+            "limits": {
+              "rawInputBytes": 262
+            },
+            "raw": "{\"binding\":\"aeonic.operations.temporal.wtc-elapsed.v1\",\"input\":{\"duration\":{\"number\":{\"category\":\"finiteNumber\",\"value\":\"0\"}},\"source\":{\"datatype\":\"wtc\",\"text\":\"1972-01-01T00:00:00&Etc/UTC\"}},\"operation\":\"shiftElapsed\",\"policy\":{\"profile\":\"aeon.wtc.elapsed.v1\"}}"
+          },
+          "expected": {
+            "result": {
+              "outcome": "value",
+              "operation": "shiftElapsed",
+              "value": {
+                "record": "elapsedInstant.v1",
+                "assessment": {
+                  "record": "assessment.v1",
+                  "clockInterpretation": "directUTC",
+                  "claim": {
+                    "datatype": "wtc",
+                    "text": "1972-01-01T00:00:00&Etc/UTC"
+                  },
+                  "profile": "aeon.wtc.zone-resolution.v1",
+                  "profileStatus": "admitted",
+                  "authorityAssessment": "confirmed",
+                  "authority": {
+                    "provider": "cts:elapsed",
+                    "release": "1",
+                    "coverage": {
+                      "from": "1971-12-30",
+                      "untilExclusive": "1972-01-06"
+                    },
+                    "sha256": "a6901c15ef9cecaed84ae1872c9fe817860ed35cbfc3867f0ca0fb5f2a5dbd60"
+                  },
+                  "canonicalZone": null,
+                  "zoneMapping": {
+                    "cardinality": "one",
+                    "candidates": [
+                      {
+                        "instant": "1972-01-01T00:00:00Z",
+                        "offsetSeconds": "0"
+                      }
+                    ],
+                    "omittedOutOfRange": "0"
+                  },
+                  "offsetAgreement": "absent",
+                  "disposition": "selected",
+                  "intrinsicInstant": null,
+                  "selected": {
+                    "instant": "1972-01-01T00:00:00Z",
+                    "offsetSeconds": "0",
+                    "origin": "zoneCandidate"
+                  },
+                  "projection": null,
+                  "effectivePolicies": {
+                    "conflictAuthority": "preserve",
+                    "disambiguation": "preserve",
+                    "gapPolicy": "preserveClaim"
+                  },
+                  "intrinsicDisposition": "absent",
+                  "diagnostics": []
+                },
+                "resolution": {
+                  "conflictAuthority": "reject",
+                  "disambiguation": "preserve",
+                  "gap": {
+                    "action": "preserveClaim"
+                  }
+                },
+                "original": {
+                  "tai": {
+                    "category": "exactNumber",
+                    "coefficient": "6307201",
+                    "exponent": "1"
+                  },
+                  "utc": "1972-01-01T00:00:00Z",
+                  "local": "1972-01-01T00:00:00",
+                  "fraction": "0",
+                  "leap": "ordinary",
+                  "offsetSeconds": "0",
+                  "zone": "Etc/UTC",
+                  "timezoneAuthority": {
+                    "provider": "cts:elapsed",
+                    "release": "1",
+                    "coverage": {
+                      "from": "1971-12-30",
+                      "untilExclusive": "1972-01-06"
+                    },
+                    "sha256": "a6901c15ef9cecaed84ae1872c9fe817860ed35cbfc3867f0ca0fb5f2a5dbd60"
+                  },
+                  "mappingAuthority": {
+                    "profile": "aeon.utc-tai.v1",
+                    "version": "1",
+                    "authority": "CTS:synthetic",
+                    "release": "1",
+                    "epoch": "1970-01-01T00:00:00 TAI",
+                    "sha256": "53b16868aeffaca96e6ab1925152f0e3cb903a23df6817abf7beb789c66fb3b0"
+                  }
+                },
+                "previousTimezone": null,
+                "previousMapping": null,
+                "current": {
+                  "tai": {
+                    "category": "exactNumber",
+                    "coefficient": "6307201",
+                    "exponent": "1"
+                  },
+                  "utc": "1972-01-01T00:00:00Z",
+                  "local": "1972-01-01T00:00:00",
+                  "fraction": "0",
+                  "leap": "ordinary",
+                  "offsetSeconds": "0",
+                  "zone": "Etc/UTC",
+                  "timezoneAuthority": {
+                    "provider": "cts:elapsed",
+                    "release": "1",
+                    "coverage": {
+                      "from": "1971-12-30",
+                      "untilExclusive": "1972-01-06"
+                    },
+                    "sha256": "a6901c15ef9cecaed84ae1872c9fe817860ed35cbfc3867f0ca0fb5f2a5dbd60"
+                  },
+                  "mappingAuthority": {
+                    "profile": "aeon.utc-tai.v1",
+                    "version": "1",
+                    "authority": "CTS:synthetic",
+                    "release": "1",
+                    "epoch": "1970-01-01T00:00:00 TAI",
+                    "sha256": "53b16868aeffaca96e6ab1925152f0e3cb903a23df6817abf7beb789c66fb3b0"
+                  }
+                },
+                "timezoneReassessment": false,
+                "utcMappingReassessment": false,
+                "gapAdjusted": false,
+                "history": "none-declared",
+                "lastShift": {
+                  "number": {
+                    "category": "finiteNumber",
+                    "value": "0"
+                  }
+                }
+              },
+              "metadata": {
+                "profile": "aeon.wtc.elapsed.v1",
+                "unit": "SI-second",
+                "evaluation": "exact-for-operands"
+              },
+              "work": {
+                "authority": "2",
+                "mapping": "3",
+                "verification": "0",
+                "providerCallbacks": "2",
+                "verifierCallbacks": "0"
+              }
+            },
+            "handle": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "limits-logical-short",
+      "steps": [
+        {
+          "fixture": {
+            "request": {
+              "binding": "aeonic.operations.temporal.wtc-elapsed.v1",
+              "operation": "shiftElapsed",
+              "input": {
+                "source": {
+                  "datatype": "wtc",
+                  "text": "1972-01-01T00:00:00&Etc/UTC"
+                },
+                "duration": {
+                  "number": {
+                    "category": "finiteNumber",
+                    "value": "0"
+                  }
+                }
+              },
+              "policy": {
+                "profile": "aeon.wtc.elapsed.v1"
+              }
+            },
+            "limits": {
+              "logicalRequestBytes": 261
+            }
+          },
+          "expected": {
+            "result": {
+              "outcome": "diagnostic",
+              "reason": "resource_limit",
+              "stage": "admission",
+              "location": "root",
+              "work": {
+                "authority": "0",
+                "mapping": "0",
+                "verification": "0",
+                "providerCallbacks": "0",
+                "verifierCallbacks": "0"
+              }
+            },
+            "handle": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "limits-logical-exact",
+      "steps": [
+        {
+          "fixture": {
+            "request": {
+              "binding": "aeonic.operations.temporal.wtc-elapsed.v1",
+              "operation": "shiftElapsed",
+              "input": {
+                "source": {
+                  "datatype": "wtc",
+                  "text": "1972-01-01T00:00:00&Etc/UTC"
+                },
+                "duration": {
+                  "number": {
+                    "category": "finiteNumber",
+                    "value": "0"
+                  }
+                }
+              },
+              "policy": {
+                "profile": "aeon.wtc.elapsed.v1"
+              }
+            },
+            "limits": {
+              "logicalRequestBytes": 262
+            }
+          },
+          "expected": {
+            "result": {
+              "outcome": "value",
+              "operation": "shiftElapsed",
+              "value": {
+                "record": "elapsedInstant.v1",
+                "assessment": {
+                  "record": "assessment.v1",
+                  "clockInterpretation": "directUTC",
+                  "claim": {
+                    "datatype": "wtc",
+                    "text": "1972-01-01T00:00:00&Etc/UTC"
+                  },
+                  "profile": "aeon.wtc.zone-resolution.v1",
+                  "profileStatus": "admitted",
+                  "authorityAssessment": "confirmed",
+                  "authority": {
+                    "provider": "cts:elapsed",
+                    "release": "1",
+                    "coverage": {
+                      "from": "1971-12-30",
+                      "untilExclusive": "1972-01-06"
+                    },
+                    "sha256": "a6901c15ef9cecaed84ae1872c9fe817860ed35cbfc3867f0ca0fb5f2a5dbd60"
+                  },
+                  "canonicalZone": null,
+                  "zoneMapping": {
+                    "cardinality": "one",
+                    "candidates": [
+                      {
+                        "instant": "1972-01-01T00:00:00Z",
+                        "offsetSeconds": "0"
+                      }
+                    ],
+                    "omittedOutOfRange": "0"
+                  },
+                  "offsetAgreement": "absent",
+                  "disposition": "selected",
+                  "intrinsicInstant": null,
+                  "selected": {
+                    "instant": "1972-01-01T00:00:00Z",
+                    "offsetSeconds": "0",
+                    "origin": "zoneCandidate"
+                  },
+                  "projection": null,
+                  "effectivePolicies": {
+                    "conflictAuthority": "preserve",
+                    "disambiguation": "preserve",
+                    "gapPolicy": "preserveClaim"
+                  },
+                  "intrinsicDisposition": "absent",
+                  "diagnostics": []
+                },
+                "resolution": {
+                  "conflictAuthority": "reject",
+                  "disambiguation": "preserve",
+                  "gap": {
+                    "action": "preserveClaim"
+                  }
+                },
+                "original": {
+                  "tai": {
+                    "category": "exactNumber",
+                    "coefficient": "6307201",
+                    "exponent": "1"
+                  },
+                  "utc": "1972-01-01T00:00:00Z",
+                  "local": "1972-01-01T00:00:00",
+                  "fraction": "0",
+                  "leap": "ordinary",
+                  "offsetSeconds": "0",
+                  "zone": "Etc/UTC",
+                  "timezoneAuthority": {
+                    "provider": "cts:elapsed",
+                    "release": "1",
+                    "coverage": {
+                      "from": "1971-12-30",
+                      "untilExclusive": "1972-01-06"
+                    },
+                    "sha256": "a6901c15ef9cecaed84ae1872c9fe817860ed35cbfc3867f0ca0fb5f2a5dbd60"
+                  },
+                  "mappingAuthority": {
+                    "profile": "aeon.utc-tai.v1",
+                    "version": "1",
+                    "authority": "CTS:synthetic",
+                    "release": "1",
+                    "epoch": "1970-01-01T00:00:00 TAI",
+                    "sha256": "53b16868aeffaca96e6ab1925152f0e3cb903a23df6817abf7beb789c66fb3b0"
+                  }
+                },
+                "previousTimezone": null,
+                "previousMapping": null,
+                "current": {
+                  "tai": {
+                    "category": "exactNumber",
+                    "coefficient": "6307201",
+                    "exponent": "1"
+                  },
+                  "utc": "1972-01-01T00:00:00Z",
+                  "local": "1972-01-01T00:00:00",
+                  "fraction": "0",
+                  "leap": "ordinary",
+                  "offsetSeconds": "0",
+                  "zone": "Etc/UTC",
+                  "timezoneAuthority": {
+                    "provider": "cts:elapsed",
+                    "release": "1",
+                    "coverage": {
+                      "from": "1971-12-30",
+                      "untilExclusive": "1972-01-06"
+                    },
+                    "sha256": "a6901c15ef9cecaed84ae1872c9fe817860ed35cbfc3867f0ca0fb5f2a5dbd60"
+                  },
+                  "mappingAuthority": {
+                    "profile": "aeon.utc-tai.v1",
+                    "version": "1",
+                    "authority": "CTS:synthetic",
+                    "release": "1",
+                    "epoch": "1970-01-01T00:00:00 TAI",
+                    "sha256": "53b16868aeffaca96e6ab1925152f0e3cb903a23df6817abf7beb789c66fb3b0"
+                  }
+                },
+                "timezoneReassessment": false,
+                "utcMappingReassessment": false,
+                "gapAdjusted": false,
+                "history": "none-declared",
+                "lastShift": {
+                  "number": {
+                    "category": "finiteNumber",
+                    "value": "0"
+                  }
+                }
+              },
+              "metadata": {
+                "profile": "aeon.wtc.elapsed.v1",
+                "unit": "SI-second",
+                "evaluation": "exact-for-operands"
+              },
+              "work": {
+                "authority": "2",
+                "mapping": "3",
+                "verification": "0",
+                "providerCallbacks": "2",
+                "verifierCallbacks": "0"
+              }
+            },
+            "handle": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "limits-output-short",
+      "steps": [
+        {
+          "fixture": {
+            "request": {
+              "binding": "aeonic.operations.temporal.wtc-elapsed.v1",
+              "operation": "shiftElapsed",
+              "input": {
+                "source": {
+                  "datatype": "wtc",
+                  "text": "1972-01-01T00:00:00&Etc/UTC"
+                },
+                "duration": {
+                  "number": {
+                    "category": "finiteNumber",
+                    "value": "0"
+                  }
+                }
+              },
+              "policy": {
+                "profile": "aeon.wtc.elapsed.v1"
+              }
+            },
+            "limits": {
+              "resultBytes": 2791
+            }
+          },
+          "expected": {
+            "result": {
+              "outcome": "diagnostic",
+              "reason": "resource_limit",
+              "stage": "output",
+              "location": "result",
+              "work": {
+                "authority": "2",
+                "mapping": "3",
+                "verification": "0",
+                "providerCallbacks": "2",
+                "verifierCallbacks": "0"
+              }
+            },
+            "handle": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "limits-output-exact",
+      "steps": [
+        {
+          "fixture": {
+            "request": {
+              "binding": "aeonic.operations.temporal.wtc-elapsed.v1",
+              "operation": "shiftElapsed",
+              "input": {
+                "source": {
+                  "datatype": "wtc",
+                  "text": "1972-01-01T00:00:00&Etc/UTC"
+                },
+                "duration": {
+                  "number": {
+                    "category": "finiteNumber",
+                    "value": "0"
+                  }
+                }
+              },
+              "policy": {
+                "profile": "aeon.wtc.elapsed.v1"
+              }
+            },
+            "limits": {
+              "resultBytes": 2792
+            }
+          },
+          "expected": {
+            "result": {
+              "outcome": "value",
+              "operation": "shiftElapsed",
+              "value": {
+                "record": "elapsedInstant.v1",
+                "assessment": {
+                  "record": "assessment.v1",
+                  "clockInterpretation": "directUTC",
+                  "claim": {
+                    "datatype": "wtc",
+                    "text": "1972-01-01T00:00:00&Etc/UTC"
+                  },
+                  "profile": "aeon.wtc.zone-resolution.v1",
+                  "profileStatus": "admitted",
+                  "authorityAssessment": "confirmed",
+                  "authority": {
+                    "provider": "cts:elapsed",
+                    "release": "1",
+                    "coverage": {
+                      "from": "1971-12-30",
+                      "untilExclusive": "1972-01-06"
+                    },
+                    "sha256": "a6901c15ef9cecaed84ae1872c9fe817860ed35cbfc3867f0ca0fb5f2a5dbd60"
+                  },
+                  "canonicalZone": null,
+                  "zoneMapping": {
+                    "cardinality": "one",
+                    "candidates": [
+                      {
+                        "instant": "1972-01-01T00:00:00Z",
+                        "offsetSeconds": "0"
+                      }
+                    ],
+                    "omittedOutOfRange": "0"
+                  },
+                  "offsetAgreement": "absent",
+                  "disposition": "selected",
+                  "intrinsicInstant": null,
+                  "selected": {
+                    "instant": "1972-01-01T00:00:00Z",
+                    "offsetSeconds": "0",
+                    "origin": "zoneCandidate"
+                  },
+                  "projection": null,
+                  "effectivePolicies": {
+                    "conflictAuthority": "preserve",
+                    "disambiguation": "preserve",
+                    "gapPolicy": "preserveClaim"
+                  },
+                  "intrinsicDisposition": "absent",
+                  "diagnostics": []
+                },
+                "resolution": {
+                  "conflictAuthority": "reject",
+                  "disambiguation": "preserve",
+                  "gap": {
+                    "action": "preserveClaim"
+                  }
+                },
+                "original": {
+                  "tai": {
+                    "category": "exactNumber",
+                    "coefficient": "6307201",
+                    "exponent": "1"
+                  },
+                  "utc": "1972-01-01T00:00:00Z",
+                  "local": "1972-01-01T00:00:00",
+                  "fraction": "0",
+                  "leap": "ordinary",
+                  "offsetSeconds": "0",
+                  "zone": "Etc/UTC",
+                  "timezoneAuthority": {
+                    "provider": "cts:elapsed",
+                    "release": "1",
+                    "coverage": {
+                      "from": "1971-12-30",
+                      "untilExclusive": "1972-01-06"
+                    },
+                    "sha256": "a6901c15ef9cecaed84ae1872c9fe817860ed35cbfc3867f0ca0fb5f2a5dbd60"
+                  },
+                  "mappingAuthority": {
+                    "profile": "aeon.utc-tai.v1",
+                    "version": "1",
+                    "authority": "CTS:synthetic",
+                    "release": "1",
+                    "epoch": "1970-01-01T00:00:00 TAI",
+                    "sha256": "53b16868aeffaca96e6ab1925152f0e3cb903a23df6817abf7beb789c66fb3b0"
+                  }
+                },
+                "previousTimezone": null,
+                "previousMapping": null,
+                "current": {
+                  "tai": {
+                    "category": "exactNumber",
+                    "coefficient": "6307201",
+                    "exponent": "1"
+                  },
+                  "utc": "1972-01-01T00:00:00Z",
+                  "local": "1972-01-01T00:00:00",
+                  "fraction": "0",
+                  "leap": "ordinary",
+                  "offsetSeconds": "0",
+                  "zone": "Etc/UTC",
+                  "timezoneAuthority": {
+                    "provider": "cts:elapsed",
+                    "release": "1",
+                    "coverage": {
+                      "from": "1971-12-30",
+                      "untilExclusive": "1972-01-06"
+                    },
+                    "sha256": "a6901c15ef9cecaed84ae1872c9fe817860ed35cbfc3867f0ca0fb5f2a5dbd60"
+                  },
+                  "mappingAuthority": {
+                    "profile": "aeon.utc-tai.v1",
+                    "version": "1",
+                    "authority": "CTS:synthetic",
+                    "release": "1",
+                    "epoch": "1970-01-01T00:00:00 TAI",
+                    "sha256": "53b16868aeffaca96e6ab1925152f0e3cb903a23df6817abf7beb789c66fb3b0"
+                  }
+                },
+                "timezoneReassessment": false,
+                "utcMappingReassessment": false,
+                "gapAdjusted": false,
+                "history": "none-declared",
+                "lastShift": {
+                  "number": {
+                    "category": "finiteNumber",
+                    "value": "0"
+                  }
+                }
+              },
+              "metadata": {
+                "profile": "aeon.wtc.elapsed.v1",
+                "unit": "SI-second",
+                "evaluation": "exact-for-operands"
+              },
+              "work": {
+                "authority": "2",
+                "mapping": "3",
+                "verification": "0",
+                "providerCallbacks": "2",
+                "verifierCallbacks": "0"
+              }
+            },
+            "handle": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "limits-no-alignment",
+      "steps": [
+        {
+          "fixture": {
+            "request": {
+              "binding": "aeonic.operations.temporal.wtc-elapsed.v1",
+              "operation": "shiftElapsed",
+              "input": {
+                "source": {
+                  "datatype": "wtc",
+                  "text": "1972-01-01T00:00:00&Etc/UTC"
+                },
+                "duration": {
+                  "number": {
+                    "category": "finiteNumber",
+                    "value": "0"
+                  }
+                }
+              },
+              "policy": {
+                "profile": "aeon.wtc.elapsed.v1"
+              }
+            },
+            "limits": {
+              "workspaceDigits": 0
+            }
+          },
+          "expected": {
+            "result": {
+              "outcome": "value",
+              "operation": "shiftElapsed",
+              "value": {
+                "record": "elapsedInstant.v1",
+                "assessment": {
+                  "record": "assessment.v1",
+                  "clockInterpretation": "directUTC",
+                  "claim": {
+                    "datatype": "wtc",
+                    "text": "1972-01-01T00:00:00&Etc/UTC"
+                  },
+                  "profile": "aeon.wtc.zone-resolution.v1",
+                  "profileStatus": "admitted",
+                  "authorityAssessment": "confirmed",
+                  "authority": {
+                    "provider": "cts:elapsed",
+                    "release": "1",
+                    "coverage": {
+                      "from": "1971-12-30",
+                      "untilExclusive": "1972-01-06"
+                    },
+                    "sha256": "a6901c15ef9cecaed84ae1872c9fe817860ed35cbfc3867f0ca0fb5f2a5dbd60"
+                  },
+                  "canonicalZone": null,
+                  "zoneMapping": {
+                    "cardinality": "one",
+                    "candidates": [
+                      {
+                        "instant": "1972-01-01T00:00:00Z",
+                        "offsetSeconds": "0"
+                      }
+                    ],
+                    "omittedOutOfRange": "0"
+                  },
+                  "offsetAgreement": "absent",
+                  "disposition": "selected",
+                  "intrinsicInstant": null,
+                  "selected": {
+                    "instant": "1972-01-01T00:00:00Z",
+                    "offsetSeconds": "0",
+                    "origin": "zoneCandidate"
+                  },
+                  "projection": null,
+                  "effectivePolicies": {
+                    "conflictAuthority": "preserve",
+                    "disambiguation": "preserve",
+                    "gapPolicy": "preserveClaim"
+                  },
+                  "intrinsicDisposition": "absent",
+                  "diagnostics": []
+                },
+                "resolution": {
+                  "conflictAuthority": "reject",
+                  "disambiguation": "preserve",
+                  "gap": {
+                    "action": "preserveClaim"
+                  }
+                },
+                "original": {
+                  "tai": {
+                    "category": "exactNumber",
+                    "coefficient": "6307201",
+                    "exponent": "1"
+                  },
+                  "utc": "1972-01-01T00:00:00Z",
+                  "local": "1972-01-01T00:00:00",
+                  "fraction": "0",
+                  "leap": "ordinary",
+                  "offsetSeconds": "0",
+                  "zone": "Etc/UTC",
+                  "timezoneAuthority": {
+                    "provider": "cts:elapsed",
+                    "release": "1",
+                    "coverage": {
+                      "from": "1971-12-30",
+                      "untilExclusive": "1972-01-06"
+                    },
+                    "sha256": "a6901c15ef9cecaed84ae1872c9fe817860ed35cbfc3867f0ca0fb5f2a5dbd60"
+                  },
+                  "mappingAuthority": {
+                    "profile": "aeon.utc-tai.v1",
+                    "version": "1",
+                    "authority": "CTS:synthetic",
+                    "release": "1",
+                    "epoch": "1970-01-01T00:00:00 TAI",
+                    "sha256": "53b16868aeffaca96e6ab1925152f0e3cb903a23df6817abf7beb789c66fb3b0"
+                  }
+                },
+                "previousTimezone": null,
+                "previousMapping": null,
+                "current": {
+                  "tai": {
+                    "category": "exactNumber",
+                    "coefficient": "6307201",
+                    "exponent": "1"
+                  },
+                  "utc": "1972-01-01T00:00:00Z",
+                  "local": "1972-01-01T00:00:00",
+                  "fraction": "0",
+                  "leap": "ordinary",
+                  "offsetSeconds": "0",
+                  "zone": "Etc/UTC",
+                  "timezoneAuthority": {
+                    "provider": "cts:elapsed",
+                    "release": "1",
+                    "coverage": {
+                      "from": "1971-12-30",
+                      "untilExclusive": "1972-01-06"
+                    },
+                    "sha256": "a6901c15ef9cecaed84ae1872c9fe817860ed35cbfc3867f0ca0fb5f2a5dbd60"
+                  },
+                  "mappingAuthority": {
+                    "profile": "aeon.utc-tai.v1",
+                    "version": "1",
+                    "authority": "CTS:synthetic",
+                    "release": "1",
+                    "epoch": "1970-01-01T00:00:00 TAI",
+                    "sha256": "53b16868aeffaca96e6ab1925152f0e3cb903a23df6817abf7beb789c66fb3b0"
+                  }
+                },
+                "timezoneReassessment": false,
+                "utcMappingReassessment": false,
+                "gapAdjusted": false,
+                "history": "none-declared",
+                "lastShift": {
+                  "number": {
+                    "category": "finiteNumber",
+                    "value": "0"
+                  }
+                }
+              },
+              "metadata": {
+                "profile": "aeon.wtc.elapsed.v1",
+                "unit": "SI-second",
+                "evaluation": "exact-for-operands"
+              },
+              "work": {
+                "authority": "2",
+                "mapping": "3",
+                "verification": "0",
+                "providerCallbacks": "2",
+                "verifierCallbacks": "0"
+              }
+            },
+            "handle": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "limits-cancel",
+      "steps": [
+        {
+          "fixture": {
+            "request": {
+              "binding": "aeonic.operations.temporal.wtc-elapsed.v1",
+              "operation": "differenceElapsed",
+              "input": {
+                "left": {
+                  "datatype": "wtc",
+                  "text": "1972-01-01T00:00:00&Etc/UTC"
+                },
+                "right": {
+                  "datatype": "wtc",
+                  "text": "1972-01-01T00:00:00&Etc/UTC"
+                }
+              },
+              "policy": {
+                "profile": "aeon.wtc.elapsed.v1"
+              }
+            },
+            "limits": {
+              "workspaceDigits": 0
+            }
+          },
+          "expected": {
+            "result": {
+              "outcome": "value",
+              "operation": "differenceElapsed",
+              "value": {
+                "number": {
+                  "category": "exactNumber",
+                  "coefficient": "0",
+                  "exponent": "0"
+                },
+                "history": "none-declared"
+              },
+              "metadata": {
+                "profile": "aeon.wtc.elapsed.v1",
+                "unit": "SI-second",
+                "evaluation": "exact-for-operands",
+                "left": {
+                  "record": "elapsedInstant.v1",
+                  "assessment": {
+                    "record": "assessment.v1",
+                    "clockInterpretation": "directUTC",
+                    "claim": {
+                      "datatype": "wtc",
+                      "text": "1972-01-01T00:00:00&Etc/UTC"
+                    },
+                    "profile": "aeon.wtc.zone-resolution.v1",
+                    "profileStatus": "admitted",
+                    "authorityAssessment": "confirmed",
+                    "authority": {
+                      "provider": "cts:elapsed",
+                      "release": "1",
+                      "coverage": {
+                        "from": "1971-12-30",
+                        "untilExclusive": "1972-01-06"
+                      },
+                      "sha256": "a6901c15ef9cecaed84ae1872c9fe817860ed35cbfc3867f0ca0fb5f2a5dbd60"
+                    },
+                    "canonicalZone": null,
+                    "zoneMapping": {
+                      "cardinality": "one",
+                      "candidates": [
+                        {
+                          "instant": "1972-01-01T00:00:00Z",
+                          "offsetSeconds": "0"
+                        }
+                      ],
+                      "omittedOutOfRange": "0"
+                    },
+                    "offsetAgreement": "absent",
+                    "disposition": "selected",
+                    "intrinsicInstant": null,
+                    "selected": {
+                      "instant": "1972-01-01T00:00:00Z",
+                      "offsetSeconds": "0",
+                      "origin": "zoneCandidate"
+                    },
+                    "projection": null,
+                    "effectivePolicies": {
+                      "conflictAuthority": "preserve",
+                      "disambiguation": "preserve",
+                      "gapPolicy": "preserveClaim"
+                    },
+                    "intrinsicDisposition": "absent",
+                    "diagnostics": []
+                  },
+                  "resolution": {
+                    "conflictAuthority": "reject",
+                    "disambiguation": "preserve",
+                    "gap": {
+                      "action": "preserveClaim"
+                    }
+                  },
+                  "original": {
+                    "tai": {
+                      "category": "exactNumber",
+                      "coefficient": "6307201",
+                      "exponent": "1"
+                    },
+                    "utc": "1972-01-01T00:00:00Z",
+                    "local": "1972-01-01T00:00:00",
+                    "fraction": "0",
+                    "leap": "ordinary",
+                    "offsetSeconds": "0",
+                    "zone": "Etc/UTC",
+                    "timezoneAuthority": {
+                      "provider": "cts:elapsed",
+                      "release": "1",
+                      "coverage": {
+                        "from": "1971-12-30",
+                        "untilExclusive": "1972-01-06"
+                      },
+                      "sha256": "a6901c15ef9cecaed84ae1872c9fe817860ed35cbfc3867f0ca0fb5f2a5dbd60"
+                    },
+                    "mappingAuthority": {
+                      "profile": "aeon.utc-tai.v1",
+                      "version": "1",
+                      "authority": "CTS:synthetic",
+                      "release": "1",
+                      "epoch": "1970-01-01T00:00:00 TAI",
+                      "sha256": "53b16868aeffaca96e6ab1925152f0e3cb903a23df6817abf7beb789c66fb3b0"
+                    }
+                  },
+                  "previousTimezone": null,
+                  "previousMapping": null,
+                  "current": {
+                    "tai": {
+                      "category": "exactNumber",
+                      "coefficient": "6307201",
+                      "exponent": "1"
+                    },
+                    "utc": "1972-01-01T00:00:00Z",
+                    "local": "1972-01-01T00:00:00",
+                    "fraction": "0",
+                    "leap": "ordinary",
+                    "offsetSeconds": "0",
+                    "zone": "Etc/UTC",
+                    "timezoneAuthority": {
+                      "provider": "cts:elapsed",
+                      "release": "1",
+                      "coverage": {
+                        "from": "1971-12-30",
+                        "untilExclusive": "1972-01-06"
+                      },
+                      "sha256": "a6901c15ef9cecaed84ae1872c9fe817860ed35cbfc3867f0ca0fb5f2a5dbd60"
+                    },
+                    "mappingAuthority": {
+                      "profile": "aeon.utc-tai.v1",
+                      "version": "1",
+                      "authority": "CTS:synthetic",
+                      "release": "1",
+                      "epoch": "1970-01-01T00:00:00 TAI",
+                      "sha256": "53b16868aeffaca96e6ab1925152f0e3cb903a23df6817abf7beb789c66fb3b0"
+                    }
+                  },
+                  "timezoneReassessment": false,
+                  "utcMappingReassessment": false,
+                  "gapAdjusted": false,
+                  "history": "none-declared",
+                  "lastShift": null
+                },
+                "right": {
+                  "record": "elapsedInstant.v1",
+                  "assessment": {
+                    "record": "assessment.v1",
+                    "clockInterpretation": "directUTC",
+                    "claim": {
+                      "datatype": "wtc",
+                      "text": "1972-01-01T00:00:00&Etc/UTC"
+                    },
+                    "profile": "aeon.wtc.zone-resolution.v1",
+                    "profileStatus": "admitted",
+                    "authorityAssessment": "confirmed",
+                    "authority": {
+                      "provider": "cts:elapsed",
+                      "release": "1",
+                      "coverage": {
+                        "from": "1971-12-30",
+                        "untilExclusive": "1972-01-06"
+                      },
+                      "sha256": "a6901c15ef9cecaed84ae1872c9fe817860ed35cbfc3867f0ca0fb5f2a5dbd60"
+                    },
+                    "canonicalZone": null,
+                    "zoneMapping": {
+                      "cardinality": "one",
+                      "candidates": [
+                        {
+                          "instant": "1972-01-01T00:00:00Z",
+                          "offsetSeconds": "0"
+                        }
+                      ],
+                      "omittedOutOfRange": "0"
+                    },
+                    "offsetAgreement": "absent",
+                    "disposition": "selected",
+                    "intrinsicInstant": null,
+                    "selected": {
+                      "instant": "1972-01-01T00:00:00Z",
+                      "offsetSeconds": "0",
+                      "origin": "zoneCandidate"
+                    },
+                    "projection": null,
+                    "effectivePolicies": {
+                      "conflictAuthority": "preserve",
+                      "disambiguation": "preserve",
+                      "gapPolicy": "preserveClaim"
+                    },
+                    "intrinsicDisposition": "absent",
+                    "diagnostics": []
+                  },
+                  "resolution": {
+                    "conflictAuthority": "reject",
+                    "disambiguation": "preserve",
+                    "gap": {
+                      "action": "preserveClaim"
+                    }
+                  },
+                  "original": {
+                    "tai": {
+                      "category": "exactNumber",
+                      "coefficient": "6307201",
+                      "exponent": "1"
+                    },
+                    "utc": "1972-01-01T00:00:00Z",
+                    "local": "1972-01-01T00:00:00",
+                    "fraction": "0",
+                    "leap": "ordinary",
+                    "offsetSeconds": "0",
+                    "zone": "Etc/UTC",
+                    "timezoneAuthority": {
+                      "provider": "cts:elapsed",
+                      "release": "1",
+                      "coverage": {
+                        "from": "1971-12-30",
+                        "untilExclusive": "1972-01-06"
+                      },
+                      "sha256": "a6901c15ef9cecaed84ae1872c9fe817860ed35cbfc3867f0ca0fb5f2a5dbd60"
+                    },
+                    "mappingAuthority": {
+                      "profile": "aeon.utc-tai.v1",
+                      "version": "1",
+                      "authority": "CTS:synthetic",
+                      "release": "1",
+                      "epoch": "1970-01-01T00:00:00 TAI",
+                      "sha256": "53b16868aeffaca96e6ab1925152f0e3cb903a23df6817abf7beb789c66fb3b0"
+                    }
+                  },
+                  "previousTimezone": null,
+                  "previousMapping": null,
+                  "current": {
+                    "tai": {
+                      "category": "exactNumber",
+                      "coefficient": "6307201",
+                      "exponent": "1"
+                    },
+                    "utc": "1972-01-01T00:00:00Z",
+                    "local": "1972-01-01T00:00:00",
+                    "fraction": "0",
+                    "leap": "ordinary",
+                    "offsetSeconds": "0",
+                    "zone": "Etc/UTC",
+                    "timezoneAuthority": {
+                      "provider": "cts:elapsed",
+                      "release": "1",
+                      "coverage": {
+                        "from": "1971-12-30",
+                        "untilExclusive": "1972-01-06"
+                      },
+                      "sha256": "a6901c15ef9cecaed84ae1872c9fe817860ed35cbfc3867f0ca0fb5f2a5dbd60"
+                    },
+                    "mappingAuthority": {
+                      "profile": "aeon.utc-tai.v1",
+                      "version": "1",
+                      "authority": "CTS:synthetic",
+                      "release": "1",
+                      "epoch": "1970-01-01T00:00:00 TAI",
+                      "sha256": "53b16868aeffaca96e6ab1925152f0e3cb903a23df6817abf7beb789c66fb3b0"
+                    }
+                  },
+                  "timezoneReassessment": false,
+                  "utcMappingReassessment": false,
+                  "gapAdjusted": false,
+                  "history": "none-declared",
+                  "lastShift": null
+                }
+              },
+              "work": {
+                "authority": "2",
+                "mapping": "3",
+                "verification": "0",
+                "providerCallbacks": "2",
+                "verifierCallbacks": "0"
+              }
+            },
+            "handle": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "limits-workspace-8",
+      "steps": [
+        {
+          "fixture": {
+            "request": {
+              "binding": "aeonic.operations.temporal.wtc-elapsed.v1",
+              "operation": "shiftElapsed",
+              "input": {
+                "source": {
+                  "datatype": "wtc",
+                  "text": "1972-01-01T00:00:00&Etc/UTC"
+                },
+                "duration": {
+                  "number": {
+                    "category": "finiteNumber",
+                    "value": "1"
+                  }
+                }
+              },
+              "policy": {
+                "profile": "aeon.wtc.elapsed.v1"
+              }
+            },
+            "limits": {
+              "workspaceDigits": 8
+            }
+          },
+          "expected": {
+            "result": {
+              "outcome": "diagnostic",
+              "reason": "resource_limit",
+              "stage": "arithmetic",
+              "location": "result",
+              "work": {
+                "authority": "1",
+                "mapping": "2",
+                "verification": "0",
+                "providerCallbacks": "1",
+                "verifierCallbacks": "0"
+              }
+            },
+            "handle": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "limits-workspace-9",
+      "steps": [
+        {
+          "fixture": {
+            "request": {
+              "binding": "aeonic.operations.temporal.wtc-elapsed.v1",
+              "operation": "shiftElapsed",
+              "input": {
+                "source": {
+                  "datatype": "wtc",
+                  "text": "1972-01-01T00:00:00&Etc/UTC"
+                },
+                "duration": {
+                  "number": {
+                    "category": "finiteNumber",
+                    "value": "1"
+                  }
+                }
+              },
+              "policy": {
+                "profile": "aeon.wtc.elapsed.v1"
+              }
+            },
+            "limits": {
+              "workspaceDigits": 9
+            }
+          },
+          "expected": {
+            "result": {
+              "outcome": "value",
+              "operation": "shiftElapsed",
+              "value": {
+                "record": "elapsedInstant.v1",
+                "assessment": {
+                  "record": "assessment.v1",
+                  "clockInterpretation": "directUTC",
+                  "claim": {
+                    "datatype": "wtc",
+                    "text": "1972-01-01T00:00:00&Etc/UTC"
+                  },
+                  "profile": "aeon.wtc.zone-resolution.v1",
+                  "profileStatus": "admitted",
+                  "authorityAssessment": "confirmed",
+                  "authority": {
+                    "provider": "cts:elapsed",
+                    "release": "1",
+                    "coverage": {
+                      "from": "1971-12-30",
+                      "untilExclusive": "1972-01-06"
+                    },
+                    "sha256": "a6901c15ef9cecaed84ae1872c9fe817860ed35cbfc3867f0ca0fb5f2a5dbd60"
+                  },
+                  "canonicalZone": null,
+                  "zoneMapping": {
+                    "cardinality": "one",
+                    "candidates": [
+                      {
+                        "instant": "1972-01-01T00:00:00Z",
+                        "offsetSeconds": "0"
+                      }
+                    ],
+                    "omittedOutOfRange": "0"
+                  },
+                  "offsetAgreement": "absent",
+                  "disposition": "selected",
+                  "intrinsicInstant": null,
+                  "selected": {
+                    "instant": "1972-01-01T00:00:00Z",
+                    "offsetSeconds": "0",
+                    "origin": "zoneCandidate"
+                  },
+                  "projection": null,
+                  "effectivePolicies": {
+                    "conflictAuthority": "preserve",
+                    "disambiguation": "preserve",
+                    "gapPolicy": "preserveClaim"
+                  },
+                  "intrinsicDisposition": "absent",
+                  "diagnostics": []
+                },
+                "resolution": {
+                  "conflictAuthority": "reject",
+                  "disambiguation": "preserve",
+                  "gap": {
+                    "action": "preserveClaim"
+                  }
+                },
+                "original": {
+                  "tai": {
+                    "category": "exactNumber",
+                    "coefficient": "6307201",
+                    "exponent": "1"
+                  },
+                  "utc": "1972-01-01T00:00:00Z",
+                  "local": "1972-01-01T00:00:00",
+                  "fraction": "0",
+                  "leap": "ordinary",
+                  "offsetSeconds": "0",
+                  "zone": "Etc/UTC",
+                  "timezoneAuthority": {
+                    "provider": "cts:elapsed",
+                    "release": "1",
+                    "coverage": {
+                      "from": "1971-12-30",
+                      "untilExclusive": "1972-01-06"
+                    },
+                    "sha256": "a6901c15ef9cecaed84ae1872c9fe817860ed35cbfc3867f0ca0fb5f2a5dbd60"
+                  },
+                  "mappingAuthority": {
+                    "profile": "aeon.utc-tai.v1",
+                    "version": "1",
+                    "authority": "CTS:synthetic",
+                    "release": "1",
+                    "epoch": "1970-01-01T00:00:00 TAI",
+                    "sha256": "53b16868aeffaca96e6ab1925152f0e3cb903a23df6817abf7beb789c66fb3b0"
+                  }
+                },
+                "previousTimezone": null,
+                "previousMapping": null,
+                "current": {
+                  "tai": {
+                    "category": "exactNumber",
+                    "coefficient": "63072011",
+                    "exponent": "0"
+                  },
+                  "utc": "1972-01-01T00:00:01Z",
+                  "local": "1972-01-01T00:00:01",
+                  "fraction": "0",
+                  "leap": "ordinary",
+                  "offsetSeconds": "0",
+                  "zone": "Etc/UTC",
+                  "timezoneAuthority": {
+                    "provider": "cts:elapsed",
+                    "release": "1",
+                    "coverage": {
+                      "from": "1971-12-30",
+                      "untilExclusive": "1972-01-06"
+                    },
+                    "sha256": "a6901c15ef9cecaed84ae1872c9fe817860ed35cbfc3867f0ca0fb5f2a5dbd60"
+                  },
+                  "mappingAuthority": {
+                    "profile": "aeon.utc-tai.v1",
+                    "version": "1",
+                    "authority": "CTS:synthetic",
+                    "release": "1",
+                    "epoch": "1970-01-01T00:00:00 TAI",
+                    "sha256": "53b16868aeffaca96e6ab1925152f0e3cb903a23df6817abf7beb789c66fb3b0"
+                  }
+                },
+                "timezoneReassessment": false,
+                "utcMappingReassessment": false,
+                "gapAdjusted": false,
+                "history": "none-declared",
+                "lastShift": {
+                  "number": {
+                    "category": "finiteNumber",
+                    "value": "1"
+                  }
+                }
+              },
+              "metadata": {
+                "profile": "aeon.wtc.elapsed.v1",
+                "unit": "SI-second",
+                "evaluation": "exact-for-operands"
+              },
+              "work": {
+                "authority": "2",
+                "mapping": "3",
+                "verification": "0",
+                "providerCallbacks": "2",
+                "verifierCallbacks": "0"
+              }
+            },
+            "handle": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "limits-normalized-output",
+      "steps": [
+        {
+          "fixture": {
+            "request": {
+              "binding": "aeonic.operations.temporal.wtc-elapsed.v1",
+              "operation": "shiftElapsed",
+              "input": {
+                "source": {
+                  "datatype": "wtc",
+                  "text": "1972-01-01T00:00:00&Etc/UTC"
+                },
+                "duration": {
+                  "number": {
+                    "category": "finiteNumber",
+                    "value": "1"
+                  }
+                }
+              },
+              "policy": {
+                "profile": "aeon.wtc.elapsed.v1"
+              }
+            },
+            "limits": {
+              "coefficientDigits": 7
+            }
+          },
+          "expected": {
+            "result": {
+              "outcome": "diagnostic",
+              "reason": "resource_limit",
+              "stage": "arithmetic",
+              "location": "result",
+              "work": {
+                "authority": "1",
+                "mapping": "2",
+                "verification": "0",
+                "providerCallbacks": "1",
+                "verifierCallbacks": "0"
+              }
+            },
+            "handle": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "limits-duration-precision",
+      "steps": [
+        {
+          "fixture": {
+            "request": {
+              "binding": "aeonic.operations.temporal.wtc-elapsed.v1",
+              "operation": "shiftElapsed",
+              "input": {
+                "source": {
+                  "datatype": "wtc",
+                  "text": "1972-01-01T00:00:00&Etc/UTC"
+                },
+                "duration": {
+                  "number": {
+                    "category": "finiteNumber",
+                    "value": "0.001"
+                  }
+                }
+              },
+              "policy": {
+                "profile": "aeon.wtc.elapsed.v1"
+              }
+            },
+            "limits": {
+              "fractionDigits": 2
+            }
+          },
+          "expected": {
+            "result": {
+              "outcome": "diagnostic",
+              "reason": "resource_limit",
+              "stage": "operand",
+              "location": "duration",
+              "work": {
+                "authority": "0",
+                "mapping": "0",
+                "verification": "0",
+                "providerCallbacks": "0",
+                "verifierCallbacks": "0"
+              }
+            },
+            "handle": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "limits-difference-workspace",
+      "steps": [
+        {
+          "fixture": {
+            "request": {
+              "binding": "aeonic.operations.temporal.wtc-elapsed.v1",
+              "operation": "differenceElapsed",
+              "input": {
+                "left": {
+                  "datatype": "wtc",
+                  "text": "1972-01-02T00:00:00&Etc/UTC"
+                },
+                "right": {
+                  "datatype": "wtc",
+                  "text": "1972-01-01T23:59:59&Etc/UTC"
+                }
+              },
+              "policy": {
+                "profile": "aeon.wtc.elapsed.v1"
+              }
+            },
+            "limits": {
+              "workspaceDigits": 8
+            }
+          },
+          "expected": {
+            "result": {
+              "outcome": "diagnostic",
+              "reason": "resource_limit",
+              "stage": "arithmetic",
+              "location": "result",
+              "work": {
+                "authority": "2",
+                "mapping": "3",
+                "verification": "0",
+                "providerCallbacks": "2",
+                "verifierCallbacks": "0"
+              }
+            },
+            "handle": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "limits-total-candidates",
+      "steps": [
+        {
+          "fixture": {
+            "request": {
+              "binding": "aeonic.operations.temporal.wtc-elapsed.v1",
+              "operation": "differenceElapsed",
+              "input": {
+                "left": {
+                  "datatype": "wtc",
+                  "text": "1972-01-01T00:00:00&Etc/UTC"
+                },
+                "right": {
+                  "datatype": "wtc",
+                  "text": "1972-01-01T00:00:00&Etc/UTC"
+                }
+              },
+              "policy": {
+                "profile": "aeon.wtc.elapsed.v1"
+              }
+            },
+            "limits": {
+              "candidatesTotal": 1
+            }
+          },
+          "expected": {
+            "result": {
+              "outcome": "diagnostic",
+              "reason": "resource_limit",
+              "stage": "resolution",
+              "location": "right",
+              "work": {
+                "authority": "2",
+                "mapping": "1",
+                "verification": "0",
+                "providerCallbacks": "2",
+                "verifierCallbacks": "0"
+              }
+            },
+            "handle": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "limits-authority-shared",
+      "steps": [
+        {
+          "fixture": {
+            "request": {
+              "binding": "aeonic.operations.temporal.wtc-elapsed.v1",
+              "operation": "differenceElapsed",
+              "input": {
+                "left": {
+                  "datatype": "wtc",
+                  "text": "1972-01-01T00:00:00&Etc/UTC"
+                },
+                "right": {
+                  "datatype": "wtc",
+                  "text": "1972-01-01T00:00:00&Etc/UTC"
+                }
+              },
+              "policy": {
+                "profile": "aeon.wtc.elapsed.v1"
+              }
+            },
+            "limits": {
+              "authorityWork": 1
+            }
+          },
+          "expected": {
+            "result": {
+              "outcome": "diagnostic",
+              "reason": "resource_limit",
+              "stage": "resolution",
+              "location": "right",
+              "work": {
+                "authority": "1",
+                "mapping": "1",
+                "verification": "0",
+                "providerCallbacks": "1",
+                "verifierCallbacks": "0"
+              }
+            },
+            "handle": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "limits-verify-total-response",
+      "steps": [
+        {
+          "fixture": {
+            "request": {
+              "binding": "aeonic.operations.temporal.wtc-elapsed.v1",
+              "operation": "differenceElapsed",
+              "input": {
+                "left": {
+                  "record": "elapsedInstant.v1",
+                  "assessment": {
+                    "record": "assessment.v1",
+                    "clockInterpretation": "directUTC",
+                    "claim": {
+                      "datatype": "wtc",
+                      "text": "1972-01-01T00:00:00&Etc/UTC"
+                    },
+                    "profile": "aeon.wtc.zone-resolution.v1",
+                    "profileStatus": "admitted",
+                    "authorityAssessment": "confirmed",
+                    "authority": {
+                      "provider": "cts:elapsed",
+                      "release": "1",
+                      "coverage": {
+                        "from": "1971-12-30",
+                        "untilExclusive": "1972-01-06"
+                      },
+                      "sha256": "a6901c15ef9cecaed84ae1872c9fe817860ed35cbfc3867f0ca0fb5f2a5dbd60"
+                    },
+                    "canonicalZone": null,
+                    "zoneMapping": {
+                      "cardinality": "one",
+                      "candidates": [
+                        {
+                          "instant": "1972-01-01T00:00:00Z",
+                          "offsetSeconds": "0"
+                        }
+                      ],
+                      "omittedOutOfRange": "0"
+                    },
+                    "offsetAgreement": "absent",
+                    "disposition": "selected",
+                    "intrinsicInstant": null,
+                    "selected": {
+                      "instant": "1972-01-01T00:00:00Z",
+                      "offsetSeconds": "0",
+                      "origin": "zoneCandidate"
+                    },
+                    "projection": null,
+                    "effectivePolicies": {
+                      "conflictAuthority": "preserve",
+                      "disambiguation": "preserve",
+                      "gapPolicy": "preserveClaim"
+                    },
+                    "intrinsicDisposition": "absent",
+                    "diagnostics": []
+                  },
+                  "resolution": {
+                    "conflictAuthority": "reject",
+                    "disambiguation": "preserve",
+                    "gap": {
+                      "action": "preserveClaim"
+                    }
+                  },
+                  "original": {
+                    "tai": {
+                      "category": "exactNumber",
+                      "coefficient": "6307201",
+                      "exponent": "1"
+                    },
+                    "utc": "1972-01-01T00:00:00Z",
+                    "local": "1972-01-01T00:00:00",
+                    "fraction": "0",
+                    "leap": "ordinary",
+                    "offsetSeconds": "0",
+                    "zone": "Etc/UTC",
+                    "timezoneAuthority": {
+                      "provider": "cts:elapsed",
+                      "release": "1",
+                      "coverage": {
+                        "from": "1971-12-30",
+                        "untilExclusive": "1972-01-06"
+                      },
+                      "sha256": "a6901c15ef9cecaed84ae1872c9fe817860ed35cbfc3867f0ca0fb5f2a5dbd60"
+                    },
+                    "mappingAuthority": {
+                      "profile": "aeon.utc-tai.v1",
+                      "version": "1",
+                      "authority": "CTS:synthetic",
+                      "release": "1",
+                      "epoch": "1970-01-01T00:00:00 TAI",
+                      "sha256": "53b16868aeffaca96e6ab1925152f0e3cb903a23df6817abf7beb789c66fb3b0"
+                    }
+                  },
+                  "previousTimezone": null,
+                  "previousMapping": null,
+                  "current": {
+                    "tai": {
+                      "category": "exactNumber",
+                      "coefficient": "6307201",
+                      "exponent": "1"
+                    },
+                    "utc": "1972-01-01T00:00:00Z",
+                    "local": "1972-01-01T00:00:00",
+                    "fraction": "0",
+                    "leap": "ordinary",
+                    "offsetSeconds": "0",
+                    "zone": "Etc/UTC",
+                    "timezoneAuthority": {
+                      "provider": "cts:elapsed",
+                      "release": "1",
+                      "coverage": {
+                        "from": "1971-12-30",
+                        "untilExclusive": "1972-01-06"
+                      },
+                      "sha256": "a6901c15ef9cecaed84ae1872c9fe817860ed35cbfc3867f0ca0fb5f2a5dbd60"
+                    },
+                    "mappingAuthority": {
+                      "profile": "aeon.utc-tai.v1",
+                      "version": "1",
+                      "authority": "CTS:synthetic",
+                      "release": "1",
+                      "epoch": "1970-01-01T00:00:00 TAI",
+                      "sha256": "53b16868aeffaca96e6ab1925152f0e3cb903a23df6817abf7beb789c66fb3b0"
+                    }
+                  },
+                  "timezoneReassessment": false,
+                  "utcMappingReassessment": false,
+                  "gapAdjusted": false,
+                  "history": "none-declared",
+                  "lastShift": null
+                },
+                "right": {
+                  "record": "elapsedInstant.v1",
+                  "assessment": {
+                    "record": "assessment.v1",
+                    "clockInterpretation": "directUTC",
+                    "claim": {
+                      "datatype": "wtc",
+                      "text": "1972-01-01T00:00:00&Etc/UTC"
+                    },
+                    "profile": "aeon.wtc.zone-resolution.v1",
+                    "profileStatus": "admitted",
+                    "authorityAssessment": "confirmed",
+                    "authority": {
+                      "provider": "cts:elapsed",
+                      "release": "1",
+                      "coverage": {
+                        "from": "1971-12-30",
+                        "untilExclusive": "1972-01-06"
+                      },
+                      "sha256": "a6901c15ef9cecaed84ae1872c9fe817860ed35cbfc3867f0ca0fb5f2a5dbd60"
+                    },
+                    "canonicalZone": null,
+                    "zoneMapping": {
+                      "cardinality": "one",
+                      "candidates": [
+                        {
+                          "instant": "1972-01-01T00:00:00Z",
+                          "offsetSeconds": "0"
+                        }
+                      ],
+                      "omittedOutOfRange": "0"
+                    },
+                    "offsetAgreement": "absent",
+                    "disposition": "selected",
+                    "intrinsicInstant": null,
+                    "selected": {
+                      "instant": "1972-01-01T00:00:00Z",
+                      "offsetSeconds": "0",
+                      "origin": "zoneCandidate"
+                    },
+                    "projection": null,
+                    "effectivePolicies": {
+                      "conflictAuthority": "preserve",
+                      "disambiguation": "preserve",
+                      "gapPolicy": "preserveClaim"
+                    },
+                    "intrinsicDisposition": "absent",
+                    "diagnostics": []
+                  },
+                  "resolution": {
+                    "conflictAuthority": "reject",
+                    "disambiguation": "preserve",
+                    "gap": {
+                      "action": "preserveClaim"
+                    }
+                  },
+                  "original": {
+                    "tai": {
+                      "category": "exactNumber",
+                      "coefficient": "6307201",
+                      "exponent": "1"
+                    },
+                    "utc": "1972-01-01T00:00:00Z",
+                    "local": "1972-01-01T00:00:00",
+                    "fraction": "0",
+                    "leap": "ordinary",
+                    "offsetSeconds": "0",
+                    "zone": "Etc/UTC",
+                    "timezoneAuthority": {
+                      "provider": "cts:elapsed",
+                      "release": "1",
+                      "coverage": {
+                        "from": "1971-12-30",
+                        "untilExclusive": "1972-01-06"
+                      },
+                      "sha256": "a6901c15ef9cecaed84ae1872c9fe817860ed35cbfc3867f0ca0fb5f2a5dbd60"
+                    },
+                    "mappingAuthority": {
+                      "profile": "aeon.utc-tai.v1",
+                      "version": "1",
+                      "authority": "CTS:synthetic",
+                      "release": "1",
+                      "epoch": "1970-01-01T00:00:00 TAI",
+                      "sha256": "53b16868aeffaca96e6ab1925152f0e3cb903a23df6817abf7beb789c66fb3b0"
+                    }
+                  },
+                  "previousTimezone": null,
+                  "previousMapping": null,
+                  "current": {
+                    "tai": {
+                      "category": "exactNumber",
+                      "coefficient": "6307201",
+                      "exponent": "1"
+                    },
+                    "utc": "1972-01-01T00:00:00Z",
+                    "local": "1972-01-01T00:00:00",
+                    "fraction": "0",
+                    "leap": "ordinary",
+                    "offsetSeconds": "0",
+                    "zone": "Etc/UTC",
+                    "timezoneAuthority": {
+                      "provider": "cts:elapsed",
+                      "release": "1",
+                      "coverage": {
+                        "from": "1971-12-30",
+                        "untilExclusive": "1972-01-06"
+                      },
+                      "sha256": "a6901c15ef9cecaed84ae1872c9fe817860ed35cbfc3867f0ca0fb5f2a5dbd60"
+                    },
+                    "mappingAuthority": {
+                      "profile": "aeon.utc-tai.v1",
+                      "version": "1",
+                      "authority": "CTS:synthetic",
+                      "release": "1",
+                      "epoch": "1970-01-01T00:00:00 TAI",
+                      "sha256": "53b16868aeffaca96e6ab1925152f0e3cb903a23df6817abf7beb789c66fb3b0"
+                    }
+                  },
+                  "timezoneReassessment": false,
+                  "utcMappingReassessment": false,
+                  "gapAdjusted": false,
+                  "history": "none-declared",
+                  "lastShift": null
+                }
+              },
+              "policy": {
+                "profile": "aeon.wtc.elapsed.v1"
+              }
+            },
+            "limits": {
+              "verificationResponseBytesTotal": 17
+            },
+            "verify": "accept"
+          },
+          "expected": {
+            "result": {
+              "outcome": "diagnostic",
+              "reason": "resource_limit",
+              "stage": "trust",
+              "location": "right",
+              "work": {
+                "authority": "0",
+                "mapping": "0",
+                "verification": "2",
+                "providerCallbacks": "0",
+                "verifierCallbacks": "2"
+              }
+            },
+            "handle": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "limits-verify-total-input",
+      "steps": [
+        {
+          "fixture": {
+            "request": {
+              "binding": "aeonic.operations.temporal.wtc-elapsed.v1",
+              "operation": "differenceElapsed",
+              "input": {
+                "left": {
+                  "record": "elapsedInstant.v1",
+                  "assessment": {
+                    "record": "assessment.v1",
+                    "clockInterpretation": "directUTC",
+                    "claim": {
+                      "datatype": "wtc",
+                      "text": "1972-01-01T00:00:00&Etc/UTC"
+                    },
+                    "profile": "aeon.wtc.zone-resolution.v1",
+                    "profileStatus": "admitted",
+                    "authorityAssessment": "confirmed",
+                    "authority": {
+                      "provider": "cts:elapsed",
+                      "release": "1",
+                      "coverage": {
+                        "from": "1971-12-30",
+                        "untilExclusive": "1972-01-06"
+                      },
+                      "sha256": "a6901c15ef9cecaed84ae1872c9fe817860ed35cbfc3867f0ca0fb5f2a5dbd60"
+                    },
+                    "canonicalZone": null,
+                    "zoneMapping": {
+                      "cardinality": "one",
+                      "candidates": [
+                        {
+                          "instant": "1972-01-01T00:00:00Z",
+                          "offsetSeconds": "0"
+                        }
+                      ],
+                      "omittedOutOfRange": "0"
+                    },
+                    "offsetAgreement": "absent",
+                    "disposition": "selected",
+                    "intrinsicInstant": null,
+                    "selected": {
+                      "instant": "1972-01-01T00:00:00Z",
+                      "offsetSeconds": "0",
+                      "origin": "zoneCandidate"
+                    },
+                    "projection": null,
+                    "effectivePolicies": {
+                      "conflictAuthority": "preserve",
+                      "disambiguation": "preserve",
+                      "gapPolicy": "preserveClaim"
+                    },
+                    "intrinsicDisposition": "absent",
+                    "diagnostics": []
+                  },
+                  "resolution": {
+                    "conflictAuthority": "reject",
+                    "disambiguation": "preserve",
+                    "gap": {
+                      "action": "preserveClaim"
+                    }
+                  },
+                  "original": {
+                    "tai": {
+                      "category": "exactNumber",
+                      "coefficient": "6307201",
+                      "exponent": "1"
+                    },
+                    "utc": "1972-01-01T00:00:00Z",
+                    "local": "1972-01-01T00:00:00",
+                    "fraction": "0",
+                    "leap": "ordinary",
+                    "offsetSeconds": "0",
+                    "zone": "Etc/UTC",
+                    "timezoneAuthority": {
+                      "provider": "cts:elapsed",
+                      "release": "1",
+                      "coverage": {
+                        "from": "1971-12-30",
+                        "untilExclusive": "1972-01-06"
+                      },
+                      "sha256": "a6901c15ef9cecaed84ae1872c9fe817860ed35cbfc3867f0ca0fb5f2a5dbd60"
+                    },
+                    "mappingAuthority": {
+                      "profile": "aeon.utc-tai.v1",
+                      "version": "1",
+                      "authority": "CTS:synthetic",
+                      "release": "1",
+                      "epoch": "1970-01-01T00:00:00 TAI",
+                      "sha256": "53b16868aeffaca96e6ab1925152f0e3cb903a23df6817abf7beb789c66fb3b0"
+                    }
+                  },
+                  "previousTimezone": null,
+                  "previousMapping": null,
+                  "current": {
+                    "tai": {
+                      "category": "exactNumber",
+                      "coefficient": "6307201",
+                      "exponent": "1"
+                    },
+                    "utc": "1972-01-01T00:00:00Z",
+                    "local": "1972-01-01T00:00:00",
+                    "fraction": "0",
+                    "leap": "ordinary",
+                    "offsetSeconds": "0",
+                    "zone": "Etc/UTC",
+                    "timezoneAuthority": {
+                      "provider": "cts:elapsed",
+                      "release": "1",
+                      "coverage": {
+                        "from": "1971-12-30",
+                        "untilExclusive": "1972-01-06"
+                      },
+                      "sha256": "a6901c15ef9cecaed84ae1872c9fe817860ed35cbfc3867f0ca0fb5f2a5dbd60"
+                    },
+                    "mappingAuthority": {
+                      "profile": "aeon.utc-tai.v1",
+                      "version": "1",
+                      "authority": "CTS:synthetic",
+                      "release": "1",
+                      "epoch": "1970-01-01T00:00:00 TAI",
+                      "sha256": "53b16868aeffaca96e6ab1925152f0e3cb903a23df6817abf7beb789c66fb3b0"
+                    }
+                  },
+                  "timezoneReassessment": false,
+                  "utcMappingReassessment": false,
+                  "gapAdjusted": false,
+                  "history": "none-declared",
+                  "lastShift": null
+                },
+                "right": {
+                  "record": "elapsedInstant.v1",
+                  "assessment": {
+                    "record": "assessment.v1",
+                    "clockInterpretation": "directUTC",
+                    "claim": {
+                      "datatype": "wtc",
+                      "text": "1972-01-01T00:00:00&Etc/UTC"
+                    },
+                    "profile": "aeon.wtc.zone-resolution.v1",
+                    "profileStatus": "admitted",
+                    "authorityAssessment": "confirmed",
+                    "authority": {
+                      "provider": "cts:elapsed",
+                      "release": "1",
+                      "coverage": {
+                        "from": "1971-12-30",
+                        "untilExclusive": "1972-01-06"
+                      },
+                      "sha256": "a6901c15ef9cecaed84ae1872c9fe817860ed35cbfc3867f0ca0fb5f2a5dbd60"
+                    },
+                    "canonicalZone": null,
+                    "zoneMapping": {
+                      "cardinality": "one",
+                      "candidates": [
+                        {
+                          "instant": "1972-01-01T00:00:00Z",
+                          "offsetSeconds": "0"
+                        }
+                      ],
+                      "omittedOutOfRange": "0"
+                    },
+                    "offsetAgreement": "absent",
+                    "disposition": "selected",
+                    "intrinsicInstant": null,
+                    "selected": {
+                      "instant": "1972-01-01T00:00:00Z",
+                      "offsetSeconds": "0",
+                      "origin": "zoneCandidate"
+                    },
+                    "projection": null,
+                    "effectivePolicies": {
+                      "conflictAuthority": "preserve",
+                      "disambiguation": "preserve",
+                      "gapPolicy": "preserveClaim"
+                    },
+                    "intrinsicDisposition": "absent",
+                    "diagnostics": []
+                  },
+                  "resolution": {
+                    "conflictAuthority": "reject",
+                    "disambiguation": "preserve",
+                    "gap": {
+                      "action": "preserveClaim"
+                    }
+                  },
+                  "original": {
+                    "tai": {
+                      "category": "exactNumber",
+                      "coefficient": "6307201",
+                      "exponent": "1"
+                    },
+                    "utc": "1972-01-01T00:00:00Z",
+                    "local": "1972-01-01T00:00:00",
+                    "fraction": "0",
+                    "leap": "ordinary",
+                    "offsetSeconds": "0",
+                    "zone": "Etc/UTC",
+                    "timezoneAuthority": {
+                      "provider": "cts:elapsed",
+                      "release": "1",
+                      "coverage": {
+                        "from": "1971-12-30",
+                        "untilExclusive": "1972-01-06"
+                      },
+                      "sha256": "a6901c15ef9cecaed84ae1872c9fe817860ed35cbfc3867f0ca0fb5f2a5dbd60"
+                    },
+                    "mappingAuthority": {
+                      "profile": "aeon.utc-tai.v1",
+                      "version": "1",
+                      "authority": "CTS:synthetic",
+                      "release": "1",
+                      "epoch": "1970-01-01T00:00:00 TAI",
+                      "sha256": "53b16868aeffaca96e6ab1925152f0e3cb903a23df6817abf7beb789c66fb3b0"
+                    }
+                  },
+                  "previousTimezone": null,
+                  "previousMapping": null,
+                  "current": {
+                    "tai": {
+                      "category": "exactNumber",
+                      "coefficient": "6307201",
+                      "exponent": "1"
+                    },
+                    "utc": "1972-01-01T00:00:00Z",
+                    "local": "1972-01-01T00:00:00",
+                    "fraction": "0",
+                    "leap": "ordinary",
+                    "offsetSeconds": "0",
+                    "zone": "Etc/UTC",
+                    "timezoneAuthority": {
+                      "provider": "cts:elapsed",
+                      "release": "1",
+                      "coverage": {
+                        "from": "1971-12-30",
+                        "untilExclusive": "1972-01-06"
+                      },
+                      "sha256": "a6901c15ef9cecaed84ae1872c9fe817860ed35cbfc3867f0ca0fb5f2a5dbd60"
+                    },
+                    "mappingAuthority": {
+                      "profile": "aeon.utc-tai.v1",
+                      "version": "1",
+                      "authority": "CTS:synthetic",
+                      "release": "1",
+                      "epoch": "1970-01-01T00:00:00 TAI",
+                      "sha256": "53b16868aeffaca96e6ab1925152f0e3cb903a23df6817abf7beb789c66fb3b0"
+                    }
+                  },
+                  "timezoneReassessment": false,
+                  "utcMappingReassessment": false,
+                  "gapAdjusted": false,
+                  "history": "none-declared",
+                  "lastShift": null
+                }
+              },
+              "policy": {
+                "profile": "aeon.wtc.elapsed.v1"
+              }
+            },
+            "limits": {
+              "verificationInputBytesTotal": 2515
+            },
+            "verify": "accept"
+          },
+          "expected": {
+            "result": {
+              "outcome": "diagnostic",
+              "reason": "resource_limit",
+              "stage": "trust",
+              "location": "right",
+              "work": {
+                "authority": "0",
+                "mapping": "0",
+                "verification": "1",
+                "providerCallbacks": "0",
+                "verifierCallbacks": "1"
+              }
+            },
+            "handle": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "limits-raw-output",
+      "steps": [
+        {
+          "fixture": {
+            "limits": {
+              "rawOutputBytes": 2791
+            },
+            "raw": "{\"binding\":\"aeonic.operations.temporal.wtc-elapsed.v1\",\"input\":{\"duration\":{\"number\":{\"category\":\"finiteNumber\",\"value\":\"0\"}},\"source\":{\"datatype\":\"wtc\",\"text\":\"1972-01-01T00:00:00&Etc/UTC\"}},\"operation\":\"shiftElapsed\",\"policy\":{\"profile\":\"aeon.wtc.elapsed.v1\"}}"
+          },
+          "expected": {
+            "result": {
+              "outcome": "diagnostic",
+              "reason": "resource_limit",
+              "stage": "output",
+              "location": "result",
+              "work": {
+                "authority": "2",
+                "mapping": "3",
+                "verification": "0",
+                "providerCallbacks": "2",
+                "verifierCallbacks": "0"
+              }
+            },
+            "handle": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "limits-amount-width",
+      "steps": [
+        {
+          "fixture": {
+            "request": {
+              "binding": "aeonic.operations.temporal.wtc-elapsed.v1",
+              "operation": "shiftElapsed",
+              "input": {
+                "source": {
+                  "datatype": "wtc",
+                  "text": "1972-01-01T00:00:00&Etc/UTC"
+                },
+                "duration": {
+                  "number": {
+                    "category": "finiteNumber",
+                    "value": "0.00"
+                  }
+                }
+              },
+              "policy": {
+                "profile": "aeon.wtc.elapsed.v1"
+              }
+            },
+            "limits": {
+              "numericCharacters": 3
+            }
+          },
+          "expected": {
+            "result": {
+              "outcome": "diagnostic",
+              "reason": "resource_limit",
+              "stage": "operand",
+              "location": "duration",
+              "work": {
+                "authority": "0",
+                "mapping": "0",
+                "verification": "0",
+                "providerCallbacks": "0",
+                "verifierCallbacks": "0"
+              }
+            },
+            "handle": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "limits-output-not-input",
+      "steps": [
+        {
+          "fixture": {
+            "request": {
+              "binding": "aeonic.operations.temporal.wtc-elapsed.v1",
+              "operation": "shiftElapsed",
+              "input": {
+                "source": {
+                  "datatype": "wtc",
+                  "text": "1972-01-01T00:00:00&Etc/UTC"
+                },
+                "duration": {
+                  "number": {
+                    "category": "finiteNumber",
+                    "value": "0.00"
+                  }
+                }
+              },
+              "policy": {
+                "profile": "aeon.wtc.elapsed.v1"
+              }
+            },
+            "limits": {
+              "fractionDigits": 2
+            }
+          },
+          "expected": {
+            "result": {
+              "outcome": "value",
+              "operation": "shiftElapsed",
+              "value": {
+                "record": "elapsedInstant.v1",
+                "assessment": {
+                  "record": "assessment.v1",
+                  "clockInterpretation": "directUTC",
+                  "claim": {
+                    "datatype": "wtc",
+                    "text": "1972-01-01T00:00:00&Etc/UTC"
+                  },
+                  "profile": "aeon.wtc.zone-resolution.v1",
+                  "profileStatus": "admitted",
+                  "authorityAssessment": "confirmed",
+                  "authority": {
+                    "provider": "cts:elapsed",
+                    "release": "1",
+                    "coverage": {
+                      "from": "1971-12-30",
+                      "untilExclusive": "1972-01-06"
+                    },
+                    "sha256": "a6901c15ef9cecaed84ae1872c9fe817860ed35cbfc3867f0ca0fb5f2a5dbd60"
+                  },
+                  "canonicalZone": null,
+                  "zoneMapping": {
+                    "cardinality": "one",
+                    "candidates": [
+                      {
+                        "instant": "1972-01-01T00:00:00Z",
+                        "offsetSeconds": "0"
+                      }
+                    ],
+                    "omittedOutOfRange": "0"
+                  },
+                  "offsetAgreement": "absent",
+                  "disposition": "selected",
+                  "intrinsicInstant": null,
+                  "selected": {
+                    "instant": "1972-01-01T00:00:00Z",
+                    "offsetSeconds": "0",
+                    "origin": "zoneCandidate"
+                  },
+                  "projection": null,
+                  "effectivePolicies": {
+                    "conflictAuthority": "preserve",
+                    "disambiguation": "preserve",
+                    "gapPolicy": "preserveClaim"
+                  },
+                  "intrinsicDisposition": "absent",
+                  "diagnostics": []
+                },
+                "resolution": {
+                  "conflictAuthority": "reject",
+                  "disambiguation": "preserve",
+                  "gap": {
+                    "action": "preserveClaim"
+                  }
+                },
+                "original": {
+                  "tai": {
+                    "category": "exactNumber",
+                    "coefficient": "6307201",
+                    "exponent": "1"
+                  },
+                  "utc": "1972-01-01T00:00:00Z",
+                  "local": "1972-01-01T00:00:00",
+                  "fraction": "0",
+                  "leap": "ordinary",
+                  "offsetSeconds": "0",
+                  "zone": "Etc/UTC",
+                  "timezoneAuthority": {
+                    "provider": "cts:elapsed",
+                    "release": "1",
+                    "coverage": {
+                      "from": "1971-12-30",
+                      "untilExclusive": "1972-01-06"
+                    },
+                    "sha256": "a6901c15ef9cecaed84ae1872c9fe817860ed35cbfc3867f0ca0fb5f2a5dbd60"
+                  },
+                  "mappingAuthority": {
+                    "profile": "aeon.utc-tai.v1",
+                    "version": "1",
+                    "authority": "CTS:synthetic",
+                    "release": "1",
+                    "epoch": "1970-01-01T00:00:00 TAI",
+                    "sha256": "53b16868aeffaca96e6ab1925152f0e3cb903a23df6817abf7beb789c66fb3b0"
+                  }
+                },
+                "previousTimezone": null,
+                "previousMapping": null,
+                "current": {
+                  "tai": {
+                    "category": "exactNumber",
+                    "coefficient": "6307201",
+                    "exponent": "1"
+                  },
+                  "utc": "1972-01-01T00:00:00Z",
+                  "local": "1972-01-01T00:00:00",
+                  "fraction": "0",
+                  "leap": "ordinary",
+                  "offsetSeconds": "0",
+                  "zone": "Etc/UTC",
+                  "timezoneAuthority": {
+                    "provider": "cts:elapsed",
+                    "release": "1",
+                    "coverage": {
+                      "from": "1971-12-30",
+                      "untilExclusive": "1972-01-06"
+                    },
+                    "sha256": "a6901c15ef9cecaed84ae1872c9fe817860ed35cbfc3867f0ca0fb5f2a5dbd60"
+                  },
+                  "mappingAuthority": {
+                    "profile": "aeon.utc-tai.v1",
+                    "version": "1",
+                    "authority": "CTS:synthetic",
+                    "release": "1",
+                    "epoch": "1970-01-01T00:00:00 TAI",
+                    "sha256": "53b16868aeffaca96e6ab1925152f0e3cb903a23df6817abf7beb789c66fb3b0"
+                  }
+                },
+                "timezoneReassessment": false,
+                "utcMappingReassessment": false,
+                "gapAdjusted": false,
+                "history": "none-declared",
+                "lastShift": {
+                  "number": {
+                    "category": "finiteNumber",
+                    "value": "0.00"
+                  }
+                }
+              },
+              "metadata": {
+                "profile": "aeon.wtc.elapsed.v1",
+                "unit": "SI-second",
+                "evaluation": "exact-for-operands"
+              },
+              "work": {
+                "authority": "2",
+                "mapping": "3",
+                "verification": "0",
+                "providerCallbacks": "2",
+                "verifierCallbacks": "0"
+              }
+            },
+            "handle": true
+          }
+        }
+      ]
+    }
+  ]
+}
