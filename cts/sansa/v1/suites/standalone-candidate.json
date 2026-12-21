@@ -1,0 +1,108 @@
+{
+  "id": "standalone",
+  "track": "semantic",
+  "fixtures": {
+    "pair": [{"id":"alice","name":"Alice"},{"id":"bob","name":"Bob"}],
+    "empty": [],
+    "equal": [{"id":"first","name":"Carol"},{"id":"second","name":"Carol"}],
+    "chain": [{"id":"alice","name":"Alice"},{"id":"bob","name":"Bob"},{"id":"carol","name":"Carol"}]
+  },
+  "tests": [
+    {
+      "id": "n0-local",
+      "input": {"case":"N0","people":"pair","address":"$.people[1].name","missing":"$.people[1].absent"},
+      "expected": {
+        "resolved":[{"address":"$.people[1].name","value":"Bob"}],
+        "missing":[],"names":["Alice","Bob"],"complete":true,
+        "close":["ok","ok"],"afterClose":"unavailable"
+      }
+    },
+    {
+      "id": "n0-empty",
+      "input": {"case":"N0","people":"empty","address":"$.people[1].name","missing":"$.people[1].absent"},
+      "expected": {"resolved":[],"missing":[],"names":[],"complete":true,"close":["ok","ok"],"afterClose":"unavailable"}
+    },
+    {
+      "id": "v0-projection",
+      "input": {"case":"V0","people":"pair","query":"from $.people.* select .name","repeat":[0,0]},
+      "expected": {
+        "records":[
+          {"ordinal":0,"candidate":"$.people[0]","selected":[{"address":"$.people[0].name","type":"string","value":"Alice"}]},
+          {"ordinal":1,"candidate":"$.people[1]","selected":[{"address":"$.people[1].name","type":"string","value":"Bob"}]}
+        ],
+        "count":2,"complete":true,"distinct":[{"address":"$.people[0].name","contributors":[0,1]}]
+      }
+    },
+    {
+      "id": "v0-equal-text",
+      "input": {"case":"V0","people":"equal","query":"from $.people.* select .name","repeat":[0,1]},
+      "expected": {
+        "records":[
+          {"ordinal":0,"candidate":"$.people[0]","selected":[{"address":"$.people[0].name","type":"string","value":"Carol"}]},
+          {"ordinal":1,"candidate":"$.people[1]","selected":[{"address":"$.people[1].name","type":"string","value":"Carol"}]}
+        ],
+        "count":2,"complete":true,
+        "distinct":[{"address":"$.people[0].name","contributors":[0]},{"address":"$.people[1].name","contributors":[1]}]
+      }
+    },
+    {
+      "id": "g0-forward",
+      "input": {"case":"G0","people":"pair","starts":[0],"predicates":[{"type":"string","value":"knows"}]},
+      "expected": {"relationships":[{"type":"string","value":"knows"}],"paths":[{"ordinal":0,"edge":0,"orientation":"forward","end":"$.people[1]"}],"complete":true}
+    },
+    {
+      "id": "g0-empty",
+      "input": {"case":"G0","people":"pair","starts":[1],"predicates":[{"type":"string","value":"knows"}]},
+      "expected": {"relationships":[{"type":"string","value":"knows"}],"paths":[],"complete":true}
+    },
+    {
+      "id": "g0-repeated-start",
+      "input": {"case":"G0","people":"pair","starts":[0,0],"predicates":[{"type":"string","value":"knows"}]},
+      "expected": {
+        "relationships":[{"type":"string","value":"knows"}],
+        "paths":[{"ordinal":0,"edge":0,"orientation":"forward","end":"$.people[1]"},{"ordinal":1,"edge":0,"orientation":"forward","end":"$.people[1]"}],
+        "complete":true
+      }
+    },
+    {
+      "id": "g0a-symbol",
+      "input": {"case":"G0a","people":"pair","starts":[0],"predicates":[{"type":"symbol","value":"knows"}]},
+      "expected": {"relationships":[{"type":"symbol","value":"knows"}],"paths":[{"ordinal":0,"edge":0,"orientation":"forward","end":"$.people[1]"}],"complete":true}
+    },
+    {
+      "id": "g0b-toggle",
+      "input": {"case":"G0b","people":"pair","starts":[0],"predicates":[{"type":"toggle","value":"yes"}]},
+      "expected": {"relationships":[{"type":"toggle","value":"yes"}],"paths":[{"ordinal":0,"edge":0,"orientation":"forward","end":"$.people[1]"}],"complete":true}
+    },
+    {
+      "id": "g0b-on",
+      "input": {"case":"G0b","people":"pair","starts":[0],"predicates":[{"type":"toggle","value":"on"}]},
+      "expected": {"relationships":[{"type":"toggle","value":"on"}],"paths":[{"ordinal":0,"edge":0,"orientation":"forward","end":"$.people[1]"}],"complete":true}
+    },
+    {
+      "id": "g0c-enumerate",
+      "input": {"case":"G0c","people":"pair","predicates":[{"type":"string","value":"knows"},{"type":"symbol","value":"knows"}]},
+      "expected": {"relationships":[{"type":"string","value":"knows"},{"type":"symbol","value":"knows"}],"complete":true}
+    },
+    {
+      "id": "g0c-mixed",
+      "input": {"case":"G0c","people":"pair","predicates":[{"type":"string","value":"knows"},{"type":"symbol","value":"knows"}],"equals":{"type":"string","value":"knows"}},
+      "expected": {"relationships":[{"type":"string","value":"knows"},{"type":"symbol","value":"knows"}],"unrestricted":{"error":"incompatible-comparison"},"narrowed":[0]}
+    },
+    {
+      "id": "s1-local-reorder",
+      "input": {
+        "case":"S1","people":"chain","selector":"$.people.\\alice\\",
+        "edges":[{"id":"e1","source":"alice","target":"bob"},{"id":"e2","source":"bob","target":"carol"}],
+        "predicate":{"type":"symbol","value":"knows"},"depth":2,
+        "query":"from paths where end.name == \"Carol\" order by depth select .",
+        "peopleOrder":[2,0,1],"edgeOrder":[1,0]
+      },
+      "expected": {
+        "before":{"start":"$.people[0]","paths":[["e1"],["e1","e2"]],"selected":[1],"depth":2,"evidence":["$.edges[0]","$.edges[1]"],"end":"$.people[2]","complete":true},
+        "after":{"start":"$.people[1]","paths":[["e1"],["e1","e2"]],"selected":[1],"depth":2,"evidence":["$.edges[1]","$.edges[0]"],"end":"$.people[0]","complete":true},
+        "distinctSnapshots":true,"detachedAfterClose":{"type":"string","value":"Carol","complete":true}
+      }
+    }
+  ]
+}

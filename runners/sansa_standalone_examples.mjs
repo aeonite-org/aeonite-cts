@@ -1,0 +1,149 @@
+// Small fixture model, independent of SANSA. Only the literal forms below
+// are supported. Its outputs check the examples, never implementation claims.
+import assert from 'node:assert/strict';
+
+const address = i => '$.people[' + i + ']';
+const nameAt = i => address(i) + '.name';
+
+function projection({ people, query, repeat }) {
+  assert.equal(query, 'from $.people.* select .name');
+  const records = people.map(({ name }, i) => ({
+    ordinal: i, candidate: address(i),
+    selected: [{ address: nameAt(i), type: 'string', value: name }],
+  }));
+  const groups = new Map();
+  for (const [ordinal, i] of repeat.entries()) {
+    if (!groups.has(i)) groups.set(i, { address: records[i].selected[0].address, contributors: [] });
+    groups.get(i).contributors.push(ordinal);
+  }
+  return { records, count: records.length, complete: true, distinct: [...groups.values()] };
+}
+
+function namespace({ people, address: target, missing }) {
+  let closed = false;
+  function resolve(path) {
+    if (closed) throw new Error('unavailable');
+    const [, index, key] = /^\$\.people\[(\d+)\]\.(\w+)$/.exec(path);
+    const row = people[index];
+    return row && Object.hasOwn(row, key) ? [{ address: path, value: row[key] }] : [];
+  }
+  function close() { closed = true; return 'ok'; }
+  const result = { resolved: resolve(target), missing: resolve(missing),
+    names: people.map((_, i) => resolve(nameAt(i))[0].value), complete: true };
+  result.close = [close(), close()];
+  try { resolve(target); } catch (error) { result.afterClose = error.message; }
+  return result;
+}
+
+function* steps({ starts, predicates, people }) {
+  assert.equal(people.length, 2);
+  for (const [ordinal, start] of starts.entries()) {
+    assert(people[start]);
+    if (start === 0) {
+      for (const edge of predicates.keys()) yield { ordinal, edge, orientation: 'forward', end: address(1) };
+    }
+  }
+}
+
+function mixed({ predicates, equals }) {
+  if (!equals) return { relationships: predicates, complete: true };
+  const narrowed = [];
+  let incompatible = false;
+  for (const [i, predicate] of predicates.entries()) {
+    if (predicate.type !== equals.type) incompatible = true;
+    else if (predicate.value === equals.value) narrowed.push(i);
+  }
+  assert(incompatible);
+  return { relationships: predicates, unrestricted: { error: 'incompatible-comparison' }, narrowed };
+}
+
+function identity(people, key) {
+  const matches = people.map((row, i) => row.id === key ? i : -1).filter(i => i >= 0);
+  assert.equal(matches.length, 1, 'unique structural identity required');
+  return matches[0];
+}
+
+function* expand({ people, edges, predicate, depth, selector }) {
+  assert.deepEqual(predicate, { type: 'symbol', value: 'knows' });
+  assert.equal(selector, '$.people.\\alice\\');
+  let frontier = [{ end: identity(people, 'alice'), edges: [] }];
+  for (let hop = 0; hop < depth; hop++) {
+    const next = [];
+    for (const prefix of frontier) {
+      for (const [i, edge] of edges.entries()) {
+        if (identity(people, edge.source) !== prefix.end) continue;
+        const path = { end: identity(people, edge.target), edges: [...prefix.edges, i] };
+        yield path;
+        next.push(path);
+      }
+    }
+    frontier = next;
+  }
+}
+
+function read(input) {
+  const { people, edges, query } = input;
+  assert.equal(query, 'from paths where end.name == "Carol" order by depth select .');
+  const paths = Array.from(expand(input));
+  const selected = paths.filter(p => people[p.end].name === 'Carol')
+    .sort((a, b) => a.edges.length - b.edges.length);
+  assert.equal(selected.length, 1);
+  const [path] = selected;
+  return {
+    snapshot: Symbol(), copy: { type: 'string', value: people[path.end].name, complete: true },
+    observed: { start: address(identity(people, 'alice')),
+      paths: paths.map(p => p.edges.map(i => edges[i].id)),
+      selected: selected.map(p => paths.indexOf(p)), depth: path.edges.length,
+      evidence: path.edges.map(i => '$.edges[' + i + ']'), end: address(path.end), complete: true },
+  };
+}
+
+function reorder(input) {
+  const before = read(input);
+  const after = read({ ...input, people: input.peopleOrder.map(i => input.people[i]),
+    edges: input.edgeOrder.map(i => input.edges[i]) });
+  return { before: before.observed, after: after.observed,
+    distinctSnapshots: before.snapshot !== after.snapshot, detachedAfterClose: before.copy };
+}
+
+// Only logical result/input charges. This does not model physical scan cost.
+function boundary(input) {
+  const [operation, unit] = {
+    N0: ['enumerate', 'maxBindings'], V0: ['count', 'maxInputs'],
+    G0: ['one-hop', 'maxResults'], S1: ['expand', 'maxResults'],
+  }[input.case];
+  assert.equal(input.operation, operation);
+  assert.deepEqual(Object.keys(input.limit), [unit]);
+  const limit = input.limit[unit];
+  assert(Number.isSafeInteger(limit) && limit >= 0);
+  const output = [];
+  function* units() {
+    switch (operation) {
+      case 'enumerate': for (const row of input.people) yield row.name; break;
+      case 'count':
+        assert.equal(input.query, 'from $.people.* select .name');
+        yield* input.people;
+        break;
+      case 'one-hop': for (const step of steps(input)) yield step.ordinal; break;
+      case 'expand': for (const path of expand(input)) yield path.edges.map(i => input.edges[i].id); break;
+    }
+  }
+  for (const value of units()) {
+    if (output.length === limit) return { used: limit, refused: limit + 1, error: 'exhausted' };
+    output.push(value);
+  }
+  return { used: output.length, refused: null, complete: true, result: operation === 'count' ? output.length : output };
+}
+
+export function prepare(input) {
+  if (input.limit) return boundary(input);
+  switch (input.case) {
+    case 'N0': return namespace(input);
+    case 'V0': return projection(input);
+    case 'G0': case 'G0a': case 'G0b':
+      return { relationships: input.predicates, paths: [...steps(input)], complete: true };
+    case 'G0c': return mixed(input);
+    case 'S1': return reorder(input);
+    default: throw new Error('Unknown standalone case');
+  }
+}

@@ -1,0 +1,68 @@
+// Experimental observation protocol. The optional adapter receives inputs only.
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import test from 'node:test';
+import { prepare } from './sansa_standalone_examples.mjs';
+
+const root = new URL('../cts/sansa/v1/', import.meta.url);
+const track = process.env.SANSA_STANDALONE_TRACK ?? 'semantic';
+assert(['semantic', 'execution-budget'].includes(track), 'Unknown SANSA_STANDALONE_TRACK');
+const budget = track === 'execution-budget';
+const id = budget ? 'standalone-budget' : 'standalone';
+const lane = 'sansa-' + id;
+const manifest = JSON.parse(readFileSync(new URL(lane + '-cts.v1.next.json', root)));
+const { meta, suites, proposals } = manifest;
+assert.equal(meta.track, track);
+assert.equal(meta.lane, lane);
+assert.equal(meta.sut_protocol, 'sansa-standalone-v0.1');
+assert.deepEqual(meta.conformance, { surface: 'experimental', experimental_default: 'exclude' });
+assert.match(meta.roadmap_revision, /^[a-f0-9]{40}$/);
+const sha = bytes => createHash('sha256').update(bytes).digest('hex');
+const roadmap = process.env.SANSA_STANDALONE_ROADMAP;
+assert.deepEqual(proposals.map(p => p.file), ['Namespaces', 'Semantic-Values', 'Graph'].map(
+  name => 'sansa/proposals/SANSA.' + name + '.md'));
+for (const ref of proposals) {
+  assert.match(ref.content_sha256, /^[a-f0-9]{64}$/);
+  if (roadmap) assert.equal(sha(readFileSync(resolve(roadmap, ref.file))), ref.content_sha256, ref.file);
+}
+assert.equal(suites.length, 1);
+assert.equal(suites[0].id, id);
+assert.equal(suites[0].file, 'suites/' + id + '-candidate.json');
+const bytes = readFileSync(new URL(suites[0].file, root));
+assert.equal(sha(bytes), suites[0].content_sha256);
+const suite = JSON.parse(bytes);
+assert.equal(suite.track, track);
+assert.equal(suite.id, id);
+const adapter = process.env.SANSA_STANDALONE_ADAPTER;
+const filter = process.env.SANSA_STANDALONE_IDS;
+const selected = filter === undefined ? null : new Set(filter.split(','));
+const run = adapter ? (await import(pathToFileURL(resolve(adapter)))).run : prepare;
+assert.equal(typeof run, 'function');
+const cases = new Set();
+const ids = new Set();
+for (const row of suite.tests) {
+  assert(row.id && !ids.has(row.id));
+  ids.add(row.id);
+  const { input, expected } = row;
+  assert.equal(Object.hasOwn(input, 'limit'), budget);
+  assert.equal(Object.hasOwn(input, 'operation'), budget);
+  assert.ok(Array.isArray(suite.fixtures[input.people]));
+  const key = input.case + (budget ? '/' + Object.values(input.limit)[0] : '');
+  cases.add(key);
+  if (selected && !selected.has(row.id)) continue;
+  test([adapter ? 'adapter' : 'preparation', track, row.id].join(' / '), async () => {
+    const request = structuredClone({ ...input, people: suite.fixtures[input.people] });
+    const observed = await run(request);
+    assert.deepStrictEqual(observed, expected);
+  });
+}
+const core = ['N0', 'V0', 'G0', 'S1'];
+assert.deepEqual(cases, new Set(budget ? core.flatMap(c => [0, 1, 2].map(n => c + '/' + n))
+  : [...core, 'G0a', 'G0b', 'G0c']));
+
+if (selected) {
+  for (const id of selected) assert(ids.has(id), 'Unknown ID on this track: ' + id);
+}
