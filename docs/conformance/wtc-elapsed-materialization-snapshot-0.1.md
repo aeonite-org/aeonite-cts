@@ -2,7 +2,7 @@
 
 The [capture index](wtc-elapsed-materialization-snapshot-0.1/verification.json)
 pins the [Aeonic implementation](https://github.com/AltoPelago/aeonic/commit/bbe428d9d42db00109780a91842edb3b6e6172e2),
-[unpublished Specs](https://github.com/aeonite-org/aeonite-specs/commit/9a5716a44918873199cd09666ca2ec619c88eb53),
+[unpublished Specs](https://github.com/aeonite-org/aeonite-specs/commit/5ce4f18313575def26ebc8bfb629cf63fc082c07),
 adapter sources, checker inputs and twelve reports. The tested tree matches
 the Aeonic merge. The [archive](../../cts/aeonic-temporal-wtc-elapsed-materialization/v1/snapshots/0.1)
 preserves the original suite bytes, synthetic controls and both working

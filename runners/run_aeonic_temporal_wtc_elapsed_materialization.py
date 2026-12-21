@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 LANE = "aeonic-temporal-wtc-elapsed-materialization"
 LANE_ROOT = ROOT / "cts" / LANE / "v1"
 FROZEN = LANE + "-cts.v1.snapshot-0.1.json"
-FROZEN_SHA256 = "e0af4f5c16d80e8d749a6a4dde64c655a1bd2041d0f8524ce600d8b1d4ed9cd6"
+FROZEN_SHA256 = "621a38bd997d6814e5a19c4a02aaac4b79dffa0f48c2e4a31c56794760843214"
 
 
 def checked(path, digest):

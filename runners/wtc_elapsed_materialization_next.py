@@ -4,7 +4,7 @@ import json
 import wtc_elapsed_materialization_vectors as v
 
 MANIFEST = v.LANE + "-cts.v1.next.json"
-REVISION = "9a5716a44918873199cd09666ca2ec619c88eb53"
+REVISION = "5ce4f18313575def26ebc8bfb629cf63fc082c07"
 PINS = {
     "source": {
         "path": "sources/aes/v1/aeonic-temporal-wtc-elapsed-materialization-v1.aeon",

@@ -1,6 +1,6 @@
 # Exact WTC materialization · snapshot 0.1 and working 0.2
 
-[Unpublished snapshot](https://github.com/aeonite-org/aeonite-specs/blob/9a5716a44918873199cd09666ca2ec619c88eb53/resources/aeonic-operations/v1/snapshots/0.1/aeonic-temporal-wtc-elapsed-materialization-v1.aeon)
+[Unpublished snapshot](https://github.com/aeonite-org/aeonite-specs/blob/5ce4f18313575def26ebc8bfb629cf63fc082c07/resources/aeonic-operations/v1/snapshots/0.1/aeonic-temporal-wtc-elapsed-materialization-v1.aeon)
 covers both forms under one independent capability. Use that Specs revision,
 Python 3.9+ and runners/requirements-aeonic-operations.txt. From the CTS root run
 
