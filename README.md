@@ -627,3 +627,9 @@ covers shiftElapsed and differenceElapsed. Use its pinned unpublished Specs
 inputs. Artifact validation and protocol exercises carry no stable claim.
 The runner defaults to frozen 0.1. Select working 0.2 with `--next`.
 See the [capture evidence](docs/conformance/wtc-elapsed-snapshot-0.1.md).
+
+### Exact elapsed-instant materialization · working 0.1
+
+[Mutable WTC fixtures and protocol](cts/aeonic-temporal-wtc-elapsed-materialization/v1/README.md)
+check local and UTC-anchored output independently of arithmetic.
+Use the separate integration run to check handle chaining across a leap second.
