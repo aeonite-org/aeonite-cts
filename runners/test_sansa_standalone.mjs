@@ -50,7 +50,7 @@ for (const row of suite.tests) {
   assert.equal(Object.hasOwn(input, 'limit'), budget);
   assert.equal(Object.hasOwn(input, 'operation'), budget);
   assert.ok(Array.isArray(suite.fixtures[input.people]));
-  const key = input.case + (budget ? '/' + Object.values(input.limit)[0] : '');
+  const key = input.case + (budget ? '/' + (row.id.endsWith('-empty') ? 'empty' : Object.values(input.limit)[0]) : '');
   cases.add(key);
   if (selected && !selected.has(row.id)) continue;
   test([adapter ? 'adapter' : 'preparation', track, row.id].join(' / '), async () => {
@@ -60,9 +60,14 @@ for (const row of suite.tests) {
   });
 }
 const core = ['N0', 'V0', 'G0', 'S1'];
-assert.deepEqual(cases, new Set(budget ? core.flatMap(c => [0, 1, 2].map(n => c + '/' + n))
+assert.deepEqual(cases, new Set(budget ? core.flatMap(c => [0, 1, 2, 3, 'empty'].map(n => c + '/' + n))
   : [...core, 'G0a', 'G0b', 'G0c']));
 
+if (!budget) {
+  for (const id of ['s1-local-reorder', 's1-query-order', 's1-detached-rename', 'g0c-mixed', 'g0c-value-filter']) {
+    assert(ids.has(id), 'Missing semantic control: ' + id);
+  }
+}
 if (selected) {
   for (const id of selected) assert(ids.has(id), 'Unknown ID on this track: ' + id);
 }

@@ -25,7 +25,8 @@
         "id": "carol",
         "name": "Carol"
       }
-    ]
+    ],
+    "empty": []
   },
   "tests": [
     {
@@ -323,6 +324,202 @@
             "e2"
           ]
         ]
+      }
+    },
+    {
+      "id": "n0-enumerate-3",
+      "input": {
+        "case": "N0",
+        "people": "pair",
+        "operation": "enumerate",
+        "limit": {
+          "maxBindings": 3
+        }
+      },
+      "expected": {
+        "used": 2,
+        "refused": null,
+        "complete": true,
+        "result": [
+          "Alice",
+          "Bob"
+        ]
+      }
+    },
+    {
+      "id": "n0-enumerate-empty",
+      "input": {
+        "case": "N0",
+        "people": "empty",
+        "operation": "enumerate",
+        "limit": {
+          "maxBindings": 3
+        }
+      },
+      "expected": {
+        "used": 0,
+        "refused": null,
+        "complete": true,
+        "result": []
+      }
+    },
+    {
+      "id": "v0-count-3",
+      "input": {
+        "case": "V0",
+        "people": "pair",
+        "query": "from $.people.* select .name",
+        "operation": "count",
+        "limit": {
+          "maxInputs": 3
+        }
+      },
+      "expected": {
+        "used": 2,
+        "refused": null,
+        "complete": true,
+        "result": 2
+      }
+    },
+    {
+      "id": "v0-count-empty",
+      "input": {
+        "case": "V0",
+        "people": "empty",
+        "query": "from $.people.* select .name",
+        "operation": "count",
+        "limit": {
+          "maxInputs": 3
+        }
+      },
+      "expected": {
+        "used": 0,
+        "refused": null,
+        "complete": true,
+        "result": 0
+      }
+    },
+    {
+      "id": "g0-one-hop-3",
+      "input": {
+        "case": "G0",
+        "people": "pair",
+        "starts": [
+          0,
+          0
+        ],
+        "predicates": [
+          {
+            "type": "string",
+            "value": "knows"
+          }
+        ],
+        "operation": "one-hop",
+        "limit": {
+          "maxResults": 3
+        }
+      },
+      "expected": {
+        "used": 2,
+        "refused": null,
+        "complete": true,
+        "result": [
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "id": "g0-one-hop-empty",
+      "input": {
+        "case": "G0",
+        "people": "pair",
+        "starts": [
+          1
+        ],
+        "predicates": [
+          {
+            "type": "string",
+            "value": "knows"
+          }
+        ],
+        "operation": "one-hop",
+        "limit": {
+          "maxResults": 3
+        }
+      },
+      "expected": {
+        "used": 0,
+        "refused": null,
+        "complete": true,
+        "result": []
+      }
+    },
+    {
+      "id": "s1-expand-3",
+      "input": {
+        "case": "S1",
+        "people": "chain",
+        "selector": "$.people.\\alice\\",
+        "edges": [
+          {
+            "id": "e1",
+            "source": "alice",
+            "target": "bob"
+          },
+          {
+            "id": "e2",
+            "source": "bob",
+            "target": "carol"
+          }
+        ],
+        "predicate": {
+          "type": "symbol",
+          "value": "knows"
+        },
+        "depth": 2,
+        "operation": "expand",
+        "limit": {
+          "maxResults": 3
+        }
+      },
+      "expected": {
+        "used": 2,
+        "refused": null,
+        "complete": true,
+        "result": [
+          [
+            "e1"
+          ],
+          [
+            "e1",
+            "e2"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "s1-expand-empty",
+      "input": {
+        "case": "S1",
+        "people": "chain",
+        "selector": "$.people.\\alice\\",
+        "edges": [],
+        "predicate": {
+          "type": "symbol",
+          "value": "knows"
+        },
+        "depth": 2,
+        "operation": "expand",
+        "limit": {
+          "maxResults": 3
+        }
+      },
+      "expected": {
+        "used": 0,
+        "refused": null,
+        "complete": true,
+        "result": []
       }
     }
   ]

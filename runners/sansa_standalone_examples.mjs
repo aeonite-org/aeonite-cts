@@ -83,10 +83,22 @@ function* expand({ people, edges, predicate, depth, selector }) {
 
 function read(input) {
   const { people, edges, query } = input;
-  assert.equal(query, 'from paths where end.name == "Carol" order by depth select .');
-  const paths = Array.from(expand(input));
-  const selected = paths.filter(p => people[p.end].name === 'Carol')
+  const [, name] = /^from paths where end[.]name == "(Carol|Cora)" order by depth select [.]$/.exec(query);
+  const expanded = Array.from(expand(input));
+  const paths = input.queryOrder ? input.queryOrder.map(i => expanded[i]) : expanded;
+  const selected = paths.filter(p => people[p.end].name === name)
     .sort((a, b) => a.edges.length - b.edges.length);
+  if (input.queryOrder) {
+    assert.deepEqual([...input.queryOrder].sort((a, b) => a - b), expanded.map((_, i) => i));
+    return {
+      paths: expanded.map(p => p.edges.map(i => edges[i].id)),
+      selected: selected.map(p => ({
+        ordinal: paths.indexOf(p), depth: p.edges.length,
+        evidence: p.edges.map(i => '$.edges[' + i + ']'), end: address(p.end),
+      })),
+      complete: true,
+    };
+  }
   assert.equal(selected.length, 1);
   const [path] = selected;
   return {
@@ -100,10 +112,13 @@ function read(input) {
 
 function reorder(input) {
   const before = read(input);
-  const after = read({ ...input, people: input.peopleOrder.map(i => input.people[i]),
+  const people = input.peopleOrder.map(i => ({ ...input.people[i] }));
+  if (input.rename) people[identity(people, input.rename.id)].name = input.rename.name;
+  const after = read({ ...input, people, query: input.afterQuery ?? input.query,
     edges: input.edgeOrder.map(i => input.edges[i]) });
   return { before: before.observed, after: after.observed,
-    distinctSnapshots: before.snapshot !== after.snapshot, detachedAfterClose: before.copy };
+    distinctSnapshots: before.snapshot !== after.snapshot, detachedAfterClose: before.copy,
+    ...(input.rename ? { reopened: after.copy } : {}) };
 }
 
 // Only logical result/input charges. This does not model physical scan cost.
@@ -143,7 +158,7 @@ export function prepare(input) {
     case 'G0': case 'G0a': case 'G0b':
       return { relationships: input.predicates, paths: [...steps(input)], complete: true };
     case 'G0c': return mixed(input);
-    case 'S1': return reorder(input);
+    case 'S1': return input.queryOrder ? read(input) : reorder(input);
     default: throw new Error('Unknown standalone case');
   }
 }

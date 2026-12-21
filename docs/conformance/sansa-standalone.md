@@ -9,8 +9,8 @@ for the fixture model.
 
 | Track | Manifest | Scope |
 |---|---|---|
-| Semantic | [standalone](../../cts/sansa/v1/sansa-standalone-cts.v1.next.json) | [13 cases](../../cts/sansa/v1/suites/standalone-candidate.json) with ordinary local defaults |
-| Execution budget | [standalone-budget](../../cts/sansa/v1/sansa-standalone-budget-cts.v1.next.json) | [12 boundaries](../../cts/sansa/v1/suites/standalone-budget-candidate.json) with one explicit limit each |
+| Semantic | [standalone](../../cts/sansa/v1/sansa-standalone-cts.v1.next.json) | [16 cases](../../cts/sansa/v1/suites/standalone-candidate.json) with ordinary local defaults |
+| Execution budget | [standalone-budget](../../cts/sansa/v1/sansa-standalone-budget-cts.v1.next.json) | [20 boundaries](../../cts/sansa/v1/suites/standalone-budget-candidate.json) with one explicit limit each |
 
 ## Running the checks
 
@@ -73,9 +73,11 @@ subset of the proposal obligations.
   predicates. Report mixed enumeration separately from Graph Query. For
   `equals`, compare the unrestricted set first, then select the supplied
   type before equality and return the matching original evidence indices.
+  In `g0c-value-filter` the first string differs in value. Only index 1 matches,
+  and the subsequent symbol still fails unrestricted comparison.
 - **S1** maps endpoint keys to unique child identities under `$.people`.
-  Evidence lives under `$.edges`. Apply the declared symbol to both
-  assertions. Expand outgoing nonempty prefixes in breadth-first order.
+  Evidence lives under `$.edges`. Apply the declared symbol to every
+  assertion. Expand outgoing nonempty prefixes in breadth-first order.
   Record the evidence IDs per Path. Run the supplied Graph Query and
   extract the selected Paths in result order. Report original Path indices,
   actual depth, ordered evidence addresses and the endpoint obtained via
@@ -83,6 +85,15 @@ subset of the proposal obligations.
   permutations and repeat from the authored selector. Compare actual
   snapshot identities and read the original copy after closure. The second
   result must carry the new logical addresses.
+  - For `s1-detached-rename`, also change the name at the stable key indicated
+    by `rename` in the second snapshot. Run `afterQuery` there. Report the new
+    typed name as `reopened` and the first detached value as `detachedAfterClose`.
+  - For `s1-query-order`, use a single snapshot. Report all expanded paths in
+    breadth-first order. Supply those paths to Query in the zero-based
+    permutation `queryOrder`. Report each selected path in result order with
+    its original **Query input** ordinal, depth, ordered evidence addresses
+    and transformed endpoint. The deeper match arrives first and the final
+    candidate is unrelated.
 
 ### Execution observations
 
@@ -93,6 +104,9 @@ charge points or a test observer. Report `used` as accepted units and
 `refused` as the first rejected one-based unit, or null on completion.
 A refusal yields `exhausted` without values or partial results. Zero and one
 must fail for these two-unit inputs. Exactly two must complete.
+With limit three, report two units for the same inputs and zero for the
+empty variants. In G0 the empty traversal starts at Bob. In S1 it uses
+an empty evidence list. A successful empty count is the scalar zero.
 
 | Case | Limited operation | Charge and successful observation |
 |---|---|---|
