@@ -1,0 +1,1213 @@
+{
+  "id": "configuration",
+  "tests": [
+    {
+      "id": "configuration-pinned",
+      "steps": [
+        {
+          "fixture": {
+            "configuration": {
+              "payload": {
+                "profile": "aeon.utc-tai.v1",
+                "version": "1",
+                "authority": "CTS:synthetic",
+                "release": "1",
+                "epoch": "1970-01-01T00:00:00 TAI",
+                "coverageStart": "1972-01-01T00:00:00Z",
+                "coverageEndExclusive": "1972-01-04T00:00:00Z",
+                "initialTaiMinusUtc": 10,
+                "adjustments": [
+                  {
+                    "effectiveDate": "1972-01-02",
+                    "adjustment": 1
+                  },
+                  {
+                    "effectiveDate": "1972-01-03",
+                    "adjustment": -1
+                  }
+                ]
+              },
+              "sha256": "53b16868aeffaca96e6ab1925152f0e3cb903a23df6817abf7beb789c66fb3b0"
+            }
+          },
+          "expected": {
+            "configured": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "configuration-trusted-adapter",
+      "steps": [
+        {
+          "fixture": {
+            "configuration": {
+              "payload": {
+                "profile": "aeon.utc-tai.v1",
+                "version": "1",
+                "authority": "CTS:synthetic",
+                "release": "1",
+                "epoch": "1970-01-01T00:00:00 TAI",
+                "coverageStart": "1972-01-01T00:00:00Z",
+                "coverageEndExclusive": "1972-01-04T00:00:00Z",
+                "initialTaiMinusUtc": 10,
+                "adjustments": [
+                  {
+                    "effectiveDate": "1972-01-02",
+                    "adjustment": 1
+                  },
+                  {
+                    "effectiveDate": "1972-01-03",
+                    "adjustment": -1
+                  }
+                ]
+              },
+              "sha256": "53b16868aeffaca96e6ab1925152f0e3cb903a23df6817abf7beb789c66fb3b0"
+            },
+            "trust": "verified"
+          },
+          "expected": {
+            "configured": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "configuration-trust-denied",
+      "steps": [
+        {
+          "fixture": {
+            "configuration": {
+              "payload": {
+                "profile": "aeon.utc-tai.v1",
+                "version": "1",
+                "authority": "CTS:synthetic",
+                "release": "1",
+                "epoch": "1970-01-01T00:00:00 TAI",
+                "coverageStart": "1972-01-01T00:00:00Z",
+                "coverageEndExclusive": "1972-01-04T00:00:00Z",
+                "initialTaiMinusUtc": 10,
+                "adjustments": [
+                  {
+                    "effectiveDate": "1972-01-02",
+                    "adjustment": 1
+                  },
+                  {
+                    "effectiveDate": "1972-01-03",
+                    "adjustment": -1
+                  }
+                ]
+              },
+              "sha256": "53b16868aeffaca96e6ab1925152f0e3cb903a23df6817abf7beb789c66fb3b0"
+            },
+            "trust": "reject"
+          },
+          "expected": {
+            "configured": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "configuration-untrusted-self-digest",
+      "steps": [
+        {
+          "fixture": {
+            "configuration": {
+              "payload": {
+                "profile": "aeon.utc-tai.v1",
+                "version": "1",
+                "authority": "CTS:synthetic",
+                "release": "1",
+                "epoch": "1970-01-01T00:00:00 TAI",
+                "coverageStart": "1972-01-01T00:00:00Z",
+                "coverageEndExclusive": "1972-01-04T00:00:00Z",
+                "initialTaiMinusUtc": 10,
+                "adjustments": [
+                  {
+                    "effectiveDate": "1972-01-02",
+                    "adjustment": 1
+                  },
+                  {
+                    "effectiveDate": "1972-01-03",
+                    "adjustment": -1
+                  }
+                ]
+              },
+              "sha256": "53b16868aeffaca96e6ab1925152f0e3cb903a23df6817abf7beb789c66fb3b0"
+            },
+            "trust": "unavailable"
+          },
+          "expected": {
+            "configured": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "configuration-wrong-pin",
+      "steps": [
+        {
+          "fixture": {
+            "configuration": {
+              "payload": {
+                "profile": "aeon.utc-tai.v1",
+                "version": "1",
+                "authority": "CTS:synthetic",
+                "release": "1",
+                "epoch": "1970-01-01T00:00:00 TAI",
+                "coverageStart": "1972-01-01T00:00:00Z",
+                "coverageEndExclusive": "1972-01-04T00:00:00Z",
+                "initialTaiMinusUtc": 10,
+                "adjustments": [
+                  {
+                    "effectiveDate": "1972-01-02",
+                    "adjustment": 1
+                  },
+                  {
+                    "effectiveDate": "1972-01-03",
+                    "adjustment": -1
+                  }
+                ]
+              },
+              "sha256": "53b16868aeffaca96e6ab1925152f0e3cb903a23df6817abf7beb789c66fb3b0"
+            },
+            "pin": "0000000000000000000000000000000000000000000000000000000000000000"
+          },
+          "expected": {
+            "configured": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "configuration-digest-tamper",
+      "steps": [
+        {
+          "fixture": {
+            "configuration": {
+              "payload": {
+                "profile": "aeon.utc-tai.v1",
+                "version": "1",
+                "authority": "CTS:synthetic",
+                "release": "1",
+                "epoch": "1970-01-01T00:00:00 TAI",
+                "coverageStart": "1972-01-01T00:00:00Z",
+                "coverageEndExclusive": "1972-01-04T00:00:00Z",
+                "initialTaiMinusUtc": 10,
+                "adjustments": [
+                  {
+                    "effectiveDate": "1972-01-02",
+                    "adjustment": 1
+                  },
+                  {
+                    "effectiveDate": "1972-01-03",
+                    "adjustment": -1
+                  }
+                ]
+              },
+              "sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+            }
+          },
+          "expected": {
+            "configured": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "configuration-unknown-envelope-field",
+      "steps": [
+        {
+          "fixture": {
+            "configuration": {
+              "payload": {
+                "profile": "aeon.utc-tai.v1",
+                "version": "1",
+                "authority": "CTS:synthetic",
+                "release": "1",
+                "epoch": "1970-01-01T00:00:00 TAI",
+                "coverageStart": "1972-01-01T00:00:00Z",
+                "coverageEndExclusive": "1972-01-04T00:00:00Z",
+                "initialTaiMinusUtc": 10,
+                "adjustments": [
+                  {
+                    "effectiveDate": "1972-01-02",
+                    "adjustment": 1
+                  },
+                  {
+                    "effectiveDate": "1972-01-03",
+                    "adjustment": -1
+                  }
+                ]
+              },
+              "sha256": "53b16868aeffaca96e6ab1925152f0e3cb903a23df6817abf7beb789c66fb3b0",
+              "extension": true
+            }
+          },
+          "expected": {
+            "configured": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "configuration-unknown-payload-field",
+      "steps": [
+        {
+          "fixture": {
+            "configuration": {
+              "payload": {
+                "profile": "aeon.utc-tai.v1",
+                "version": "1",
+                "authority": "CTS:synthetic",
+                "release": "1",
+                "epoch": "1970-01-01T00:00:00 TAI",
+                "coverageStart": "1972-01-01T00:00:00Z",
+                "coverageEndExclusive": "1972-01-04T00:00:00Z",
+                "initialTaiMinusUtc": 10,
+                "adjustments": [
+                  {
+                    "effectiveDate": "1972-01-02",
+                    "adjustment": 1
+                  },
+                  {
+                    "effectiveDate": "1972-01-03",
+                    "adjustment": -1
+                  }
+                ],
+                "extra": "unknown"
+              },
+              "sha256": "97e05b8acede21d9731a2e9e302917874907226f51e71c26160ce655a59e3308"
+            }
+          },
+          "expected": {
+            "configured": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "configuration-invalid-midnight",
+      "steps": [
+        {
+          "fixture": {
+            "configuration": {
+              "payload": {
+                "profile": "aeon.utc-tai.v1",
+                "version": "1",
+                "authority": "CTS:synthetic",
+                "release": "1",
+                "epoch": "1970-01-01T00:00:00 TAI",
+                "coverageStart": "1972-01-01T00:00:01Z",
+                "coverageEndExclusive": "1972-01-04T00:00:00Z",
+                "initialTaiMinusUtc": 10,
+                "adjustments": [
+                  {
+                    "effectiveDate": "1972-01-02",
+                    "adjustment": 1
+                  },
+                  {
+                    "effectiveDate": "1972-01-03",
+                    "adjustment": -1
+                  }
+                ]
+              },
+              "sha256": "280fcafd9c754b6a9876bec0a558ee500e9ef15c57ec7b9483238e40461991ba"
+            }
+          },
+          "expected": {
+            "configured": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "configuration-before-modern-era",
+      "steps": [
+        {
+          "fixture": {
+            "configuration": {
+              "payload": {
+                "profile": "aeon.utc-tai.v1",
+                "version": "1",
+                "authority": "CTS:synthetic",
+                "release": "1",
+                "epoch": "1970-01-01T00:00:00 TAI",
+                "coverageStart": "1971-12-31T00:00:00Z",
+                "coverageEndExclusive": "1972-01-04T00:00:00Z",
+                "initialTaiMinusUtc": 10,
+                "adjustments": [
+                  {
+                    "effectiveDate": "1972-01-02",
+                    "adjustment": 1
+                  },
+                  {
+                    "effectiveDate": "1972-01-03",
+                    "adjustment": -1
+                  }
+                ]
+              },
+              "sha256": "ff64ecd9d4e60f5cac687300a121cd1fe0485b65c2de5ce0bebc004cf352e7d9"
+            }
+          },
+          "expected": {
+            "configured": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "configuration-empty-coverage",
+      "steps": [
+        {
+          "fixture": {
+            "configuration": {
+              "payload": {
+                "profile": "aeon.utc-tai.v1",
+                "version": "1",
+                "authority": "CTS:synthetic",
+                "release": "1",
+                "epoch": "1970-01-01T00:00:00 TAI",
+                "coverageStart": "1972-01-01T00:00:00Z",
+                "coverageEndExclusive": "1972-01-01T00:00:00Z",
+                "initialTaiMinusUtc": 10,
+                "adjustments": [
+                  {
+                    "effectiveDate": "1972-01-02",
+                    "adjustment": 1
+                  },
+                  {
+                    "effectiveDate": "1972-01-03",
+                    "adjustment": -1
+                  }
+                ]
+              },
+              "sha256": "3476be33ed7b9f6ab64f4e8ac22895230a8a83864881f8586c194ad0cd1b4e9b"
+            }
+          },
+          "expected": {
+            "configured": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "configuration-invalid-calendar",
+      "steps": [
+        {
+          "fixture": {
+            "configuration": {
+              "payload": {
+                "profile": "aeon.utc-tai.v1",
+                "version": "1",
+                "authority": "CTS:synthetic",
+                "release": "1",
+                "epoch": "1970-01-01T00:00:00 TAI",
+                "coverageStart": "1972-01-01T00:00:00Z",
+                "coverageEndExclusive": "1972-02-30T00:00:00Z",
+                "initialTaiMinusUtc": 10,
+                "adjustments": [
+                  {
+                    "effectiveDate": "1972-01-02",
+                    "adjustment": 1
+                  },
+                  {
+                    "effectiveDate": "1972-01-03",
+                    "adjustment": -1
+                  }
+                ]
+              },
+              "sha256": "f3e32d804b171f1c90c4cfe079f860ef0ba8adeb76821b5f2435cd4d0f85bc0b"
+            }
+          },
+          "expected": {
+            "configured": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "configuration-duplicate",
+      "steps": [
+        {
+          "fixture": {
+            "configuration": {
+              "payload": {
+                "profile": "aeon.utc-tai.v1",
+                "version": "1",
+                "authority": "CTS:synthetic",
+                "release": "1",
+                "epoch": "1970-01-01T00:00:00 TAI",
+                "coverageStart": "1972-01-01T00:00:00Z",
+                "coverageEndExclusive": "1972-01-04T00:00:00Z",
+                "initialTaiMinusUtc": 10,
+                "adjustments": [
+                  {
+                    "effectiveDate": "1972-01-02",
+                    "adjustment": 1
+                  },
+                  {
+                    "effectiveDate": "1972-01-03",
+                    "adjustment": -1
+                  },
+                  {
+                    "effectiveDate": "1972-01-02",
+                    "adjustment": 1
+                  },
+                  {
+                    "effectiveDate": "1972-01-03",
+                    "adjustment": -1
+                  }
+                ]
+              },
+              "sha256": "571186d25382f582898690e59e2b8138726569dd2c28f1fb526576f44367c8bd"
+            }
+          },
+          "expected": {
+            "configured": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "configuration-unordered",
+      "steps": [
+        {
+          "fixture": {
+            "configuration": {
+              "payload": {
+                "profile": "aeon.utc-tai.v1",
+                "version": "1",
+                "authority": "CTS:synthetic",
+                "release": "1",
+                "epoch": "1970-01-01T00:00:00 TAI",
+                "coverageStart": "1972-01-01T00:00:00Z",
+                "coverageEndExclusive": "1972-01-04T00:00:00Z",
+                "initialTaiMinusUtc": 10,
+                "adjustments": [
+                  {
+                    "effectiveDate": "1972-01-03",
+                    "adjustment": -1
+                  },
+                  {
+                    "effectiveDate": "1972-01-02",
+                    "adjustment": 1
+                  }
+                ]
+              },
+              "sha256": "2ab998bbeb95c0488a7242dca472f6c95ead13a216f1a6881fa7a0c8d939e898"
+            }
+          },
+          "expected": {
+            "configured": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "configuration-at-start",
+      "steps": [
+        {
+          "fixture": {
+            "configuration": {
+              "payload": {
+                "profile": "aeon.utc-tai.v1",
+                "version": "1",
+                "authority": "CTS:synthetic",
+                "release": "1",
+                "epoch": "1970-01-01T00:00:00 TAI",
+                "coverageStart": "1972-01-01T00:00:00Z",
+                "coverageEndExclusive": "1972-01-04T00:00:00Z",
+                "initialTaiMinusUtc": 10,
+                "adjustments": [
+                  {
+                    "effectiveDate": "1972-01-01",
+                    "adjustment": 1
+                  }
+                ]
+              },
+              "sha256": "237d77af31c1211e5390da736d8aefb5c662ba91d9da81cb47bb0f681ae7086e"
+            }
+          },
+          "expected": {
+            "configured": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "configuration-after-end",
+      "steps": [
+        {
+          "fixture": {
+            "configuration": {
+              "payload": {
+                "profile": "aeon.utc-tai.v1",
+                "version": "1",
+                "authority": "CTS:synthetic",
+                "release": "1",
+                "epoch": "1970-01-01T00:00:00 TAI",
+                "coverageStart": "1972-01-01T00:00:00Z",
+                "coverageEndExclusive": "1972-01-04T00:00:00Z",
+                "initialTaiMinusUtc": 10,
+                "adjustments": [
+                  {
+                    "effectiveDate": "1972-01-05",
+                    "adjustment": 1
+                  }
+                ]
+              },
+              "sha256": "d2a4fb04b3c84c9bc85a2210ef987db3a674ee8f271039f7c9567fd55764bb33"
+            }
+          },
+          "expected": {
+            "configured": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "configuration-invalid-change-0",
+      "steps": [
+        {
+          "fixture": {
+            "configuration": {
+              "payload": {
+                "profile": "aeon.utc-tai.v1",
+                "version": "1",
+                "authority": "CTS:synthetic",
+                "release": "1",
+                "epoch": "1970-01-01T00:00:00 TAI",
+                "coverageStart": "1972-01-01T00:00:00Z",
+                "coverageEndExclusive": "1972-01-04T00:00:00Z",
+                "initialTaiMinusUtc": 10,
+                "adjustments": [
+                  {
+                    "effectiveDate": "1972-01-02",
+                    "adjustment": 0
+                  }
+                ]
+              },
+              "sha256": "20191245740448a585e82e49a8485ce1f388bbd7d15bcdd8c542a718fee9620b"
+            }
+          },
+          "expected": {
+            "configured": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "configuration-invalid-change-1",
+      "steps": [
+        {
+          "fixture": {
+            "configuration": {
+              "payload": {
+                "profile": "aeon.utc-tai.v1",
+                "version": "1",
+                "authority": "CTS:synthetic",
+                "release": "1",
+                "epoch": "1970-01-01T00:00:00 TAI",
+                "coverageStart": "1972-01-01T00:00:00Z",
+                "coverageEndExclusive": "1972-01-04T00:00:00Z",
+                "initialTaiMinusUtc": 10,
+                "adjustments": [
+                  {
+                    "effectiveDate": "1972-01-02",
+                    "adjustment": 2
+                  }
+                ]
+              },
+              "sha256": "83bc9985f841e726bb9930b9ab8e1280625bfff2577abe8dd846746f9a9c5968"
+            }
+          },
+          "expected": {
+            "configured": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "configuration-invalid-change-2",
+      "steps": [
+        {
+          "fixture": {
+            "configuration": {
+              "payload": {
+                "profile": "aeon.utc-tai.v1",
+                "version": "1",
+                "authority": "CTS:synthetic",
+                "release": "1",
+                "epoch": "1970-01-01T00:00:00 TAI",
+                "coverageStart": "1972-01-01T00:00:00Z",
+                "coverageEndExclusive": "1972-01-04T00:00:00Z",
+                "initialTaiMinusUtc": 10,
+                "adjustments": [
+                  {
+                    "effectiveDate": "1972-01-02",
+                    "adjustment": -2
+                  }
+                ]
+              },
+              "sha256": "62eab1e74a5061be0875e9163ef881dbb713126b6d1131b4ccd3002b64b7c539"
+            }
+          },
+          "expected": {
+            "configured": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "configuration-invalid-change-3",
+      "steps": [
+        {
+          "fixture": {
+            "configuration": {
+              "payload": {
+                "profile": "aeon.utc-tai.v1",
+                "version": "1",
+                "authority": "CTS:synthetic",
+                "release": "1",
+                "epoch": "1970-01-01T00:00:00 TAI",
+                "coverageStart": "1972-01-01T00:00:00Z",
+                "coverageEndExclusive": "1972-01-04T00:00:00Z",
+                "initialTaiMinusUtc": 10,
+                "adjustments": [
+                  {
+                    "effectiveDate": "1972-01-02",
+                    "adjustment": true
+                  }
+                ]
+              },
+              "sha256": "f91c5e6111fc307bb234e722a1977743e7ae7d2e6e512a0c2b10c97fd67ad144"
+            }
+          },
+          "expected": {
+            "configured": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "configuration-overflow",
+      "steps": [
+        {
+          "fixture": {
+            "configuration": {
+              "payload": {
+                "profile": "aeon.utc-tai.v1",
+                "version": "1",
+                "authority": "CTS:synthetic",
+                "release": "1",
+                "epoch": "1970-01-01T00:00:00 TAI",
+                "coverageStart": "1972-01-01T00:00:00Z",
+                "coverageEndExclusive": "1972-01-04T00:00:00Z",
+                "initialTaiMinusUtc": 2147483647,
+                "adjustments": [
+                  {
+                    "effectiveDate": "1972-01-02",
+                    "adjustment": 1
+                  },
+                  {
+                    "effectiveDate": "1972-01-03",
+                    "adjustment": -1
+                  }
+                ]
+              },
+              "sha256": "042367ab200cd1176d8416c30221f7d6c10a8881766c6f4e0b5761fb518cf0e9"
+            }
+          },
+          "expected": {
+            "configured": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "configuration-event-at-exclusive-end",
+      "steps": [
+        {
+          "fixture": {
+            "configuration": {
+              "payload": {
+                "profile": "aeon.utc-tai.v1",
+                "version": "1",
+                "authority": "CTS:synthetic",
+                "release": "1",
+                "epoch": "1970-01-01T00:00:00 TAI",
+                "coverageStart": "1972-01-01T00:00:00Z",
+                "coverageEndExclusive": "1972-01-03T00:00:00Z",
+                "initialTaiMinusUtc": 10,
+                "adjustments": [
+                  {
+                    "effectiveDate": "1972-01-02",
+                    "adjustment": 1
+                  },
+                  {
+                    "effectiveDate": "1972-01-03",
+                    "adjustment": -1
+                  }
+                ]
+              },
+              "sha256": "a83473e169a651b9814700dd8529d79ce88d5919a2ad78079c047f0ff2f96a69"
+            }
+          },
+          "expected": {
+            "configured": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "configuration-unicode-jcs",
+      "steps": [
+        {
+          "fixture": {
+            "configuration": {
+              "payload": {
+                "profile": "aeon.utc-tai.v1",
+                "version": "1",
+                "authority": "Test/é",
+                "release": "1",
+                "epoch": "1970-01-01T00:00:00 TAI",
+                "coverageStart": "1972-01-01T00:00:00Z",
+                "coverageEndExclusive": "1972-01-04T00:00:00Z",
+                "initialTaiMinusUtc": 10,
+                "adjustments": [
+                  {
+                    "effectiveDate": "1972-01-02",
+                    "adjustment": 1
+                  },
+                  {
+                    "effectiveDate": "1972-01-03",
+                    "adjustment": -1
+                  }
+                ]
+              },
+              "sha256": "9343d8faa7102cd09ce9db07e78dc0390e0e89f4448b2b7f57eec01432f271b9"
+            }
+          },
+          "expected": {
+            "configured": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "configuration-setup-adjustments-1",
+      "steps": [
+        {
+          "fixture": {
+            "configuration": {
+              "payload": {
+                "profile": "aeon.utc-tai.v1",
+                "version": "1",
+                "authority": "CTS:synthetic",
+                "release": "1",
+                "epoch": "1970-01-01T00:00:00 TAI",
+                "coverageStart": "1972-01-01T00:00:00Z",
+                "coverageEndExclusive": "1972-01-04T00:00:00Z",
+                "initialTaiMinusUtc": 10,
+                "adjustments": [
+                  {
+                    "effectiveDate": "1972-01-02",
+                    "adjustment": 1
+                  },
+                  {
+                    "effectiveDate": "1972-01-03",
+                    "adjustment": -1
+                  }
+                ]
+              },
+              "sha256": "53b16868aeffaca96e6ab1925152f0e3cb903a23df6817abf7beb789c66fb3b0"
+            },
+            "trust": "verified",
+            "limits": {
+              "adjustments": 1
+            }
+          },
+          "expected": {
+            "configured": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "configuration-setup-adjustments0",
+      "steps": [
+        {
+          "fixture": {
+            "configuration": {
+              "payload": {
+                "profile": "aeon.utc-tai.v1",
+                "version": "1",
+                "authority": "CTS:synthetic",
+                "release": "1",
+                "epoch": "1970-01-01T00:00:00 TAI",
+                "coverageStart": "1972-01-01T00:00:00Z",
+                "coverageEndExclusive": "1972-01-04T00:00:00Z",
+                "initialTaiMinusUtc": 10,
+                "adjustments": [
+                  {
+                    "effectiveDate": "1972-01-02",
+                    "adjustment": 1
+                  },
+                  {
+                    "effectiveDate": "1972-01-03",
+                    "adjustment": -1
+                  }
+                ]
+              },
+              "sha256": "53b16868aeffaca96e6ab1925152f0e3cb903a23df6817abf7beb789c66fb3b0"
+            },
+            "trust": "verified",
+            "limits": {
+              "adjustments": 2
+            }
+          },
+          "expected": {
+            "configured": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "configuration-setup-canonicalBytes-1",
+      "steps": [
+        {
+          "fixture": {
+            "configuration": {
+              "payload": {
+                "profile": "aeon.utc-tai.v1",
+                "version": "1",
+                "authority": "CTS:synthetic",
+                "release": "1",
+                "epoch": "1970-01-01T00:00:00 TAI",
+                "coverageStart": "1972-01-01T00:00:00Z",
+                "coverageEndExclusive": "1972-01-04T00:00:00Z",
+                "initialTaiMinusUtc": 10,
+                "adjustments": [
+                  {
+                    "effectiveDate": "1972-01-02",
+                    "adjustment": 1
+                  },
+                  {
+                    "effectiveDate": "1972-01-03",
+                    "adjustment": -1
+                  }
+                ]
+              },
+              "sha256": "53b16868aeffaca96e6ab1925152f0e3cb903a23df6817abf7beb789c66fb3b0"
+            },
+            "trust": "verified",
+            "limits": {
+              "canonicalBytes": 336
+            }
+          },
+          "expected": {
+            "configured": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "configuration-setup-canonicalBytes0",
+      "steps": [
+        {
+          "fixture": {
+            "configuration": {
+              "payload": {
+                "profile": "aeon.utc-tai.v1",
+                "version": "1",
+                "authority": "CTS:synthetic",
+                "release": "1",
+                "epoch": "1970-01-01T00:00:00 TAI",
+                "coverageStart": "1972-01-01T00:00:00Z",
+                "coverageEndExclusive": "1972-01-04T00:00:00Z",
+                "initialTaiMinusUtc": 10,
+                "adjustments": [
+                  {
+                    "effectiveDate": "1972-01-02",
+                    "adjustment": 1
+                  },
+                  {
+                    "effectiveDate": "1972-01-03",
+                    "adjustment": -1
+                  }
+                ]
+              },
+              "sha256": "53b16868aeffaca96e6ab1925152f0e3cb903a23df6817abf7beb789c66fb3b0"
+            },
+            "trust": "verified",
+            "limits": {
+              "canonicalBytes": 337
+            }
+          },
+          "expected": {
+            "configured": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "configuration-setup-rawBytes-1",
+      "steps": [
+        {
+          "fixture": {
+            "configuration": {
+              "payload": {
+                "profile": "aeon.utc-tai.v1",
+                "version": "1",
+                "authority": "CTS:synthetic",
+                "release": "1",
+                "epoch": "1970-01-01T00:00:00 TAI",
+                "coverageStart": "1972-01-01T00:00:00Z",
+                "coverageEndExclusive": "1972-01-04T00:00:00Z",
+                "initialTaiMinusUtc": 10,
+                "adjustments": [
+                  {
+                    "effectiveDate": "1972-01-02",
+                    "adjustment": 1
+                  },
+                  {
+                    "effectiveDate": "1972-01-03",
+                    "adjustment": -1
+                  }
+                ]
+              },
+              "sha256": "53b16868aeffaca96e6ab1925152f0e3cb903a23df6817abf7beb789c66fb3b0"
+            },
+            "trust": "verified",
+            "limits": {
+              "rawBytes": 424
+            }
+          },
+          "expected": {
+            "configured": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "configuration-setup-rawBytes0",
+      "steps": [
+        {
+          "fixture": {
+            "configuration": {
+              "payload": {
+                "profile": "aeon.utc-tai.v1",
+                "version": "1",
+                "authority": "CTS:synthetic",
+                "release": "1",
+                "epoch": "1970-01-01T00:00:00 TAI",
+                "coverageStart": "1972-01-01T00:00:00Z",
+                "coverageEndExclusive": "1972-01-04T00:00:00Z",
+                "initialTaiMinusUtc": 10,
+                "adjustments": [
+                  {
+                    "effectiveDate": "1972-01-02",
+                    "adjustment": 1
+                  },
+                  {
+                    "effectiveDate": "1972-01-03",
+                    "adjustment": -1
+                  }
+                ]
+              },
+              "sha256": "53b16868aeffaca96e6ab1925152f0e3cb903a23df6817abf7beb789c66fb3b0"
+            },
+            "trust": "verified",
+            "limits": {
+              "rawBytes": 425
+            }
+          },
+          "expected": {
+            "configured": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "configuration-setup-verificationWork-1",
+      "steps": [
+        {
+          "fixture": {
+            "configuration": {
+              "payload": {
+                "profile": "aeon.utc-tai.v1",
+                "version": "1",
+                "authority": "CTS:synthetic",
+                "release": "1",
+                "epoch": "1970-01-01T00:00:00 TAI",
+                "coverageStart": "1972-01-01T00:00:00Z",
+                "coverageEndExclusive": "1972-01-04T00:00:00Z",
+                "initialTaiMinusUtc": 10,
+                "adjustments": [
+                  {
+                    "effectiveDate": "1972-01-02",
+                    "adjustment": 1
+                  },
+                  {
+                    "effectiveDate": "1972-01-03",
+                    "adjustment": -1
+                  }
+                ]
+              },
+              "sha256": "53b16868aeffaca96e6ab1925152f0e3cb903a23df6817abf7beb789c66fb3b0"
+            },
+            "trust": "verified",
+            "limits": {
+              "verificationWork": 0
+            }
+          },
+          "expected": {
+            "configured": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "configuration-setup-verificationWork0",
+      "steps": [
+        {
+          "fixture": {
+            "configuration": {
+              "payload": {
+                "profile": "aeon.utc-tai.v1",
+                "version": "1",
+                "authority": "CTS:synthetic",
+                "release": "1",
+                "epoch": "1970-01-01T00:00:00 TAI",
+                "coverageStart": "1972-01-01T00:00:00Z",
+                "coverageEndExclusive": "1972-01-04T00:00:00Z",
+                "initialTaiMinusUtc": 10,
+                "adjustments": [
+                  {
+                    "effectiveDate": "1972-01-02",
+                    "adjustment": 1
+                  },
+                  {
+                    "effectiveDate": "1972-01-03",
+                    "adjustment": -1
+                  }
+                ]
+              },
+              "sha256": "53b16868aeffaca96e6ab1925152f0e3cb903a23df6817abf7beb789c66fb3b0"
+            },
+            "trust": "verified",
+            "limits": {
+              "verificationWork": 1
+            }
+          },
+          "expected": {
+            "configured": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "configuration-epoch-excluded",
+      "steps": [
+        {
+          "fixture": {
+            "configuration": {
+              "payload": {
+                "profile": "aeon.utc-tai.v1",
+                "version": "1",
+                "authority": "CTS:synthetic",
+                "release": "1",
+                "epoch": "1970-01-01T00:00:00 TAI",
+                "coverageStart": "1972-01-01T00:00:00Z",
+                "coverageEndExclusive": "1972-01-04T00:00:00Z",
+                "initialTaiMinusUtc": -63072000,
+                "adjustments": [
+                  {
+                    "effectiveDate": "1972-01-02",
+                    "adjustment": 1
+                  },
+                  {
+                    "effectiveDate": "1972-01-03",
+                    "adjustment": -1
+                  }
+                ]
+              },
+              "sha256": "172db23ca4eea3453979ff72a8aba8f70c3e83d0401443037642a8a791997b30"
+            }
+          },
+          "expected": {
+            "configured": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "configuration-after-epoch",
+      "steps": [
+        {
+          "fixture": {
+            "configuration": {
+              "payload": {
+                "profile": "aeon.utc-tai.v1",
+                "version": "1",
+                "authority": "CTS:synthetic",
+                "release": "1",
+                "epoch": "1970-01-01T00:00:00 TAI",
+                "coverageStart": "1972-01-01T00:00:00Z",
+                "coverageEndExclusive": "1972-01-04T00:00:00Z",
+                "initialTaiMinusUtc": -63071999,
+                "adjustments": [
+                  {
+                    "effectiveDate": "1972-01-02",
+                    "adjustment": 1
+                  },
+                  {
+                    "effectiveDate": "1972-01-03",
+                    "adjustment": -1
+                  }
+                ]
+              },
+              "sha256": "4040a1e31dbf194f621edea10d43a82b22fa92832a53e65fb7347db7df62da4a"
+            }
+          },
+          "expected": {
+            "configured": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "configuration-positive-at-end",
+      "steps": [
+        {
+          "fixture": {
+            "configuration": {
+              "payload": {
+                "profile": "aeon.utc-tai.v1",
+                "version": "1",
+                "authority": "CTS:synthetic",
+                "release": "1",
+                "epoch": "1970-01-01T00:00:00 TAI",
+                "coverageStart": "1972-01-01T00:00:00Z",
+                "coverageEndExclusive": "1972-01-02T00:00:00Z",
+                "initialTaiMinusUtc": 10,
+                "adjustments": [
+                  {
+                    "effectiveDate": "1972-01-02",
+                    "adjustment": 1
+                  }
+                ]
+              },
+              "sha256": "25f33e58d8cd0916c2a28da9ae0c813e4557ef0eb002b5751df4848b3750ca76"
+            }
+          },
+          "expected": {
+            "configured": true
+          }
+        }
+      ]
+    }
+  ]
+}

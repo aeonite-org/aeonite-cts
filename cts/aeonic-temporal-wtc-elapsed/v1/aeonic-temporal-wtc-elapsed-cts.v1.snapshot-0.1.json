@@ -1,0 +1,78 @@
+{
+  "meta": {
+    "lane": "aeonic-temporal-wtc-elapsed",
+    "binding": "aeonic.operations.temporal.wtc-elapsed.v1",
+    "profile": "aeon.wtc.elapsed.v1",
+    "capability": "Aeonic.Operations.Temporal.WTC.ElapsedArithmetic",
+    "target": "aeonic-temporal-wtc-elapsed-v1-snapshot-0.1",
+    "snapshot_id": "aeonic-temporal-wtc-elapsed-cts-v1-snapshot-0.1",
+    "conformance": {
+      "surface": "frozen-snapshot",
+      "stable": true
+    },
+    "specification_revision": "a6e38169799564e5d135f5367656cf0ea306f0a2",
+    "source": {
+      "path": "resources/aeonic-operations/v1/snapshots/0.1/aeonic-temporal-wtc-elapsed-v1.aeon",
+      "sha256": "23399871543a937e4f90e09708cf8b8c66437d32141d0f9b39318312abe10cee"
+    },
+    "authority": {
+      "path": "resources/aeonic-operations/v1/snapshots/0.1/wtc-elapsed-authority.schema.json",
+      "sha256": "5461978259cd6b6da7a87f1a166324199f67573c4fbd6ebd724dc9eb4d623ed9"
+    },
+    "schema": {
+      "path": "resources/aeonic-operations/v1/snapshots/0.1/wtc-elapsed-contract.schema.json",
+      "sha256": "fe71a0badd84ce6c369b0e9ada6cb37ebea8f12f95d8c6b554d77ff272f878fa"
+    },
+    "defaults": {
+      "path": "resources/aeonic-operations/v1/snapshots/0.1/wtc-elapsed-resource-defaults.json",
+      "sha256": "4d12ac00e2d904946381665bc8b3b5b42061c226090f2ccb7f7231ae3fce0cd1"
+    },
+    "spec_snapshot_id": "aeonic-temporal-wtc-elapsed-specs-v1-snapshot-0.1",
+    "controls": {
+      "path": "snapshots/0.1/controls.json",
+      "sha256": "8d801dd6eb781f5988bb21f52fe1c52352f48566b8a366304c681e818068118a"
+    },
+    "checker_sha256": {
+      "runners/run_aeonic_arithmetic.py": "4688056a3753d67dbaa03902d2b39e760b385153869a646cf75c6ae43bcfc5e2",
+      "runners/run_aeonic_rational_arithmetic.py": "e1c74ff3f46d6d6ff9bbefd81eee44d2eddd14a664b97cf62eb983e98d78de90",
+      "runners/wtc_elapsed_protocol.py": "5abfe3557009cbef2d1fe79b217a4cb9a3800416182bfeef86e13ebbee963531"
+    }
+  },
+  "suites": [
+    {
+      "id": "configuration",
+      "file": "snapshots/0.1/suites/configuration.json",
+      "content_sha256": "6bd0e8eca9b5fb4fb7fb42f1f09c3dd92e5ca5302be019cf456e4ee9c5d87b81"
+    },
+    {
+      "id": "timeline",
+      "file": "snapshots/0.1/suites/timeline.json",
+      "content_sha256": "124b8e99981a84c4e979340a74a717607d63f893016e3b14bedb65f55ece5704"
+    },
+    {
+      "id": "limits",
+      "file": "snapshots/0.1/suites/limits.json",
+      "content_sha256": "d085f37d23528b51e8104ea6c0e3f75f3e876bfd18fee56d7f6d766e1addac60"
+    },
+    {
+      "id": "resolution",
+      "file": "snapshots/0.1/suites/resolution.json",
+      "content_sha256": "7485d849cddbda6561d43da7256e1e9d271befc7011a1a01751118135b8ed16e"
+    },
+    {
+      "id": "admission",
+      "file": "snapshots/0.1/suites/admission.json",
+      "content_sha256": "1c0ebee3344c2df658a50e96842b333160245bfa65b72658544a5c2e2d013189"
+    },
+    {
+      "id": "trust",
+      "file": "snapshots/0.1/suites/trust.json",
+      "content_sha256": "140ed8c265bcbb1b127dcdcac0015928deb999dfcdb74eaecb3f25a5e73e630f"
+    },
+    {
+      "id": "chains",
+      "file": "snapshots/0.1/suites/chains.json",
+      "content_sha256": "1e26724029effd031c9f947a406fd8ff0e427a30279dcacbf94156255c38e05e"
+    }
+  ]
+}
