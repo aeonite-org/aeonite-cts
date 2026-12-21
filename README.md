@@ -628,8 +628,10 @@ inputs. Artifact validation and protocol exercises carry no stable claim.
 The runner defaults to frozen 0.1. Select working 0.2 with `--next`.
 See the [capture evidence](docs/conformance/wtc-elapsed-snapshot-0.1.md).
 
-### Exact elapsed-instant materialization · working 0.1
+### Exact elapsed-instant materialization · snapshot 0.1 and working 0.2
 
-[Mutable WTC fixtures and protocol](cts/aeonic-temporal-wtc-elapsed-materialization/v1/README.md)
+[WTC fixtures and protocol](cts/aeonic-temporal-wtc-elapsed-materialization/v1/README.md)
 check local and UTC-anchored output independently of arithmetic.
 Use the separate integration run to check handle chaining across a leap second.
+
+[Capture evidence](docs/conformance/wtc-elapsed-materialization-snapshot-0.1.md) covers both targets. The runner defaults to frozen 0.1. Use `--next` for working 0.2.

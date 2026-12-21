@@ -1,0 +1,89 @@
+{
+  "meta": {
+    "lane": "aeonic-temporal-wtc-elapsed-materialization",
+    "binding": "aeonic.operations.temporal.wtc-elapsed-materialization.v1",
+    "profile": "aeon.wtc.elapsed-materialization.v1",
+    "capability": "Aeonic.Operations.Temporal.WTC.ElapsedMaterialization",
+    "target": "aeonic-temporal-wtc-elapsed-materialization-v1-snapshot-0.1",
+    "snapshot_id": "aeonic-temporal-wtc-elapsed-materialization-cts-v1-snapshot-0.1",
+    "conformance": {
+      "surface": "frozen-snapshot",
+      "stable": true
+    },
+    "specification_revision": "9a5716a44918873199cd09666ca2ec619c88eb53",
+    "resources": {
+      "source": {
+        "path": "resources/aeonic-operations/v1/snapshots/0.1/aeonic-temporal-wtc-elapsed-materialization-v1.aeon",
+        "sha256": "422a53342675bbc09f645fbdcf60e3319a2824f14be1071992fc241e269203f1"
+      },
+      "schema": {
+        "path": "resources/aeonic-operations/v1/snapshots/0.1/wtc-elapsed-materialization-contract.schema.json",
+        "sha256": "c25b3700d02fd1fd77234a7b1a39a0b16dbef218a9f170e85e97ebcb3e0a58ab"
+      },
+      "defaults": {
+        "path": "resources/aeonic-operations/v1/snapshots/0.1/wtc-elapsed-materialization-resource-defaults.json",
+        "sha256": "da9d60b8b19dc843e9b4586d35f2ac3ec0fac33057638d4e6017955f618c36b5"
+      },
+      "elapsed": {
+        "path": "resources/aeonic-operations/v1/snapshots/0.1/wtc-elapsed-contract.schema.json",
+        "sha256": "fe71a0badd84ce6c369b0e9ada6cb37ebea8f12f95d8c6b554d77ff272f878fa"
+      },
+      "elapsed_defaults": {
+        "path": "resources/aeonic-operations/v1/snapshots/0.1/wtc-elapsed-resource-defaults.json",
+        "sha256": "4d12ac00e2d904946381665bc8b3b5b42061c226090f2ccb7f7231ae3fce0cd1"
+      }
+    },
+    "spec_snapshot_id": "aeonic-temporal-wtc-elapsed-materialization-specs-v1-snapshot-0.1",
+    "controls": {
+      "path": "snapshots/0.1/controls.json",
+      "sha256": "a79b8b14636df793949858b1db95cfbabe791c0f26e022decf20210e7ead54f9"
+    },
+    "checker_sha256": {
+      "runners/run_aeonic_arithmetic.py": "4688056a3753d67dbaa03902d2b39e760b385153869a646cf75c6ae43bcfc5e2",
+      "runners/run_aeonic_rational_arithmetic.py": "e1c74ff3f46d6d6ff9bbefd81eee44d2eddd14a664b97cf62eb983e98d78de90",
+      "runners/wtc_elapsed_protocol.py": "5abfe3557009cbef2d1fe79b217a4cb9a3800416182bfeef86e13ebbee963531"
+    }
+  },
+  "suites": [
+    {
+      "id": "literal",
+      "file": "snapshots/0.1/suites/literal.json",
+      "content_sha256": "928459879bdb7439b3deb7fc8a7096e470c920e3d60fee7b38ca3ed1d9fa98a3"
+    },
+    {
+      "id": "admission",
+      "file": "snapshots/0.1/suites/admission.json",
+      "content_sha256": "7baf947c09b93dd5082d8479b6916287df7933d445e4ced356c802e6d24694af"
+    },
+    {
+      "id": "policy",
+      "file": "snapshots/0.1/suites/policy.json",
+      "content_sha256": "5f7bd6cccd06e171e8d0fc83f8039d309884d4c4c9f9aee19b9c5ba68922b005"
+    },
+    {
+      "id": "operand",
+      "file": "snapshots/0.1/suites/operand.json",
+      "content_sha256": "e0a09d71255f574619a7dfb8ded9574a5929fc785df1389d455362f58540d101"
+    },
+    {
+      "id": "trust",
+      "file": "snapshots/0.1/suites/trust.json",
+      "content_sha256": "8f89db032634a1f464349ebfbb235392342b401bb56215119255531595315861"
+    },
+    {
+      "id": "limits",
+      "file": "snapshots/0.1/suites/limits.json",
+      "content_sha256": "4edf67bcddfd7748ca159fb4e1fe9809445d70ea313943c5af454bd676c00f06"
+    },
+    {
+      "id": "handles",
+      "file": "snapshots/0.1/suites/handles.json",
+      "content_sha256": "d9e975c0954b7533b88a910ad8b4e123af6b93c0359cbff77db6aaf748e29e93"
+    },
+    {
+      "id": "integration",
+      "file": "snapshots/0.1/suites/integration.json",
+      "content_sha256": "68dddeaa6a88c5a849b0126aa9130e42f1055b465b2d18e565ec5022a90ad2d8"
+    }
+  ]
+}
