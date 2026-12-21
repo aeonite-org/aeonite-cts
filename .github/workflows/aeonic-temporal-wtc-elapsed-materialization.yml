@@ -1,4 +1,4 @@
-name: Exact elapsed-instant materialization (mutable)
+name: Exact elapsed-instant materialization (snapshot 0.1 and next)
 on:
   pull_request:
   push:
@@ -26,7 +26,7 @@ jobs:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
         with:
           repository: aeonite-org/aeonite-specs
-          ref: b8e5c52408e8e6da6475ebd70ad9928d352bddba
+          ref: 5ce4f18313575def26ebc8bfb629cf63fc082c07
           path: aeonite-specs
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
@@ -34,5 +34,7 @@ jobs:
       - run: python3 -m pip install -r runners/requirements-aeonic-operations.txt
       - run: python3 runners/validate_cts_repo.py
       - run: python3 runners/run_aeonic_temporal_wtc_elapsed_materialization.py --specs-root "$AEONIC_MATERIALIZATION_SPECS_ROOT" --check
+      - run: python3 runners/run_aeonic_temporal_wtc_elapsed_materialization.py --specs-root "$AEONIC_MATERIALIZATION_SPECS_ROOT" --check --next
       - run: python3 runners/run_aeonic_temporal_wtc_elapsed_materialization.py --specs-root "$AEONIC_MATERIALIZATION_SPECS_ROOT" --check --integration
+      - run: python3 runners/run_aeonic_temporal_wtc_elapsed_materialization.py --specs-root "$AEONIC_MATERIALIZATION_SPECS_ROOT" --check --integration --next
       - run: python3 -m unittest discover -s runners -p 'test_wtc_elapsed_materialization.py' -v

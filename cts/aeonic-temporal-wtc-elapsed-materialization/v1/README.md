@@ -1,6 +1,6 @@
-# Exact WTC materialization · mutable 0.1
+# Exact WTC materialization · snapshot 0.1 and working 0.2
 
-[Owning proposal](https://github.com/aeonite-org/aeonite-specs/blob/b8e5c52408e8e6da6475ebd70ad9928d352bddba/sources/aes/v1/aeonic-temporal-wtc-elapsed-materialization-v1.aeon)
+[Unpublished snapshot](https://github.com/aeonite-org/aeonite-specs/blob/5ce4f18313575def26ebc8bfb629cf63fc082c07/resources/aeonic-operations/v1/snapshots/0.1/aeonic-temporal-wtc-elapsed-materialization-v1.aeon)
 covers both forms under one independent capability. Use that Specs revision,
 Python 3.9+ and runners/requirements-aeonic-operations.txt. From the CTS root run
 
@@ -8,15 +8,17 @@ Python 3.9+ and runners/requirements-aeonic-operations.txt. From the CTS root ru
 export AEONIC_MATERIALIZATION_SPECS_ROOT=../aeonite-specs
 runner=runners/run_aeonic_temporal_wtc_elapsed_materialization.py
 python3 "$runner" --specs-root "$AEONIC_MATERIALIZATION_SPECS_ROOT" --check
+python3 "$runner" --specs-root "$AEONIC_MATERIALIZATION_SPECS_ROOT" --check --next
 python3 -m unittest discover -s runners -p test_wtc_elapsed_materialization.py
 python3 "$runner" --specs-root "$AEONIC_MATERIALIZATION_SPECS_ROOT" --sut 'node adapter.mjs'
 python3 "$runner" --specs-root "$AEONIC_MATERIALIZATION_SPECS_ROOT" --integration --sut 'node adapter.mjs'
 ```
 
-Supply your own trusted adapter. The default runs standalone materialization.
+Supply your own trusted adapter. The default runs standalone materialization on frozen 0.1.
+Append `--next` to any runner command to select working 0.2.
 Integration is a separate run requiring elapsed arithmetic too. Both validate
-the entire artifact set first. A check validates artifacts only. The prospective
-snapshot ID reserves no frozen bytes or stable claim. Even a complete protocol
+the entire artifact set first. A check validates artifacts only. Only a complete frozen
+protocol run sets `frozen_artifact_execution` to true. Even a complete protocol
 pass cannot distinguish replay from genuine implementation. Verify native
 callbacks, state and implementation behavior independently.
 
@@ -59,6 +61,7 @@ Exit zero even for expected diagnostics. The trusted subprocess timeout and
 post-exit read limit are not a sandbox or a disk quota.
 
 Change the constructors in runners/wtc_elapsed_materialization_vectors.py
-first, then write each relative path and byte string from the runner's
-corpus() under this directory. Review fixture changes independently of SUT
-answers. Do not modify frozen elapsed suites or their pinned helpers.
+first, then write each relative path and byte string from
+`wtc_elapsed_materialization_next.corpus()` under this directory. Review fixture changes independently of SUT
+answers. Leave the archived suites, controls, manifests and pinned helpers unchanged.
+See the [capture evidence](../../../docs/conformance/wtc-elapsed-materialization-snapshot-0.1.md).
