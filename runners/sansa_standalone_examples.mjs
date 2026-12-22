@@ -341,7 +341,32 @@ function projections(input) {
     selected: chosen.map(path => path.edges.map(i => edges[i].id)), records };
 }
 
+function assertions(input) {
+  const { edges, operation, limit } = input;
+  const relationships = edges.map(edge => edge.id);
+  assert.equal(new Set(relationships).size, edges.length);
+  assert.deepEqual(input.predicate, { type: 'symbol', value: 'knows' });
+  const hops = operation === 'enumerate' ? [] : [...expand({ ...input, depth: 1 })];
+  const paths = hops.map(path => path.edges.map(i => relationships[i]));
+  if (limit) {
+    assert(['enumerate', 'one-hop'].includes(operation));
+    const result = operation === 'enumerate' ? relationships : paths.map(([id]) => id);
+    const cap = limit.maxResults;
+    if (result.length > cap) return { used: cap, refused: cap + 1, error: 'exhausted' };
+    return { used: result.length, refused: null, complete: true, result };
+  }
+  const groups = new Map();
+  for (const [i, hop] of hops.entries()) {
+    const end = address(hop.end);
+    if (!groups.has(end)) groups.set(end, []);
+    groups.get(end).push({ start: 0, evidence: paths[i][0] });
+  }
+  const ends = Array.from(groups, ([end, contributors]) => ({ end, contributors }));
+  return { complete: true, relationships, paths, ends };
+}
+
 export function prepare(input) {
+  if (input.case === 'G3' || input.case === 'G18') return assertions(input);
   if (input.case === 'G16') return projections(input);
   if (input.case === 'G7') return projectDepth(input);
   if (input.case === 'G20') return subgraph(input);

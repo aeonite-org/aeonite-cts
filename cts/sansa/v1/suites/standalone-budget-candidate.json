@@ -732,6 +732,116 @@
       "id": "g16-project-repeat-empty",
       "input": {"case":"G16","people":"depths","edges":"mixed","predicateTypes":["string","symbol","toggle"],"operation":"project-repeat","limit":{"maxResults":0},"bindingQuery":"from $.people[0] select .","depth":2,"orderQuery":"from paths order by depth desc select .","query":"from paths where end.depth > 4000 order by depth select { location = end.name oceanDepth = end.depth depth = depth }","indices":[]},
       "expected": {"used":0,"refused":null,"complete":true,"result":[]}
+    },
+    {
+      "id": "g18-enumerate-empty",
+      "input": {"case":"G18","people":"contacts","predicate":{"type":"symbol","value":"knows"},"edges":[],"operation":"enumerate","limit":{"maxResults":0}},
+      "expected": {"used":0,"refused":null,"complete":true,"result":[]}
+    },
+    {
+      "id": "g18-enumerate-single",
+      "input": {"case":"G18","people":"contacts","predicate":{"type":"symbol","value":"knows"},"edges":[{"id":"R1","source":"alice","target":"bob"}],"operation":"enumerate","limit":{"maxResults":1}},
+      "expected": {"used":1,"refused":null,"complete":true,"result":["R1"]}
+    },
+    {
+      "id": "g18-enumerate-mixed",
+      "input": {"case":"G18","people":"contacts","predicate":{"type":"symbol","value":"knows"},"edges":[{"id":"R1","source":"alice","target":"bob"},{"id":"R3","source":"bob","target":"carol"}],"operation":"enumerate","limit":{"maxResults":1}},
+      "expected": {"used":1,"refused":2,"error":"exhausted"}
+    },
+    {
+      "id": "g18-enumerate-different-zero",
+      "input": {"case":"G18","people":"contacts","predicate":{"type":"symbol","value":"knows"},"edges":[{"id":"R1","source":"alice","target":"bob"},{"id":"R2","source":"alice","target":"carol"}],"operation":"enumerate","limit":{"maxResults":0}},
+      "expected": {"used":0,"refused":1,"error":"exhausted"}
+    },
+    {
+      "id": "g18-enumerate-different-short",
+      "input": {"case":"G18","people":"contacts","predicate":{"type":"symbol","value":"knows"},"edges":[{"id":"R1","source":"alice","target":"bob"},{"id":"R2","source":"alice","target":"carol"}],"operation":"enumerate","limit":{"maxResults":1}},
+      "expected": {"used":1,"refused":2,"error":"exhausted"}
+    },
+    {
+      "id": "g18-enumerate-different-exact",
+      "input": {"case":"G18","people":"contacts","predicate":{"type":"symbol","value":"knows"},"edges":[{"id":"R1","source":"alice","target":"bob"},{"id":"R2","source":"alice","target":"carol"}],"operation":"enumerate","limit":{"maxResults":2}},
+      "expected": {"used":2,"refused":null,"complete":true,"result":["R1","R2"]}
+    },
+    {
+      "id": "g18-enumerate-different-spare",
+      "input": {"case":"G18","people":"contacts","predicate":{"type":"symbol","value":"knows"},"edges":[{"id":"R1","source":"alice","target":"bob"},{"id":"R2","source":"alice","target":"carol"}],"operation":"enumerate","limit":{"maxResults":3}},
+      "expected": {"used":2,"refused":null,"complete":true,"result":["R1","R2"]}
+    },
+    {
+      "id": "g18-enumerate-parallel-zero",
+      "input": {"case":"G18","people":"contacts","predicate":{"type":"symbol","value":"knows"},"edges":[{"id":"R1","source":"alice","target":"bob"},{"id":"R6","source":"alice","target":"bob"}],"operation":"enumerate","limit":{"maxResults":0}},
+      "expected": {"used":0,"refused":1,"error":"exhausted"}
+    },
+    {
+      "id": "g18-enumerate-parallel-short",
+      "input": {"case":"G18","people":"contacts","predicate":{"type":"symbol","value":"knows"},"edges":[{"id":"R1","source":"alice","target":"bob"},{"id":"R6","source":"alice","target":"bob"}],"operation":"enumerate","limit":{"maxResults":1}},
+      "expected": {"used":1,"refused":2,"error":"exhausted"}
+    },
+    {
+      "id": "g18-enumerate-parallel-exact",
+      "input": {"case":"G18","people":"contacts","predicate":{"type":"symbol","value":"knows"},"edges":[{"id":"R1","source":"alice","target":"bob"},{"id":"R6","source":"alice","target":"bob"}],"operation":"enumerate","limit":{"maxResults":2}},
+      "expected": {"used":2,"refused":null,"complete":true,"result":["R1","R6"]}
+    },
+    {
+      "id": "g18-enumerate-parallel-spare",
+      "input": {"case":"G18","people":"contacts","predicate":{"type":"symbol","value":"knows"},"edges":[{"id":"R1","source":"alice","target":"bob"},{"id":"R6","source":"alice","target":"bob"}],"operation":"enumerate","limit":{"maxResults":3}},
+      "expected": {"used":2,"refused":null,"complete":true,"result":["R1","R6"]}
+    },
+    {
+      "id": "g18-one-hop-empty",
+      "input": {"case":"G18","people":"contacts","predicate":{"type":"symbol","value":"knows"},"edges":[],"selector":"$.people.\\alice\\","operation":"one-hop","limit":{"maxResults":0}},
+      "expected": {"used":0,"refused":null,"complete":true,"result":[]}
+    },
+    {
+      "id": "g18-one-hop-single",
+      "input": {"case":"G18","people":"contacts","predicate":{"type":"symbol","value":"knows"},"edges":[{"id":"R1","source":"alice","target":"bob"}],"selector":"$.people.\\alice\\","operation":"one-hop","limit":{"maxResults":1}},
+      "expected": {"used":1,"refused":null,"complete":true,"result":["R1"]}
+    },
+    {
+      "id": "g18-one-hop-mixed",
+      "input": {"case":"G18","people":"contacts","predicate":{"type":"symbol","value":"knows"},"edges":[{"id":"R1","source":"alice","target":"bob"},{"id":"R3","source":"bob","target":"carol"}],"selector":"$.people.\\alice\\","operation":"one-hop","limit":{"maxResults":1}},
+      "expected": {"used":1,"refused":null,"complete":true,"result":["R1"]}
+    },
+    {
+      "id": "g18-one-hop-different-zero",
+      "input": {"case":"G18","people":"contacts","predicate":{"type":"symbol","value":"knows"},"edges":[{"id":"R1","source":"alice","target":"bob"},{"id":"R2","source":"alice","target":"carol"}],"selector":"$.people.\\alice\\","operation":"one-hop","limit":{"maxResults":0}},
+      "expected": {"used":0,"refused":1,"error":"exhausted"}
+    },
+    {
+      "id": "g18-one-hop-different-short",
+      "input": {"case":"G18","people":"contacts","predicate":{"type":"symbol","value":"knows"},"edges":[{"id":"R1","source":"alice","target":"bob"},{"id":"R2","source":"alice","target":"carol"}],"selector":"$.people.\\alice\\","operation":"one-hop","limit":{"maxResults":1}},
+      "expected": {"used":1,"refused":2,"error":"exhausted"}
+    },
+    {
+      "id": "g18-one-hop-different-exact",
+      "input": {"case":"G18","people":"contacts","predicate":{"type":"symbol","value":"knows"},"edges":[{"id":"R1","source":"alice","target":"bob"},{"id":"R2","source":"alice","target":"carol"}],"selector":"$.people.\\alice\\","operation":"one-hop","limit":{"maxResults":2}},
+      "expected": {"used":2,"refused":null,"complete":true,"result":["R1","R2"]}
+    },
+    {
+      "id": "g18-one-hop-different-spare",
+      "input": {"case":"G18","people":"contacts","predicate":{"type":"symbol","value":"knows"},"edges":[{"id":"R1","source":"alice","target":"bob"},{"id":"R2","source":"alice","target":"carol"}],"selector":"$.people.\\alice\\","operation":"one-hop","limit":{"maxResults":3}},
+      "expected": {"used":2,"refused":null,"complete":true,"result":["R1","R2"]}
+    },
+    {
+      "id": "g18-one-hop-parallel-zero",
+      "input": {"case":"G18","people":"contacts","predicate":{"type":"symbol","value":"knows"},"edges":[{"id":"R1","source":"alice","target":"bob"},{"id":"R6","source":"alice","target":"bob"}],"selector":"$.people.\\alice\\","operation":"one-hop","limit":{"maxResults":0}},
+      "expected": {"used":0,"refused":1,"error":"exhausted"}
+    },
+    {
+      "id": "g18-one-hop-parallel-short",
+      "input": {"case":"G18","people":"contacts","predicate":{"type":"symbol","value":"knows"},"edges":[{"id":"R1","source":"alice","target":"bob"},{"id":"R6","source":"alice","target":"bob"}],"selector":"$.people.\\alice\\","operation":"one-hop","limit":{"maxResults":1}},
+      "expected": {"used":1,"refused":2,"error":"exhausted"}
+    },
+    {
+      "id": "g18-one-hop-parallel-exact",
+      "input": {"case":"G18","people":"contacts","predicate":{"type":"symbol","value":"knows"},"edges":[{"id":"R1","source":"alice","target":"bob"},{"id":"R6","source":"alice","target":"bob"}],"selector":"$.people.\\alice\\","operation":"one-hop","limit":{"maxResults":2}},
+      "expected": {"used":2,"refused":null,"complete":true,"result":["R1","R6"]}
+    },
+    {
+      "id": "g18-one-hop-parallel-spare",
+      "input": {"case":"G18","people":"contacts","predicate":{"type":"symbol","value":"knows"},"edges":[{"id":"R1","source":"alice","target":"bob"},{"id":"R6","source":"alice","target":"bob"}],"selector":"$.people.\\alice\\","operation":"one-hop","limit":{"maxResults":3}},
+      "expected": {"used":2,"refused":null,"complete":true,"result":["R1","R6"]}
     }
   ]
 }
