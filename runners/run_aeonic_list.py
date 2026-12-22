@@ -38,6 +38,67 @@ def require(condition, message):
         raise ValueError(message)
 
 
+def response_json(text, decoder):
+    """Parse nested transport extensions without relying on interpreter stack depth.
+
+    raw_decode handles scalar tokens only. Each frame tracks whether another
+    member is mandatory, optional, or requires a preceding comma.
+    """
+    i = 0
+    frames = []
+
+    def space():
+        nonlocal i
+        while i < len(text) and text[i] in " \n\t\r":
+            i += 1
+
+    def take(token):
+        nonlocal i
+        if text.startswith(token, i):
+            i += 1
+            space()
+            return True
+        return False
+
+    space()
+    while True:
+        key = None
+        if frames:
+            parent = frames[-1]
+            mapping = isinstance(parent, dict)
+            if take("}" if mapping else "]"):
+                value = frames.pop()
+                if frames:
+                    continue
+                break
+            if parent:
+                require(take(","), "Missing comma")
+            if mapping:
+                require(text.startswith('"', i), "Expected object key")
+                key, i = decoder.raw_decode(text, i)
+                require(key not in parent, "Duplicate JSON key")
+                space()
+                require(take(":"), "Missing colon")
+        if take("{"):
+            value = {}
+        elif take("["):
+            value = []
+        else:
+            value, i = decoder.raw_decode(text, i)
+            space()
+        if frames:
+            if mapping:
+                parent[key] = value
+            else:
+                parent.append(value)
+        if isinstance(value, (dict, list)):
+            frames.append(value)
+        elif not frames:
+            break
+    require(i == len(text), "Trailing JSON content")
+    return value
+
+
 def decode(text, *, response=False):
     def pairs(items):
         obj = dict(items)
@@ -55,7 +116,9 @@ def decode(text, *, response=False):
         return object()
 
     options = dict(parse_int=opaque, parse_float=opaque) if response else {}
-    return json.loads(text, object_pairs_hook=pairs, parse_constant=invalid, **options)
+    if response:
+        return response_json(text, json.JSONDecoder(parse_constant=invalid, **options))
+    return json.loads(text, object_pairs_hook=pairs, parse_constant=invalid)
 
 
 def equal(a, b):

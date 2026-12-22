@@ -70,6 +70,31 @@ class TestList(unittest.TestCase):
         with self.assertRaises(ValueError):
             runner.verify(response(dict(result, extra=True)), result)
 
+    def test_transport_depth(self):
+        for depth in (1, 256, 1051, 1200):
+            prefix = '{"trace":' + '[{"x":' * depth
+            suffix = (
+                "}]" * depth
+                + ',"ok":true,"errors":[],"warnings":[],"result":'
+                + json.dumps(v.ok("length", v.number(0)))
+                + "}"
+            )
+            runner.verify(
+                runner.decode(prefix + "0" + suffix, response=True),
+                v.ok("length", v.number(0)),
+            )
+            for bad in (
+                '{"k":1,"k":2}',
+                "[1,]",
+                '{"a":0,}',
+                "[1 2]",
+                "null null",
+                "NaN",
+                "123.",
+            ):
+                with self.assertRaises(ValueError):
+                    runner.decode(prefix + bad + suffix, response=True)
+
     def test_examples(self):
         for make in v.SUITES:
             for row in make():
