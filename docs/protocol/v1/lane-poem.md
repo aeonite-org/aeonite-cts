@@ -34,9 +34,14 @@ The command reports a JSON receipt with
 `status=assets-verified`, `referenceExecuted=false`, and
 `acceptanceQualification=false`. No implementation or network is required.
 
-The prior intake is still available with
-`--snapshot poem-next-cts-v1-snapshot-0.1`. Its manifest and corpus remain
-at their original paths. Next results carry `defaultSelection=exclude`.
+## Experimental canonical headers
+
+Use `--snapshot poem-next-cts-v1-snapshot-0.2` with `--check` or
+`--reference-root` for the active HTTP and WebSocket binding. Both require
+`header=$.poem`. The old root names a different literal member and fails
+POEM admission. The experimental manifest pins the updated specification,
+reference and corpus. Next results carry `defaultSelection=exclude`.
+Public adapter qualification still targets the immutable 0.1 snapshot.
 [Experimental intake manifest](../../../cts/poem/v1/poem-cts.v1.next.json)
 
 ## Public HTTP adapter

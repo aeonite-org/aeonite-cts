@@ -1,23 +1,23 @@
 {
   "meta": {
-    "version": "0.1.0",
+    "version": "0.2.0",
     "lane": "poem",
-    "snapshot_id": "poem-next-cts-v1-snapshot-0.1",
-    "proposed_snapshot_id": "poem-cts-v1-snapshot-0.1",
-    "specification_revision": "7949e346e83a3ba7d378664ef2444c69ef12b3ae",
+    "snapshot_id": "poem-next-cts-v1-snapshot-0.2",
+    "proposed_snapshot_id": "poem-cts-v1-snapshot-0.2",
+    "specification_revision": "90931e5a8d2a4e3fc1a6895c36227e5db4ee2c2a",
     "conformance": {
       "surface": "experimental",
       "experimental_default": "exclude"
     },
-    "description": "Owner-review draft for trusted IPv4 loopback POEM v1. Reference replay reports qualification evidence only."
+    "description": "Experimental POEM v1 canonical header mapping for HTTP and WebSocket on trusted IPv4 loopback. Reference replay reports qualification evidence only."
   },
   "specification": {
     "source": "sources/poem/v1/poem-wire-v1.aeon",
-    "bytes": 15436,
-    "source_sha256": "e70e9b2b4669667c982122e1b0271ad8863b3c7e7f318e6339c3c8795f470783"
+    "bytes": 16702,
+    "source_sha256": "5f2bc9c8a445994fc6b69502658552001fcc9cda62d38dae3474c0688eb2fee8"
   },
   "reference": {
-    "revision": "623587ab19daa4c7188f56ae1d53ee79098c3938"
+    "revision": "64ad5b4002f31d2be927ab1e6680b1bdf0d7ce45"
   },
   "assets": [
     {
@@ -27,38 +27,38 @@
     },
     {
       "file": "vectors/http/increment-committed-response.telex",
-      "bytes": 508,
-      "content_sha256": "ea90efa4b15172385b6227e5465ca8c959aad8b472cc2034f890dfdf15316887"
+      "bytes": 463,
+      "content_sha256": "13c18f18f806ad273bbb4db3ab5a4d2c49e82b70251567b721558872ff8fcb55"
     },
     {
       "file": "vectors/http/increment-request.telex",
-      "bytes": 457,
-      "content_sha256": "2b84e3ec4176a36ce2dbdb12c91afc101319191b66339c0c67588e6dd6301001"
+      "bytes": 412,
+      "content_sha256": "07acad7d6c8de06363af0fb5bcea7ddb4bc3084b864a129e6d4f6a5aed1370e2"
     },
     {
       "file": "vectors/http/manifest.json",
       "bytes": 8637,
-      "content_sha256": "f4d97933ef7c9dde41c92be6dc52147a00b0b387639840ebed0061ea26e17345"
+      "content_sha256": "3a55af2de1da1de09dd427d7de13ec7ba0aeb562d123c5c6266c5928ff0c4dd1"
     },
     {
       "file": "vectors/http/one-way-invalid-utf8.bin",
-      "bytes": 353,
-      "content_sha256": "2d6ee126358c67d826a536dbc84bce6713706e500ed08138c3fcf66b82ce8379"
+      "bytes": 317,
+      "content_sha256": "aef38f655992a904e21b525f36f1b8e707e0a971cc6a877cba295549fbed620f"
     },
     {
       "file": "vectors/http/one-way-request.telex",
-      "bytes": 353,
-      "content_sha256": "5a9065039b385a4e5fa9ecab331f8613558b07f08a00a5718bc51b9d7f12f507"
+      "bytes": 317,
+      "content_sha256": "495fe2ca4e69cb702b597e58b673f7c9aa6c15dc7917dccccefcadf72a2371d0"
     },
     {
       "file": "vectors/http/read-extra-metadata.telex",
-      "bytes": 532,
-      "content_sha256": "6145bade5edea91b3e62825d8563c48348731ae00f6ae3f9301490d5c535cdfa"
+      "bytes": 478,
+      "content_sha256": "20207c55c212707483c2ffa74b6ab03e8d30fbb9a11dcf5fd9cbcfe3a4f78ab4"
     },
     {
       "file": "vectors/http/read-invalid-metadata-error.telex",
-      "bytes": 493,
-      "content_sha256": "02b9e45be91ca72c59e459449b8be8e185eba8c67d4dea4c063082a380a5d68e"
+      "bytes": 439,
+      "content_sha256": "a72c03bed9709f082ad747ebeec6ce8ac76cc7df5018ad83f4af9417fb486c98"
     },
     {
       "file": "vectors/http/read-missing-metadata.telex",
@@ -67,28 +67,28 @@
     },
     {
       "file": "vectors/http/read-missing-projection.telex",
-      "bytes": 421,
-      "content_sha256": "374c1cc58e52688e74e7add75a8c9041579b24eab1bab62cd3ac6a7c5f9d75f9"
+      "bytes": 376,
+      "content_sha256": "2809972d7e5c76606ab3f3cf051d6052965fd6a33970d3e771e681b8f20e6b2e"
     },
     {
       "file": "vectors/http/read-partial-profile.telex",
-      "bytes": 448,
-      "content_sha256": "f67ba9e06cc80b666301fdb59a511a1fda3d918161cd855eff619c51d8125280"
+      "bytes": 403,
+      "content_sha256": "b1a720096582a1a49f30433d7a9bb9449540d30a43179d8b096e2f0d53828ced"
     },
     {
       "file": "vectors/http/read-request.telex",
-      "bytes": 449,
-      "content_sha256": "153104dc2829b8fd9f8db08d6b7cbda68ceeeee87b18acff684cc1180d0d53a2"
+      "bytes": 404,
+      "content_sha256": "96001d78061ea3e1414aac17bc68368da476ec50d44d500ab78c68a80caa31d2"
     },
     {
       "file": "vectors/http/read-response.telex",
-      "bytes": 459,
-      "content_sha256": "d004a34c86fa06ae7a9638831468438f68de9144b65a960782b5fee124eec944"
+      "bytes": 414,
+      "content_sha256": "5ff8990058d5bd3078bdb78a5ac2b22bdfe2da741b47cd54d3df26be292777ba"
     },
     {
       "file": "vectors/http/read-trailing-input.telex",
-      "bytes": 467,
-      "content_sha256": "90c5696465b4ec338518bd83fd2ad95b2c43a697aa4564e8290efe4eaf34f17b"
+      "bytes": 422,
+      "content_sha256": "95d22f3f72ce3eb297a35454c422ea10247563f924e2c7d81d9f149d146695fb"
     },
     {
       "file": "vectors/websocket/handoff-accepted.txt",
@@ -108,12 +108,12 @@
     {
       "file": "vectors/websocket/manifest.json",
       "bytes": 1536,
-      "content_sha256": "18ae10c301e208a4305f66ddd98c9f5e3f261a6c3550342d3f4a3bf7a3be06a8"
+      "content_sha256": "04ce78c8922123fac44cde3c1e24b48dba25cc5d372d292c866caf9c2daecd1e"
     },
     {
       "file": "vectors/websocket/one-way-request.telex",
-      "bytes": 451,
-      "content_sha256": "1cac2ca7893e190840e071635debf2e6a1f8aaa395bca5e31c5ef129f0191dad"
+      "bytes": 406,
+      "content_sha256": "97013cfe0d1d8447413250aee50e0ec33f0e45719eadd43d6f9274c1372b5d83"
     }
   ],
   "suites": [
