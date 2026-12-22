@@ -45,6 +45,7 @@ def corpus():
     """Keep the complete manifest, expectations and all suites reproducible."""
     meta = dict(
         lane=LANE,
+        sut_protocol="cts.protocol.v1",
         binding=BINDING,
         profile=PROFILE,
         capability="StringOperations",

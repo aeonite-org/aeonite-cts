@@ -75,6 +75,10 @@ def reply(expected):
 
 
 class Protocol(unittest.TestCase):
+    def test_manifest_declares_protocol(self):
+        manifest = json.loads((lane.ROOT / lane.MANIFEST).read_bytes())
+        self.assertEqual(manifest["meta"]["sut_protocol"], "cts.protocol.v1")
+
     def test_closed_result_and_boolean_type(self):
         expected = dict(
             outcome="value",
