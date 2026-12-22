@@ -9,8 +9,8 @@ for the fixture model.
 
 | Track | Manifest | Scope |
 |---|---|---|
-| Semantic | [standalone](../../cts/sansa/v1/sansa-standalone-cts.v1.next.json) | [16 cases](../../cts/sansa/v1/suites/standalone-candidate.json) with ordinary local defaults |
-| Execution budget | [standalone-budget](../../cts/sansa/v1/sansa-standalone-budget-cts.v1.next.json) | [20 boundaries](../../cts/sansa/v1/suites/standalone-budget-candidate.json) with one explicit limit each |
+| Semantic | [standalone](../../cts/sansa/v1/sansa-standalone-cts.v1.next.json) | [33 cases](../../cts/sansa/v1/suites/standalone-candidate.json) with ordinary local and prepared views |
+| Execution budget | [standalone-budget](../../cts/sansa/v1/sansa-standalone-budget-cts.v1.next.json) | [30 boundaries](../../cts/sansa/v1/suites/standalone-budget-candidate.json) with one explicit limit each |
 
 ## Running the checks
 
@@ -95,6 +95,39 @@ subset of the proposal obligations.
     and transformed endpoint. The deeper match arrives first and the final
     candidate is unrelated.
 
+### Graph handoff cases in snapshot 0.3
+
+G25 and G27 use the S1 structural mapping with the supplied predicate,
+people and ordered edge list. The preparation model can check example
+values and prescribed errors. Only a live adapter can test lifecycle,
+evidence access and the identity of retained objects.
+
+- **G25** opens ordinary local and explicit prepared views on the same
+  snapshot without a schema selection. Start at Alice, expand to the given
+  depth, run the supplied Path Query, extract the selected paths and project
+  endpoints. Report ordered evidence IDs and endpoint addresses on each
+  route. Also expand a missing start and report its type, count and coverage.
+  Try the provider's starts on the local graph, then close the provider and
+  reuse them on its own graph. Report both observed refusals.
+- **G26** gives each declaration one directed string `"knows"` assertion
+  from person zero to person one with evidence at the corresponding edge
+  index. Use declaration version `"1"`, independently of `viewVersion` and
+  the request's `schemaVersion`. Use a missing start for `emptyStarts` and
+  person zero otherwise. On success report the effective version, ordered
+  declaration IDs, one-hop path declaration IDs and completeness. Observe
+  `evidenceRead` at the first access to assertion data, including on
+  rejection. Observe a conflict as `incompatible`, a malformed constraint
+  as `invalid-mapping` and a missing or unmatched version as `unsupported`.
+  An error must leave no partial graph. Do not derive read flags from status.
+- **G27** apply `coverage` to the ordinary Query `from $.people.* select .`.
+  Select rows at `repeat` indices as starts. Expand, apply `queryOrder`
+  before the Path Query, extract paths, project endpoints, consolidate by
+  binding identity and count. Report each endpoint with contributing start
+  ordinals, pre-sort Query positions and ordered evidence IDs. Check the
+  original Path and start contributors by identity in the adapter. Require
+  the supplied completeness and reasons at every stage, including a zero
+  count. Without opt-in an incomplete start set must be rejected.
+
 ### Execution observations
 
 Use strict execution. Open a fresh ordinary view for each case. Keep all
@@ -105,8 +138,10 @@ charge points or a test observer. Report `used` as accepted units and
 A refusal yields `exhausted` without values or partial results. Zero and one
 must fail for these two-unit inputs. Exactly two must complete.
 With limit three, report two units for the same inputs and zero for the
-empty variants. In G0 the empty traversal starts at Bob. In S1 it uses
-an empty evidence list. A successful empty count is the scalar zero.
+empty variants. In G0 the empty traversal starts at Bob. In S1 and G26 it uses
+empty evidence. In G27 the repeated selection is empty. G27 successes
+retain the input gap and reasons, even at zero. This gap predates execution.
+Exhaustion still fails without a partial answer. A successful empty count is the scalar zero.
 
 | Case | Limited operation | Charge and successful observation |
 |---|---|---|
@@ -114,6 +149,8 @@ an empty evidence list. A successful empty count is the scalar zero.
 | V0 | Count the supplied Query result with `maxInputs` | Input record occurrences. Report the scalar count |
 | G0 | One hop with `maxResults` | Emitted Paths before endpoint consolidation. Report start ordinals |
 | S1 | Bounded expansion with `maxResults` | Emitted nonempty prefixes before Query. Report ordered evidence IDs |
+| G26 | Enumerate both declarations with `maxResults` | Relationship occurrences in declaration order. Report declaration IDs |
+| G27 | One hop with `maxResults` on explicitly admitted incomplete starts | Path occurrences before consolidation. Report start ordinals and preserve coverage |
 
 These are logical boundaries. They do not qualify physical scans, indexes,
 provider schedules, hidden populations, cancellation or memory consumption.
