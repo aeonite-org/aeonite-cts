@@ -310,6 +310,16 @@
       "id": "g16-typed",
       "input": {"case":"G16","people":"depths","edges":"mixed","predicateTypes":["string","symbol","toggle"],"comparisons":[{"type":"string","value":"knows"},{"type":"symbol","value":"knows"},{"type":"symbol","value":"follows"},{"type":"toggle","value":"yes"},{"type":"toggle","value":"on"}]},
       "expected": {"unrestricted":"incompatible-comparison","matches":[{"positions":[0],"assertions":[0]},{"positions":[0,2],"assertions":[1,3]},{"positions":[1],"assertions":[2]},{"positions":[0],"assertions":[4]},{"positions":[],"assertions":[]}]}
+    },
+    {
+      "id": "g3-forward",
+      "input": {"case":"G3","people":"contacts","predicate":{"type":"symbol","value":"knows"},"edges":[{"id":"R1","source":"alice","target":"bob"},{"id":"R6","source":"alice","target":"bob"}],"selector":"$.people.\\alice\\"},
+      "expected": {"complete":true,"relationships":["R1","R6"],"paths":[["R1"],["R6"]],"ends":[{"end":"$.people[1]","contributors":[{"start":0,"evidence":"R1"},{"start":0,"evidence":"R6"}]}]}
+    },
+    {
+      "id": "g3-reverse",
+      "input": {"case":"G3","people":"contacts","predicate":{"type":"symbol","value":"knows"},"edges":[{"id":"R6","source":"alice","target":"bob"},{"id":"R1","source":"alice","target":"bob"}],"selector":"$.people.\\alice\\"},
+      "expected": {"complete":true,"relationships":["R6","R1"],"paths":[["R6"],["R1"]],"ends":[{"end":"$.people[1]","contributors":[{"start":0,"evidence":"R6"},{"start":0,"evidence":"R1"}]}]}
     }
   ]
 }
