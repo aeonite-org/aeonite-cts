@@ -635,3 +635,8 @@ check local and UTC-anchored output independently of arithmetic.
 Use the separate integration run to check handle chaining across a leap second.
 
 [Capture evidence](docs/conformance/wtc-elapsed-materialization-snapshot-0.1.md) covers both targets. The runner defaults to frozen 0.1. Use `--next` for working 0.2.
+
+### Aeonic string operations (mutable only)
+
+[Working lane and protocol](cts/aeonic-string/v1/README.md) for concat,
+length, charAt, slice, contains and trim. No frozen claim or provider certification.

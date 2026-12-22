@@ -1,0 +1,1029 @@
+{
+  "id": "resources",
+  "tests": [
+    {
+      "id": "rawInputBytes-equal",
+      "fixture": {
+        "requestText": " {\"binding\": \"aeonic.operations.string.v1\", \"operation\": \"charAt\", \"input\": {\"operands\": [{\"category\": \"string\", \"value\": \"A\\ud83d\\ude00B\"}, {\"category\": \"finiteNumber\", \"value\": \"-2\"}]}}"
+      },
+      "policy": {
+        "resourceLimits": {
+          "rawInputBytes": 187
+        }
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "charAt",
+        "value": {
+          "category": "string",
+          "value": "😀"
+        },
+        "work": "4"
+      }
+    },
+    {
+      "id": "rawInputBytes-over",
+      "fixture": {
+        "requestText": " {\"binding\": \"aeonic.operations.string.v1\", \"operation\": \"charAt\", \"input\": {\"operands\": [{\"category\": \"string\", \"value\": \"A\\ud83d\\ude00B\"}, {\"category\": \"finiteNumber\", \"value\": \"-2\"}]}}"
+      },
+      "policy": {
+        "resourceLimits": {
+          "rawInputBytes": 186
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "stage": "admission",
+        "reason": "resource_limit",
+        "work": "0"
+      }
+    },
+    {
+      "id": "logicalRequestBytes-equal",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "charAt",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": "A😀B"
+              },
+              {
+                "category": "finiteNumber",
+                "value": "-2"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {
+          "logicalRequestBytes": 165
+        }
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "charAt",
+        "value": {
+          "category": "string",
+          "value": "😀"
+        },
+        "work": "4"
+      }
+    },
+    {
+      "id": "logicalRequestBytes-over",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "charAt",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": "A😀B"
+              },
+              {
+                "category": "finiteNumber",
+                "value": "-2"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {
+          "logicalRequestBytes": 164
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "stage": "admission",
+        "reason": "resource_limit",
+        "work": "0"
+      }
+    },
+    {
+      "id": "depth-equal",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "charAt",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": "A😀B"
+              },
+              {
+                "category": "finiteNumber",
+                "value": "-2"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {
+          "depth": 4
+        }
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "charAt",
+        "value": {
+          "category": "string",
+          "value": "😀"
+        },
+        "work": "4"
+      }
+    },
+    {
+      "id": "depth-over",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "charAt",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": "A😀B"
+              },
+              {
+                "category": "finiteNumber",
+                "value": "-2"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {
+          "depth": 3
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "stage": "admission",
+        "reason": "resource_limit",
+        "work": "0"
+      }
+    },
+    {
+      "id": "nodes-equal",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "charAt",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": "A😀B"
+              },
+              {
+                "category": "finiteNumber",
+                "value": "-2"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {
+          "nodes": 11
+        }
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "charAt",
+        "value": {
+          "category": "string",
+          "value": "😀"
+        },
+        "work": "4"
+      }
+    },
+    {
+      "id": "nodes-over",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "charAt",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": "A😀B"
+              },
+              {
+                "category": "finiteNumber",
+                "value": "-2"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {
+          "nodes": 10
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "stage": "admission",
+        "reason": "resource_limit",
+        "work": "0"
+      }
+    },
+    {
+      "id": "textBytes-equal",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "charAt",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": "A😀B"
+              },
+              {
+                "category": "finiteNumber",
+                "value": "-2"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {
+          "textBytes": 114
+        }
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "charAt",
+        "value": {
+          "category": "string",
+          "value": "😀"
+        },
+        "work": "4"
+      }
+    },
+    {
+      "id": "textBytes-over",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "charAt",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": "A😀B"
+              },
+              {
+                "category": "finiteNumber",
+                "value": "-2"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {
+          "textBytes": 113
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "stage": "admission",
+        "reason": "resource_limit",
+        "work": "0"
+      }
+    },
+    {
+      "id": "numericBytes-equal",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "charAt",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": "A😀B"
+              },
+              {
+                "category": "finiteNumber",
+                "value": "-2"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {
+          "numericBytes": 2
+        }
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "charAt",
+        "value": {
+          "category": "string",
+          "value": "😀"
+        },
+        "work": "4"
+      }
+    },
+    {
+      "id": "numericBytes-over",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "charAt",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": "A😀B"
+              },
+              {
+                "category": "finiteNumber",
+                "value": "-2"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {
+          "numericBytes": 1
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "stage": "operand",
+        "reason": "resource_limit",
+        "work": "0"
+      }
+    },
+    {
+      "id": "inputScalars-equal",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "charAt",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": "A😀B"
+              },
+              {
+                "category": "finiteNumber",
+                "value": "-2"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {
+          "inputScalars": 3
+        }
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "charAt",
+        "value": {
+          "category": "string",
+          "value": "😀"
+        },
+        "work": "4"
+      }
+    },
+    {
+      "id": "inputScalars-over",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "charAt",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": "A😀B"
+              },
+              {
+                "category": "finiteNumber",
+                "value": "-2"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {
+          "inputScalars": 2
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "stage": "operand",
+        "reason": "resource_limit",
+        "work": "0"
+      }
+    },
+    {
+      "id": "stringWork-equal",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "charAt",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": "A😀B"
+              },
+              {
+                "category": "finiteNumber",
+                "value": "-2"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {
+          "stringWork": 4
+        }
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "charAt",
+        "value": {
+          "category": "string",
+          "value": "😀"
+        },
+        "work": "4"
+      }
+    },
+    {
+      "id": "stringWork-over",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "charAt",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": "A😀B"
+              },
+              {
+                "category": "finiteNumber",
+                "value": "-2"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {
+          "stringWork": 3
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "stage": "work",
+        "reason": "resource_limit",
+        "work": "0"
+      }
+    },
+    {
+      "id": "outputScalars-equal",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "charAt",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": "A😀B"
+              },
+              {
+                "category": "finiteNumber",
+                "value": "-2"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {
+          "outputScalars": 1
+        }
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "charAt",
+        "value": {
+          "category": "string",
+          "value": "😀"
+        },
+        "work": "4"
+      }
+    },
+    {
+      "id": "outputScalars-over",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "charAt",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": "A😀B"
+              },
+              {
+                "category": "finiteNumber",
+                "value": "-2"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {
+          "outputScalars": 0
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "stage": "output",
+        "reason": "resource_limit",
+        "work": "4"
+      }
+    },
+    {
+      "id": "resultBytes-equal",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "charAt",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": "A😀B"
+              },
+              {
+                "category": "finiteNumber",
+                "value": "-2"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {
+          "resultBytes": 96
+        }
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "charAt",
+        "value": {
+          "category": "string",
+          "value": "😀"
+        },
+        "work": "4"
+      }
+    },
+    {
+      "id": "resultBytes-over",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "charAt",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": "A😀B"
+              },
+              {
+                "category": "finiteNumber",
+                "value": "-2"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {
+          "resultBytes": 95
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "stage": "output",
+        "reason": "resource_limit",
+        "work": "4"
+      }
+    },
+    {
+      "id": "arity-at",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "concat",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": ""
+              },
+              {
+                "category": "string",
+                "value": ""
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {
+          "concatOperands": 2
+        }
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "concat",
+        "value": {
+          "category": "string",
+          "value": ""
+        },
+        "work": "1"
+      }
+    },
+    {
+      "id": "arity-before-data",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "concat",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": ""
+              },
+              null
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {
+          "concatOperands": 1
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "stage": "operand",
+        "reason": "resource_limit",
+        "work": "0"
+      }
+    },
+    {
+      "id": "scalar-total",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "contains",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": "abc"
+              },
+              {
+                "category": "string",
+                "value": "a"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {
+          "inputScalars": 3
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "stage": "operand",
+        "reason": "resource_limit",
+        "work": "0"
+      }
+    },
+    {
+      "id": "needle-cost",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "contains",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": "abc"
+              },
+              {
+                "category": "string",
+                "value": "a"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {
+          "stringWork": 4
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "stage": "work",
+        "reason": "resource_limit",
+        "work": "0"
+      }
+    },
+    {
+      "id": "numeric-total",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "slice",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": "abc"
+              },
+              {
+                "category": "finiteNumber",
+                "value": "1"
+              },
+              {
+                "category": "finiteNumber",
+                "value": "2"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {
+          "numericBytes": 1
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "stage": "operand",
+        "reason": "resource_limit",
+        "work": "0"
+      }
+    },
+    {
+      "id": "derived-cost",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "slice",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": "abc"
+              },
+              {
+                "number": {
+                  "category": "exactNumber",
+                  "coefficient": "-1",
+                  "exponent": "0"
+                },
+                "history": "approximation-declared"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {
+          "numericBytes": 2
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "stage": "operand",
+        "reason": "resource_limit",
+        "work": "0"
+      }
+    },
+    {
+      "id": "work-first",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "charAt",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": ""
+              },
+              {
+                "category": "finiteNumber",
+                "value": "0"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {
+          "stringWork": 0
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "stage": "work",
+        "reason": "resource_limit",
+        "work": "0"
+      }
+    },
+    {
+      "id": "byte-first",
+      "fixture": {
+        "requestText": "{"
+      },
+      "policy": {
+        "resourceLimits": {
+          "rawInputBytes": 0
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "stage": "admission",
+        "reason": "resource_limit",
+        "work": "0"
+      }
+    },
+    {
+      "id": "syntax-first",
+      "fixture": {
+        "requestText": "{"
+      },
+      "policy": {
+        "resourceLimits": {
+          "nodes": 0
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "stage": "admission",
+        "reason": "invalid_request",
+        "work": "0"
+      }
+    },
+    {
+      "id": "data-first",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "slice",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": "abc"
+              },
+              {
+                "category": "string",
+                "value": "0"
+              },
+              null
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "stage": "operand",
+        "reason": "incompatible_operand",
+        "work": "0"
+      }
+    },
+    {
+      "id": "shape-first",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "length",
+          "input": {
+            "operands": []
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {
+          "stringWork": 0
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "stage": "shape",
+        "reason": "invalid_request",
+        "work": "0"
+      }
+    },
+    {
+      "id": "zero-output",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "length",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": ""
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {
+          "outputScalars": 0,
+          "stringWork": 1
+        }
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "length",
+        "value": {
+          "category": "finiteNumber",
+          "value": "0"
+        },
+        "work": "1"
+      }
+    },
+    {
+      "id": "join-output",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "concat",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": "😀"
+              },
+              {
+                "category": "string",
+                "value": "a"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {
+          "outputScalars": 1
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "stage": "output",
+        "reason": "resource_limit",
+        "work": "3"
+      }
+    }
+  ]
+}
