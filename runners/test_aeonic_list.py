@@ -1,4 +1,4 @@
-"""Mutable target controls and independent oracle for successful list operations."""
+"""Snapshot and working controls and independent oracle for successful list operations."""
 
 from decimal import Decimal
 from pathlib import Path
@@ -116,7 +116,7 @@ class TestList(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             clone = Path(tmp) / "lane"
             shutil.copytree(runner.ROOT, clone)
-            (clone / "suites/operations.json").write_text("{}")
+            (clone / "snapshots/0.1/suites/operations.json").write_text("{}")
             with self.assertRaises(ValueError):
                 runner.prepare(clone, root)
 
@@ -170,3 +170,98 @@ class TestList(unittest.TestCase):
                     self.assertTrue(report["complete_passing_execution"])
                     self.assertEqual(report["law_assertions"], 4)
                     self.assertFalse(report["stable_conformance_claim"])
+
+                    self.assertTrue(report["frozen_artifact_execution"])
+                    self.assertEqual(report["executions"], 139)
+
+    @unittest.skipUnless(os.getenv("AEONIC_LIST_SPECS_ROOT"), "requires Specs")
+    def test_targets_and_recheck(self):
+        specs = Path(os.environ["AEONIC_LIST_SPECS_ROOT"])
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "lane"
+            shutil.copytree(runner.ROOT, root)
+            for working in (False, True):
+                with patch.object(
+                    sys,
+                    "argv",
+                    ["runner", "--check-only", "--specs-root", str(specs)]
+                    + (["--next"] if working else []),
+                ), redirect_stdout(io.StringIO()) as out:
+                    self.assertEqual(runner.main(), 0)
+                report = json.loads(out.getvalue())
+                self.assertEqual(
+                    report["target"],
+                    "aeonic-list-v1-next" if working else "aeonic-list-v1-snapshot-0.1",
+                )
+                self.assertFalse(report["complete_passing_execution"])
+                self.assertFalse(report["frozen_artifact_execution"])
+                self.assertFalse(report["stable_conformance_claim"])
+                self.assertEqual(report["executions"], 0)
+                prepared = runner.prepare(root, specs, working=working)
+                manifest = root / (runner.MANIFEST if working else runner.FROZEN)
+                original = manifest.read_bytes()
+                manifest.write_bytes(original + b" ")
+                with self.assertRaises(ValueError):
+                    runner.prepare(root, specs, working=working)
+                with self.assertRaisesRegex(ValueError, "Changed during execution"):
+                    runner.execute(
+                        runner.argparse.Namespace(check_only=True), *prepared
+                    )
+                manifest.write_bytes(original)
+            (root / "suites/operations.json").write_text("{}")
+            with self.assertRaises(ValueError):
+                runner.prepare(root, specs, working=True)
+            with patch.dict(sys.modules, {"list_vectors": None}):
+                prepared = runner.prepare(root, specs)
+
+                def answer(key, fixture, expected, limits):
+                    actual = oracle(fixture["request"])
+                    self.assertTrue(runner.equal(actual, expected), key)
+                    return actual["value"]
+
+                self.assertEqual(runner.check_laws(answer), 4)
+            for row in prepared[0]:
+                if row["expected"]["outcome"] == "value":
+                    fixture = row["fixture"]
+                    req = fixture.get("request") or json.loads(fixture["requestText"])
+                    self.assertTrue(
+                        runner.equal(oracle(req), row["expected"]), row["id"]
+                    )
+
+    def test_historical_evidence_is_independent_of_future_next(self):
+        evidence = runner.ROOT.parents[2] / "docs/conformance/list-snapshot-0.1"
+        index = json.loads((evidence / "verification.json").read_bytes())
+        targets = {
+            "snapshot-0.1": runner.ROOT / runner.FROZEN,
+            "next-0.2": runner.ROOT / "snapshots/0.1/mutable-manifest-at-capture.json",
+        }
+        self.assertEqual(
+            set(index["reports"]),
+            {
+                f"{runtime}-{target}.json"
+                for runtime in ("node20", "node24", "python39", "python314")
+                for target in targets
+            },
+        )
+        for file, expected in index["reports"].items():
+            data = (evidence / file).read_bytes()
+            self.assertEqual(runner.digest(data), expected)
+            report = json.loads(data)
+            target = file.split("-", 1)[1][:-5]
+            manifest = targets[target].read_bytes()
+            self.assertEqual(report["manifest_sha256"], runner.digest(manifest))
+            self.assertEqual(report["target"], json.loads(manifest)["meta"]["target"])
+            self.assertEqual(report["executions"], 139)
+            self.assertEqual(report["law_assertions"], 4)
+            self.assertEqual(report["cases"], 129)
+            self.assertEqual(
+                report["specification_revision"], index["specification_revision"]
+            )
+            self.assertTrue(report["complete_passing_execution"])
+            self.assertIs(report["frozen_artifact_execution"], target == "snapshot-0.1")
+            self.assertIs(report["stable_conformance_claim"], False)
+        for path, sha in index["inputs_at_capture"].items():
+            if path.startswith("cts/"):
+                self.assertEqual(
+                    runner.digest((runner.ROOT.parents[2] / path).read_bytes()), sha
+                )
