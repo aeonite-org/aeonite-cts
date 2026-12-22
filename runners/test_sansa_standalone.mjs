@@ -140,6 +140,41 @@ for (const [plan, examined, buckets] of [['scan', 15, 0], ['index', 4, 3], ['sca
     }
   }
 }
+// Pin policies and workloads independently of adapter output and ID filtering.
+assert.deepEqual(suite.edgeSets.g12, [
+  { id: 'R3', source: 'bob', target: 'carol' },
+  { id: 'R1', source: 'alice', target: 'bob' },
+]);
+const bounded = new Map();
+for (const [lookupPlan, cost, adjacent] of [['scan', 15, 2], ['index', 4, 0], ['scan-and-index', 19, 3]]) {
+  for (const completion of ['strict', 'bounded']) {
+    function control(label, limit) {
+      const hop = label.startsWith('lookup');
+      const family = hop || label.startsWith('frontier') ? 'G12' : 'G11';
+      bounded.set([family.toLowerCase(), label, lookupPlan, completion].join('-'), {
+        case: family, people: 'contacts', edges: hop ? 'g12' : 'g1',
+        predicate: { type: 'symbol', value: 'knows' }, repeat: [0], lookupPlan, completion,
+        name: hop ? 'Bob' : label === 'absent' ? 'Absent' : 'Carol',
+        ...(!hop && { depth: 2 }), ...(limit && { operation: hop ? 'one-hop' : 'expand', limit }),
+      });
+    }
+    if (!budget) {
+      control('carol');
+      if (completion === 'bounded') {
+        control('absent');
+        control('lookup');
+      }
+      continue;
+    }
+    control('work-one', { maxExamined: 1 });
+    control('work-fit', { maxExamined: cost });
+    for (const maxResults of [1, 2, 4]) control('results-' + maxResults, { maxResults });
+    control('lookup-one', { maxExamined: 1 });
+    if (lookupPlan === 'scan-and-index') control('lookup-rediscovery', { maxExamined: 2 });
+    control('lookup-adjacent', { maxExamined: adjacent });
+    for (const maxFrontier of [1, 2]) control('frontier-' + maxFrontier, { maxFrontier });
+  }
+}
 const parity = new Map();
 const ids = new Set();
 for (const row of suite.tests) {
@@ -150,7 +185,11 @@ for (const row of suite.tests) {
   assert.equal(Object.hasOwn(input, 'operation'), budget);
   assert.ok(Array.isArray(suite.fixtures[input.people]));
   const lookup = lookups.get(row.id);
-  if (lookup) {
+  const boundary = bounded.get(row.id);
+  if (boundary) {
+    assert.deepEqual(input, boundary);
+    bounded.delete(row.id);
+  } else if (lookup) {
     assert.equal(input.lookupPlan, lookup.plan);
     assert.equal(input.case, row.id.split('-')[0].toUpperCase());
     assert.equal(input.operation, lookup.op);
@@ -201,7 +240,7 @@ for (const row of suite.tests) {
   }
   const family = budget && input.case === 'G16' ? 'G16/' + input.operation : input.case;
   const key = family + (budget ? '/' + (row.id.endsWith('-empty') ? 'empty' : Object.values(input.limit)[0]) : '');
-  if (!lookup) cases.add(key);
+  if (!lookup && !boundary) cases.add(key);
   if (selected && !selected.has(row.id)) continue;
   test([adapter ? 'adapter' : 'preparation', track, row.id].join(' / '), async () => {
     const prepared = { ...input, people: suite.fixtures[input.people] };
@@ -214,6 +253,7 @@ for (const row of suite.tests) {
     assert.deepStrictEqual(observed, expected);
   });
 }
+assert.deepEqual([...bounded.keys()], [], 'Missing bounded controls');
 assert.deepEqual([...lookups.keys()], [], 'Missing lookup controls');
 assert.deepEqual([...admission.keys()], [], 'Missing admission controls');
 const core = ['N0', 'V0', 'G0', 'S1', 'G26', 'G27'];

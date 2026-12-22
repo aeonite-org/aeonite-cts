@@ -495,7 +495,67 @@ function contactRoutes(input) {
       nodes: nodes.size, relationships: relationships.size, carol: carol.length } };
 }
 
+// G11/G12 use acyclic, outgoing contact examples only. Charge candidates
+// in physical order and publish only complete, ordered traversal entries.
+function boundedContacts(input) {
+  const { edges, people, lookupPlan, limit = {} } = input;
+  const depth = input.depth ?? 1;
+  const maxExamined = limit.maxExamined ?? Infinity;
+  const paths = [];
+  let examined = 0;
+  let frontier = [{ end: people[input.repeat[0]].id, steps: [] }];
+  let refused;
+  function admit(prefix, row, next, hop) {
+    if (hop < depth && next.length === limit.maxFrontier) return 'maxFrontier';
+    if (paths.length === limit.maxResults) return 'maxResults';
+    const path = { end: row.target, steps: [...prefix.steps, row.id] };
+    paths.push(path);
+    if (hop < depth) next.push(path);
+  }
+  traversal: for (let hop = 1; hop <= depth; hop++) {
+    const next = [];
+    for (const prefix of frontier) {
+      if (lookupPlan !== 'index') {
+        for (const row of edges) {
+          if (++examined > maxExamined) {
+            refused = 'maxExamined';
+            break traversal;
+          }
+          if (row.source !== prefix.end) continue;
+          refused = admit(prefix, row, next, hop);
+          if (refused) break traversal;
+        }
+      }
+      if (lookupPlan === 'scan') continue;
+      const postings = edges.filter(row => row.source === prefix.end);
+      // Restoring declaration order requires the entire reverse bucket.
+      examined += postings.length;
+      if (examined > maxExamined) {
+        refused = 'maxExamined';
+        break traversal;
+      }
+      if (lookupPlan === 'index') {
+        for (const row of postings) {
+          refused = admit(prefix, row, next, hop);
+          if (refused) break traversal;
+        }
+      }
+    }
+    frontier = next;
+  }
+  if (refused && input.completion === 'strict') {
+    return { error: 'exhausted', ...(refused === 'maxResults' &&
+      { used: paths.length, refused: paths.length + 1 }) };
+  }
+  const matched = paths.flatMap(({ end }, i) =>
+    people[identity(people, end)].name === input.name ? [i] : []);
+  return { complete: !refused, reasons: refused ? ['limited'] : [],
+    paths: paths.map(p => p.steps), matched, extracted: matched.map(i => paths[i].steps),
+    ends: matched.map(i => paths[i].end), count: matched.length };
+}
+
 export function prepare(input) {
+  if (input.case === 'G11' || input.case === 'G12') return boundedContacts(input);
   if (input.case === 'G1') return contactRoutes(input);
   if (input.lookupPlan && input.limit && !Object.hasOwn(input.limit, 'maxResults')) return lookupWork(input);
   if (input.case === 'G9') return distinctRoutes(input);
