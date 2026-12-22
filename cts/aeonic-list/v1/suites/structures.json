@@ -1,0 +1,658 @@
+{
+  "id": "structures",
+  "tests": [
+    {
+      "id": "nested-object",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.list.v1",
+          "operation": "reverse",
+          "input": {
+            "operands": [
+              {
+                "category": "list",
+                "elements": [
+                  {
+                    "category": "object",
+                    "entries": [
+                      {
+                        "key": "é",
+                        "value": {
+                          "category": "finiteNumber",
+                          "value": "1.0"
+                        }
+                      },
+                      {
+                        "key": "é",
+                        "value": {
+                          "category": "string",
+                          "value": "é"
+                        }
+                      },
+                      {
+                        "key": "",
+                        "value": {
+                          "category": "node",
+                          "tag": "",
+                          "children": [
+                            {
+                              "category": "finiteNumber",
+                              "value": "1.0"
+                            },
+                            {
+                              "category": "list",
+                              "elements": [
+                                {
+                                  "category": "string",
+                                  "value": "é"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "category": "string",
+                    "value": "é"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "reverse",
+        "value": {
+          "category": "list",
+          "elements": [
+            {
+              "category": "string",
+              "value": "é"
+            },
+            {
+              "category": "object",
+              "entries": [
+                {
+                  "key": "é",
+                  "value": {
+                    "category": "finiteNumber",
+                    "value": "1.0"
+                  }
+                },
+                {
+                  "key": "é",
+                  "value": {
+                    "category": "string",
+                    "value": "é"
+                  }
+                },
+                {
+                  "key": "",
+                  "value": {
+                    "category": "node",
+                    "tag": "",
+                    "children": [
+                      {
+                        "category": "finiteNumber",
+                        "value": "1.0"
+                      },
+                      {
+                        "category": "list",
+                        "elements": [
+                          {
+                            "category": "string",
+                            "value": "é"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "metadata": {
+          "referencesPresent": false
+        },
+        "work": "3"
+      }
+    },
+    {
+      "id": "nested-node",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.list.v1",
+          "operation": "reverse",
+          "input": {
+            "operands": [
+              {
+                "category": "list",
+                "elements": [
+                  {
+                    "category": "node",
+                    "tag": "",
+                    "children": [
+                      {
+                        "category": "finiteNumber",
+                        "value": "1.0"
+                      },
+                      {
+                        "category": "list",
+                        "elements": [
+                          {
+                            "category": "string",
+                            "value": "é"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "category": "string",
+                    "value": "é"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "reverse",
+        "value": {
+          "category": "list",
+          "elements": [
+            {
+              "category": "string",
+              "value": "é"
+            },
+            {
+              "category": "node",
+              "tag": "",
+              "children": [
+                {
+                  "category": "finiteNumber",
+                  "value": "1.0"
+                },
+                {
+                  "category": "list",
+                  "elements": [
+                    {
+                      "category": "string",
+                      "value": "é"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "metadata": {
+          "referencesPresent": false
+        },
+        "work": "3"
+      }
+    },
+    {
+      "id": "nested-tuple",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.list.v1",
+          "operation": "reverse",
+          "input": {
+            "operands": [
+              {
+                "category": "list",
+                "elements": [
+                  {
+                    "category": "tuple",
+                    "elements": [
+                      {
+                        "category": "string",
+                        "value": "é"
+                      },
+                      {
+                        "category": "finiteNumber",
+                        "value": "1.0"
+                      }
+                    ]
+                  },
+                  {
+                    "category": "string",
+                    "value": "é"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "reverse",
+        "value": {
+          "category": "list",
+          "elements": [
+            {
+              "category": "string",
+              "value": "é"
+            },
+            {
+              "category": "tuple",
+              "elements": [
+                {
+                  "category": "string",
+                  "value": "é"
+                },
+                {
+                  "category": "finiteNumber",
+                  "value": "1.0"
+                }
+              ]
+            }
+          ]
+        },
+        "metadata": {
+          "referencesPresent": false
+        },
+        "work": "3"
+      }
+    },
+    {
+      "id": "nested-nested",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.list.v1",
+          "operation": "reverse",
+          "input": {
+            "operands": [
+              {
+                "category": "list",
+                "elements": [
+                  {
+                    "category": "list",
+                    "elements": [
+                      {
+                        "category": "list",
+                        "elements": [
+                          {
+                            "category": "string",
+                            "value": "é"
+                          },
+                          {
+                            "category": "finiteNumber",
+                            "value": "1.0"
+                          },
+                          {
+                            "category": "string",
+                            "value": "é"
+                          }
+                        ],
+                        "metadata": {
+                          "datatype": "list",
+                          "identity": "outer"
+                        }
+                      },
+                      {
+                        "category": "object",
+                        "entries": [
+                          {
+                            "key": "é",
+                            "value": {
+                              "category": "finiteNumber",
+                              "value": "1.0"
+                            }
+                          },
+                          {
+                            "key": "é",
+                            "value": {
+                              "category": "string",
+                              "value": "é"
+                            }
+                          },
+                          {
+                            "key": "",
+                            "value": {
+                              "category": "node",
+                              "tag": "",
+                              "children": [
+                                {
+                                  "category": "finiteNumber",
+                                  "value": "1.0"
+                                },
+                                {
+                                  "category": "list",
+                                  "elements": [
+                                    {
+                                      "category": "string",
+                                      "value": "é"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "category": "string",
+                    "value": "é"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "reverse",
+        "value": {
+          "category": "list",
+          "elements": [
+            {
+              "category": "string",
+              "value": "é"
+            },
+            {
+              "category": "list",
+              "elements": [
+                {
+                  "category": "list",
+                  "elements": [
+                    {
+                      "category": "string",
+                      "value": "é"
+                    },
+                    {
+                      "category": "finiteNumber",
+                      "value": "1.0"
+                    },
+                    {
+                      "category": "string",
+                      "value": "é"
+                    }
+                  ],
+                  "metadata": {
+                    "datatype": "list",
+                    "identity": "outer"
+                  }
+                },
+                {
+                  "category": "object",
+                  "entries": [
+                    {
+                      "key": "é",
+                      "value": {
+                        "category": "finiteNumber",
+                        "value": "1.0"
+                      }
+                    },
+                    {
+                      "key": "é",
+                      "value": {
+                        "category": "string",
+                        "value": "é"
+                      }
+                    },
+                    {
+                      "key": "",
+                      "value": {
+                        "category": "node",
+                        "tag": "",
+                        "children": [
+                          {
+                            "category": "finiteNumber",
+                            "value": "1.0"
+                          },
+                          {
+                            "category": "list",
+                            "elements": [
+                              {
+                                "category": "string",
+                                "value": "é"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "metadata": {
+          "referencesPresent": false
+        },
+        "work": "3"
+      }
+    },
+    {
+      "id": "nested-tags",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.list.v1",
+          "operation": "reverse",
+          "input": {
+            "operands": [
+              {
+                "category": "list",
+                "elements": [
+                  {
+                    "category": "node",
+                    "tag": "p",
+                    "children": [
+                      {
+                        "category": "node",
+                        "tag": "",
+                        "children": [
+                          {
+                            "category": "finiteNumber",
+                            "value": "1.0"
+                          },
+                          {
+                            "category": "list",
+                            "elements": [
+                              {
+                                "category": "string",
+                                "value": "é"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "category": "node",
+                        "tag": "",
+                        "children": [
+                          {
+                            "category": "finiteNumber",
+                            "value": "1.0"
+                          },
+                          {
+                            "category": "list",
+                            "elements": [
+                              {
+                                "category": "string",
+                                "value": "é"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "category": "string",
+                    "value": "é"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "reverse",
+        "value": {
+          "category": "list",
+          "elements": [
+            {
+              "category": "string",
+              "value": "é"
+            },
+            {
+              "category": "node",
+              "tag": "p",
+              "children": [
+                {
+                  "category": "node",
+                  "tag": "",
+                  "children": [
+                    {
+                      "category": "finiteNumber",
+                      "value": "1.0"
+                    },
+                    {
+                      "category": "list",
+                      "elements": [
+                        {
+                          "category": "string",
+                          "value": "é"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "category": "node",
+                  "tag": "",
+                  "children": [
+                    {
+                      "category": "finiteNumber",
+                      "value": "1.0"
+                    },
+                    {
+                      "category": "list",
+                      "elements": [
+                        {
+                          "category": "string",
+                          "value": "é"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "metadata": {
+          "referencesPresent": false
+        },
+        "work": "3"
+      }
+    },
+    {
+      "id": "selected-list",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.list.v1",
+          "operation": "at",
+          "input": {
+            "operands": [
+              {
+                "category": "list",
+                "elements": [
+                  {
+                    "category": "list",
+                    "elements": [
+                      {
+                        "category": "string",
+                        "value": "é"
+                      },
+                      {
+                        "category": "finiteNumber",
+                        "value": "1.0"
+                      },
+                      {
+                        "category": "string",
+                        "value": "é"
+                      }
+                    ],
+                    "metadata": {
+                      "datatype": "list",
+                      "identity": "outer"
+                    }
+                  }
+                ]
+              },
+              {
+                "category": "finiteNumber",
+                "value": "0"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "at",
+        "value": {
+          "category": "list",
+          "elements": [
+            {
+              "category": "string",
+              "value": "é"
+            },
+            {
+              "category": "finiteNumber",
+              "value": "1.0"
+            },
+            {
+              "category": "string",
+              "value": "é"
+            }
+          ],
+          "metadata": {
+            "datatype": "list",
+            "identity": "outer"
+          }
+        },
+        "metadata": {
+          "referencesPresent": false
+        },
+        "work": "1"
+      }
+    }
+  ]
+}

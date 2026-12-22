@@ -1,0 +1,1015 @@
+{
+  "id": "indexing",
+  "tests": [
+    {
+      "id": "index-0",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.list.v1",
+          "operation": "at",
+          "input": {
+            "operands": [
+              {
+                "category": "list",
+                "elements": [
+                  {
+                    "category": "string",
+                    "value": "é"
+                  },
+                  {
+                    "category": "finiteNumber",
+                    "value": "1.0"
+                  },
+                  {
+                    "category": "string",
+                    "value": "é"
+                  }
+                ],
+                "metadata": {
+                  "datatype": "list",
+                  "identity": "outer"
+                }
+              },
+              {
+                "category": "finiteNumber",
+                "value": "-0"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "at",
+        "value": {
+          "category": "string",
+          "value": "é"
+        },
+        "metadata": {
+          "referencesPresent": false
+        },
+        "work": "1"
+      }
+    },
+    {
+      "id": "index-1",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.list.v1",
+          "operation": "at",
+          "input": {
+            "operands": [
+              {
+                "category": "list",
+                "elements": [
+                  {
+                    "category": "string",
+                    "value": "é"
+                  },
+                  {
+                    "category": "finiteNumber",
+                    "value": "1.0"
+                  },
+                  {
+                    "category": "string",
+                    "value": "é"
+                  }
+                ],
+                "metadata": {
+                  "datatype": "list",
+                  "identity": "outer"
+                }
+              },
+              {
+                "category": "finiteNumber",
+                "value": "1e0"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "at",
+        "value": {
+          "category": "finiteNumber",
+          "value": "1.0"
+        },
+        "metadata": {
+          "referencesPresent": false
+        },
+        "work": "1"
+      }
+    },
+    {
+      "id": "index-2",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.list.v1",
+          "operation": "at",
+          "input": {
+            "operands": [
+              {
+                "category": "list",
+                "elements": [
+                  {
+                    "category": "string",
+                    "value": "é"
+                  },
+                  {
+                    "category": "finiteNumber",
+                    "value": "1.0"
+                  },
+                  {
+                    "category": "string",
+                    "value": "é"
+                  }
+                ],
+                "metadata": {
+                  "datatype": "list",
+                  "identity": "outer"
+                }
+              },
+              {
+                "category": "finiteNumber",
+                "value": "-1.0"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "at",
+        "value": {
+          "category": "string",
+          "value": "é"
+        },
+        "metadata": {
+          "referencesPresent": false
+        },
+        "work": "1"
+      }
+    },
+    {
+      "id": "index-3",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.list.v1",
+          "operation": "at",
+          "input": {
+            "operands": [
+              {
+                "category": "list",
+                "elements": [
+                  {
+                    "category": "string",
+                    "value": "é"
+                  },
+                  {
+                    "category": "finiteNumber",
+                    "value": "1.0"
+                  },
+                  {
+                    "category": "string",
+                    "value": "é"
+                  }
+                ],
+                "metadata": {
+                  "datatype": "list",
+                  "identity": "outer"
+                }
+              },
+              {
+                "category": "finiteNumber",
+                "value": "-3"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "at",
+        "value": {
+          "category": "string",
+          "value": "é"
+        },
+        "metadata": {
+          "referencesPresent": false
+        },
+        "work": "1"
+      }
+    },
+    {
+      "id": "index-4",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.list.v1",
+          "operation": "at",
+          "input": {
+            "operands": [
+              {
+                "category": "list",
+                "elements": [
+                  {
+                    "category": "string",
+                    "value": "é"
+                  },
+                  {
+                    "category": "finiteNumber",
+                    "value": "1.0"
+                  },
+                  {
+                    "category": "string",
+                    "value": "é"
+                  }
+                ],
+                "metadata": {
+                  "datatype": "list",
+                  "identity": "outer"
+                }
+              },
+              {
+                "number": {
+                  "category": "exactNumber",
+                  "coefficient": "2",
+                  "exponent": "0"
+                },
+                "history": "approximation-declared"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "at",
+        "value": {
+          "category": "string",
+          "value": "é"
+        },
+        "metadata": {
+          "referencesPresent": false
+        },
+        "work": "1"
+      }
+    },
+    {
+      "id": "index-5",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.list.v1",
+          "operation": "at",
+          "input": {
+            "operands": [
+              {
+                "category": "list",
+                "elements": [
+                  {
+                    "category": "string",
+                    "value": "é"
+                  },
+                  {
+                    "category": "finiteNumber",
+                    "value": "1.0"
+                  },
+                  {
+                    "category": "string",
+                    "value": "é"
+                  }
+                ],
+                "metadata": {
+                  "datatype": "list",
+                  "identity": "outer"
+                }
+              },
+              {
+                "number": {
+                  "category": "finiteNumber",
+                  "value": "+.1e1"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "at",
+        "value": {
+          "category": "finiteNumber",
+          "value": "1.0"
+        },
+        "metadata": {
+          "referencesPresent": false
+        },
+        "work": "1"
+      }
+    },
+    {
+      "id": "slice-0",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.list.v1",
+          "operation": "slice",
+          "input": {
+            "operands": [
+              {
+                "category": "list",
+                "elements": [
+                  {
+                    "category": "string",
+                    "value": "é"
+                  },
+                  {
+                    "category": "finiteNumber",
+                    "value": "1.0"
+                  },
+                  {
+                    "category": "string",
+                    "value": "é"
+                  }
+                ],
+                "metadata": {
+                  "datatype": "list",
+                  "identity": "outer"
+                }
+              },
+              {
+                "category": "finiteNumber",
+                "value": "-2"
+              },
+              {
+                "category": "finiteNumber",
+                "value": "-1"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "slice",
+        "value": {
+          "category": "list",
+          "elements": [
+            {
+              "category": "finiteNumber",
+              "value": "1.0"
+            }
+          ]
+        },
+        "metadata": {
+          "referencesPresent": false
+        },
+        "work": "2"
+      }
+    },
+    {
+      "id": "slice-1",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.list.v1",
+          "operation": "slice",
+          "input": {
+            "operands": [
+              {
+                "category": "list",
+                "elements": [
+                  {
+                    "category": "string",
+                    "value": "é"
+                  },
+                  {
+                    "category": "finiteNumber",
+                    "value": "1.0"
+                  },
+                  {
+                    "category": "string",
+                    "value": "é"
+                  }
+                ],
+                "metadata": {
+                  "datatype": "list",
+                  "identity": "outer"
+                }
+              },
+              {
+                "category": "finiteNumber",
+                "value": "-1e999999"
+              },
+              {
+                "category": "finiteNumber",
+                "value": "1e999999"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "slice",
+        "value": {
+          "category": "list",
+          "elements": [
+            {
+              "category": "string",
+              "value": "é"
+            },
+            {
+              "category": "finiteNumber",
+              "value": "1.0"
+            },
+            {
+              "category": "string",
+              "value": "é"
+            }
+          ]
+        },
+        "metadata": {
+          "referencesPresent": false
+        },
+        "work": "4"
+      }
+    },
+    {
+      "id": "slice-2",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.list.v1",
+          "operation": "slice",
+          "input": {
+            "operands": [
+              {
+                "category": "list",
+                "elements": [
+                  {
+                    "category": "string",
+                    "value": "é"
+                  },
+                  {
+                    "category": "finiteNumber",
+                    "value": "1.0"
+                  },
+                  {
+                    "category": "string",
+                    "value": "é"
+                  }
+                ],
+                "metadata": {
+                  "datatype": "list",
+                  "identity": "outer"
+                }
+              },
+              {
+                "category": "finiteNumber",
+                "value": "2"
+              },
+              {
+                "category": "finiteNumber",
+                "value": "1"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "slice",
+        "value": {
+          "category": "list",
+          "elements": []
+        },
+        "metadata": {
+          "referencesPresent": false
+        },
+        "work": "1"
+      }
+    },
+    {
+      "id": "slice-3",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.list.v1",
+          "operation": "slice",
+          "input": {
+            "operands": [
+              {
+                "category": "list",
+                "elements": [
+                  {
+                    "category": "string",
+                    "value": "é"
+                  },
+                  {
+                    "category": "finiteNumber",
+                    "value": "1.0"
+                  },
+                  {
+                    "category": "string",
+                    "value": "é"
+                  }
+                ],
+                "metadata": {
+                  "datatype": "list",
+                  "identity": "outer"
+                }
+              },
+              {
+                "category": "finiteNumber",
+                "value": "1"
+              },
+              {
+                "category": "finiteNumber",
+                "value": "1"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "slice",
+        "value": {
+          "category": "list",
+          "elements": []
+        },
+        "metadata": {
+          "referencesPresent": false
+        },
+        "work": "1"
+      }
+    },
+    {
+      "id": "slice-4",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.list.v1",
+          "operation": "slice",
+          "input": {
+            "operands": [
+              {
+                "category": "list",
+                "elements": [
+                  {
+                    "category": "string",
+                    "value": "é"
+                  },
+                  {
+                    "category": "finiteNumber",
+                    "value": "1.0"
+                  },
+                  {
+                    "category": "string",
+                    "value": "é"
+                  }
+                ],
+                "metadata": {
+                  "datatype": "list",
+                  "identity": "outer"
+                }
+              },
+              {
+                "category": "finiteNumber",
+                "value": "-4"
+              },
+              {
+                "category": "finiteNumber",
+                "value": "-2"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "slice",
+        "value": {
+          "category": "list",
+          "elements": [
+            {
+              "category": "string",
+              "value": "é"
+            }
+          ]
+        },
+        "metadata": {
+          "referencesPresent": false
+        },
+        "work": "2"
+      }
+    },
+    {
+      "id": "slice-5",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.list.v1",
+          "operation": "slice",
+          "input": {
+            "operands": [
+              {
+                "category": "list",
+                "elements": [
+                  {
+                    "category": "string",
+                    "value": "é"
+                  },
+                  {
+                    "category": "finiteNumber",
+                    "value": "1.0"
+                  },
+                  {
+                    "category": "string",
+                    "value": "é"
+                  }
+                ],
+                "metadata": {
+                  "datatype": "list",
+                  "identity": "outer"
+                }
+              },
+              {
+                "category": "finiteNumber",
+                "value": "3"
+              },
+              {
+                "category": "finiteNumber",
+                "value": "30"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "slice",
+        "value": {
+          "category": "list",
+          "elements": []
+        },
+        "metadata": {
+          "referencesPresent": false
+        },
+        "work": "1"
+      }
+    },
+    {
+      "id": "fraction-0",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.list.v1",
+          "operation": "at",
+          "input": {
+            "operands": [
+              {
+                "category": "list",
+                "elements": [
+                  {
+                    "category": "string",
+                    "value": "é"
+                  },
+                  {
+                    "category": "finiteNumber",
+                    "value": "1.0"
+                  },
+                  {
+                    "category": "string",
+                    "value": "é"
+                  }
+                ],
+                "metadata": {
+                  "datatype": "list",
+                  "identity": "outer"
+                }
+              },
+              {
+                "category": "finiteNumber",
+                "value": "1.1"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "stage": "operand",
+        "reason": "invalid_index",
+        "work": "0"
+      }
+    },
+    {
+      "id": "fraction-1",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.list.v1",
+          "operation": "at",
+          "input": {
+            "operands": [
+              {
+                "category": "list",
+                "elements": [
+                  {
+                    "category": "string",
+                    "value": "é"
+                  },
+                  {
+                    "category": "finiteNumber",
+                    "value": "1.0"
+                  },
+                  {
+                    "category": "string",
+                    "value": "é"
+                  }
+                ],
+                "metadata": {
+                  "datatype": "list",
+                  "identity": "outer"
+                }
+              },
+              {
+                "number": {
+                  "category": "exactNumber",
+                  "coefficient": "1",
+                  "exponent": "-1"
+                },
+                "history": "approximation-declared"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "stage": "operand",
+        "reason": "invalid_index",
+        "work": "0"
+      }
+    },
+    {
+      "id": "fraction-2",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.list.v1",
+          "operation": "at",
+          "input": {
+            "operands": [
+              {
+                "category": "list",
+                "elements": [
+                  {
+                    "category": "string",
+                    "value": "é"
+                  },
+                  {
+                    "category": "finiteNumber",
+                    "value": "1.0"
+                  },
+                  {
+                    "category": "string",
+                    "value": "é"
+                  }
+                ],
+                "metadata": {
+                  "datatype": "list",
+                  "identity": "outer"
+                }
+              },
+              {
+                "number": {
+                  "category": "exactRational",
+                  "coefficient": "1",
+                  "exponent": "0",
+                  "denominator": "3"
+                },
+                "history": "approximation-declared"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "stage": "operand",
+        "reason": "invalid_index",
+        "work": "0"
+      }
+    },
+    {
+      "id": "bounds-0",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.list.v1",
+          "operation": "at",
+          "input": {
+            "operands": [
+              {
+                "category": "list",
+                "elements": [
+                  {
+                    "category": "string",
+                    "value": "é"
+                  },
+                  {
+                    "category": "finiteNumber",
+                    "value": "1.0"
+                  },
+                  {
+                    "category": "string",
+                    "value": "é"
+                  }
+                ],
+                "metadata": {
+                  "datatype": "list",
+                  "identity": "outer"
+                }
+              },
+              {
+                "category": "finiteNumber",
+                "value": "-4"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "stage": "bounds",
+        "reason": "index_out_of_range",
+        "work": "1"
+      }
+    },
+    {
+      "id": "bounds-1",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.list.v1",
+          "operation": "at",
+          "input": {
+            "operands": [
+              {
+                "category": "list",
+                "elements": [
+                  {
+                    "category": "string",
+                    "value": "é"
+                  },
+                  {
+                    "category": "finiteNumber",
+                    "value": "1.0"
+                  },
+                  {
+                    "category": "string",
+                    "value": "é"
+                  }
+                ],
+                "metadata": {
+                  "datatype": "list",
+                  "identity": "outer"
+                }
+              },
+              {
+                "category": "finiteNumber",
+                "value": "3"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "stage": "bounds",
+        "reason": "index_out_of_range",
+        "work": "1"
+      }
+    },
+    {
+      "id": "bounds-2",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.list.v1",
+          "operation": "at",
+          "input": {
+            "operands": [
+              {
+                "category": "list",
+                "elements": [
+                  {
+                    "category": "string",
+                    "value": "é"
+                  },
+                  {
+                    "category": "finiteNumber",
+                    "value": "1.0"
+                  },
+                  {
+                    "category": "string",
+                    "value": "é"
+                  }
+                ],
+                "metadata": {
+                  "datatype": "list",
+                  "identity": "outer"
+                }
+              },
+              {
+                "category": "finiteNumber",
+                "value": "1e999999"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "stage": "bounds",
+        "reason": "index_out_of_range",
+        "work": "1"
+      }
+    },
+    {
+      "id": "empty-at",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.list.v1",
+          "operation": "at",
+          "input": {
+            "operands": [
+              {
+                "category": "list",
+                "elements": []
+              },
+              {
+                "category": "finiteNumber",
+                "value": "0"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "stage": "bounds",
+        "reason": "index_out_of_range",
+        "work": "1"
+      }
+    }
+  ]
+}

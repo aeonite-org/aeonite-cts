@@ -1,0 +1,374 @@
+{
+  "id": "identities",
+  "tests": [
+    {
+      "id": "duplicate-0",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.list.v1",
+          "operation": "length",
+          "input": {
+            "operands": [
+              {
+                "category": "list",
+                "elements": [
+                  {
+                    "category": "finiteNumber",
+                    "value": "1.0",
+                    "metadata": {
+                      "identity": "item"
+                    }
+                  },
+                  {
+                    "category": "list",
+                    "elements": [
+                      {
+                        "category": "finiteNumber",
+                        "value": "1.0",
+                        "metadata": {
+                          "identity": "item"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "stage": "operand",
+        "reason": "duplicate_identity",
+        "work": "0"
+      }
+    },
+    {
+      "id": "duplicate-1",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.list.v1",
+          "operation": "length",
+          "input": {
+            "operands": [
+              {
+                "category": "list",
+                "elements": [
+                  {
+                    "category": "finiteNumber",
+                    "value": "1.0",
+                    "metadata": {
+                      "identity": "item"
+                    }
+                  }
+                ],
+                "metadata": {
+                  "identity": "item"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "stage": "operand",
+        "reason": "duplicate_identity",
+        "work": "0"
+      }
+    },
+    {
+      "id": "duplicate-2",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.list.v1",
+          "operation": "length",
+          "input": {
+            "operands": [
+              {
+                "category": "list",
+                "elements": [
+                  {
+                    "category": "finiteNumber",
+                    "value": "1.0",
+                    "metadata": {
+                      "identity": "item"
+                    }
+                  }
+                ],
+                "metadata": {
+                  "attributes": [
+                    {
+                      "key": "k",
+                      "value": {
+                        "category": "finiteNumber",
+                        "value": "1.0",
+                        "metadata": {
+                          "identity": "item"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "stage": "operand",
+        "reason": "duplicate_identity",
+        "work": "0"
+      }
+    },
+    {
+      "id": "collision",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.list.v1",
+          "operation": "concat",
+          "input": {
+            "operands": [
+              {
+                "category": "list",
+                "elements": [
+                  {
+                    "category": "finiteNumber",
+                    "value": "1.0",
+                    "metadata": {
+                      "identity": "item"
+                    }
+                  }
+                ]
+              },
+              {
+                "category": "list",
+                "elements": [
+                  {
+                    "category": "finiteNumber",
+                    "value": "1.0",
+                    "metadata": {
+                      "identity": "item"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {
+          "outputElements": 0
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "stage": "identity",
+        "reason": "duplicate_identity",
+        "work": "3"
+      }
+    },
+    {
+      "id": "collision-budget",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.list.v1",
+          "operation": "concat",
+          "input": {
+            "operands": [
+              {
+                "category": "list",
+                "elements": [
+                  {
+                    "category": "finiteNumber",
+                    "value": "1.0",
+                    "metadata": {
+                      "identity": "item"
+                    }
+                  }
+                ]
+              },
+              {
+                "category": "list",
+                "elements": [
+                  {
+                    "category": "finiteNumber",
+                    "value": "1.0",
+                    "metadata": {
+                      "identity": "item"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {
+          "listWork": 2
+        }
+      },
+      "expected": {
+        "outcome": "diagnostic",
+        "stage": "work",
+        "reason": "resource_limit",
+        "work": "0"
+      }
+    },
+    {
+      "id": "discarded-roots",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.list.v1",
+          "operation": "concat",
+          "input": {
+            "operands": [
+              {
+                "category": "list",
+                "elements": [
+                  {
+                    "category": "string",
+                    "value": "é"
+                  },
+                  {
+                    "category": "finiteNumber",
+                    "value": "1.0"
+                  },
+                  {
+                    "category": "string",
+                    "value": "é"
+                  }
+                ],
+                "metadata": {
+                  "datatype": "list",
+                  "identity": "outer"
+                }
+              },
+              {
+                "category": "list",
+                "elements": [
+                  {
+                    "category": "string",
+                    "value": "é"
+                  },
+                  {
+                    "category": "finiteNumber",
+                    "value": "1.0"
+                  },
+                  {
+                    "category": "string",
+                    "value": "é"
+                  }
+                ],
+                "metadata": {
+                  "datatype": "list",
+                  "identity": "outer"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "concat",
+        "value": {
+          "category": "list",
+          "elements": [
+            {
+              "category": "string",
+              "value": "é"
+            },
+            {
+              "category": "finiteNumber",
+              "value": "1.0"
+            },
+            {
+              "category": "string",
+              "value": "é"
+            },
+            {
+              "category": "string",
+              "value": "é"
+            },
+            {
+              "category": "finiteNumber",
+              "value": "1.0"
+            },
+            {
+              "category": "string",
+              "value": "é"
+            }
+          ]
+        },
+        "metadata": {
+          "referencesPresent": false
+        },
+        "work": "7"
+      }
+    },
+    {
+      "id": "retain-id",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.list.v1",
+          "operation": "at",
+          "input": {
+            "operands": [
+              {
+                "category": "list",
+                "elements": [
+                  {
+                    "category": "finiteNumber",
+                    "value": "1.0",
+                    "metadata": {
+                      "identity": "item"
+                    }
+                  }
+                ]
+              },
+              {
+                "category": "finiteNumber",
+                "value": "0"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "at",
+        "value": {
+          "category": "finiteNumber",
+          "value": "1.0",
+          "metadata": {
+            "identity": "item"
+          }
+        },
+        "metadata": {
+          "referencesPresent": false
+        },
+        "work": "1"
+      }
+    }
+  ]
+}
