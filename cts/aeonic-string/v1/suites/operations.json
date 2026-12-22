@@ -1,0 +1,2846 @@
+{
+  "id": "operations",
+  "tests": [
+    {
+      "id": "join",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "concat",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": "A"
+              },
+              {
+                "category": "string",
+                "value": ""
+              },
+              {
+                "category": "string",
+                "value": "😀"
+              },
+              {
+                "category": "string",
+                "value": "e"
+              },
+              {
+                "category": "string",
+                "value": "́"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "concat",
+        "value": {
+          "category": "string",
+          "value": "A😀é"
+        },
+        "work": "5"
+      }
+    },
+    {
+      "id": "empty-join",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "concat",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": ""
+              },
+              {
+                "category": "string",
+                "value": ""
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "concat",
+        "value": {
+          "category": "string",
+          "value": ""
+        },
+        "work": "1"
+      }
+    },
+    {
+      "id": "controls",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "concat",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": "\u0000"
+              },
+              {
+                "category": "string",
+                "value": "\r\n"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "concat",
+        "value": {
+          "category": "string",
+          "value": "\u0000\r\n"
+        },
+        "work": "4"
+      }
+    },
+    {
+      "id": "length-0",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "length",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": ""
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "length",
+        "value": {
+          "category": "finiteNumber",
+          "value": "0"
+        },
+        "work": "1"
+      }
+    },
+    {
+      "id": "length-1",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "length",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": "😀"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "length",
+        "value": {
+          "category": "finiteNumber",
+          "value": "1"
+        },
+        "work": "2"
+      }
+    },
+    {
+      "id": "length-2",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "length",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": "é"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "length",
+        "value": {
+          "category": "finiteNumber",
+          "value": "1"
+        },
+        "work": "2"
+      }
+    },
+    {
+      "id": "length-3",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "length",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": "é"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "length",
+        "value": {
+          "category": "finiteNumber",
+          "value": "2"
+        },
+        "work": "3"
+      }
+    },
+    {
+      "id": "length-4",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "length",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": "🇦🇺"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "length",
+        "value": {
+          "category": "finiteNumber",
+          "value": "2"
+        },
+        "work": "3"
+      }
+    },
+    {
+      "id": "length-5",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "length",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": "👨‍👩‍👦"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "length",
+        "value": {
+          "category": "finiteNumber",
+          "value": "5"
+        },
+        "work": "6"
+      }
+    },
+    {
+      "id": "length-6",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "length",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": "\r\n"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "length",
+        "value": {
+          "category": "finiteNumber",
+          "value": "2"
+        },
+        "work": "3"
+      }
+    },
+    {
+      "id": "length-7",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "length",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": "􏿿"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "length",
+        "value": {
+          "category": "finiteNumber",
+          "value": "1"
+        },
+        "work": "2"
+      }
+    },
+    {
+      "id": "contains-0",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "contains",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": ""
+              },
+              {
+                "category": "string",
+                "value": ""
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "contains",
+        "value": {
+          "category": "boolean",
+          "value": true
+        },
+        "work": "1"
+      }
+    },
+    {
+      "id": "contains-1",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "contains",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": "a"
+              },
+              {
+                "category": "string",
+                "value": ""
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "contains",
+        "value": {
+          "category": "boolean",
+          "value": true
+        },
+        "work": "2"
+      }
+    },
+    {
+      "id": "contains-2",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "contains",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": ""
+              },
+              {
+                "category": "string",
+                "value": "a"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "contains",
+        "value": {
+          "category": "boolean",
+          "value": false
+        },
+        "work": "2"
+      }
+    },
+    {
+      "id": "contains-3",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "contains",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": "ABC"
+              },
+              {
+                "category": "string",
+                "value": "a"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "contains",
+        "value": {
+          "category": "boolean",
+          "value": false
+        },
+        "work": "5"
+      }
+    },
+    {
+      "id": "contains-4",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "contains",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": "a\nb"
+              },
+              {
+                "category": "string",
+                "value": "a\nb"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "contains",
+        "value": {
+          "category": "boolean",
+          "value": true
+        },
+        "work": "7"
+      }
+    },
+    {
+      "id": "contains-5",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "contains",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": "é"
+              },
+              {
+                "category": "string",
+                "value": "é"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "contains",
+        "value": {
+          "category": "boolean",
+          "value": false
+        },
+        "work": "4"
+      }
+    },
+    {
+      "id": "contains-6",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "contains",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": "café"
+              },
+              {
+                "category": "string",
+                "value": "fé"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "contains",
+        "value": {
+          "category": "boolean",
+          "value": true
+        },
+        "work": "7"
+      }
+    },
+    {
+      "id": "contains-7",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "contains",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": "abc"
+              },
+              {
+                "category": "string",
+                "value": "a.c"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "contains",
+        "value": {
+          "category": "boolean",
+          "value": false
+        },
+        "work": "7"
+      }
+    },
+    {
+      "id": "contains-8",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "contains",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": "abc"
+              },
+              {
+                "category": "string",
+                "value": ".*"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "contains",
+        "value": {
+          "category": "boolean",
+          "value": false
+        },
+        "work": "6"
+      }
+    },
+    {
+      "id": "contains-9",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "contains",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": "a.*b"
+              },
+              {
+                "category": "string",
+                "value": ".*"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "contains",
+        "value": {
+          "category": "boolean",
+          "value": true
+        },
+        "work": "7"
+      }
+    },
+    {
+      "id": "contains-10",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "contains",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": "ababa"
+              },
+              {
+                "category": "string",
+                "value": "aba"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "contains",
+        "value": {
+          "category": "boolean",
+          "value": true
+        },
+        "work": "9"
+      }
+    },
+    {
+      "id": "contains-11",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "contains",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": "a😀b"
+              },
+              {
+                "category": "string",
+                "value": "😀"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "contains",
+        "value": {
+          "category": "boolean",
+          "value": true
+        },
+        "work": "5"
+      }
+    },
+    {
+      "id": "contains-12",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "contains",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": "I"
+              },
+              {
+                "category": "string",
+                "value": "ı"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "contains",
+        "value": {
+          "category": "boolean",
+          "value": false
+        },
+        "work": "3"
+      }
+    },
+    {
+      "id": "contains-13",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "contains",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": "abc"
+              },
+              {
+                "category": "string",
+                "value": "ac"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "contains",
+        "value": {
+          "category": "boolean",
+          "value": false
+        },
+        "work": "6"
+      }
+    },
+    {
+      "id": "contains-14",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "contains",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": "ab"
+              },
+              {
+                "category": "string",
+                "value": "abc"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "contains",
+        "value": {
+          "category": "boolean",
+          "value": false
+        },
+        "work": "6"
+      }
+    },
+    {
+      "id": "contains-15",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "contains",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": "ab\u0000cd"
+              },
+              {
+                "category": "string",
+                "value": "\u0000c"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "contains",
+        "value": {
+          "category": "boolean",
+          "value": true
+        },
+        "work": "8"
+      }
+    },
+    {
+      "id": "integer-0",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "charAt",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": "A😀B"
+              },
+              {
+                "category": "finiteNumber",
+                "value": "1"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "charAt",
+        "value": {
+          "category": "string",
+          "value": "😀"
+        },
+        "work": "4"
+      }
+    },
+    {
+      "id": "integer-1",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "charAt",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": "A😀B"
+              },
+              {
+                "category": "finiteNumber",
+                "value": "1.0"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "charAt",
+        "value": {
+          "category": "string",
+          "value": "😀"
+        },
+        "work": "4"
+      }
+    },
+    {
+      "id": "integer-2",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "charAt",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": "A😀B"
+              },
+              {
+                "category": "finiteNumber",
+                "value": "1e0"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "charAt",
+        "value": {
+          "category": "string",
+          "value": "😀"
+        },
+        "work": "4"
+      }
+    },
+    {
+      "id": "integer-3",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "charAt",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": "A😀B"
+              },
+              {
+                "category": "finiteNumber",
+                "value": "+.1E+01"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "charAt",
+        "value": {
+          "category": "string",
+          "value": "😀"
+        },
+        "work": "4"
+      }
+    },
+    {
+      "id": "integer-4",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "charAt",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": "A😀B"
+              },
+              {
+                "category": "finiteNumber",
+                "value": "100e-2"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "charAt",
+        "value": {
+          "category": "string",
+          "value": "😀"
+        },
+        "work": "4"
+      }
+    },
+    {
+      "id": "zero",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "charAt",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": "ab"
+              },
+              {
+                "category": "finiteNumber",
+                "value": "-0.00e-99999"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "charAt",
+        "value": {
+          "category": "string",
+          "value": "a"
+        },
+        "work": "3"
+      }
+    },
+    {
+      "id": "negative",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "charAt",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": "ab"
+              },
+              {
+                "category": "finiteNumber",
+                "value": "-2"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "charAt",
+        "value": {
+          "category": "string",
+          "value": "a"
+        },
+        "work": "3"
+      }
+    },
+    {
+      "id": "negative-one",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "charAt",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": "ab"
+              },
+              {
+                "category": "finiteNumber",
+                "value": "-1"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "charAt",
+        "value": {
+          "category": "string",
+          "value": "b"
+        },
+        "work": "3"
+      }
+    },
+    {
+      "id": "derived",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "charAt",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": "é"
+              },
+              {
+                "number": {
+                  "category": "exactNumber",
+                  "coefficient": "1",
+                  "exponent": "0"
+                },
+                "history": "approximation-declared"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "charAt",
+        "value": {
+          "category": "string",
+          "value": "́"
+        },
+        "work": "3"
+      }
+    },
+    {
+      "id": "bundle",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "charAt",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": "🇦🇺"
+              },
+              {
+                "number": {
+                  "category": "finiteNumber",
+                  "value": "1.0"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "charAt",
+        "value": {
+          "category": "string",
+          "value": "🇺"
+        },
+        "work": "3"
+      }
+    },
+    {
+      "id": "slice-0",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "slice",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": "A😀B"
+              },
+              {
+                "category": "finiteNumber",
+                "value": "-2"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "slice",
+        "value": {
+          "category": "string",
+          "value": "😀B"
+        },
+        "work": "4"
+      }
+    },
+    {
+      "id": "slice-1",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "slice",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": "A😀B"
+              },
+              {
+                "category": "finiteNumber",
+                "value": "-1"
+              },
+              {
+                "category": "finiteNumber",
+                "value": "0"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "slice",
+        "value": {
+          "category": "string",
+          "value": ""
+        },
+        "work": "4"
+      }
+    },
+    {
+      "id": "slice-2",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "slice",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": "A😀B"
+              },
+              {
+                "category": "finiteNumber",
+                "value": "-5"
+              },
+              {
+                "category": "finiteNumber",
+                "value": "-1"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "slice",
+        "value": {
+          "category": "string",
+          "value": "A😀"
+        },
+        "work": "4"
+      }
+    },
+    {
+      "id": "slice-3",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "slice",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": "A😀B"
+              },
+              {
+                "category": "finiteNumber",
+                "value": "1"
+              },
+              {
+                "category": "finiteNumber",
+                "value": "1"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "slice",
+        "value": {
+          "category": "string",
+          "value": ""
+        },
+        "work": "4"
+      }
+    },
+    {
+      "id": "slice-4",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "slice",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": "A😀B"
+              },
+              {
+                "category": "finiteNumber",
+                "value": "1"
+              },
+              {
+                "category": "finiteNumber",
+                "value": "2"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "slice",
+        "value": {
+          "category": "string",
+          "value": "😀"
+        },
+        "work": "4"
+      }
+    },
+    {
+      "id": "slice-5",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "slice",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": "A😀B"
+              },
+              {
+                "category": "finiteNumber",
+                "value": "2"
+              },
+              {
+                "category": "finiteNumber",
+                "value": "1"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "slice",
+        "value": {
+          "category": "string",
+          "value": ""
+        },
+        "work": "4"
+      }
+    },
+    {
+      "id": "slice-6",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "slice",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": "A😀B"
+              },
+              {
+                "category": "finiteNumber",
+                "value": "4"
+              },
+              {
+                "category": "finiteNumber",
+                "value": "8"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "slice",
+        "value": {
+          "category": "string",
+          "value": ""
+        },
+        "work": "4"
+      }
+    },
+    {
+      "id": "slice-7",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "slice",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": "A😀B"
+              },
+              {
+                "category": "finiteNumber",
+                "value": "-2"
+              },
+              {
+                "category": "finiteNumber",
+                "value": "-1"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "slice",
+        "value": {
+          "category": "string",
+          "value": "😀"
+        },
+        "work": "4"
+      }
+    },
+    {
+      "id": "slice-8",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "slice",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": "A😀B"
+              },
+              {
+                "category": "finiteNumber",
+                "value": "-1e99999999999999999999"
+              },
+              {
+                "category": "finiteNumber",
+                "value": "1e99999999999999999999"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "slice",
+        "value": {
+          "category": "string",
+          "value": "A😀B"
+        },
+        "work": "4"
+      }
+    },
+    {
+      "id": "derived-bounds",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "slice",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": "abc"
+              },
+              {
+                "number": {
+                  "category": "exactNumber",
+                  "coefficient": "-1",
+                  "exponent": "2"
+                },
+                "history": "approximation-declared"
+              },
+              {
+                "number": {
+                  "category": "exactNumber",
+                  "coefficient": "2",
+                  "exponent": "0"
+                },
+                "history": "approximation-declared"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "slice",
+        "value": {
+          "category": "string",
+          "value": "ab"
+        },
+        "work": "4"
+      }
+    },
+    {
+      "id": "slice-empty",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "slice",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": ""
+              },
+              {
+                "category": "finiteNumber",
+                "value": "0"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "slice",
+        "value": {
+          "category": "string",
+          "value": ""
+        },
+        "work": "1"
+      }
+    },
+    {
+      "id": "default-trim",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "trim",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": " \tA B\n"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "trim",
+        "value": {
+          "category": "string",
+          "value": "A B"
+        },
+        "work": "7"
+      }
+    },
+    {
+      "id": "all-space",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "trim",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": " \t\r\n"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "trim",
+        "value": {
+          "category": "string",
+          "value": ""
+        },
+        "work": "5"
+      }
+    },
+    {
+      "id": "trim-empty",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "trim",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": ""
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "trim",
+        "value": {
+          "category": "string",
+          "value": ""
+        },
+        "work": "1"
+      }
+    },
+    {
+      "id": "trim-start",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "trim",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": " a "
+              }
+            ]
+          },
+          "policy": {
+            "mode": "start"
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "trim",
+        "value": {
+          "category": "string",
+          "value": "a "
+        },
+        "work": "4"
+      }
+    },
+    {
+      "id": "trim-end",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "trim",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": " a "
+              }
+            ]
+          },
+          "policy": {
+            "mode": "end"
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "trim",
+        "value": {
+          "category": "string",
+          "value": " a"
+        },
+        "work": "4"
+      }
+    },
+    {
+      "id": "trim-both",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "trim",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": " a "
+              }
+            ]
+          },
+          "policy": {
+            "mode": "both"
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "trim",
+        "value": {
+          "category": "string",
+          "value": "a"
+        },
+        "work": "4"
+      }
+    },
+    {
+      "id": "space-0009",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "trim",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": "\tx\tx\t"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "trim",
+        "value": {
+          "category": "string",
+          "value": "x\tx"
+        },
+        "work": "6"
+      }
+    },
+    {
+      "id": "space-000a",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "trim",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": "\nx\nx\n"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "trim",
+        "value": {
+          "category": "string",
+          "value": "x\nx"
+        },
+        "work": "6"
+      }
+    },
+    {
+      "id": "space-000b",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "trim",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": "\u000bx\u000bx\u000b"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "trim",
+        "value": {
+          "category": "string",
+          "value": "x\u000bx"
+        },
+        "work": "6"
+      }
+    },
+    {
+      "id": "space-000c",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "trim",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": "\fx\fx\f"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "trim",
+        "value": {
+          "category": "string",
+          "value": "x\fx"
+        },
+        "work": "6"
+      }
+    },
+    {
+      "id": "space-000d",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "trim",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": "\rx\rx\r"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "trim",
+        "value": {
+          "category": "string",
+          "value": "x\rx"
+        },
+        "work": "6"
+      }
+    },
+    {
+      "id": "space-0020",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "trim",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": " x x "
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "trim",
+        "value": {
+          "category": "string",
+          "value": "x x"
+        },
+        "work": "6"
+      }
+    },
+    {
+      "id": "space-0085",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "trim",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": "xx"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "trim",
+        "value": {
+          "category": "string",
+          "value": "xx"
+        },
+        "work": "6"
+      }
+    },
+    {
+      "id": "space-00a0",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "trim",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": " x x "
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "trim",
+        "value": {
+          "category": "string",
+          "value": "x x"
+        },
+        "work": "6"
+      }
+    },
+    {
+      "id": "space-1680",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "trim",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": " x x "
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "trim",
+        "value": {
+          "category": "string",
+          "value": "x x"
+        },
+        "work": "6"
+      }
+    },
+    {
+      "id": "space-2000",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "trim",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": " x x "
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "trim",
+        "value": {
+          "category": "string",
+          "value": "x x"
+        },
+        "work": "6"
+      }
+    },
+    {
+      "id": "space-2001",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "trim",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": " x x "
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "trim",
+        "value": {
+          "category": "string",
+          "value": "x x"
+        },
+        "work": "6"
+      }
+    },
+    {
+      "id": "space-2002",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "trim",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": " x x "
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "trim",
+        "value": {
+          "category": "string",
+          "value": "x x"
+        },
+        "work": "6"
+      }
+    },
+    {
+      "id": "space-2003",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "trim",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": " x x "
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "trim",
+        "value": {
+          "category": "string",
+          "value": "x x"
+        },
+        "work": "6"
+      }
+    },
+    {
+      "id": "space-2004",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "trim",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": " x x "
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "trim",
+        "value": {
+          "category": "string",
+          "value": "x x"
+        },
+        "work": "6"
+      }
+    },
+    {
+      "id": "space-2005",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "trim",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": " x x "
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "trim",
+        "value": {
+          "category": "string",
+          "value": "x x"
+        },
+        "work": "6"
+      }
+    },
+    {
+      "id": "space-2006",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "trim",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": " x x "
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "trim",
+        "value": {
+          "category": "string",
+          "value": "x x"
+        },
+        "work": "6"
+      }
+    },
+    {
+      "id": "space-2007",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "trim",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": " x x "
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "trim",
+        "value": {
+          "category": "string",
+          "value": "x x"
+        },
+        "work": "6"
+      }
+    },
+    {
+      "id": "space-2008",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "trim",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": " x x "
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "trim",
+        "value": {
+          "category": "string",
+          "value": "x x"
+        },
+        "work": "6"
+      }
+    },
+    {
+      "id": "space-2009",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "trim",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": " x x "
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "trim",
+        "value": {
+          "category": "string",
+          "value": "x x"
+        },
+        "work": "6"
+      }
+    },
+    {
+      "id": "space-200a",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "trim",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": " x x "
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "trim",
+        "value": {
+          "category": "string",
+          "value": "x x"
+        },
+        "work": "6"
+      }
+    },
+    {
+      "id": "space-2028",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "trim",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": " x x "
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "trim",
+        "value": {
+          "category": "string",
+          "value": "x x"
+        },
+        "work": "6"
+      }
+    },
+    {
+      "id": "space-2029",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "trim",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": " x x "
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "trim",
+        "value": {
+          "category": "string",
+          "value": "x x"
+        },
+        "work": "6"
+      }
+    },
+    {
+      "id": "space-202f",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "trim",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": " x x "
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "trim",
+        "value": {
+          "category": "string",
+          "value": "x x"
+        },
+        "work": "6"
+      }
+    },
+    {
+      "id": "space-205f",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "trim",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": " x x "
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "trim",
+        "value": {
+          "category": "string",
+          "value": "x x"
+        },
+        "work": "6"
+      }
+    },
+    {
+      "id": "space-3000",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "trim",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": "　x　x　"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "trim",
+        "value": {
+          "category": "string",
+          "value": "x　x"
+        },
+        "work": "6"
+      }
+    },
+    {
+      "id": "keep-0008",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "trim",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": "\b"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "trim",
+        "value": {
+          "category": "string",
+          "value": "\b"
+        },
+        "work": "2"
+      }
+    },
+    {
+      "id": "keep-000e",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "trim",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": "\u000e"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "trim",
+        "value": {
+          "category": "string",
+          "value": "\u000e"
+        },
+        "work": "2"
+      }
+    },
+    {
+      "id": "keep-001c",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "trim",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": "\u001c"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "trim",
+        "value": {
+          "category": "string",
+          "value": "\u001c"
+        },
+        "work": "2"
+      }
+    },
+    {
+      "id": "keep-001f",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "trim",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": "\u001f"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "trim",
+        "value": {
+          "category": "string",
+          "value": "\u001f"
+        },
+        "work": "2"
+      }
+    },
+    {
+      "id": "keep-0021",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "trim",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": "!"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "trim",
+        "value": {
+          "category": "string",
+          "value": "!"
+        },
+        "work": "2"
+      }
+    },
+    {
+      "id": "keep-0084",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "trim",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": ""
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "trim",
+        "value": {
+          "category": "string",
+          "value": ""
+        },
+        "work": "2"
+      }
+    },
+    {
+      "id": "keep-0086",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "trim",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": ""
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "trim",
+        "value": {
+          "category": "string",
+          "value": ""
+        },
+        "work": "2"
+      }
+    },
+    {
+      "id": "keep-180e",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "trim",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": "᠎"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "trim",
+        "value": {
+          "category": "string",
+          "value": "᠎"
+        },
+        "work": "2"
+      }
+    },
+    {
+      "id": "keep-200b",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "trim",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": "​"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "trim",
+        "value": {
+          "category": "string",
+          "value": "​"
+        },
+        "work": "2"
+      }
+    },
+    {
+      "id": "keep-2060",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "trim",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": "⁠"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "trim",
+        "value": {
+          "category": "string",
+          "value": "⁠"
+        },
+        "work": "2"
+      }
+    },
+    {
+      "id": "keep-feff",
+      "fixture": {
+        "request": {
+          "binding": "aeonic.operations.string.v1",
+          "operation": "trim",
+          "input": {
+            "operands": [
+              {
+                "category": "string",
+                "value": "﻿"
+              }
+            ]
+          }
+        }
+      },
+      "policy": {
+        "resourceLimits": {}
+      },
+      "expected": {
+        "outcome": "value",
+        "operation": "trim",
+        "value": {
+          "category": "string",
+          "value": "﻿"
+        },
+        "work": "2"
+      }
+    }
+  ]
+}
