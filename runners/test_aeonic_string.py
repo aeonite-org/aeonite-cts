@@ -109,6 +109,22 @@ class Protocol(unittest.TestCase):
             with self.assertRaises(ValueError):
                 lane.verify(dict(reply(expected), **edit), expected)
 
+    def test_response_numbers_stay_opaque_and_do_not_match_text(self):
+        expected = dict(
+            outcome="value",
+            operation="length",
+            value=dict(category="finiteNumber", value="1"),
+            work="2",
+        )
+        for size in (4300, 4301):
+            raw = compact(reply(expected))[:-1] + ',"extension":' + "1" * size + "}"
+            lane.verify(lane.decode(raw, response=True), expected)
+            for token in ("1", "1.0", "1e0"):
+                bad = raw.replace('"value":"1"', '"value":' + token)
+                with self.assertRaises(ValueError):
+                    lane.verify(lane.decode(bad, response=True), expected)
+        self.assertIs(type(lane.decode("1")), int)
+
     def test_no_duplicate_protocol_keys(self):
         with self.assertRaises(ValueError):
             lane.decode('{"result":{"work":"0","work":"1"}}')
@@ -158,7 +174,7 @@ class Artifacts(unittest.TestCase):
                 dict(self.prepared[1], **row["policy"]["resourceLimits"]),
             )
             calls.append(row["id"])
-            return compact(reply(row["expected"]))
+            return compact(reply(row["expected"]))[:-1] + ',"extra":' + "1" * 4301 + "}"
 
         with patch.object(lane.Transport, "execute", side_effect=observe):
             report = lane.execute(SimpleNamespace(check_only=False), *self.prepared)

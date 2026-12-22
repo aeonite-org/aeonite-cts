@@ -41,7 +41,7 @@ def require(condition, message):
         raise ValueError(message)
 
 
-def decode(text):
+def decode(text, *, response=False):
     def pairs(items):
         obj = dict(items)
         require(len(obj) == len(items), "Duplicate JSON key")
@@ -50,7 +50,15 @@ def decode(text):
     def invalid(value):
         raise ValueError("Non-JSON constant: " + value)
 
-    return json.loads(text, object_pairs_hook=pairs, parse_constant=invalid)
+    # No asserted response field admits JSON numbers. Keep numeric tokens
+    # distinct from strings and Booleans without converting ignored extensions
+    # through the host integer or floating-point range. Artifact settings
+    # still need real integers for schema checks and adapter dispatch.
+    def opaque(token):
+        return object()
+
+    options = dict(parse_int=opaque, parse_float=opaque) if response else {}
+    return json.loads(text, object_pairs_hook=pairs, parse_constant=invalid, **options)
 
 
 def equal(a, b):
@@ -233,7 +241,9 @@ def execute(args, rows, defaults, checked, meta, manifest_sha256):
                 policy=dict(resourceLimits=limits),
             )
             try:
-                verify(decode(transport.execute(envelope)), row["expected"])
+                verify(
+                    decode(transport.execute(envelope), response=True), row["expected"]
+                )
             except (
                 ValueError,
                 OSError,
