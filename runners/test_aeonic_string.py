@@ -1,4 +1,4 @@
-"""Working artifact controls, independent positive oracle and negative harness tests."""
+"""Snapshot and working artifact controls, independent positive oracle and negative harness tests."""
 
 import json
 import os
@@ -120,7 +120,8 @@ class Protocol(unittest.TestCase):
 class Artifacts(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.rows, cls.defaults, cls.files = lane.prepare(lane.ROOT, SPECS)
+        cls.prepared = lane.prepare(lane.ROOT, SPECS, working=True)
+        cls.rows = cls.prepared[0]
 
     def test_positive_oracle(self):
         for row in self.rows:
@@ -139,9 +140,7 @@ class Artifacts(unittest.TestCase):
                 self.assertEqual(e["work"], str(total + 1))
 
     def test_no_execution_on_validation(self):
-        report = lane.execute(
-            SimpleNamespace(check_only=True), self.rows, self.defaults, self.files
-        )
+        report = lane.execute(SimpleNamespace(check_only=True), *self.prepared)
         self.assertEqual(report["executions"], 0)
         self.assertFalse(report["complete_passing_execution"])
         self.assertFalse(report["stable_conformance_claim"])
@@ -156,15 +155,14 @@ class Artifacts(unittest.TestCase):
             self.assertNotIn("expected", env)
             self.assertEqual(
                 env["policy"]["resourceLimits"],
-                dict(self.defaults, **row["policy"]["resourceLimits"]),
+                dict(self.prepared[1], **row["policy"]["resourceLimits"]),
             )
             calls.append(row["id"])
             return compact(reply(row["expected"]))
 
         with patch.object(lane.Transport, "execute", side_effect=observe):
-            report = lane.execute(
-                SimpleNamespace(check_only=False), self.rows, self.defaults, self.files
-            )
+            report = lane.execute(SimpleNamespace(check_only=False), *self.prepared)
+        self.assertFalse(report["frozen_artifact_execution"])
         self.assertEqual(report["executions"], len(self.rows))
         self.assertTrue(report["complete_passing_execution"])
         self.assertFalse(report["stable_conformance_claim"])
@@ -174,9 +172,7 @@ class Artifacts(unittest.TestCase):
             with self.assertRaises(ValueError):
                 lane.execute(
                     SimpleNamespace(check_only=False),
-                    self.rows,
-                    self.defaults,
-                    self.files,
+                    *self.prepared,
                 )
             self.assertEqual(mock.call_count, 1)
 
@@ -188,7 +184,7 @@ class Artifacts(unittest.TestCase):
                     p.parent.mkdir(exist_ok=True)
                     p.write_bytes(data if f != path else b"{}")
                 with self.assertRaises(ValueError):
-                    lane.prepare(Path(tmp), SPECS)
+                    lane.prepare(Path(tmp), SPECS, working=True)
 
     def test_changed_owner(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -198,4 +194,127 @@ class Artifacts(unittest.TestCase):
                 path.write_bytes((SPECS / pin["path"]).read_bytes())
             path.write_bytes(b"{}")
             with self.assertRaises(ValueError):
-                lane.prepare(lane.ROOT, Path(tmp))
+                lane.prepare(lane.ROOT, Path(tmp), working=True)
+
+
+@unittest.skipUnless(
+    SPECS.is_dir(), "set AEONIC_STRING_SPECS_ROOT to the owning checkout"
+)
+class Snapshot(unittest.TestCase):
+    def copy_snapshot(self, root):
+        manifest = lane.ROOT / lane.FROZEN
+        (root / lane.FROZEN).write_bytes(manifest.read_bytes())
+        for suite in json.loads(manifest.read_bytes())["suites"]:
+            path = root / suite["file"]
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes((lane.ROOT / suite["file"]).read_bytes())
+
+    def test_frozen_stands_alone_and_checks_all_bytes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.copy_snapshot(root)
+            with patch.object(lane, "corpus", side_effect=AssertionError):
+                data = lane.prepare(root, SPECS)
+            self.assertEqual(len(data[0]), 181)
+            self.assertEqual(len(data[2]), 7)
+            report = lane.execute(SimpleNamespace(check_only=True), *data)
+            self.assertFalse(report["complete_passing_execution"])
+            self.assertFalse(report["frozen_artifact_execution"])
+            self.assertEqual(report["executions"], 0)
+            for path in list(data[2]):
+                if root not in path.parents:
+                    continue
+                original = path.read_bytes()
+                path.write_bytes(original + b" ")
+                with self.assertRaisesRegex(ValueError, "Content mismatch"):
+                    lane.prepare(root, SPECS)
+                path.write_bytes(original)
+
+    def test_independent_owners(self):
+        for working in (False, True):
+            other = lane.prepare(lane.ROOT, SPECS, not working)
+            with tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                for pin in ("source", "schema", "defaults"):
+                    item = other[3][pin]
+                    path = root / item["path"]
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_bytes((SPECS / item["path"]).read_bytes())
+                lane.prepare(lane.ROOT, root, not working)
+                with self.assertRaises(FileNotFoundError):
+                    lane.prepare(lane.ROOT, root, working)
+                for pin in ("source", "schema", "defaults"):
+                    path = root / other[3][pin]["path"]
+                    original = path.read_bytes()
+                    path.write_bytes(original + b" ")
+                    with self.assertRaisesRegex(ValueError, "Content mismatch"):
+                        lane.prepare(lane.ROOT, root, not working)
+                    path.write_bytes(original)
+
+    def test_complete_frozen_protocol_does_not_prove_implementation(self):
+        data = lane.prepare(lane.ROOT, SPECS)
+        answers = {row["id"]: compact(reply(row["expected"])) for row in data[0]}
+        with patch.object(
+            lane.Transport, "execute", side_effect=lambda e: answers[e["case_id"]]
+        ) as calls:
+            report = lane.execute(SimpleNamespace(check_only=False), *data)
+        self.assertEqual(calls.call_count, 181)
+        self.assertTrue(report["frozen_artifact_execution"])
+        self.assertFalse(report["stable_conformance_claim"])
+        self.assertEqual(report["manifest_sha256"], lane.FROZEN_SHA256)
+        self.assertEqual(report["snapshot_id"], "aeonic-string-cts-v1-snapshot-0.1")
+        self.assertEqual(report["executions"], 181)
+        for row in data[0]:
+            if row["expected"]["outcome"] == "diagnostic":
+                bad = dict(row["expected"], work="777")
+                answers[row["id"]] = compact(reply(bad))
+                break
+        with patch.object(
+            lane.Transport, "execute", side_effect=lambda e: answers[e["case_id"]]
+        ):
+            with self.assertRaisesRegex(ValueError, "Operation result mismatch"):
+                lane.execute(SimpleNamespace(check_only=False), *data)
+
+    def test_changed_during_run(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.copy_snapshot(root)
+            data = lane.prepare(root, SPECS)
+            (root / lane.FROZEN).write_bytes(b"{}")
+            with self.assertRaisesRegex(ValueError, "Changed during execution"):
+                lane.execute(SimpleNamespace(check_only=True), *data)
+
+
+class Capture(unittest.TestCase):
+    def test_historical_evidence_is_independent_of_future_next(self):
+        evidence = lane.ROOT.parents[2] / "docs/conformance/string-snapshot-0.1"
+        index = json.loads((evidence / "verification.json").read_bytes())
+        targets = {
+            "snapshot-0.1": lane.ROOT / lane.FROZEN,
+            "next-0.2": lane.ROOT / "snapshots/0.1/mutable-manifest-at-capture.json",
+        }
+        self.assertEqual(
+            set(index["reports"]),
+            {
+                f"{runtime}-{target}.json"
+                for runtime in ("node20", "node24", "python39", "python314")
+                for target in targets
+            },
+        )
+        for file, expected in index["reports"].items():
+            data = (evidence / file).read_bytes()
+            self.assertEqual(lane.digest(data), expected)
+            report = json.loads(data)
+            target = file.split("-", 1)[1][:-5]
+            manifest = targets[target].read_bytes()
+            self.assertEqual(report["manifest_sha256"], lane.digest(manifest))
+            self.assertEqual(report["target"], json.loads(manifest)["meta"]["target"])
+            self.assertEqual(report["executions"], 181)
+            self.assertTrue(report["complete_passing_execution"])
+            self.assertIs(report["frozen_artifact_execution"], target == "snapshot-0.1")
+            self.assertIs(report["stable_conformance_claim"], False)
+        for path, sha in index["inputs_at_capture"].items():
+            if path.startswith("cts/"):
+                self.assertEqual(
+                    lane.digest((lane.ROOT.parents[2] / path).read_bytes()), sha
+                )

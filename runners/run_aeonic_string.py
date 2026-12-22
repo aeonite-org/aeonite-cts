@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate or exercise the working string binding. Never issue a stable claim."""
+"""Validate or exercise the frozen or working string binding. Never issue a stable claim."""
 
 import argparse
 import hashlib
@@ -7,30 +7,86 @@ import json
 import shlex
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 from jsonschema import Draft202012Validator, ValidationError, SchemaError
-from run_aeonic_arithmetic import require, decode, equal
-from run_aeonic_rational_arithmetic import Runner as Transport
-from string_vectors import LANE, PROFILE, BINDING, examples, failures, guards
 
+LANE = "aeonic-string"
 ROOT = Path(__file__).resolve().parents[1] / "cts" / LANE / "v1"
 MANIFEST = LANE + "-cts.v1.next.json"
-SPEC_REVISION = "4320bd3af2126335471bbb75b2b58b3e460096c9"
+FROZEN = LANE + "-cts.v1.snapshot-0.1.json"
+MAX_PROTOCOL_BYTES = 8 * 1024 * 1024
+FROZEN_SHA256 = "40bde55ed28fd44248f0830646e02ef10f19da99e954442f90519aa9e5774501"
+SPEC_REVISION = "c65ba2321adf34793bf26d08e7ae9d345f1ef6a9"
 PINS = {
     "source": {
         "path": "sources/aes/v1/aeonic-string-v1.aeon",
-        "sha256": "fd1f7d9d2b9b96fb57fe6f7e1b1ca5a27fddb0d68e852e77bcc249b896cf98fb",
+        "sha256": "2898c1b84bf63ac6d4f7a32c94308f3c3780c044d1c2a2d60b0ba8fc04877ae1",
     },
     "schema": {
         "path": "resources/aeonic-operations/v1/string-contract.schema.json",
-        "sha256": "4c45fcf26e57586eafe95f27bed5e519a26477a516df7a873977670e3d04be7d",
+        "sha256": "1cb309eda50163fe2a3978754c5ce867ea55f59ab5ab3ffdae5dedce4d8055da",
     },
     "defaults": {
         "path": "resources/aeonic-operations/v1/string-resource-defaults.json",
         "sha256": "b5970ce07a77f17947766048d29ff80b61a483641c8d41d905cccc80c633aa0b",
     },
 }
+
+
+# Keep the string checker independent of mutable arithmetic and vector helpers.
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def decode(text):
+    def pairs(items):
+        obj = dict(items)
+        require(len(obj) == len(items), "Duplicate JSON key")
+        return obj
+
+    def invalid(value):
+        raise ValueError("Non-JSON constant: " + value)
+
+    return json.loads(text, object_pairs_hook=pairs, parse_constant=invalid)
+
+
+def equal(a, b):
+    if type(a) is not type(b):
+        return False
+    if isinstance(a, dict):
+        return a.keys() == b.keys() and all(equal(a[k], b[k]) for k in a)
+    if isinstance(a, list):
+        return len(a) == len(b) and all(equal(x, y) for x, y in zip(a, b))
+    return a == b
+
+
+class Transport:
+    def __init__(self, args):
+        self.args = args
+
+    def execute(self, envelope):
+        # Trusted command. The output cap is checked after process exit.
+        with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
+            proc = subprocess.run(
+                shlex.split(self.args.sut),
+                input=json.dumps(envelope, separators=(",", ":")).encode(),
+                stdout=out,
+                stderr=err,
+                cwd=self.args.cwd,
+                timeout=self.args.timeout,
+            )
+            if proc.returncode:
+                err.seek(0)
+                raise ValueError(
+                    "SUT harness failure: " + err.read(300).decode("utf-8", "replace")
+                )
+            out.seek(0)
+            data = out.read(MAX_PROTOCOL_BYTES + 1)
+            require(len(data) <= MAX_PROTOCOL_BYTES, "SUT output exceeds harness cap")
+            return data.decode("utf-8")
 
 
 def digest(data):
@@ -43,6 +99,8 @@ def encode(obj):
 
 def corpus():
     """Keep the complete manifest, expectations and all suites reproducible."""
+    from string_vectors import PROFILE, BINDING, examples, failures, guards
+
     meta = dict(
         lane=LANE,
         sut_protocol="cts.protocol.v1",
@@ -50,7 +108,7 @@ def corpus():
         profile=PROFILE,
         capability="StringOperations",
         target=LANE + "-v1-next",
-        snapshot_id=LANE + "-cts-v1-snapshot-0.1",
+        snapshot_id=LANE + "-cts-v1-snapshot-0.2",
         conformance=dict(surface="working-next", stable=False),
         specification_revision=SPEC_REVISION,
         **PINS
@@ -69,7 +127,7 @@ def corpus():
     return files
 
 
-def prepare(root, specs):
+def prepare(root, specs, working=False):
     checked = {}
 
     def read(path, expected):
@@ -78,7 +136,18 @@ def prepare(root, specs):
         checked[path] = expected
         return data
 
-    inputs = {k: read(specs / v["path"], v["sha256"]) for k, v in PINS.items()}
+    if working:
+        expected = corpus()
+        name = MANIFEST
+        manifest = decode(read(root / name, digest(expected[name])))
+    else:
+        name = FROZEN
+        manifest = decode(read(root / name, FROZEN_SHA256))
+    meta = manifest["meta"]
+    inputs = {
+        k: read(specs / meta[k]["path"], meta[k]["sha256"])
+        for k in ("source", "schema", "defaults")
+    }
     defaults = decode(inputs["defaults"])
     schema = decode(inputs["schema"])
     Draft202012Validator.check_schema(schema)
@@ -94,10 +163,9 @@ def prepare(root, specs):
     )
     ids = set()
     rows = []
-    for path, data in corpus().items():
-        artifact = decode(read(root / path, digest(data)))
-        if path == MANIFEST:
-            continue
+    for suite in manifest["suites"]:
+        artifact = decode(read(root / suite["file"], suite["content_sha256"]))
+        require(artifact["id"] == suite["id"], "Suite identity mismatch")
         for row in artifact["tests"]:
             require(row["id"] not in ids, "Duplicate case")
             ids.add(row["id"])
@@ -125,7 +193,7 @@ def prepare(root, specs):
         == {"concat", "length", "charAt", "slice", "trim", "contains"},
         "Incomplete operations",
     )
-    return rows, defaults, checked
+    return rows, defaults, checked, meta, checked[root / name]
 
 
 def verify(response, expected):
@@ -152,9 +220,8 @@ def verify(response, expected):
     require(equal(response.get("result"), expected), "Operation result mismatch")
 
 
-def execute(args, rows, defaults, checked):
-    transport = Transport.__new__(Transport)
-    transport.args = args
+def execute(args, rows, defaults, checked, meta, manifest_sha256):
+    transport = Transport(args)
     completed = 0
     if not args.check_only:
         for row in rows:
@@ -180,8 +247,12 @@ def execute(args, rows, defaults, checked):
             digest(path.read_bytes()) == sha, "Changed during execution: " + str(path)
         )
     return dict(
-        target=LANE + "-v1-next",
-        manifest_sha256=checked[ROOT / MANIFEST],
+        target=meta["target"],
+        snapshot_id=meta["snapshot_id"],
+        specification_revision=meta["specification_revision"],
+        manifest_sha256=manifest_sha256,
+        frozen_artifact_execution=manifest_sha256 == FROZEN_SHA256
+        and completed == len(rows) > 0,
         cases=len(rows),
         executions=completed,
         artifact_validation=True,
@@ -191,7 +262,10 @@ def execute(args, rows, defaults, checked):
 
 
 def main():
-    p = argparse.ArgumentParser(description=__doc__)
+    p = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    p.add_argument(
+        "--next", action="store_true", help="Select working 0.2 instead of frozen 0.1"
+    )
     p.add_argument("--specs-root", type=Path, required=True)
     mode = p.add_mutually_exclusive_group(required=True)
     mode.add_argument("--check-only", action="store_true")
@@ -204,7 +278,7 @@ def main():
     try:
         if not args.check_only:
             require(bool(shlex.split(args.sut)), "No command")
-        report = execute(args, *prepare(ROOT, args.specs_root))
+        report = execute(args, *prepare(ROOT, args.specs_root, args.next))
     except (
         OSError,
         ValueError,

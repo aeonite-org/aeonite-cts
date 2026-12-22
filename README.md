@@ -636,7 +636,8 @@ Use the separate integration run to check handle chaining across a leap second.
 
 [Capture evidence](docs/conformance/wtc-elapsed-materialization-snapshot-0.1.md) covers both targets. The runner defaults to frozen 0.1. Use `--next` for working 0.2.
 
-### Aeonic string operations (mutable only)
+### Aeonic string operations (snapshot 0.1 and working 0.2)
 
-[Working lane and protocol](cts/aeonic-string/v1/README.md) for concat,
-length, charAt, slice, contains and trim. No frozen claim or provider certification.
+[Frozen and working targets](cts/aeonic-string/v1/README.md) cover concat,
+length, charAt, slice, contains and trim. The default runner checks frozen 0.1.
+Pass `--next` for working 0.2. Protocol execution alone cannot certify a provider.
