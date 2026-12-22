@@ -187,6 +187,40 @@ function provenance(input) {
   return { ...input.coverage, count: ends.length, ends };
 }
 
+function projectDepth(input) {
+  if (input.bindingQuery) {
+    assert.equal(input.bindingQuery, 'from $.people[2] where .depth > 4000 select .');
+    assert.equal(input.invalidQuery, 'from $.people[2] order by depth select .');
+    return { selected: BigInt(input.people[2].depth) > 4000n ? [address(2)] : [], bareDepth: 'rejected' };
+  }
+  const [, threshold] = /^from paths where end\.depth > (\d+) order by depth select \{ location = end\.name oceanDepth = end\.depth depth = depth \}$/.exec(input.query);
+  const paths = [...expand(input)];
+  const order = input.queryOrder ?? paths.map((_, i) => i);
+  assert.deepEqual([...order].sort((a, b) => a - b), paths.map((_, i) => i));
+  const hits = [];
+  for (const [ordinal, index] of order.entries()) {
+    const { end, edges } = paths[index];
+    const { name, depth } = input.people[end];
+    if (typeof depth === 'object') return { error: 'invalid-comparison' };
+    if (BigInt(depth) > BigInt(threshold)) hits.push({ ordinal, edges, name, depth });
+  }
+  hits.sort((a, b) => a.edges.length - b.edges.length);
+  if (input.limit) {
+    assert.equal(input.operation, 'project-depth');
+    assert.deepEqual(Object.keys(input.limit), ['maxResults']);
+    const cap = input.limit.maxResults;
+    assert(Number.isSafeInteger(cap) && cap >= 0);
+    if (hits.length > cap) return { used: cap, refused: cap + 1, error: 'exhausted' };
+    return { used: hits.length, refused: null, complete: true, result: hits.map(h => h.ordinal) };
+  }
+  if (hits.some(h => h.name === undefined)) return { error: 'missing-scalar' };
+  const records = hits.map(({ ordinal, edges, name, depth }) => ({
+    ordinal, evidence: edges.map(i => input.edges[i].id), location: name, oceanDepth: depth,
+    depth: edges.length, locationType: 'string', oceanDepthType: 'number', depthLexeme: String(edges.length),
+  }));
+  return { records, count: records.length, ...(input.coverage ?? { complete: true, reasons: [] }) };
+}
+
 function subgraph(input) {
   let paths = [...expand(input)].map(({ edges }, ordinal) => ({ edges, ordinal }));
   if (input.query) {
@@ -264,6 +298,7 @@ function boundary(input) {
 }
 
 export function prepare(input) {
+  if (input.case === 'G7') return projectDepth(input);
   if (input.case === 'G20') return subgraph(input);
   if (input.limit) return boundary(input);
   switch (input.case) {

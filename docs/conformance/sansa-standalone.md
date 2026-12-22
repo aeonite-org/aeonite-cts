@@ -9,8 +9,8 @@ for the fixture model.
 
 | Track | Manifest | Scope |
 |---|---|---|
-| Semantic | [standalone](../../cts/sansa/v1/sansa-standalone-cts.v1.next.json) | [38 cases](../../cts/sansa/v1/suites/standalone-candidate.json) with ordinary local and prepared views |
-| Execution budget | [standalone-budget](../../cts/sansa/v1/sansa-standalone-budget-cts.v1.next.json) | [36 boundaries](../../cts/sansa/v1/suites/standalone-budget-candidate.json) with one explicit limit each |
+| Semantic | [standalone](../../cts/sansa/v1/sansa-standalone-cts.v1.next.json) | [45 cases](../../cts/sansa/v1/suites/standalone-candidate.json) with ordinary local and prepared views |
+| Execution budget | [standalone-budget](../../cts/sansa/v1/sansa-standalone-budget-cts.v1.next.json) | [41 boundaries](../../cts/sansa/v1/suites/standalone-budget-candidate.json) with one explicit limit each |
 
 ## Running the checks
 
@@ -142,6 +142,27 @@ and upstream coverage on both collections, even for an empty selection.
 The three proposal orders, a repeat and an incomplete empty selection
 are separate semantic cases.
 
+### G7 stored and computed depth in snapshot 0.5
+
+Use the supplied structural selector, symbol predicate and two-hop expansion.
+Each string in a person's `depth` field represents a number with that exact
+decimal spelling. An empty object represents a container. Omitted fields are
+absent. Keep `name` as text, even when it looks numeric.
+
+Apply the optional `queryOrder` permutation before the Path Query. Compare
+stored depth to the threshold, order survivors stably by hop count and
+project the endpoint scalars and computed depth. Report each candidate's
+pre-sort input ordinal, ordered evidence IDs, location, stored depth as
+exact decimal text and numeric hop count. Observe both endpoint types and
+the hop count spelling from the projected field metadata. Verify the
+original Path and source occurrence by identity. Compare count, completeness
+and reasons, including an incomplete zero. Missing location on a surviving
+row and a container comparison must fail without partial output.
+
+The binding-only control runs ordinary Query without Graph. Require a
+singleton Binding Set for `select .` after filtering on `.depth`. Reject
+bare `depth` in the binding order clause.
+
 ### Execution observations
 
 Use strict execution. Open a fresh ordinary view for each case. Keep all
@@ -149,7 +170,7 @@ unrelated allowances ample. The harness supplies a single logical limit
 without an external accounting service. Inspect the implementation's actual
 charge points or a test observer. Report `used` as accepted units and
 `refused` as the first rejected one-based unit, or null on completion.
-A refusal yields `exhausted` without values or partial results. For the two-unit inputs outside G20,
+A refusal yields `exhausted` without values or partial results. For the two-unit inputs outside G7 and G20,
 zero and one must fail. Exactly two must complete.
 With limit three, report two units for the same inputs and zero for the
 empty variants. In G0 the empty traversal starts at Bob. In S1 and G26 it uses
@@ -165,7 +186,16 @@ Exhaustion still fails without a partial answer. A successful empty count is the
 | S1 | Bounded expansion with `maxResults` | Emitted nonempty prefixes before Query. Report ordered evidence IDs |
 | G26 | Enumerate both declarations with `maxResults` | Relationship occurrences in declaration order. Report declaration IDs |
 | G27 | One hop with `maxResults` on explicitly admitted incomplete starts | Path occurrences before consolidation. Report start ordinals and preserve coverage |
+| G7 | Project depth with `maxResults` | Surviving Path occurrences before terminal field reads. Report input ordinals in result order |
 | G20 | Subgraph with one combined `maxResults` | Distinct nodes plus distinct relationships. Report both ordered ID arrays |
+
+G7 uses limits zero, two, three and four on three matching Paths. The
+second visit to Carol counts separately. The zero and two limits omit
+the location on the first refused endpoint (Carol and Dave respectively).
+Both must report exhaustion before attempting the missing field. The
+same endpoints have names in the exact and spare controls.
+The fifth case filters out every
+Path and succeeds with zero units. Apply this limit only to projection.
 
 G20 tests zero, seven, eight and nine units on populated inputs. Seven
 refuses unit eight. Exactly eight succeeds even after repeating a path.
