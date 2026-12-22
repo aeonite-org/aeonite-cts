@@ -521,6 +521,56 @@
         "complete": true,
         "result": []
       }
+    },
+    {
+      "id": "g26-enumerate-declarations-0",
+      "input": {"case":"G26","people":"pair","declarations":[{"id":"friends"},{"id":"contacts","schemaVersions":["2"]}],"schemaVersion":"2","emptyEvidence":false,"operation":"enumerate-declarations","limit":{"maxResults":0}},
+      "expected": {"used":0,"refused":1,"error":"exhausted"}
+    },
+    {
+      "id": "g26-enumerate-declarations-1",
+      "input": {"case":"G26","people":"pair","declarations":[{"id":"friends"},{"id":"contacts","schemaVersions":["2"]}],"schemaVersion":"2","emptyEvidence":false,"operation":"enumerate-declarations","limit":{"maxResults":1}},
+      "expected": {"used":1,"refused":2,"error":"exhausted"}
+    },
+    {
+      "id": "g26-enumerate-declarations-2",
+      "input": {"case":"G26","people":"pair","declarations":[{"id":"friends"},{"id":"contacts","schemaVersions":["2"]}],"schemaVersion":"2","emptyEvidence":false,"operation":"enumerate-declarations","limit":{"maxResults":2}},
+      "expected": {"used":2,"refused":null,"complete":true,"result":["friends","contacts"]}
+    },
+    {
+      "id": "g26-enumerate-declarations-3",
+      "input": {"case":"G26","people":"pair","declarations":[{"id":"friends"},{"id":"contacts","schemaVersions":["2"]}],"schemaVersion":"2","emptyEvidence":false,"operation":"enumerate-declarations","limit":{"maxResults":3}},
+      "expected": {"used":2,"refused":null,"complete":true,"result":["friends","contacts"]}
+    },
+    {
+      "id": "g26-enumerate-declarations-empty",
+      "input": {"case":"G26","people":"pair","declarations":[{"id":"friends"},{"id":"contacts","schemaVersions":["2"]}],"schemaVersion":"2","emptyEvidence":true,"operation":"enumerate-declarations","limit":{"maxResults":3}},
+      "expected": {"used":0,"refused":null,"complete":true,"result":[]}
+    },
+    {
+      "id": "g27-one-hop-incomplete-0",
+      "input": {"case":"G27","people":"chain","edges":[{"id":"e1","source":"alice","target":"bob"},{"id":"e2","source":"bob","target":"carol"}],"predicate":{"type":"symbol","value":"knows"},"depth":1,"repeat":[0,0],"coverage":{"complete":false,"reasons":["limited-source"]},"allowIncompleteStarts":true,"operation":"one-hop-incomplete","limit":{"maxResults":0}},
+      "expected": {"used":0,"refused":1,"error":"exhausted"}
+    },
+    {
+      "id": "g27-one-hop-incomplete-1",
+      "input": {"case":"G27","people":"chain","edges":[{"id":"e1","source":"alice","target":"bob"},{"id":"e2","source":"bob","target":"carol"}],"predicate":{"type":"symbol","value":"knows"},"depth":1,"repeat":[0,0],"coverage":{"complete":false,"reasons":["limited-source"]},"allowIncompleteStarts":true,"operation":"one-hop-incomplete","limit":{"maxResults":1}},
+      "expected": {"used":1,"refused":2,"error":"exhausted"}
+    },
+    {
+      "id": "g27-one-hop-incomplete-2",
+      "input": {"case":"G27","people":"chain","edges":[{"id":"e1","source":"alice","target":"bob"},{"id":"e2","source":"bob","target":"carol"}],"predicate":{"type":"symbol","value":"knows"},"depth":1,"repeat":[0,0],"coverage":{"complete":false,"reasons":["limited-source"]},"allowIncompleteStarts":true,"operation":"one-hop-incomplete","limit":{"maxResults":2}},
+      "expected": {"used":2,"refused":null,"complete":false,"result":[0,1],"reasons":["limited-source"]}
+    },
+    {
+      "id": "g27-one-hop-incomplete-3",
+      "input": {"case":"G27","people":"chain","edges":[{"id":"e1","source":"alice","target":"bob"},{"id":"e2","source":"bob","target":"carol"}],"predicate":{"type":"symbol","value":"knows"},"depth":1,"repeat":[0,0],"coverage":{"complete":false,"reasons":["limited-source"]},"allowIncompleteStarts":true,"operation":"one-hop-incomplete","limit":{"maxResults":3}},
+      "expected": {"used":2,"refused":null,"complete":false,"result":[0,1],"reasons":["limited-source"]}
+    },
+    {
+      "id": "g27-one-hop-incomplete-empty",
+      "input": {"case":"G27","people":"chain","edges":[{"id":"e1","source":"alice","target":"bob"},{"id":"e2","source":"bob","target":"carol"}],"predicate":{"type":"symbol","value":"knows"},"depth":1,"repeat":[],"coverage":{"complete":false,"reasons":["limited-source"]},"allowIncompleteStarts":true,"operation":"one-hop-incomplete","limit":{"maxResults":3}},
+      "expected": {"used":0,"refused":null,"complete":false,"result":[],"reasons":["limited-source"]}
     }
   ]
 }

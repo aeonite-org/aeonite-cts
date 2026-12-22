@@ -122,10 +122,76 @@ function reorder(input) {
 }
 
 // Only logical result/input charges. This does not model physical scan cost.
+// The preparation model checks example data only. Lifecycle refusals are
+// prescribed observations that a live adapter must obtain from the runtime.
+function ordinaryEntries(input) {
+  const paths = [...expand({ ...input, selector: '$.people.\\alice\\' })];
+  const entry = {
+    paths: paths.map(p => p.edges.map(i => input.edges[i].id)),
+    ends: paths.filter(p => input.people[p.end].name === requestedName(input)).map(p => address(p.end)),
+    complete: true, empty: { type: 'pathSet', count: 0, complete: true },
+  };
+  return { local: entry, provider: entry, foreign: 'incompatible', closed: 'unavailable' };
+}
+
+function applicability({ declarations, viewVersion, schemaVersion, emptyStarts, emptyEvidence }) {
+  const refuse = error => ({ error, evidenceRead: false });
+  if (viewVersion !== undefined && schemaVersion !== undefined && viewVersion !== schemaVersion) {
+    return refuse('incompatible');
+  }
+  const version = viewVersion ?? schemaVersion;
+  for (const { schemaVersions: versions } of declarations) {
+    if (versions === undefined) continue;
+    if (!Array.isArray(versions) || !versions.length || new Set(versions).size !== versions.length ||
+        versions.some(v => typeof v !== 'string' || !v)) return refuse('invalid-mapping');
+    if (!versions.includes(version)) return refuse('unsupported');
+  }
+  const ids = declarations.map(d => d.id);
+  return { schemaVersion: version, declarations: ids, paths: emptyStarts || emptyEvidence ? [] : ids,
+    complete: true, evidenceRead: !emptyEvidence };
+}
+
+function requestedName(input) {
+  const match = /^from paths where end[.]name == "(Carol|Absent)" order by depth select [.]$/.exec(input.query);
+  assert(match);
+  return match[1];
+}
+
+function repeated(input) {
+  const { people, edges, predicate, depth, repeat } = input;
+  assert.deepEqual(predicate, { type: 'symbol', value: 'knows' });
+  let frontier = repeat.map((end, start) => ({ end, start, evidence: [] }));
+  const paths = [];
+  for (let i = 0; i < depth; i++) {
+    frontier = frontier.flatMap(p => edges.filter(e => e.source === people[p.end].id)
+      .map(e => ({ end: identity(people, e.target), start: p.start, evidence: [...p.evidence, e.id] })));
+    paths.push(...frontier);
+  }
+  return paths;
+}
+
+function provenance(input) {
+  if (!input.coverage.complete && !input.allowIncompleteStarts) return { error: 'incompatible' };
+  const paths = repeated(input);
+  const name = requestedName(input);
+  assert.deepEqual([...input.queryOrder].sort((a,b) => a-b), paths.map((_, i) => i));
+  const selected = input.queryOrder.map((i, ordinal) => ({ ...paths[i], ordinal }))
+    .filter(p => input.people[p.end].name === name)
+    .sort((a,b) => a.evidence.length - b.evidence.length);
+  const groups = new Map();
+  for (const { end, ...origin } of selected) {
+    if (!groups.has(end)) groups.set(end, []);
+    groups.get(end).push(origin);
+  }
+  const ends = Array.from(groups, ([i, contributors]) => ({ end: address(i), contributors }));
+  return { ...input.coverage, count: ends.length, ends };
+}
+
 function boundary(input) {
   const [operation, unit] = {
     N0: ['enumerate', 'maxBindings'], V0: ['count', 'maxInputs'],
     G0: ['one-hop', 'maxResults'], S1: ['expand', 'maxResults'],
+    G26: ['enumerate-declarations', 'maxResults'], G27: ['one-hop-incomplete', 'maxResults'],
   }[input.case];
   assert.equal(input.operation, operation);
   assert.deepEqual(Object.keys(input.limit), [unit]);
@@ -134,6 +200,18 @@ function boundary(input) {
   const output = [];
   function* units() {
     switch (operation) {
+      case 'enumerate-declarations': {
+        const result = applicability(input);
+        assert(!result.error);
+        if (!input.emptyEvidence) yield* result.declarations;
+        break;
+      }
+      case 'one-hop-incomplete':
+        assert.equal(input.depth, 1);
+        assert.equal(input.allowIncompleteStarts, true);
+        assert.equal(input.coverage.complete, false);
+        for (const path of repeated(input)) yield path.start;
+        break;
       case 'enumerate': for (const row of input.people) yield row.name; break;
       case 'count':
         assert.equal(input.query, 'from $.people.* select .name');
@@ -147,7 +225,8 @@ function boundary(input) {
     if (output.length === limit) return { used: limit, refused: limit + 1, error: 'exhausted' };
     output.push(value);
   }
-  return { used: output.length, refused: null, complete: true, result: operation === 'count' ? output.length : output };
+  return { used: output.length, refused: null, ...(operation === 'one-hop-incomplete' ? input.coverage : { complete: true }),
+    result: operation === 'count' ? output.length : output };
 }
 
 export function prepare(input) {
@@ -158,6 +237,9 @@ export function prepare(input) {
     case 'G0': case 'G0a': case 'G0b':
       return { relationships: input.predicates, paths: [...steps(input)], complete: true };
     case 'G0c': return mixed(input);
+    case 'G25': return ordinaryEntries(input);
+    case 'G26': return applicability(input);
+    case 'G27': return provenance(input);
     case 'S1': return input.queryOrder ? read(input) : reorder(input);
     default: throw new Error('Unknown standalone case');
   }

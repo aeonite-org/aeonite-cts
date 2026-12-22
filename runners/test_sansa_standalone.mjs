@@ -59,12 +59,16 @@ for (const row of suite.tests) {
     assert.deepStrictEqual(observed, expected);
   });
 }
-const core = ['N0', 'V0', 'G0', 'S1'];
+const core = ['N0', 'V0', 'G0', 'S1', 'G26', 'G27'];
 assert.deepEqual(cases, new Set(budget ? core.flatMap(c => [0, 1, 2, 3, 'empty'].map(n => c + '/' + n))
-  : [...core, 'G0a', 'G0b', 'G0c']));
+  : [...core, 'G25', 'G0a', 'G0b', 'G0c']));
 
 if (!budget) {
-  for (const id of ['s1-local-reorder', 's1-query-order', 's1-detached-rename', 'g0c-mixed', 'g0c-value-filter']) {
+  for (const id of ['s1-local-reorder', 's1-query-order', 's1-detached-rename', 'g0c-mixed', 'g0c-value-filter',
+    'g25-ordinary-entries', 'g26-request', 'g26-pin', 'g26-both', 'g26-empty-starts', 'g26-missing',
+    'g26-mismatch', 'g26-mixed-late', 'g26-mixed-first', 'g26-conflict', 'g26-empty-constraint',
+    'g26-duplicate-version', 'g27-complete-hit', 'g27-complete-zero', 'g27-incomplete-hit',
+    'g27-incomplete-zero', 'g27-strict']) {
     assert(ids.has(id), 'Missing semantic control: ' + id);
   }
 }

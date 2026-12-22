@@ -143,6 +143,91 @@
         "distinctSnapshots":true,"detachedAfterClose":{"type":"string","value":"Carol","complete":true},
         "reopened":{"type":"string","value":"Cora","complete":true}
       }
+    },
+    {
+      "id": "g25-ordinary-entries",
+      "input": {"case":"G25","people":"chain","edges":[{"id":"e1","source":"alice","target":"bob"},{"id":"e2","source":"bob","target":"carol"}],"predicate":{"type":"symbol","value":"knows"},"depth":2,"query":"from paths where end.name == \"Carol\" order by depth select ."},
+      "expected": {"local":{"paths":[["e1"],["e1","e2"]],"ends":["$.people[2]"],"complete":true,"empty":{"type":"pathSet","count":0,"complete":true}},"provider":{"paths":[["e1"],["e1","e2"]],"ends":["$.people[2]"],"complete":true,"empty":{"type":"pathSet","count":0,"complete":true}},"foreign":"incompatible","closed":"unavailable"}
+    },
+    {
+      "id": "g26-request",
+      "input": {"case":"G26","people":"pair","declarations":[{"id":"friends"},{"id":"contacts","schemaVersions":["2"]}],"schemaVersion":"2"},
+      "expected": {"schemaVersion":"2","declarations":["friends","contacts"],"paths":["friends","contacts"],"complete":true,"evidenceRead":true}
+    },
+    {
+      "id": "g26-pin",
+      "input": {"case":"G26","people":"pair","declarations":[{"id":"friends"},{"id":"contacts","schemaVersions":["2"]}],"viewVersion":"2"},
+      "expected": {"schemaVersion":"2","declarations":["friends","contacts"],"paths":["friends","contacts"],"complete":true,"evidenceRead":true}
+    },
+    {
+      "id": "g26-both",
+      "input": {"case":"G26","people":"pair","declarations":[{"id":"friends"},{"id":"contacts","schemaVersions":["2"]}],"viewVersion":"2","schemaVersion":"2"},
+      "expected": {"schemaVersion":"2","declarations":["friends","contacts"],"paths":["friends","contacts"],"complete":true,"evidenceRead":true}
+    },
+    {
+      "id": "g26-empty-starts",
+      "input": {"case":"G26","people":"pair","declarations":[{"id":"contacts","schemaVersions":["2"]},{"id":"friends"}],"schemaVersion":"2","emptyStarts":true},
+      "expected": {"schemaVersion":"2","declarations":["contacts","friends"],"paths":[],"complete":true,"evidenceRead":true}
+    },
+    {
+      "id": "g26-missing",
+      "input": {"case":"G26","people":"pair","declarations":[{"id":"contacts","schemaVersions":["2"]}]},
+      "expected": {"error":"unsupported","evidenceRead":false}
+    },
+    {
+      "id": "g26-mismatch",
+      "input": {"case":"G26","people":"pair","declarations":[{"id":"contacts","schemaVersions":["2"]}],"schemaVersion":"02"},
+      "expected": {"error":"unsupported","evidenceRead":false}
+    },
+    {
+      "id": "g26-mixed-late",
+      "input": {"case":"G26","people":"pair","declarations":[{"id":"friends"},{"id":"contacts","schemaVersions":["2"]}],"emptyStarts":true},
+      "expected": {"error":"unsupported","evidenceRead":false}
+    },
+    {
+      "id": "g26-mixed-first",
+      "input": {"case":"G26","people":"pair","declarations":[{"id":"contacts","schemaVersions":["2"]},{"id":"friends"}],"viewVersion":"1","emptyStarts":true},
+      "expected": {"error":"unsupported","evidenceRead":false}
+    },
+    {
+      "id": "g26-conflict",
+      "input": {"case":"G26","people":"pair","declarations":[{"id":"friends"},{"id":"contacts","schemaVersions":["2"]}],"schemaVersion":"2","viewVersion":"1"},
+      "expected": {"error":"incompatible","evidenceRead":false}
+    },
+    {
+      "id": "g26-empty-constraint",
+      "input": {"case":"G26","people":"pair","declarations":[{"id":"friends"},{"id":"bad","schemaVersions":[]}],"emptyStarts":true,"schemaVersion":"2"},
+      "expected": {"error":"invalid-mapping","evidenceRead":false}
+    },
+    {
+      "id": "g26-duplicate-version",
+      "input": {"case":"G26","people":"pair","declarations":[{"id":"bad","schemaVersions":["2","2"]}],"schemaVersion":"2"},
+      "expected": {"error":"invalid-mapping","evidenceRead":false}
+    },
+    {
+      "id": "g27-complete-hit",
+      "input": {"case":"G27","people":"chain","edges":[{"id":"e1","source":"alice","target":"bob"},{"id":"e2","source":"bob","target":"carol"}],"predicate":{"type":"symbol","value":"knows"},"depth":2,"repeat":[0,0],"coverage":{"complete":true,"reasons":[]},"query":"from paths where end.name == \"Carol\" order by depth select .","queryOrder":[3,2,1,0],"allowIncompleteStarts":true},
+      "expected": {"complete":true,"reasons":[],"count":1,"ends":[{"end":"$.people[2]","contributors":[{"start":1,"ordinal":0,"evidence":["e1","e2"]},{"start":0,"ordinal":1,"evidence":["e1","e2"]}]}]}
+    },
+    {
+      "id": "g27-complete-zero",
+      "input": {"case":"G27","people":"chain","edges":[{"id":"e1","source":"alice","target":"bob"},{"id":"e2","source":"bob","target":"carol"}],"predicate":{"type":"symbol","value":"knows"},"depth":2,"repeat":[0,0],"coverage":{"complete":true,"reasons":[]},"query":"from paths where end.name == \"Absent\" order by depth select .","queryOrder":[3,2,1,0],"allowIncompleteStarts":true},
+      "expected": {"complete":true,"reasons":[],"count":0,"ends":[]}
+    },
+    {
+      "id": "g27-incomplete-hit",
+      "input": {"case":"G27","people":"chain","edges":[{"id":"e1","source":"alice","target":"bob"},{"id":"e2","source":"bob","target":"carol"}],"predicate":{"type":"symbol","value":"knows"},"depth":2,"repeat":[0,0],"coverage":{"complete":false,"reasons":["limited-source"]},"query":"from paths where end.name == \"Carol\" order by depth select .","queryOrder":[3,2,1,0],"allowIncompleteStarts":true},
+      "expected": {"complete":false,"reasons":["limited-source"],"count":1,"ends":[{"end":"$.people[2]","contributors":[{"start":1,"ordinal":0,"evidence":["e1","e2"]},{"start":0,"ordinal":1,"evidence":["e1","e2"]}]}]}
+    },
+    {
+      "id": "g27-incomplete-zero",
+      "input": {"case":"G27","people":"chain","edges":[{"id":"e1","source":"alice","target":"bob"},{"id":"e2","source":"bob","target":"carol"}],"predicate":{"type":"symbol","value":"knows"},"depth":2,"repeat":[0,0],"coverage":{"complete":false,"reasons":["limited-source"]},"query":"from paths where end.name == \"Absent\" order by depth select .","queryOrder":[3,2,1,0],"allowIncompleteStarts":true},
+      "expected": {"complete":false,"reasons":["limited-source"],"count":0,"ends":[]}
+    },
+    {
+      "id": "g27-strict",
+      "input": {"case":"G27","people":"chain","edges":[{"id":"e1","source":"alice","target":"bob"},{"id":"e2","source":"bob","target":"carol"}],"predicate":{"type":"symbol","value":"knows"},"depth":2,"repeat":[0,0],"coverage":{"complete":false,"reasons":["limited-source"]},"allowIncompleteStarts":false,"query":"from paths where end.name == \"Carol\" order by depth select .","queryOrder":[3,2,1,0]},
+      "expected": {"error":"incompatible"}
     }
   ]
 }
