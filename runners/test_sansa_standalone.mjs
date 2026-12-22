@@ -61,10 +61,15 @@ for (const row of suite.tests) {
 }
 const core = ['N0', 'V0', 'G0', 'S1', 'G26', 'G27'];
 assert.deepEqual(cases, new Set(budget ? [
+  'G7/0', 'G7/2', 'G7/3', 'G7/4', 'G7/empty',
   'G20/0', 'G20/7', 'G20/8', 'G20/9', 'G20/empty',
   ...core.flatMap(c => [0, 1, 2, 3, 'empty'].map(n => c + '/' + n))]
-  : [...core, 'G20', 'G25', 'G0a', 'G0b', 'G0c']));
+  : [...core, 'G7', 'G20', 'G25', 'G0a', 'G0b', 'G0c']));
 
+for (const suffix of budget ? ['zero', 'short', 'exact', 'spare', 'empty']
+  : ['ordered', 'permuted', 'typed', 'incomplete-zero', 'missing', 'container', 'binding']) {
+  assert(ids.has('g7-' + suffix), 'Missing G7 control: ' + suffix);
+}
 for (const suffix of budget ? ['zero', 'short', 'exact', 'spare', 'repeat', 'empty']
   : ['direct', 'descending', 'subset', 'repeat', 'empty']) {
   assert(ids.has('g20-' + suffix), 'Missing G20 control: ' + suffix);

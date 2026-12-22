@@ -2,6 +2,8 @@
   "id": "standalone-budget",
   "track": "execution-budget",
   "fixtures": {
+    "depths": [{"id":"alice","name":"Alice"},{"id":"bob","name":"Bob","depth":"4000"},{"id":"carol","name":"Carol","depth":"4900"},{"id":"dave","name":"Dave","depth":"4400"}],
+
     "contacts": [{"id":"alice","name":"Alice"},{"id":"bob","name":"Bob"},{"id":"carol","name":"Carol"},{"id":"dave","name":"Dave"}],
     "pair": [
       {
@@ -602,6 +604,31 @@
       "id": "g20-empty",
       "input": {"case":"G20","people":"contacts","selector":"$.people.\\alice\\","predicate":{"type":"symbol","value":"knows"},"depth":2,"edges":[{"id":"R1","source":"alice","target":"bob"},{"id":"R2","source":"alice","target":"carol"},{"id":"R3","source":"bob","target":"carol"},{"id":"R4","source":"bob","target":"dave"},{"id":"R5","source":"dave","target":"carol"}],"query":"from paths order by depth desc select .","indices":[],"operation":"subgraph","limit":{"maxResults":0}},
       "expected": {"used":0,"refused":null,"complete":true,"result":{"nodes":[],"relationships":[]}}
+    },
+    {
+      "id": "g7-zero",
+      "input": {"case":"G7","people":"depths","selector":"$.people.\\alice\\","predicate":{"type":"symbol","value":"knows"},"depth":2,"edges":[{"id":"R1","source":"alice","target":"bob"},{"id":"R2","source":"alice","target":"carol"},{"id":"R3","source":"bob","target":"carol"},{"id":"R4","source":"bob","target":"dave"},{"id":"R5","source":"dave","target":"carol"}],"query":"from paths where end.depth > 4000 order by depth select { location = end.name oceanDepth = end.depth depth = depth }","operation":"project-depth","limit":{"maxResults":0}},
+      "expected": {"used":0,"refused":1,"error":"exhausted"}
+    },
+    {
+      "id": "g7-short",
+      "input": {"case":"G7","people":"depths","selector":"$.people.\\alice\\","predicate":{"type":"symbol","value":"knows"},"depth":2,"edges":[{"id":"R1","source":"alice","target":"bob"},{"id":"R2","source":"alice","target":"carol"},{"id":"R3","source":"bob","target":"carol"},{"id":"R4","source":"bob","target":"dave"},{"id":"R5","source":"dave","target":"carol"}],"query":"from paths where end.depth > 4000 order by depth select { location = end.name oceanDepth = end.depth depth = depth }","operation":"project-depth","limit":{"maxResults":2}},
+      "expected": {"used":2,"refused":3,"error":"exhausted"}
+    },
+    {
+      "id": "g7-exact",
+      "input": {"case":"G7","people":"depths","selector":"$.people.\\alice\\","predicate":{"type":"symbol","value":"knows"},"depth":2,"edges":[{"id":"R1","source":"alice","target":"bob"},{"id":"R2","source":"alice","target":"carol"},{"id":"R3","source":"bob","target":"carol"},{"id":"R4","source":"bob","target":"dave"},{"id":"R5","source":"dave","target":"carol"}],"query":"from paths where end.depth > 4000 order by depth select { location = end.name oceanDepth = end.depth depth = depth }","operation":"project-depth","limit":{"maxResults":3}},
+      "expected": {"used":3,"refused":null,"complete":true,"result":[1,2,3]}
+    },
+    {
+      "id": "g7-spare",
+      "input": {"case":"G7","people":"depths","selector":"$.people.\\alice\\","predicate":{"type":"symbol","value":"knows"},"depth":2,"edges":[{"id":"R1","source":"alice","target":"bob"},{"id":"R2","source":"alice","target":"carol"},{"id":"R3","source":"bob","target":"carol"},{"id":"R4","source":"bob","target":"dave"},{"id":"R5","source":"dave","target":"carol"}],"query":"from paths where end.depth > 4000 order by depth select { location = end.name oceanDepth = end.depth depth = depth }","operation":"project-depth","limit":{"maxResults":4}},
+      "expected": {"used":3,"refused":null,"complete":true,"result":[1,2,3]}
+    },
+    {
+      "id": "g7-empty",
+      "input": {"case":"G7","people":"depths","selector":"$.people.\\alice\\","predicate":{"type":"symbol","value":"knows"},"depth":2,"edges":[{"id":"R1","source":"alice","target":"bob"},{"id":"R2","source":"alice","target":"carol"},{"id":"R3","source":"bob","target":"carol"},{"id":"R4","source":"bob","target":"dave"},{"id":"R5","source":"dave","target":"carol"}],"query":"from paths where end.depth > 4900 order by depth select { location = end.name oceanDepth = end.depth depth = depth }","operation":"project-depth","limit":{"maxResults":0}},
+      "expected": {"used":0,"refused":null,"complete":true,"result":[]}
     }
   ]
 }
