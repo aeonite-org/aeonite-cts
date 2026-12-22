@@ -1,18 +1,22 @@
-# ListOperations working 0.1
+# ListOperations snapshot 0.1 and working 0.2
 
-The [mutable manifest](aeonic-list-cts.v1.next.json) reserves a future
+The default is [frozen 0.1](aeonic-list-cts.v1.snapshot-0.1.json).
+Pass `--next` for working 0.2. Its [mutable manifest](aeonic-list-cts.v1.next.json) reserves a future
 snapshot ID. No stable claim is issued. Use Python 3.9 or later with
 runners/requirements-aeonic-operations.txt and the
-[pinned Specs](https://github.com/aeonite-org/aeonite-specs/tree/3755f26ea4688380d899d1ecde2067319af9c8b2)
+[pinned Specs](https://github.com/aeonite-org/aeonite-specs/tree/30994a435c3ed13166efa3480727cb943e40ae60)
 or identical source, schema and defaults. Run from the CTS root.
 
 ~~~sh
 python3 runners/run_aeonic_list.py --specs-root ../aeonite-specs --check-only
+python3 runners/run_aeonic_list.py --specs-root ../aeonite-specs --check-only --next
 AEONIC_LIST_SPECS_ROOT=../aeonite-specs python3 -m unittest discover -s runners -p test_aeonic_list.py
 python3 runners/run_aeonic_list.py --specs-root ../aeonite-specs --sut 'node path/to/adapter.mjs'
 ~~~
 
-Check-only regenerates the eight suites and manifest in memory, verifies
+Only next regenerates the eight suites and manifest in memory. The frozen
+runner checks the pinned manifest and its independent suite copies without
+importing the working generator. Each mode verifies
 their bytes and the three Specs hashes, validates settings and result
 shapes and checks positive requests. The unit tests check successful
 expectations independently and exercise runner failures with response
@@ -43,3 +47,18 @@ steps, checks each complete result and compares element sequences separately
 from outer annotations. A successful run reports four law assertions.
 Native immutability, shared-subtree accounting and destination authorization
 require separate implementation or application checks.
+
+## Capture and maintenance
+
+Only complete frozen execution sets `frozen_artifact_execution`. Both
+targets verify their inputs again before reporting success. The runner
+always reports `stable_conformance_claim` as false. See the
+[capture record](../../../docs/conformance/list-snapshot-0.1/verification.json)
+for the merged provider runs, exact inputs and runtime versions.
+
+Keep the snapshot and its historical evidence unchanged. Regenerate only
+the working files after intentional vector or working pin changes.
+
+~~~sh
+PYTHONPATH=runners python3 -c 'from run_aeonic_list import ROOT, corpus; [(ROOT / path).write_bytes(data) for path, data in corpus().items()]'
+~~~

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate or exercise the working list binding. Never issue a stable claim."""
+"""Validate or exercise ListOperations snapshot 0.1 or working 0.2. Never issue a stable claim."""
 
 import argparse
 import hashlib
@@ -14,17 +14,19 @@ from jsonschema import Draft202012Validator, ValidationError, SchemaError
 
 LANE = "aeonic-list"
 ROOT = Path(__file__).resolve().parents[1] / "cts" / LANE / "v1"
+FROZEN = "aeonic-list-cts.v1.snapshot-0.1.json"
+FROZEN_SHA256 = "4268b7623a1069960f104c04c37f8fcb751aed013cc3265f9aeb5b8d63312634"
 MANIFEST = LANE + "-cts.v1.next.json"
 MAX_PROTOCOL_BYTES = 8 * 1024 * 1024
-SPEC_REVISION = "3755f26ea4688380d899d1ecde2067319af9c8b2"
+SPEC_REVISION = "30994a435c3ed13166efa3480727cb943e40ae60"
 PINS = {
     "source": {
         "path": "sources/aes/v1/aeonic-list-v1.aeon",
-        "sha256": "155ce39643ae9c8a552d95b2c7537f156c0e8c171810114065511f308b82e98c",
+        "sha256": "10727719ecc63aa20760195efb4f00c6e276b5ecde0e5c6e5df45bc4878133c5",
     },
     "schema": {
         "path": "resources/aeonic-operations/v1/list-contract.schema.json",
-        "sha256": "0033220c8e851af0d43a006ebc6de1541d9f03e19a62fc073db7c664411e2cad",
+        "sha256": "a5b7f1a2f3816dae39087086b8ee8d6a6fa6d490ba59afb96fd74534ff7c1f50",
     },
     "defaults": {
         "path": "resources/aeonic-operations/v1/list-resource-defaults.json",
@@ -176,7 +178,7 @@ def corpus():
         profile=PROFILE,
         capability="ListOperations",
         target=LANE + "-v1-next",
-        snapshot_id=LANE + "-cts-v1-snapshot-0.1",
+        snapshot_id=LANE + "-cts-v1-snapshot-0.2",
         conformance=dict(surface="working-next", stable=False),
         specification_revision=SPEC_REVISION,
         **PINS
@@ -192,7 +194,7 @@ def corpus():
     return files
 
 
-def prepare(root, specs):
+def prepare(root, specs, *, working=False):
     checked = {}
 
     def read(path, expected):
@@ -201,9 +203,9 @@ def prepare(root, specs):
         checked[path] = expected
         return data
 
-    expected = corpus()
-    name = MANIFEST
-    manifest = decode(read(root / name, digest(expected[name])))
+    name = MANIFEST if working else FROZEN
+    expected = digest(corpus()[name]) if working else FROZEN_SHA256
+    manifest = decode(read(root / name, expected))
     meta = manifest["meta"]
     inputs = {
         k: read(specs / meta[k]["path"], meta[k]["sha256"])
@@ -285,7 +287,33 @@ def verify(response, expected):
 
 def check_laws(call):
     """Use actual successful values as the next operands."""
-    from list_vectors import A, B, C, X, Y, seq, request, ok, number
+
+    # Fixed law inputs, independent of the mutable example generator.
+    def number(x):
+        return dict(category="finiteNumber", value=str(x))
+
+    def seq(*values):
+        return dict(category="list", elements=list(values))
+
+    def request(op, args):
+        return dict(
+            binding="aeonic.operations.list.v1", operation=op, input=dict(operands=args)
+        )
+
+    def ok(op, value, work):
+        return dict(
+            outcome="value",
+            operation=op,
+            value=value,
+            metadata=dict(referencesPresent=False),
+            work=str(work),
+        )
+
+    A = dict(category="string", value="é")
+    B = number("1.0")
+    C = dict(category="string", value="e\u0301")
+    X = dict(seq(A, B, C), metadata=dict(datatype="list", identity="outer"))
+    Y = seq(C, B, A)
 
     def step(key, op, args, out, w=1):
         return call("law-" + key, dict(request=request(op, args)), ok(op, out, w), {})
@@ -344,17 +372,18 @@ def execute(args, rows, defaults, checked, meta, manifest_sha256):
         require(
             digest(path.read_bytes()) == sha, "Changed during execution: " + str(path)
         )
+    complete = completed == len(rows) + 10 and laws == 4
     return dict(
         target=meta["target"],
         snapshot_id=meta["snapshot_id"],
         specification_revision=meta["specification_revision"],
         manifest_sha256=manifest_sha256,
         law_assertions=laws,
-        frozen_artifact_execution=False,
+        frozen_artifact_execution=complete and manifest_sha256 == FROZEN_SHA256,
         cases=len(rows),
         executions=completed,
         artifact_validation=True,
-        complete_passing_execution=completed == len(rows) + 10 and laws == 4,
+        complete_passing_execution=complete,
         stable_conformance_claim=False,
     )
 
@@ -362,6 +391,7 @@ def execute(args, rows, defaults, checked, meta, manifest_sha256):
 def main():
     p = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     p.add_argument("--specs-root", type=Path, required=True)
+    p.add_argument("--next", action="store_true", help="Select mutable working 0.2")
     mode = p.add_mutually_exclusive_group(required=True)
     mode.add_argument("--check-only", action="store_true")
     mode.add_argument("--sut", help="Trusted cts.protocol.v1 adapter command")
@@ -373,7 +403,7 @@ def main():
     try:
         if not args.check_only:
             require(bool(shlex.split(args.sut)), "No command")
-        report = execute(args, *prepare(ROOT, args.specs_root))
+        report = execute(args, *prepare(ROOT, args.specs_root, working=args.next))
     except (
         OSError,
         ValueError,

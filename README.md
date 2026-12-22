@@ -644,5 +644,5 @@ Pass `--next` for working 0.2. Protocol execution alone cannot certify a provide
 
 ### Aeonic ListOperations
 
-[Mutable round one](cts/aeonic-list/v1/README.md) covers length, at, slice,
+[Frozen 0.1 and working 0.2](cts/aeonic-list/v1/README.md) cover length, at, slice,
 reverse and concat with recursive preservation and four live laws. No stable claim.
