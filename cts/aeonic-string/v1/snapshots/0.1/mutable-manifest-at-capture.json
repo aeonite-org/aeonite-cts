@@ -1,0 +1,45 @@
+{
+  "meta": {
+    "lane": "aeonic-string",
+    "sut_protocol": "cts.protocol.v1",
+    "binding": "aeonic.operations.string.v1",
+    "profile": "aeon.string.scalar.v1",
+    "capability": "StringOperations",
+    "target": "aeonic-string-v1-next",
+    "snapshot_id": "aeonic-string-cts-v1-snapshot-0.2",
+    "conformance": {
+      "surface": "working-next",
+      "stable": false
+    },
+    "specification_revision": "c65ba2321adf34793bf26d08e7ae9d345f1ef6a9",
+    "source": {
+      "path": "sources/aes/v1/aeonic-string-v1.aeon",
+      "sha256": "2898c1b84bf63ac6d4f7a32c94308f3c3780c044d1c2a2d60b0ba8fc04877ae1"
+    },
+    "schema": {
+      "path": "resources/aeonic-operations/v1/string-contract.schema.json",
+      "sha256": "1cb309eda50163fe2a3978754c5ce867ea55f59ab5ab3ffdae5dedce4d8055da"
+    },
+    "defaults": {
+      "path": "resources/aeonic-operations/v1/string-resource-defaults.json",
+      "sha256": "b5970ce07a77f17947766048d29ff80b61a483641c8d41d905cccc80c633aa0b"
+    }
+  },
+  "suites": [
+    {
+      "id": "operations",
+      "file": "suites/operations.json",
+      "content_sha256": "8e47e1a3c69de9b1c806ee787f732dcf7ca0f66d278dcc9a72fec0e7198a7414"
+    },
+    {
+      "id": "diagnostics",
+      "file": "suites/diagnostics.json",
+      "content_sha256": "21e02a7fa917e5404a5c9e87257407b9546f1c68f271ceb52b2cd7f687f1f88b"
+    },
+    {
+      "id": "resources",
+      "file": "suites/resources.json",
+      "content_sha256": "07d76f88b2ff49a7f8394f63eee1a2d6d87c752f28bb6ab9db8898206c7e1ea6"
+    }
+  ]
+}
