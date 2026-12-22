@@ -1,6 +1,7 @@
 {
   "id": "standalone",
   "track": "semantic",
+  "edgeSets": {"mixed": [{"id":"R1","source":"alice","target":"bob","predicate":{"type":"string","value":"knows"}},{"id":"R2","source":"alice","target":"carol","predicate":{"type":"symbol","value":"knows"}},{"id":"R3","source":"bob","target":"carol","predicate":{"type":"symbol","value":"follows"}},{"id":"R4","source":"bob","target":"dave","predicate":{"type":"symbol","value":"knows"}},{"id":"R5","source":"dave","target":"carol","predicate":{"type":"toggle","value":"yes"}}]},
   "fixtures": {
     "depths": [{"id":"alice","name":"Alice"},{"id":"bob","name":"Bob","depth":"4000"},{"id":"carol","name":"Carol","depth":"4900"},{"id":"dave","name":"Dave","depth":"4400"}],
     "exactDepth": [{"id":"alice","name":"Alice"},{"id":"bob","name":"Bob","depth":"4000"},{"id":"carol","name":"9007199254740993","depth":"9007199254740993"},{"id":"dave","name":"Dave","depth":"4400"}],
@@ -294,6 +295,21 @@
       "id": "g7-binding",
       "input": {"case":"G7","people":"depths","bindingQuery":"from $.people[2] where .depth > 4000 select .","invalidQuery":"from $.people[2] order by depth select ."},
       "expected": {"selected":["$.people[2]"],"bareDepth":"rejected"}
+    },
+    {
+      "id": "g16-select",
+      "input": {"case":"G16","people":"depths","edges":"mixed","predicateTypes":["string","symbol","toggle"],"bindingQuery":"from $.people[0] select .","depth":2,"orderQuery":"from paths order by depth desc select .","query":"from paths where end.depth > 4000 order by depth select { location = end.name oceanDepth = end.depth depth = depth }","storedQuery":"from $.people[2] select { depth = .depth }"},
+      "expected": {"start":"$.people[0]","storedDepth":"4900","order":[2,3,0,1],"selected":[["R1","R3"],["R1","R4"],["R1"],["R2"]],"records":[{"ordinal":3,"location":"Carol","oceanDepth":"4900","depth":1},{"ordinal":0,"location":"Carol","oceanDepth":"4900","depth":2},{"ordinal":1,"location":"Dave","oceanDepth":"4400","depth":2}]}
+    },
+    {
+      "id": "g16-repeat",
+      "input": {"case":"G16","people":"depths","edges":"mixed","predicateTypes":["string","symbol","toggle"],"bindingQuery":"from $.people[0] select .","depth":2,"orderQuery":"from paths order by depth desc select .","query":"from paths where end.depth > 4000 order by depth select { location = end.name oceanDepth = end.depth depth = depth }","indices":[0,0,2],"storedQuery":"from $.people[2] select { depth = .depth }"},
+      "expected": {"start":"$.people[0]","storedDepth":"4900","order":[2,3,0,1],"selected":[["R1","R3"],["R1","R3"],["R1"]],"records":[{"ordinal":0,"location":"Carol","oceanDepth":"4900","depth":2},{"ordinal":1,"location":"Carol","oceanDepth":"4900","depth":2}]}
+    },
+    {
+      "id": "g16-typed",
+      "input": {"case":"G16","people":"depths","edges":"mixed","predicateTypes":["string","symbol","toggle"],"comparisons":[{"type":"string","value":"knows"},{"type":"symbol","value":"knows"},{"type":"symbol","value":"follows"},{"type":"toggle","value":"yes"},{"type":"toggle","value":"on"}]},
+      "expected": {"unrestricted":"incompatible-comparison","matches":[{"positions":[0],"assertions":[0]},{"positions":[0,2],"assertions":[1,3]},{"positions":[1],"assertions":[2]},{"positions":[0],"assertions":[4]},{"positions":[],"assertions":[]}]}
     }
   ]
 }

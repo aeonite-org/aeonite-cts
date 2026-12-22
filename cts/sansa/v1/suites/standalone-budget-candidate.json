@@ -1,6 +1,7 @@
 {
   "id": "standalone-budget",
   "track": "execution-budget",
+  "edgeSets": {"mixed": [{"id":"R1","source":"alice","target":"bob","predicate":{"type":"string","value":"knows"}},{"id":"R2","source":"alice","target":"carol","predicate":{"type":"symbol","value":"knows"}},{"id":"R3","source":"bob","target":"carol","predicate":{"type":"symbol","value":"follows"}},{"id":"R4","source":"bob","target":"dave","predicate":{"type":"symbol","value":"knows"}},{"id":"R5","source":"dave","target":"carol","predicate":{"type":"toggle","value":"yes"}}]},
   "fixtures": {
     "missingDaveLocation": [{"id":"alice","name":"Alice"},{"id":"bob","name":"Bob","depth":"4000"},{"id":"carol","name":"Carol","depth":"4900"},{"id":"dave","depth":"4400"}],
     "missingCarolLocation": [{"id":"alice","name":"Alice"},{"id":"bob","name":"Bob","depth":"4000"},{"id":"carol","depth":"4900"},{"id":"dave","name":"Dave","depth":"4400"}],
@@ -630,6 +631,106 @@
     {
       "id": "g7-empty",
       "input": {"case":"G7","people":"depths","selector":"$.people.\\alice\\","predicate":{"type":"symbol","value":"knows"},"depth":2,"edges":[{"id":"R1","source":"alice","target":"bob"},{"id":"R2","source":"alice","target":"carol"},{"id":"R3","source":"bob","target":"carol"},{"id":"R4","source":"bob","target":"dave"},{"id":"R5","source":"dave","target":"carol"}],"query":"from paths where end.depth > 4900 order by depth select { location = end.name oceanDepth = end.depth depth = depth }","operation":"project-depth","limit":{"maxResults":0}},
+      "expected": {"used":0,"refused":null,"complete":true,"result":[]}
+    },
+    {
+      "id": "g16-enumerate-symbols-zero",
+      "input": {"case":"G16","people":"depths","edges":"mixed","predicateTypes":["string","symbol","toggle"],"operation":"enumerate-symbols","limit":{"maxResults":0},"predicateType":"symbol"},
+      "expected": {"used":0,"refused":1,"error":"exhausted"}
+    },
+    {
+      "id": "g16-enumerate-symbols-short",
+      "input": {"case":"G16","people":"depths","edges":"mixed","predicateTypes":["string","symbol","toggle"],"operation":"enumerate-symbols","limit":{"maxResults":2},"predicateType":"symbol"},
+      "expected": {"used":2,"refused":3,"error":"exhausted"}
+    },
+    {
+      "id": "g16-enumerate-symbols-exact",
+      "input": {"case":"G16","people":"depths","edges":"mixed","predicateTypes":["string","symbol","toggle"],"operation":"enumerate-symbols","limit":{"maxResults":3},"predicateType":"symbol"},
+      "expected": {"used":3,"refused":null,"complete":true,"result":[1,2,3]}
+    },
+    {
+      "id": "g16-enumerate-symbols-spare",
+      "input": {"case":"G16","people":"depths","edges":"mixed","predicateTypes":["string","symbol","toggle"],"operation":"enumerate-symbols","limit":{"maxResults":4},"predicateType":"symbol"},
+      "expected": {"used":3,"refused":null,"complete":true,"result":[1,2,3]}
+    },
+    {
+      "id": "g16-enumerate-symbols-empty",
+      "input": {"case":"G16","people":"depths","edges":[],"predicateTypes":["string","symbol","toggle"],"operation":"enumerate-symbols","limit":{"maxResults":0},"predicateType":"symbol"},
+      "expected": {"used":0,"refused":null,"complete":true,"result":[]}
+    },
+    {
+      "id": "g16-match-symbols-zero",
+      "input": {"case":"G16","people":"depths","edges":"mixed","predicateTypes":["string","symbol","toggle"],"operation":"match-symbols","limit":{"maxResults":0},"equals":{"type":"symbol","value":"knows"}},
+      "expected": {"used":0,"refused":1,"error":"exhausted"}
+    },
+    {
+      "id": "g16-match-symbols-short",
+      "input": {"case":"G16","people":"depths","edges":"mixed","predicateTypes":["string","symbol","toggle"],"operation":"match-symbols","limit":{"maxResults":1},"equals":{"type":"symbol","value":"knows"}},
+      "expected": {"used":1,"refused":2,"error":"exhausted"}
+    },
+    {
+      "id": "g16-match-symbols-exact",
+      "input": {"case":"G16","people":"depths","edges":"mixed","predicateTypes":["string","symbol","toggle"],"operation":"match-symbols","limit":{"maxResults":2},"equals":{"type":"symbol","value":"knows"}},
+      "expected": {"used":2,"refused":null,"complete":true,"result":[1,3]}
+    },
+    {
+      "id": "g16-match-symbols-spare",
+      "input": {"case":"G16","people":"depths","edges":"mixed","predicateTypes":["string","symbol","toggle"],"operation":"match-symbols","limit":{"maxResults":3},"equals":{"type":"symbol","value":"knows"}},
+      "expected": {"used":2,"refused":null,"complete":true,"result":[1,3]}
+    },
+    {
+      "id": "g16-match-symbols-empty",
+      "input": {"case":"G16","people":"depths","edges":"mixed","predicateTypes":["string","symbol","toggle"],"operation":"match-symbols","limit":{"maxResults":0},"equals":{"type":"symbol","value":"absent"}},
+      "expected": {"used":0,"refused":null,"complete":true,"result":[]}
+    },
+    {
+      "id": "g16-count-matches-zero",
+      "input": {"case":"G16","people":"depths","edges":"mixed","predicateTypes":["string","symbol","toggle"],"operation":"count-matches","limit":{"maxInputs":0},"equals":{"type":"symbol","value":"knows"}},
+      "expected": {"used":0,"refused":1,"error":"exhausted"}
+    },
+    {
+      "id": "g16-count-matches-short",
+      "input": {"case":"G16","people":"depths","edges":"mixed","predicateTypes":["string","symbol","toggle"],"operation":"count-matches","limit":{"maxInputs":1},"equals":{"type":"symbol","value":"knows"}},
+      "expected": {"used":1,"refused":2,"error":"exhausted"}
+    },
+    {
+      "id": "g16-count-matches-exact",
+      "input": {"case":"G16","people":"depths","edges":"mixed","predicateTypes":["string","symbol","toggle"],"operation":"count-matches","limit":{"maxInputs":2},"equals":{"type":"symbol","value":"knows"}},
+      "expected": {"used":2,"refused":null,"complete":true,"result":2}
+    },
+    {
+      "id": "g16-count-matches-spare",
+      "input": {"case":"G16","people":"depths","edges":"mixed","predicateTypes":["string","symbol","toggle"],"operation":"count-matches","limit":{"maxInputs":3},"equals":{"type":"symbol","value":"knows"}},
+      "expected": {"used":2,"refused":null,"complete":true,"result":2}
+    },
+    {
+      "id": "g16-count-matches-empty",
+      "input": {"case":"G16","people":"depths","edges":"mixed","predicateTypes":["string","symbol","toggle"],"operation":"count-matches","limit":{"maxInputs":0},"equals":{"type":"symbol","value":"absent"}},
+      "expected": {"used":0,"refused":null,"complete":true,"result":0}
+    },
+    {
+      "id": "g16-project-repeat-zero",
+      "input": {"case":"G16","people":"depths","edges":"mixed","predicateTypes":["string","symbol","toggle"],"operation":"project-repeat","limit":{"maxResults":0},"bindingQuery":"from $.people[0] select .","depth":2,"orderQuery":"from paths order by depth desc select .","query":"from paths where end.depth > 4000 order by depth select { location = end.name oceanDepth = end.depth depth = depth }","indices":[0,0,2]},
+      "expected": {"used":0,"refused":1,"error":"exhausted"}
+    },
+    {
+      "id": "g16-project-repeat-short",
+      "input": {"case":"G16","people":"depths","edges":"mixed","predicateTypes":["string","symbol","toggle"],"operation":"project-repeat","limit":{"maxResults":1},"bindingQuery":"from $.people[0] select .","depth":2,"orderQuery":"from paths order by depth desc select .","query":"from paths where end.depth > 4000 order by depth select { location = end.name oceanDepth = end.depth depth = depth }","indices":[0,0,2]},
+      "expected": {"used":1,"refused":2,"error":"exhausted"}
+    },
+    {
+      "id": "g16-project-repeat-exact",
+      "input": {"case":"G16","people":"depths","edges":"mixed","predicateTypes":["string","symbol","toggle"],"operation":"project-repeat","limit":{"maxResults":2},"bindingQuery":"from $.people[0] select .","depth":2,"orderQuery":"from paths order by depth desc select .","query":"from paths where end.depth > 4000 order by depth select { location = end.name oceanDepth = end.depth depth = depth }","indices":[0,0,2]},
+      "expected": {"used":2,"refused":null,"complete":true,"result":[0,1]}
+    },
+    {
+      "id": "g16-project-repeat-spare",
+      "input": {"case":"G16","people":"depths","edges":"mixed","predicateTypes":["string","symbol","toggle"],"operation":"project-repeat","limit":{"maxResults":3},"bindingQuery":"from $.people[0] select .","depth":2,"orderQuery":"from paths order by depth desc select .","query":"from paths where end.depth > 4000 order by depth select { location = end.name oceanDepth = end.depth depth = depth }","indices":[0,0,2]},
+      "expected": {"used":2,"refused":null,"complete":true,"result":[0,1]}
+    },
+    {
+      "id": "g16-project-repeat-empty",
+      "input": {"case":"G16","people":"depths","edges":"mixed","predicateTypes":["string","symbol","toggle"],"operation":"project-repeat","limit":{"maxResults":0},"bindingQuery":"from $.people[0] select .","depth":2,"orderQuery":"from paths order by depth desc select .","query":"from paths where end.depth > 4000 order by depth select { location = end.name oceanDepth = end.depth depth = depth }","indices":[]},
       "expected": {"used":0,"refused":null,"complete":true,"result":[]}
     }
   ]

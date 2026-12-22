@@ -50,21 +50,39 @@ for (const row of suite.tests) {
   assert.equal(Object.hasOwn(input, 'limit'), budget);
   assert.equal(Object.hasOwn(input, 'operation'), budget);
   assert.ok(Array.isArray(suite.fixtures[input.people]));
-  const key = input.case + (budget ? '/' + (row.id.endsWith('-empty') ? 'empty' : Object.values(input.limit)[0]) : '');
+  if (budget && input.case === 'G16') {
+    const n = input.operation === 'enumerate-symbols' ? 3 : 2;
+    const suffix = row.id.split('-').at(-1);
+    const caps = { zero: 0, short: n - 1, exact: n, spare: n + 1, empty: 0 };
+    const unit = input.operation === 'count-matches' ? 'maxInputs' : 'maxResults';
+    assert.equal(row.id, 'g16-' + input.operation + '-' + suffix);
+    assert.deepEqual(input.limit, { [unit]: caps[suffix] });
+  }
+  const family = budget && input.case === 'G16' ? 'G16/' + input.operation : input.case;
+  const key = family + (budget ? '/' + (row.id.endsWith('-empty') ? 'empty' : Object.values(input.limit)[0]) : '');
   cases.add(key);
   if (selected && !selected.has(row.id)) continue;
   test([adapter ? 'adapter' : 'preparation', track, row.id].join(' / '), async () => {
-    const request = structuredClone({ ...input, people: suite.fixtures[input.people] });
+    const prepared = { ...input, people: suite.fixtures[input.people] };
+    if (typeof input.edges === 'string') {
+      prepared.edges = suite.edgeSets[input.edges];
+      assert(Array.isArray(prepared.edges));
+    }
+    const request = structuredClone(prepared);
     const observed = await run(request);
     assert.deepStrictEqual(observed, expected);
   });
 }
 const core = ['N0', 'V0', 'G0', 'S1', 'G26', 'G27'];
 assert.deepEqual(cases, new Set(budget ? [
+  ...['enumerate-symbols', 'match-symbols', 'count-matches', 'project-repeat'].flatMap(op => {
+    const n = op === 'enumerate-symbols' ? 3 : 2;
+    return [0, n - 1, n, n + 1, 'empty'].map(cap => 'G16/' + op + '/' + cap);
+  }),
   'G7/0', 'G7/2', 'G7/3', 'G7/4', 'G7/empty',
   'G20/0', 'G20/7', 'G20/8', 'G20/9', 'G20/empty',
   ...core.flatMap(c => [0, 1, 2, 3, 'empty'].map(n => c + '/' + n))]
-  : [...core, 'G7', 'G20', 'G25', 'G0a', 'G0b', 'G0c']));
+  : [...core, 'G7', 'G16', 'G20', 'G25', 'G0a', 'G0b', 'G0c']));
 
 for (const suffix of budget ? ['zero', 'short', 'exact', 'spare', 'empty']
   : ['ordered', 'permuted', 'typed', 'incomplete-zero', 'missing', 'container', 'binding']) {
@@ -75,7 +93,7 @@ for (const suffix of budget ? ['zero', 'short', 'exact', 'spare', 'repeat', 'emp
   assert(ids.has('g20-' + suffix), 'Missing G20 control: ' + suffix);
 }
 if (!budget) {
-  for (const id of ['s1-local-reorder', 's1-query-order', 's1-detached-rename', 'g0c-mixed', 'g0c-value-filter',
+  for (const id of ['g16-select', 'g16-repeat', 'g16-typed', 's1-local-reorder', 's1-query-order', 's1-detached-rename', 'g0c-mixed', 'g0c-value-filter',
     'g25-ordinary-entries', 'g26-request', 'g26-pin', 'g26-both', 'g26-empty-starts', 'g26-missing',
     'g26-mismatch', 'g26-mixed-late', 'g26-mixed-first', 'g26-conflict', 'g26-empty-constraint',
     'g26-duplicate-version', 'g27-complete-hit', 'g27-complete-zero', 'g27-incomplete-hit',
