@@ -126,7 +126,7 @@ for (const suffix of budget ? ['zero', 'short', 'exact', 'spare', 'repeat', 'emp
   assert(ids.has('g20-' + suffix), 'Missing G20 control: ' + suffix);
 }
 if (!budget) {
-  for (const id of ['g9-repeated', 'g9-incomplete', 'g9-empty', 'g9-parallel', 'g9-extracted',
+  for (const id of ['g9-repeated', 'g9-incomplete', 'g9-empty', 'g9-parallel', 'g9-extracted', 'g9-declarations',
     'g3-forward', 'g3-reverse', 'g16-select', 'g16-repeat', 'g16-typed', 's1-local-reorder', 's1-query-order', 's1-detached-rename', 'g0c-mixed', 'g0c-value-filter',
     'g25-ordinary-entries', 'g26-request', 'g26-pin', 'g26-both', 'g26-empty-starts', 'g26-missing',
     'g26-mismatch', 'g26-mixed-late', 'g26-mixed-first', 'g26-conflict', 'g26-empty-constraint',

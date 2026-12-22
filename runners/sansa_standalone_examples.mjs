@@ -368,7 +368,12 @@ function assertions(input) {
 function distinctRoutes(input) {
   const { repeat, edges, operation, limit, indices } = input;
   assert.equal(new Set(edges.map(e => e.id)).size, edges.length);
-  const paths = repeated(input);
+  let paths = repeated(input);
+  if (input.declarationIds) {
+    assert.equal(input.depth, 1);
+    assert.equal(edges.length, 1);
+    paths = paths.flatMap(path => input.declarationIds.map(declaration => ({ ...path, declaration })));
+  }
   if (indices) {
     // This ascending, stable depth Query retains the breadth-first order.
     assert.equal(input.query, 'from paths order by depth select .');
@@ -378,9 +383,9 @@ function distinctRoutes(input) {
   const routes = new Map();
   for (const [position, path] of supplied.entries()) {
     const { start, end, evidence } = path;
-    // Each edge ID denotes exactly one forward assertion in this fixture.
-    const key = JSON.stringify([repeat[start], evidence]);
-    if (!routes.has(key)) routes.set(key, { end, evidence, contributors: [] });
+    const key = JSON.stringify([repeat[start], path.declaration, evidence]);
+    if (!routes.has(key)) routes.set(key, { end, evidence, contributors: [],
+      ...(input.declarationIds && { declaration: path.declaration }) });
     routes.get(key).contributors.push({ position, start, ...(indices && { queryOrdinal: indices[position] }) });
   }
   const groups = [...routes.values()];
@@ -397,7 +402,7 @@ function distinctRoutes(input) {
     for (const { position } of contributors) reached.get(end).push(position);
   }
   return { ...input.coverage, occurrences: supplied.length, distinct: groups.length, reached: reached.size,
-    paths: groups.map(({ evidence, contributors }) => ({ evidence, contributors })),
+    paths: groups.map(({ end, ...group }) => group),
     ends: Array.from(reached, ([end, positions]) => ({ end: address(end), positions })) };
 }
 

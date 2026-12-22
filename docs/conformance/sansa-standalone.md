@@ -9,7 +9,7 @@ for the fixture model.
 
 | Track | Manifest | Scope |
 |---|---|---|
-| Semantic | [standalone](../../cts/sansa/v1/sansa-standalone-cts.v1.next.json) | [55 cases](../../cts/sansa/v1/suites/standalone-candidate.json) with ordinary local and prepared views |
+| Semantic | [standalone](../../cts/sansa/v1/sansa-standalone-cts.v1.next.json) | [56 cases](../../cts/sansa/v1/suites/standalone-candidate.json) with ordinary local and prepared views |
 | Execution budget | [standalone-budget](../../cts/sansa/v1/sansa-standalone-budget-cts.v1.next.json) | [95 boundaries](../../cts/sansa/v1/suites/standalone-budget-candidate.json) with one explicit limit each |
 
 ## Running the checks
@@ -250,8 +250,9 @@ Select the supplied people indices in order, preserving both Alice starts.
 Without a Query use one hop. With a Query expand to the requested depth,
 order by depth and extract the specified indices, including repeats.
 Report occurrence, distinct Path and reached binding counts. Group by start
-binding and ordered Step identities. In these fixtures each evidence ID
-identifies one forward assertion. Keep the first representative and all
+binding and ordered Step identities. In the shared-evidence case, apply
+each supplied declaration to R1 and report its declaration ID. The two
+declarations yield distinct Relationships even over the same evidence. Keep the first representative and all
 origins in encounter order. Each contributor reports its supplied position,
 original start ordinal and, after extraction, original Query input ordinal.
 Group endpoints from the representatives in order and report the contributing
