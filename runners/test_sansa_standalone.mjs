@@ -64,6 +64,42 @@ if (budget) {
     }
   }
 }
+// Plan controls have their own inventory. They cannot fill a missing
+// logical-only case, even where a physical allowance has the same number.
+const lookups = new Map();
+for (const plan of ['scan', 'index', 'scan-and-index']) {
+  if (!budget) {
+    for (const group of ['g9-lookup-repeat', 'g9-lookup-converge', 'g18-lookup-parallel']) {
+      lookups.set(group + '-' + plan, { plan, group });
+    }
+    continue;
+  }
+  // Workload totals for one full scan, matching postings and bucket requests.
+  for (const [name, op, scans, hits, prefixes] of [
+    ['g9-repeat', 'one-hop', 2, 2, 2],
+    ['g18-enumerate', 'enumerate', 1, 1, 1],
+    ['g18-hop', 'one-hop', 1, 1, 1],
+    ['g18-miss', 'one-hop', 2, 1, 1],
+    ['g18-empty', 'one-hop', 1, 0, 1],
+  ]) {
+    const reads = plan === 'scan' ? scans : plan === 'index' ? hits : scans + hits;
+    for (const [label, unit, cost] of [['examined', 'maxExamined', reads],
+      ['buckets', 'maxIndexLookups', plan === 'scan' ? 0 : prefixes]]) {
+      for (const [suffix, cap] of [['short', cost - 1], ['exact', cost]]) {
+        if (cap < 0) continue;
+        lookups.set([name, label, plan, suffix].join('-'), { plan, op, limit: { [unit]: cap } });
+      }
+    }
+  }
+}
+if (budget) {
+  for (const id of ['g9-one-hop-exact', 'g9-one-hop-short', 'g18-enumerate-single',
+    'g18-one-hop-single', 'g18-enumerate-parallel-short', 'g18-one-hop-parallel-short']) {
+    const { op, cap } = admission.get(id);
+    lookups.set(id + '-overlap', { plan: 'scan-and-index', op, limit: { maxResults: cap }, original: id });
+  }
+}
+const parity = new Map();
 const ids = new Set();
 for (const row of suite.tests) {
   assert(row.id && !ids.has(row.id));
@@ -72,7 +108,33 @@ for (const row of suite.tests) {
   assert.equal(Object.hasOwn(input, 'limit'), budget);
   assert.equal(Object.hasOwn(input, 'operation'), budget);
   assert.ok(Array.isArray(suite.fixtures[input.people]));
-  if (budget && ['G9', 'G18'].includes(input.case)) {
+  const lookup = lookups.get(row.id);
+  if (lookup) {
+    assert.equal(input.lookupPlan, lookup.plan);
+    assert.equal(input.case, row.id.split('-')[0].toUpperCase());
+    assert.equal(input.operation, lookup.op);
+    assert.deepEqual(input.limit, lookup.limit);
+    const { lookupPlan, ...logical } = input;
+    if (lookup.limit && !lookup.original) {
+      const { limit, ...workload } = logical;
+      const group = row.id.split(/-(?:examined|buckets)-/)[0];
+      if (!parity.has(group)) parity.set(group, workload);
+      assert.deepEqual(workload, parity.get(group));
+    }
+    if (lookup.original) {
+      assert.deepEqual({ id: lookup.original, input: logical, expected },
+        suite.tests.find(t => t.id === lookup.original));
+    }
+    if (lookup.group) {
+      const pair = { input: logical, expected };
+      if (!parity.has(lookup.group)) parity.set(lookup.group, pair);
+      assert.deepEqual(pair, parity.get(lookup.group));
+    }
+    lookups.delete(row.id);
+  } else {
+    assert(!Object.hasOwn(input, 'lookupPlan'));
+  }
+  if (!lookup && budget && ['G9', 'G18'].includes(input.case)) {
     assert(row.id.startsWith(input.case.toLowerCase() + '-'));
     const control = admission.get(row.id);
     assert(control, 'Unknown admission control: ' + row.id);
@@ -90,7 +152,7 @@ for (const row of suite.tests) {
   }
   const family = budget && input.case === 'G16' ? 'G16/' + input.operation : input.case;
   const key = family + (budget ? '/' + (row.id.endsWith('-empty') ? 'empty' : Object.values(input.limit)[0]) : '');
-  cases.add(key);
+  if (!lookup) cases.add(key);
   if (selected && !selected.has(row.id)) continue;
   test([adapter ? 'adapter' : 'preparation', track, row.id].join(' / '), async () => {
     const prepared = { ...input, people: suite.fixtures[input.people] };
@@ -103,6 +165,7 @@ for (const row of suite.tests) {
     assert.deepStrictEqual(observed, expected);
   });
 }
+assert.deepEqual([...lookups.keys()], [], 'Missing lookup controls');
 assert.deepEqual([...admission.keys()], [], 'Missing admission controls');
 const core = ['N0', 'V0', 'G0', 'S1', 'G26', 'G27'];
 assert.deepEqual(cases, new Set(budget ? [

@@ -9,8 +9,8 @@ for the fixture model.
 
 | Track | Manifest | Scope |
 |---|---|---|
-| Semantic | [standalone](../../cts/sansa/v1/sansa-standalone-cts.v1.next.json) | [56 cases](../../cts/sansa/v1/suites/standalone-candidate.json) with ordinary local and prepared views |
-| Execution budget | [standalone-budget](../../cts/sansa/v1/sansa-standalone-budget-cts.v1.next.json) | [95 boundaries](../../cts/sansa/v1/suites/standalone-budget-candidate.json) with one explicit limit each |
+| Semantic | [standalone](../../cts/sansa/v1/sansa-standalone-cts.v1.next.json) | [65 cases](../../cts/sansa/v1/suites/standalone-candidate.json) with ordinary local and prepared views |
+| Execution budget | [standalone-budget](../../cts/sansa/v1/sansa-standalone-budget-cts.v1.next.json) | [155 boundaries](../../cts/sansa/v1/suites/standalone-budget-candidate.json) with one explicit limit each |
 
 ## Running the checks
 
@@ -166,7 +166,8 @@ bare `depth` in the binding order clause.
 ### Execution observations
 
 Use strict execution. Open a fresh ordinary view for each case. Keep all
-unrelated allowances ample. The harness supplies a single logical limit
+unrelated allowances ample. Except for the physical controls in snapshot
+0.9 below, the harness supplies a single logical limit
 without an external accounting service. Inspect the implementation's actual
 charge points or a test observer. Report `used` as accepted units and
 `refused` as the first rejected one-based unit, or null on completion.
@@ -206,7 +207,7 @@ An empty selection succeeds at zero. Earlier traversal and Query work
 have separate ample allowances. The preparation model calculates expected
 units from cardinality. Live adapters must observe actual refusal.
 
-These are logical boundaries. They do not qualify physical scans, indexes,
+The preceding controls are logical boundaries. They do not qualify physical scans, indexes,
 provider schedules, hidden populations, cancellation or memory consumption.
 
 ### G16 projections in snapshot 0.6
@@ -263,3 +264,52 @@ consume two one-hop results and one distinct result. Adding R6 produces
 four occurrences and two representatives despite reaching the same Bob.
 Both operations cover zero, short, exact, spare and empty-at-zero limits.
 Step work, contributor storage and physical rediscovery are outside this lane.
+
+### G9 and G18 lookup plans in snapshot 0.9
+
+These cases specify a local execution profile. Each request names its
+`lookupPlan`. Use the requested route even if a different local default
+is configured. The profile assumes validated, prepared directed assertions
+with one relationship per declaration and evidence binding.
+
+**Semantic track.** Run the same three workloads under `scan`, `index` and
+`scan-and-index`. Visit index postings in reverse declaration order.
+Restore declared order before returning results. The combined plan visits
+both routes and suppresses rediscovery within an enumeration or one prefix.
+The runner requires matching logical inputs and expectations across plans.
+
+- G9 starts Alice twice over R1. Keep two occurrences and both start
+  ordinals while grouping to one Path and one Bob.
+- G9 also follows R6 and R1 to Bob, then R3 to Carol. Retain all eight
+  breadth-first occurrences through Query and extraction, including R3
+  once per incoming prefix. Report the existing G9 contributor fields.
+- G18 enumerates R6 before R1 and traverses both from Alice. Use the G3
+  observation shape plus `ordinals`, the original enumeration positions.
+  Two independent assertions survive even though they describe one triple.
+
+**Execution-budget track.** Six combined-plan controls repeat the original
+logical result limits and observations. The other 54 requests vary a single
+physical allowance. Each positive boundary has a one-short failure and an
+exact success. Zero cost has only an exact success. These are profile costs,
+not requirements on the internal layout of arbitrary graph providers.
+
+| Workload | Scan rows | Matching postings | Indexed bucket requests |
+|---|---:|---:|---:|
+| G9 two Alice starts, R1 | 2 | 2 | 2 |
+| G18 enumerate R1 | 1 | 1 | 1 |
+| G18 one hop over R1 | 1 | 1 | 1 |
+| G18 one hop over R3 then R1 | 2 | 1 | 1 |
+| G18 one hop over R3 alone | 1 | 0 | 1 |
+
+`maxExamined` charges scan rows for scan, postings for index and their sum
+for the combined plan. `maxIndexLookups` charges zero for scan and one per
+requested bucket for either indexed plan, including an empty bucket.
+Allowances span all starts. Repeated discovery consumes work even after
+the last logical result. Supply ample result allowance for physical tests.
+
+On physical success return `{"complete":true,"result":[...]}` with the
+ordered evidence IDs. Strict exhaustion returns only `{"error":"exhausted"}`.
+Do not infer physical usage from returned cardinality or synthesize refusal
+counters. Use the actual execution failure. The preparation model checks
+the examples arithmetically and cannot establish that an adapter performed
+the work.
