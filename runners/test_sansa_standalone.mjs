@@ -60,9 +60,15 @@ for (const row of suite.tests) {
   });
 }
 const core = ['N0', 'V0', 'G0', 'S1', 'G26', 'G27'];
-assert.deepEqual(cases, new Set(budget ? core.flatMap(c => [0, 1, 2, 3, 'empty'].map(n => c + '/' + n))
-  : [...core, 'G25', 'G0a', 'G0b', 'G0c']));
+assert.deepEqual(cases, new Set(budget ? [
+  'G20/0', 'G20/7', 'G20/8', 'G20/9', 'G20/empty',
+  ...core.flatMap(c => [0, 1, 2, 3, 'empty'].map(n => c + '/' + n))]
+  : [...core, 'G20', 'G25', 'G0a', 'G0b', 'G0c']));
 
+for (const suffix of budget ? ['zero', 'short', 'exact', 'spare', 'repeat', 'empty']
+  : ['direct', 'descending', 'subset', 'repeat', 'empty']) {
+  assert(ids.has('g20-' + suffix), 'Missing G20 control: ' + suffix);
+}
 if (!budget) {
   for (const id of ['s1-local-reorder', 's1-query-order', 's1-detached-rename', 'g0c-mixed', 'g0c-value-filter',
     'g25-ordinary-entries', 'g26-request', 'g26-pin', 'g26-both', 'g26-empty-starts', 'g26-missing',

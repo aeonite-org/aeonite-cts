@@ -187,6 +187,40 @@ function provenance(input) {
   return { ...input.coverage, count: ends.length, ends };
 }
 
+function subgraph(input) {
+  let paths = [...expand(input)].map(({ edges }, ordinal) => ({ edges, ordinal }));
+  if (input.query) {
+    assert.equal(input.query, 'from paths order by depth desc select .');
+    paths.sort((a, b) => b.edges.length - a.edges.length);
+  }
+  if (input.indices) paths = input.indices.map(i => paths[i]);
+  const nodes = new Map(), relationships = new Map();
+  function visit(groups, key, path, position) {
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push([path, position]);
+  }
+  for (const [path, { edges }] of paths.entries()) {
+    visit(nodes, input.edges[edges[0]].source, path, 0);
+    for (const [i, index] of edges.entries()) {
+      const edge = input.edges[index];
+      visit(relationships, edge.id, path, i + 1);
+      visit(nodes, edge.target, path, i + 1);
+    }
+  }
+  if (input.limit) {
+    assert.equal(input.operation, 'subgraph');
+    assert.deepEqual(Object.keys(input.limit), ['maxResults']);
+    const cap = input.limit.maxResults;
+    assert(Number.isSafeInteger(cap) && cap >= 0);
+    const used = nodes.size + relationships.size;
+    if (used > cap) return { used: cap, refused: cap + 1, error: 'exhausted' };
+    return { used, refused: null, complete: true,
+      result: { nodes: [...nodes.keys()], relationships: [...relationships.keys()] } };
+  }
+  return { ...input.coverage, pathOrder: paths.map(p => p.ordinal),
+    nodes: [...nodes], relationships: [...relationships] };
+}
+
 function boundary(input) {
   const [operation, unit] = {
     N0: ['enumerate', 'maxBindings'], V0: ['count', 'maxInputs'],
@@ -230,6 +264,7 @@ function boundary(input) {
 }
 
 export function prepare(input) {
+  if (input.case === 'G20') return subgraph(input);
   if (input.limit) return boundary(input);
   switch (input.case) {
     case 'N0': return namespace(input);

@@ -9,8 +9,8 @@ for the fixture model.
 
 | Track | Manifest | Scope |
 |---|---|---|
-| Semantic | [standalone](../../cts/sansa/v1/sansa-standalone-cts.v1.next.json) | [33 cases](../../cts/sansa/v1/suites/standalone-candidate.json) with ordinary local and prepared views |
-| Execution budget | [standalone-budget](../../cts/sansa/v1/sansa-standalone-budget-cts.v1.next.json) | [30 boundaries](../../cts/sansa/v1/suites/standalone-budget-candidate.json) with one explicit limit each |
+| Semantic | [standalone](../../cts/sansa/v1/sansa-standalone-cts.v1.next.json) | [38 cases](../../cts/sansa/v1/suites/standalone-candidate.json) with ordinary local and prepared views |
+| Execution budget | [standalone-budget](../../cts/sansa/v1/sansa-standalone-budget-cts.v1.next.json) | [36 boundaries](../../cts/sansa/v1/suites/standalone-budget-candidate.json) with one explicit limit each |
 
 ## Running the checks
 
@@ -128,6 +128,20 @@ evidence access and the identity of retained objects.
   the supplied completeness and reasons at every stage, including a zero
   count. Without opt-in an incomplete start set must be rejected.
 
+### G20 ordered subgraphs in snapshot 0.4
+
+Resolve the supplied structural selector and expand two hops. R5 lies
+outside this expansion. Consume paths directly or run the supplied depth
+Query and extract the optional zero-based record indices after sorting.
+Report original traversal ordinals in `pathOrder`. For each collection
+report ordered pairs of member ID and contributing visits. A visit is
+`[supplied path ordinal, position]`. The start occupies position zero.
+Each subsequent position contributes the asserted relationship and its
+destination. Preserve duplicate visits, distinct first-encounter orders
+and upstream coverage on both collections, even for an empty selection.
+The three proposal orders, a repeat and an incomplete empty selection
+are separate semantic cases.
+
 ### Execution observations
 
 Use strict execution. Open a fresh ordinary view for each case. Keep all
@@ -135,8 +149,8 @@ unrelated allowances ample. The harness supplies a single logical limit
 without an external accounting service. Inspect the implementation's actual
 charge points or a test observer. Report `used` as accepted units and
 `refused` as the first rejected one-based unit, or null on completion.
-A refusal yields `exhausted` without values or partial results. Zero and one
-must fail for these two-unit inputs. Exactly two must complete.
+A refusal yields `exhausted` without values or partial results. For the two-unit inputs outside G20,
+zero and one must fail. Exactly two must complete.
 With limit three, report two units for the same inputs and zero for the
 empty variants. In G0 the empty traversal starts at Bob. In S1 and G26 it uses
 empty evidence. In G27 the repeated selection is empty. G27 successes
@@ -151,6 +165,13 @@ Exhaustion still fails without a partial answer. A successful empty count is the
 | S1 | Bounded expansion with `maxResults` | Emitted nonempty prefixes before Query. Report ordered evidence IDs |
 | G26 | Enumerate both declarations with `maxResults` | Relationship occurrences in declaration order. Report declaration IDs |
 | G27 | One hop with `maxResults` on explicitly admitted incomplete starts | Path occurrences before consolidation. Report start ordinals and preserve coverage |
+| G20 | Subgraph with one combined `maxResults` | Distinct nodes plus distinct relationships. Report both ordered ID arrays |
+
+G20 tests zero, seven, eight and nine units on populated inputs. Seven
+refuses unit eight. Exactly eight succeeds even after repeating a path.
+An empty selection succeeds at zero. Earlier traversal and Query work
+have separate ample allowances. The preparation model calculates expected
+units from cardinality. Live adapters must observe actual refusal.
 
 These are logical boundaries. They do not qualify physical scans, indexes,
 provider schedules, hidden populations, cancellation or memory consumption.
