@@ -99,6 +99,47 @@ if (budget) {
     lookups.set(id + '-overlap', { plan: 'scan-and-index', op, limit: { maxResults: cap }, original: id });
   }
 }
+// G1 uses its own workloads and cannot satisfy any earlier admission gate.
+const split = [['R3', 'R2'], ['R1', 'R4', 'R5']];
+const contacts = {
+  expand: { depth: 2 },
+  sequence: { declarationIndices: [0, 0] },
+  split: { declarations: split, declarationIndices: [1, 0] },
+  dead: { declarations: split, declarationIndices: [0, 1] },
+  repeated: { declarationIndices: [0, 0], repeat: [0, 0] },
+};
+for (const [plan, examined, buckets] of [['scan', 15, 0], ['index', 4, 3], ['scan-and-index', 19, 3]]) {
+  if (!budget) {
+    for (const workload of Object.keys(contacts)) {
+      lookups.set('g1-' + workload + '-' + plan, { plan, workload, group: 'g1-' + workload });
+    }
+    continue;
+  }
+  for (const [workload, size] of [['expand', 4], ['sequence', 2], ['dead', 0]]) {
+    const caps = size ? { zero: 0, short: size - 1, exact: size, spare: size + 1 } : { zero: 0 };
+    for (const [label, cap] of Object.entries(caps)) {
+      lookups.set(['g1', workload, plan, label].join('-'), {
+        plan, workload, op: workload === 'expand' ? 'expand' : 'sequence', limit: { maxResults: cap },
+      });
+    }
+  }
+  // The split route only expands Alice and Bob. Both have a posting
+  // that matches the source but belongs to the other declaration.
+  const splitCost = plan === 'scan' ? 10 : plan === 'index' ? 4 : 14;
+  for (const [label, cap] of [['short', splitCost - 1], ['exact', splitCost]]) {
+    lookups.set(['g1-split-examined', plan, label].join('-'),
+      { plan, workload: 'split', op: 'sequence', limit: { maxExamined: cap } });
+  }
+  const costs = { maxStarts: 2, maxDepth: 2, maxFrontier: 2, maxVisitedNodes: 3, maxRetainedSteps: 6,
+    maxExamined: examined, maxIndexLookups: buckets };
+  for (const [unit, cost] of Object.entries(costs)) {
+    const slug = unit.replace(/[A-Z]/g, c => '-' + c.toLowerCase());
+    for (const [label, cap] of [['short', cost - 1], ['exact', cost]]) {
+      if (cap >= 0) lookups.set(['g1', slug, plan, label].join('-'),
+        { plan, workload: unit === 'maxStarts' ? 'repeated' : 'sequence', op: 'sequence', limit: { [unit]: cap } });
+    }
+  }
+}
 const parity = new Map();
 const ids = new Set();
 for (const row of suite.tests) {
@@ -115,7 +156,11 @@ for (const row of suite.tests) {
     assert.equal(input.operation, lookup.op);
     assert.deepEqual(input.limit, lookup.limit);
     const { lookupPlan, ...logical } = input;
-    if (lookup.limit && !lookup.original) {
+    if (lookup.workload) {
+      const { operation, limit, ...selection } = logical;
+      assert.deepEqual(selection, { case: 'G1', people: 'contacts', edges: 'g1',
+        predicate: { type: 'symbol', value: 'knows' }, repeat: [0], ...contacts[lookup.workload] });
+    } else if (lookup.limit && !lookup.original) {
       const { limit, ...workload } = logical;
       const group = row.id.split(/-(?:examined|buckets)-/)[0];
       if (!parity.has(group)) parity.set(group, workload);

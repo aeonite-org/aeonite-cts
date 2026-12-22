@@ -9,8 +9,8 @@ for the fixture model.
 
 | Track | Manifest | Scope |
 |---|---|---|
-| Semantic | [standalone](../../cts/sansa/v1/sansa-standalone-cts.v1.next.json) | [65 cases](../../cts/sansa/v1/suites/standalone-candidate.json) with ordinary local and prepared views |
-| Execution budget | [standalone-budget](../../cts/sansa/v1/sansa-standalone-budget-cts.v1.next.json) | [155 boundaries](../../cts/sansa/v1/suites/standalone-budget-candidate.json) with one explicit limit each |
+| Semantic | [standalone](../../cts/sansa/v1/sansa-standalone-cts.v1.next.json) | [80 cases](../../cts/sansa/v1/suites/standalone-candidate.json) with ordinary local and prepared views |
+| Execution budget | [standalone-budget](../../cts/sansa/v1/sansa-standalone-budget-cts.v1.next.json) | [229 boundaries](../../cts/sansa/v1/suites/standalone-budget-candidate.json) with one explicit limit each |
 
 ## Running the checks
 
@@ -166,12 +166,12 @@ bare `depth` in the binding order clause.
 ### Execution observations
 
 Use strict execution. Open a fresh ordinary view for each case. Keep all
-unrelated allowances ample. Except for the physical controls in snapshot
-0.9 below, the harness supplies a single logical limit
+unrelated allowances ample. Except for the work limits in snapshots
+0.9 and 0.10 below, the harness supplies a single logical limit
 without an external accounting service. Inspect the implementation's actual
 charge points or a test observer. Report `used` as accepted units and
 `refused` as the first rejected one-based unit, or null on completion.
-A refusal yields `exhausted` without values or partial results. For the two-unit inputs outside G7, G9, G16, G18 and G20,
+A refusal yields `exhausted` without values or partial results. For the two-unit inputs outside G1, G7, G9, G16, G18 and G20,
 zero and one must fail. Exactly two must complete.
 With limit three, report two units for the same inputs and zero for the
 empty variants. In G0 the empty traversal starts at Bob. In S1 and G26 it uses
@@ -187,6 +187,7 @@ Exhaustion still fails without a partial answer. A successful empty count is the
 | S1 | Bounded expansion with `maxResults` | Emitted nonempty prefixes before Query. Report ordered evidence IDs |
 | G26 | Enumerate both declarations with `maxResults` | Relationship occurrences in declaration order. Report declaration IDs |
 | G27 | One hop with `maxResults` on explicitly admitted incomplete starts | Path occurrences before consolidation. Report start ordinals and preserve coverage |
+| G1 | Expand or follow an exact sequence with `maxResults` | Every expansion prefix or only completed sequences. Report ordered routes |
 | G7 | Project depth with `maxResults` | Surviving Path occurrences before terminal field reads. Report input ordinals in result order |
 | G9 | One hop or distinct Paths with `maxResults` | One unit per emitted occurrence or representative, respectively. Report evidence IDs |
 | G16 | Narrow, match or project with `maxResults`, count with `maxInputs` | Three symbol assertions, two matches, two repeated projection records or two count inputs |
@@ -315,3 +316,61 @@ Do not infer physical usage from returned cardinality or synthesize refusal
 counters. Use the actual execution failure. The preparation model checks
 the examples arithmetically and cannot establish that an adapter performed
 the work.
+
+### G1 contact routes in snapshot 0.10
+
+Use the opening Graph example. Interpret the five `g1` edges in supplied
+order as directed symbol assertions. Resolve structural identities. Select
+the people at the zero-based indices in `repeat`, retaining duplicates.
+Run each workload under scan, index and combined lookup as defined above.
+
+**Semantic track.** The 15 cases compare five workloads across plans.
+With no explicit declarations, one declaration contains R1–R5 in order.
+For the split cases, each list of evidence IDs defines a declaration in
+that order. Use the same name and version for both. Each entry of
+`declarationIndices` selects one declaration by position for that hop.
+
+| Workload | Request | Ordered paths |
+|---|---|---|
+| Expand | Through depth two | P1, P2, P3, P4 |
+| Sequence | [0, 0] | P3, P4 |
+| Split | [1, 0] over [R3, R2] and [R1, R4, R5] | P3 |
+| Dead end | [0, 1] over the same two declarations | Empty |
+| Repeated | [0, 0] from Alice twice | P3, P4, P3, P4 |
+
+Return the full ordered stream. Each route is a pair of start ordinal and
+ordered Steps. Each Step is a pair of declaration position and evidence ID.
+Report endpoint IDs in Path order. Group reached bindings and subgraph
+relationships by first encounter, pairing each ID with all contributing
+Path positions. Report subgraph node IDs in first-encounter order, including
+the start for each nonempty Path. For `carol`, return the input positions
+from the Path Query filtering end.name for Carol and ordering by depth.
+Return completeness and counts for Paths, Step visits, ends, reached bindings,
+nodes, relationships and Carol matches. For P1–P4 these counts are respectively
+4, 6, 4, 3, 4, 4 and 2. A dead end emits no intermediate Path or subgraph node.
+
+**Execution-budget track.** The 27 result cases cover zero, one-short,
+exact and spare units for expansion and exact traversal, plus a dead end
+at zero. Only completions consume exact sequence result units. Use the
+logical observation above with the ordered routes as `result`.
+
+The remaining 47 cases use the strict physical observation from snapshot
+0.9, with routes as `result` on success. Each positive cost has one-short
+and exact controls. Scan needs no bucket reads, so its zero cap succeeds.
+
+| Allowance | Scan | Index | Combined |
+|---|---:|---:|---:|
+| Starts, repeated workload | 2 | 2 | 2 |
+| Depth and peak frontier, each | 2 | 2 | 2 |
+| Visited bindings | 3 | 3 | 3 |
+| Retained Step references | 6 | 6 | 6 |
+| Examined candidates | 15 | 4 | 19 |
+| Bucket requests | 0 | 3 | 3 |
+| Examined candidates, split workload | 10 | 4 | 14 |
+
+Unless marked otherwise use the single-start exact sequence. Intermediate
+prefixes charge work even if their branch stops. Charge candidates before
+checking the declaration choice. The split traversal examines two candidates
+from Alice and two from Bob with the index, including two rejected choices.
+The preparation model computes counts for these fixed acyclic examples.
+Live adapters must run the requested traversal with its own allowance.
