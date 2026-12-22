@@ -641,3 +641,8 @@ Use the separate integration run to check handle chaining across a leap second.
 [Frozen and working targets](cts/aeonic-string/v1/README.md) cover concat,
 length, charAt, slice, contains and trim. The default runner checks frozen 0.1.
 Pass `--next` for working 0.2. Protocol execution alone cannot certify a provider.
+
+### Aeonic ListOperations
+
+[Mutable round one](cts/aeonic-list/v1/README.md) covers length, at, slice,
+reverse and concat with recursive preservation and four live laws. No stable claim.
