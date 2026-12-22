@@ -365,7 +365,49 @@ function assertions(input) {
   return { complete: true, relationships, paths, ends };
 }
 
+function distinctRoutes(input) {
+  const { repeat, edges, operation, limit, indices } = input;
+  assert.equal(new Set(edges.map(e => e.id)).size, edges.length);
+  let paths = repeated(input);
+  if (input.declarationIds) {
+    assert.equal(input.depth, 1);
+    assert.equal(edges.length, 1);
+    paths = paths.flatMap(path => input.declarationIds.map(declaration => ({ ...path, declaration })));
+  }
+  if (indices) {
+    // This ascending, stable depth Query retains the breadth-first order.
+    assert.equal(input.query, 'from paths order by depth select .');
+    assert(indices.every(i => Number.isInteger(i) && i >= 0 && i < paths.length));
+  }
+  const supplied = indices ? indices.map(i => paths[i]) : paths;
+  const routes = new Map();
+  for (const [position, path] of supplied.entries()) {
+    const { start, end, evidence } = path;
+    const key = JSON.stringify([repeat[start], path.declaration, evidence]);
+    if (!routes.has(key)) routes.set(key, { end, evidence, contributors: [],
+      ...(input.declarationIds && { declaration: path.declaration }) });
+    routes.get(key).contributors.push({ position, start, ...(indices && { queryOrdinal: indices[position] }) });
+  }
+  const groups = [...routes.values()];
+  if (limit) {
+    assert.equal(input.depth, 1);
+    const result = (operation === 'one-hop' ? paths : groups).map(path => path.evidence[0]);
+    const cap = limit.maxResults;
+    if (result.length > cap) return { used: cap, refused: cap + 1, error: 'exhausted' };
+    return { used: result.length, refused: null, complete: true, result };
+  }
+  const reached = new Map();
+  for (const { end, contributors } of groups) {
+    if (!reached.has(end)) reached.set(end, []);
+    for (const { position } of contributors) reached.get(end).push(position);
+  }
+  return { ...input.coverage, occurrences: supplied.length, distinct: groups.length, reached: reached.size,
+    paths: groups.map(({ end, ...group }) => group),
+    ends: Array.from(reached, ([end, positions]) => ({ end: address(end), positions })) };
+}
+
 export function prepare(input) {
+  if (input.case === 'G9') return distinctRoutes(input);
   if (input.case === 'G3' || input.case === 'G18') return assertions(input);
   if (input.case === 'G16') return projections(input);
   if (input.case === 'G7') return projectDepth(input);

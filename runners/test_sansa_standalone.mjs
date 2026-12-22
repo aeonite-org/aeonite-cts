@@ -44,6 +44,14 @@ assert.equal(typeof run, 'function');
 const cases = new Set();
 const admission = new Map();
 if (budget) {
+  for (const op of ['one-hop', 'distinct-paths']) {
+    for (const [cap, label] of ['zero', 'short', 'exact', 'spare'].entries()) {
+      admission.set('g9-' + op + '-' + label, { op, cap });
+    }
+    admission.set('g9-' + op + '-empty', { op, cap: 0 });
+  }
+  admission.set('g9-one-hop-parallel', { op: 'one-hop', cap: 2 });
+  admission.set('g9-distinct-paths-repeated', { op: 'distinct-paths', cap: 1 });
   for (const op of ['enumerate', 'one-hop']) {
     const prefix = 'g18-' + op + '-';
     for (const [label, cap] of [['empty', 0], ['single', 1], ['mixed', 1]]) {
@@ -64,9 +72,10 @@ for (const row of suite.tests) {
   assert.equal(Object.hasOwn(input, 'limit'), budget);
   assert.equal(Object.hasOwn(input, 'operation'), budget);
   assert.ok(Array.isArray(suite.fixtures[input.people]));
-  if (input.case === 'G18') {
+  if (budget && ['G9', 'G18'].includes(input.case)) {
+    assert(row.id.startsWith(input.case.toLowerCase() + '-'));
     const control = admission.get(row.id);
-    assert(control, 'Unknown G18 control: ' + row.id);
+    assert(control, 'Unknown admission control: ' + row.id);
     assert.equal(input.operation, control.op);
     assert.deepEqual(input.limit, { maxResults: control.cap });
     admission.delete(row.id);
@@ -94,18 +103,19 @@ for (const row of suite.tests) {
     assert.deepStrictEqual(observed, expected);
   });
 }
-assert.deepEqual([...admission.keys()], [], 'Missing G18 controls');
+assert.deepEqual([...admission.keys()], [], 'Missing admission controls');
 const core = ['N0', 'V0', 'G0', 'S1', 'G26', 'G27'];
 assert.deepEqual(cases, new Set(budget ? [
   ...['enumerate-symbols', 'match-symbols', 'count-matches', 'project-repeat'].flatMap(op => {
     const n = op === 'enumerate-symbols' ? 3 : 2;
     return [0, n - 1, n, n + 1, 'empty'].map(cap => 'G16/' + op + '/' + cap);
   }),
+  'G9/0', 'G9/1', 'G9/2', 'G9/3', 'G9/empty',
   'G18/0', 'G18/1', 'G18/2', 'G18/3', 'G18/empty',
   'G7/0', 'G7/2', 'G7/3', 'G7/4', 'G7/empty',
   'G20/0', 'G20/7', 'G20/8', 'G20/9', 'G20/empty',
   ...core.flatMap(c => [0, 1, 2, 3, 'empty'].map(n => c + '/' + n))]
-  : [...core, 'G3', 'G7', 'G16', 'G20', 'G25', 'G0a', 'G0b', 'G0c']));
+  : [...core, 'G3', 'G7', 'G9', 'G16', 'G20', 'G25', 'G0a', 'G0b', 'G0c']));
 
 for (const suffix of budget ? ['zero', 'short', 'exact', 'spare', 'empty']
   : ['ordered', 'permuted', 'typed', 'incomplete-zero', 'missing', 'container', 'binding']) {
@@ -116,7 +126,8 @@ for (const suffix of budget ? ['zero', 'short', 'exact', 'spare', 'repeat', 'emp
   assert(ids.has('g20-' + suffix), 'Missing G20 control: ' + suffix);
 }
 if (!budget) {
-  for (const id of ['g3-forward', 'g3-reverse', 'g16-select', 'g16-repeat', 'g16-typed', 's1-local-reorder', 's1-query-order', 's1-detached-rename', 'g0c-mixed', 'g0c-value-filter',
+  for (const id of ['g9-repeated', 'g9-incomplete', 'g9-empty', 'g9-parallel', 'g9-extracted', 'g9-declarations',
+    'g3-forward', 'g3-reverse', 'g16-select', 'g16-repeat', 'g16-typed', 's1-local-reorder', 's1-query-order', 's1-detached-rename', 'g0c-mixed', 'g0c-value-filter',
     'g25-ordinary-entries', 'g26-request', 'g26-pin', 'g26-both', 'g26-empty-starts', 'g26-missing',
     'g26-mismatch', 'g26-mixed-late', 'g26-mixed-first', 'g26-conflict', 'g26-empty-constraint',
     'g26-duplicate-version', 'g27-complete-hit', 'g27-complete-zero', 'g27-incomplete-hit',
