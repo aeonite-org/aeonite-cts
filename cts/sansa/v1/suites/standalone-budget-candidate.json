@@ -1,7 +1,10 @@
 {
   "id": "standalone-budget",
   "track": "execution-budget",
-  "edgeSets": {"mixed": [{"id":"R1","source":"alice","target":"bob","predicate":{"type":"string","value":"knows"}},{"id":"R2","source":"alice","target":"carol","predicate":{"type":"symbol","value":"knows"}},{"id":"R3","source":"bob","target":"carol","predicate":{"type":"symbol","value":"follows"}},{"id":"R4","source":"bob","target":"dave","predicate":{"type":"symbol","value":"knows"}},{"id":"R5","source":"dave","target":"carol","predicate":{"type":"toggle","value":"yes"}}]},
+  "edgeSets": {
+    "g1": [{"id":"R1","source":"alice","target":"bob"},{"id":"R2","source":"alice","target":"carol"},{"id":"R3","source":"bob","target":"carol"},{"id":"R4","source":"bob","target":"dave"},{"id":"R5","source":"dave","target":"carol"}],
+    "mixed": [{"id":"R1","source":"alice","target":"bob","predicate":{"type":"string","value":"knows"}},{"id":"R2","source":"alice","target":"carol","predicate":{"type":"symbol","value":"knows"}},{"id":"R3","source":"bob","target":"carol","predicate":{"type":"symbol","value":"follows"}},{"id":"R4","source":"bob","target":"dave","predicate":{"type":"symbol","value":"knows"}},{"id":"R5","source":"dave","target":"carol","predicate":{"type":"toggle","value":"yes"}}]
+  },
   "fixtures": {
     "missingDaveLocation": [{"id":"alice","name":"Alice"},{"id":"bob","name":"Bob","depth":"4000"},{"id":"carol","name":"Carol","depth":"4900"},{"id":"dave","depth":"4400"}],
     "missingCarolLocation": [{"id":"alice","name":"Alice"},{"id":"bob","name":"Bob","depth":"4000"},{"id":"carol","depth":"4900"},{"id":"dave","name":"Dave","depth":"4400"}],
@@ -1202,6 +1205,376 @@
       "id": "g18-one-hop-parallel-short-overlap",
       "input": {"case":"G18","people":"contacts","predicate":{"type":"symbol","value":"knows"},"edges":[{"id":"R1","source":"alice","target":"bob"},{"id":"R6","source":"alice","target":"bob"}],"selector":"$.people.\\alice\\","operation":"one-hop","limit":{"maxResults":1},"lookupPlan":"scan-and-index"},
       "expected": {"used":1,"refused":2,"error":"exhausted"}
+    },
+    {
+      "id": "g1-expand-scan-zero",
+      "input": {"case":"G1","people":"contacts","edges":"g1","predicate":{"type":"symbol","value":"knows"},"repeat":[0],"lookupPlan":"scan","depth":2,"operation":"expand","limit":{"maxResults":0}},
+      "expected": {"used":0,"refused":1,"error":"exhausted"}
+    },
+    {
+      "id": "g1-expand-scan-short",
+      "input": {"case":"G1","people":"contacts","edges":"g1","predicate":{"type":"symbol","value":"knows"},"repeat":[0],"lookupPlan":"scan","depth":2,"operation":"expand","limit":{"maxResults":3}},
+      "expected": {"used":3,"refused":4,"error":"exhausted"}
+    },
+    {
+      "id": "g1-expand-scan-exact",
+      "input": {"case":"G1","people":"contacts","edges":"g1","predicate":{"type":"symbol","value":"knows"},"repeat":[0],"lookupPlan":"scan","depth":2,"operation":"expand","limit":{"maxResults":4}},
+      "expected": {"used":4,"refused":null,"complete":true,"result":[[0,[[0,"R1"]]],[0,[[0,"R2"]]],[0,[[0,"R1"],[0,"R3"]]],[0,[[0,"R1"],[0,"R4"]]]]}
+    },
+    {
+      "id": "g1-expand-scan-spare",
+      "input": {"case":"G1","people":"contacts","edges":"g1","predicate":{"type":"symbol","value":"knows"},"repeat":[0],"lookupPlan":"scan","depth":2,"operation":"expand","limit":{"maxResults":5}},
+      "expected": {"used":4,"refused":null,"complete":true,"result":[[0,[[0,"R1"]]],[0,[[0,"R2"]]],[0,[[0,"R1"],[0,"R3"]]],[0,[[0,"R1"],[0,"R4"]]]]}
+    },
+    {
+      "id": "g1-sequence-scan-zero",
+      "input": {"case":"G1","people":"contacts","edges":"g1","predicate":{"type":"symbol","value":"knows"},"repeat":[0],"lookupPlan":"scan","declarationIndices":[0,0],"operation":"sequence","limit":{"maxResults":0}},
+      "expected": {"used":0,"refused":1,"error":"exhausted"}
+    },
+    {
+      "id": "g1-sequence-scan-short",
+      "input": {"case":"G1","people":"contacts","edges":"g1","predicate":{"type":"symbol","value":"knows"},"repeat":[0],"lookupPlan":"scan","declarationIndices":[0,0],"operation":"sequence","limit":{"maxResults":1}},
+      "expected": {"used":1,"refused":2,"error":"exhausted"}
+    },
+    {
+      "id": "g1-sequence-scan-exact",
+      "input": {"case":"G1","people":"contacts","edges":"g1","predicate":{"type":"symbol","value":"knows"},"repeat":[0],"lookupPlan":"scan","declarationIndices":[0,0],"operation":"sequence","limit":{"maxResults":2}},
+      "expected": {"used":2,"refused":null,"complete":true,"result":[[0,[[0,"R1"],[0,"R3"]]],[0,[[0,"R1"],[0,"R4"]]]]}
+    },
+    {
+      "id": "g1-sequence-scan-spare",
+      "input": {"case":"G1","people":"contacts","edges":"g1","predicate":{"type":"symbol","value":"knows"},"repeat":[0],"lookupPlan":"scan","declarationIndices":[0,0],"operation":"sequence","limit":{"maxResults":3}},
+      "expected": {"used":2,"refused":null,"complete":true,"result":[[0,[[0,"R1"],[0,"R3"]]],[0,[[0,"R1"],[0,"R4"]]]]}
+    },
+    {
+      "id": "g1-dead-scan-zero",
+      "input": {"case":"G1","people":"contacts","edges":"g1","predicate":{"type":"symbol","value":"knows"},"repeat":[0],"lookupPlan":"scan","declarations":[["R3","R2"],["R1","R4","R5"]],"declarationIndices":[0,1],"operation":"sequence","limit":{"maxResults":0}},
+      "expected": {"used":0,"refused":null,"complete":true,"result":[]}
+    },
+    {
+      "id": "g1-max-depth-scan-short",
+      "input": {"case":"G1","people":"contacts","edges":"g1","predicate":{"type":"symbol","value":"knows"},"repeat":[0],"lookupPlan":"scan","declarationIndices":[0,0],"operation":"sequence","limit":{"maxDepth":1}},
+      "expected": {"error":"exhausted"}
+    },
+    {
+      "id": "g1-max-depth-scan-exact",
+      "input": {"case":"G1","people":"contacts","edges":"g1","predicate":{"type":"symbol","value":"knows"},"repeat":[0],"lookupPlan":"scan","declarationIndices":[0,0],"operation":"sequence","limit":{"maxDepth":2}},
+      "expected": {"complete":true,"result":[[0,[[0,"R1"],[0,"R3"]]],[0,[[0,"R1"],[0,"R4"]]]]}
+    },
+    {
+      "id": "g1-max-frontier-scan-short",
+      "input": {"case":"G1","people":"contacts","edges":"g1","predicate":{"type":"symbol","value":"knows"},"repeat":[0],"lookupPlan":"scan","declarationIndices":[0,0],"operation":"sequence","limit":{"maxFrontier":1}},
+      "expected": {"error":"exhausted"}
+    },
+    {
+      "id": "g1-max-frontier-scan-exact",
+      "input": {"case":"G1","people":"contacts","edges":"g1","predicate":{"type":"symbol","value":"knows"},"repeat":[0],"lookupPlan":"scan","declarationIndices":[0,0],"operation":"sequence","limit":{"maxFrontier":2}},
+      "expected": {"complete":true,"result":[[0,[[0,"R1"],[0,"R3"]]],[0,[[0,"R1"],[0,"R4"]]]]}
+    },
+    {
+      "id": "g1-max-visited-nodes-scan-short",
+      "input": {"case":"G1","people":"contacts","edges":"g1","predicate":{"type":"symbol","value":"knows"},"repeat":[0],"lookupPlan":"scan","declarationIndices":[0,0],"operation":"sequence","limit":{"maxVisitedNodes":2}},
+      "expected": {"error":"exhausted"}
+    },
+    {
+      "id": "g1-max-visited-nodes-scan-exact",
+      "input": {"case":"G1","people":"contacts","edges":"g1","predicate":{"type":"symbol","value":"knows"},"repeat":[0],"lookupPlan":"scan","declarationIndices":[0,0],"operation":"sequence","limit":{"maxVisitedNodes":3}},
+      "expected": {"complete":true,"result":[[0,[[0,"R1"],[0,"R3"]]],[0,[[0,"R1"],[0,"R4"]]]]}
+    },
+    {
+      "id": "g1-max-retained-steps-scan-short",
+      "input": {"case":"G1","people":"contacts","edges":"g1","predicate":{"type":"symbol","value":"knows"},"repeat":[0],"lookupPlan":"scan","declarationIndices":[0,0],"operation":"sequence","limit":{"maxRetainedSteps":5}},
+      "expected": {"error":"exhausted"}
+    },
+    {
+      "id": "g1-max-retained-steps-scan-exact",
+      "input": {"case":"G1","people":"contacts","edges":"g1","predicate":{"type":"symbol","value":"knows"},"repeat":[0],"lookupPlan":"scan","declarationIndices":[0,0],"operation":"sequence","limit":{"maxRetainedSteps":6}},
+      "expected": {"complete":true,"result":[[0,[[0,"R1"],[0,"R3"]]],[0,[[0,"R1"],[0,"R4"]]]]}
+    },
+    {
+      "id": "g1-max-examined-scan-short",
+      "input": {"case":"G1","people":"contacts","edges":"g1","predicate":{"type":"symbol","value":"knows"},"repeat":[0],"lookupPlan":"scan","declarationIndices":[0,0],"operation":"sequence","limit":{"maxExamined":14}},
+      "expected": {"error":"exhausted"}
+    },
+    {
+      "id": "g1-max-examined-scan-exact",
+      "input": {"case":"G1","people":"contacts","edges":"g1","predicate":{"type":"symbol","value":"knows"},"repeat":[0],"lookupPlan":"scan","declarationIndices":[0,0],"operation":"sequence","limit":{"maxExamined":15}},
+      "expected": {"complete":true,"result":[[0,[[0,"R1"],[0,"R3"]]],[0,[[0,"R1"],[0,"R4"]]]]}
+    },
+    {
+      "id": "g1-max-index-lookups-scan-exact",
+      "input": {"case":"G1","people":"contacts","edges":"g1","predicate":{"type":"symbol","value":"knows"},"repeat":[0],"lookupPlan":"scan","declarationIndices":[0,0],"operation":"sequence","limit":{"maxIndexLookups":0}},
+      "expected": {"complete":true,"result":[[0,[[0,"R1"],[0,"R3"]]],[0,[[0,"R1"],[0,"R4"]]]]}
+    },
+    {
+      "id": "g1-expand-index-zero",
+      "input": {"case":"G1","people":"contacts","edges":"g1","predicate":{"type":"symbol","value":"knows"},"repeat":[0],"lookupPlan":"index","depth":2,"operation":"expand","limit":{"maxResults":0}},
+      "expected": {"used":0,"refused":1,"error":"exhausted"}
+    },
+    {
+      "id": "g1-expand-index-short",
+      "input": {"case":"G1","people":"contacts","edges":"g1","predicate":{"type":"symbol","value":"knows"},"repeat":[0],"lookupPlan":"index","depth":2,"operation":"expand","limit":{"maxResults":3}},
+      "expected": {"used":3,"refused":4,"error":"exhausted"}
+    },
+    {
+      "id": "g1-expand-index-exact",
+      "input": {"case":"G1","people":"contacts","edges":"g1","predicate":{"type":"symbol","value":"knows"},"repeat":[0],"lookupPlan":"index","depth":2,"operation":"expand","limit":{"maxResults":4}},
+      "expected": {"used":4,"refused":null,"complete":true,"result":[[0,[[0,"R1"]]],[0,[[0,"R2"]]],[0,[[0,"R1"],[0,"R3"]]],[0,[[0,"R1"],[0,"R4"]]]]}
+    },
+    {
+      "id": "g1-expand-index-spare",
+      "input": {"case":"G1","people":"contacts","edges":"g1","predicate":{"type":"symbol","value":"knows"},"repeat":[0],"lookupPlan":"index","depth":2,"operation":"expand","limit":{"maxResults":5}},
+      "expected": {"used":4,"refused":null,"complete":true,"result":[[0,[[0,"R1"]]],[0,[[0,"R2"]]],[0,[[0,"R1"],[0,"R3"]]],[0,[[0,"R1"],[0,"R4"]]]]}
+    },
+    {
+      "id": "g1-sequence-index-zero",
+      "input": {"case":"G1","people":"contacts","edges":"g1","predicate":{"type":"symbol","value":"knows"},"repeat":[0],"lookupPlan":"index","declarationIndices":[0,0],"operation":"sequence","limit":{"maxResults":0}},
+      "expected": {"used":0,"refused":1,"error":"exhausted"}
+    },
+    {
+      "id": "g1-sequence-index-short",
+      "input": {"case":"G1","people":"contacts","edges":"g1","predicate":{"type":"symbol","value":"knows"},"repeat":[0],"lookupPlan":"index","declarationIndices":[0,0],"operation":"sequence","limit":{"maxResults":1}},
+      "expected": {"used":1,"refused":2,"error":"exhausted"}
+    },
+    {
+      "id": "g1-sequence-index-exact",
+      "input": {"case":"G1","people":"contacts","edges":"g1","predicate":{"type":"symbol","value":"knows"},"repeat":[0],"lookupPlan":"index","declarationIndices":[0,0],"operation":"sequence","limit":{"maxResults":2}},
+      "expected": {"used":2,"refused":null,"complete":true,"result":[[0,[[0,"R1"],[0,"R3"]]],[0,[[0,"R1"],[0,"R4"]]]]}
+    },
+    {
+      "id": "g1-sequence-index-spare",
+      "input": {"case":"G1","people":"contacts","edges":"g1","predicate":{"type":"symbol","value":"knows"},"repeat":[0],"lookupPlan":"index","declarationIndices":[0,0],"operation":"sequence","limit":{"maxResults":3}},
+      "expected": {"used":2,"refused":null,"complete":true,"result":[[0,[[0,"R1"],[0,"R3"]]],[0,[[0,"R1"],[0,"R4"]]]]}
+    },
+    {
+      "id": "g1-dead-index-zero",
+      "input": {"case":"G1","people":"contacts","edges":"g1","predicate":{"type":"symbol","value":"knows"},"repeat":[0],"lookupPlan":"index","declarations":[["R3","R2"],["R1","R4","R5"]],"declarationIndices":[0,1],"operation":"sequence","limit":{"maxResults":0}},
+      "expected": {"used":0,"refused":null,"complete":true,"result":[]}
+    },
+    {
+      "id": "g1-max-depth-index-short",
+      "input": {"case":"G1","people":"contacts","edges":"g1","predicate":{"type":"symbol","value":"knows"},"repeat":[0],"lookupPlan":"index","declarationIndices":[0,0],"operation":"sequence","limit":{"maxDepth":1}},
+      "expected": {"error":"exhausted"}
+    },
+    {
+      "id": "g1-max-depth-index-exact",
+      "input": {"case":"G1","people":"contacts","edges":"g1","predicate":{"type":"symbol","value":"knows"},"repeat":[0],"lookupPlan":"index","declarationIndices":[0,0],"operation":"sequence","limit":{"maxDepth":2}},
+      "expected": {"complete":true,"result":[[0,[[0,"R1"],[0,"R3"]]],[0,[[0,"R1"],[0,"R4"]]]]}
+    },
+    {
+      "id": "g1-max-frontier-index-short",
+      "input": {"case":"G1","people":"contacts","edges":"g1","predicate":{"type":"symbol","value":"knows"},"repeat":[0],"lookupPlan":"index","declarationIndices":[0,0],"operation":"sequence","limit":{"maxFrontier":1}},
+      "expected": {"error":"exhausted"}
+    },
+    {
+      "id": "g1-max-frontier-index-exact",
+      "input": {"case":"G1","people":"contacts","edges":"g1","predicate":{"type":"symbol","value":"knows"},"repeat":[0],"lookupPlan":"index","declarationIndices":[0,0],"operation":"sequence","limit":{"maxFrontier":2}},
+      "expected": {"complete":true,"result":[[0,[[0,"R1"],[0,"R3"]]],[0,[[0,"R1"],[0,"R4"]]]]}
+    },
+    {
+      "id": "g1-max-visited-nodes-index-short",
+      "input": {"case":"G1","people":"contacts","edges":"g1","predicate":{"type":"symbol","value":"knows"},"repeat":[0],"lookupPlan":"index","declarationIndices":[0,0],"operation":"sequence","limit":{"maxVisitedNodes":2}},
+      "expected": {"error":"exhausted"}
+    },
+    {
+      "id": "g1-max-visited-nodes-index-exact",
+      "input": {"case":"G1","people":"contacts","edges":"g1","predicate":{"type":"symbol","value":"knows"},"repeat":[0],"lookupPlan":"index","declarationIndices":[0,0],"operation":"sequence","limit":{"maxVisitedNodes":3}},
+      "expected": {"complete":true,"result":[[0,[[0,"R1"],[0,"R3"]]],[0,[[0,"R1"],[0,"R4"]]]]}
+    },
+    {
+      "id": "g1-max-retained-steps-index-short",
+      "input": {"case":"G1","people":"contacts","edges":"g1","predicate":{"type":"symbol","value":"knows"},"repeat":[0],"lookupPlan":"index","declarationIndices":[0,0],"operation":"sequence","limit":{"maxRetainedSteps":5}},
+      "expected": {"error":"exhausted"}
+    },
+    {
+      "id": "g1-max-retained-steps-index-exact",
+      "input": {"case":"G1","people":"contacts","edges":"g1","predicate":{"type":"symbol","value":"knows"},"repeat":[0],"lookupPlan":"index","declarationIndices":[0,0],"operation":"sequence","limit":{"maxRetainedSteps":6}},
+      "expected": {"complete":true,"result":[[0,[[0,"R1"],[0,"R3"]]],[0,[[0,"R1"],[0,"R4"]]]]}
+    },
+    {
+      "id": "g1-max-examined-index-short",
+      "input": {"case":"G1","people":"contacts","edges":"g1","predicate":{"type":"symbol","value":"knows"},"repeat":[0],"lookupPlan":"index","declarationIndices":[0,0],"operation":"sequence","limit":{"maxExamined":3}},
+      "expected": {"error":"exhausted"}
+    },
+    {
+      "id": "g1-max-examined-index-exact",
+      "input": {"case":"G1","people":"contacts","edges":"g1","predicate":{"type":"symbol","value":"knows"},"repeat":[0],"lookupPlan":"index","declarationIndices":[0,0],"operation":"sequence","limit":{"maxExamined":4}},
+      "expected": {"complete":true,"result":[[0,[[0,"R1"],[0,"R3"]]],[0,[[0,"R1"],[0,"R4"]]]]}
+    },
+    {
+      "id": "g1-max-index-lookups-index-short",
+      "input": {"case":"G1","people":"contacts","edges":"g1","predicate":{"type":"symbol","value":"knows"},"repeat":[0],"lookupPlan":"index","declarationIndices":[0,0],"operation":"sequence","limit":{"maxIndexLookups":2}},
+      "expected": {"error":"exhausted"}
+    },
+    {
+      "id": "g1-max-index-lookups-index-exact",
+      "input": {"case":"G1","people":"contacts","edges":"g1","predicate":{"type":"symbol","value":"knows"},"repeat":[0],"lookupPlan":"index","declarationIndices":[0,0],"operation":"sequence","limit":{"maxIndexLookups":3}},
+      "expected": {"complete":true,"result":[[0,[[0,"R1"],[0,"R3"]]],[0,[[0,"R1"],[0,"R4"]]]]}
+    },
+    {
+      "id": "g1-expand-scan-and-index-zero",
+      "input": {"case":"G1","people":"contacts","edges":"g1","predicate":{"type":"symbol","value":"knows"},"repeat":[0],"lookupPlan":"scan-and-index","depth":2,"operation":"expand","limit":{"maxResults":0}},
+      "expected": {"used":0,"refused":1,"error":"exhausted"}
+    },
+    {
+      "id": "g1-expand-scan-and-index-short",
+      "input": {"case":"G1","people":"contacts","edges":"g1","predicate":{"type":"symbol","value":"knows"},"repeat":[0],"lookupPlan":"scan-and-index","depth":2,"operation":"expand","limit":{"maxResults":3}},
+      "expected": {"used":3,"refused":4,"error":"exhausted"}
+    },
+    {
+      "id": "g1-expand-scan-and-index-exact",
+      "input": {"case":"G1","people":"contacts","edges":"g1","predicate":{"type":"symbol","value":"knows"},"repeat":[0],"lookupPlan":"scan-and-index","depth":2,"operation":"expand","limit":{"maxResults":4}},
+      "expected": {"used":4,"refused":null,"complete":true,"result":[[0,[[0,"R1"]]],[0,[[0,"R2"]]],[0,[[0,"R1"],[0,"R3"]]],[0,[[0,"R1"],[0,"R4"]]]]}
+    },
+    {
+      "id": "g1-expand-scan-and-index-spare",
+      "input": {"case":"G1","people":"contacts","edges":"g1","predicate":{"type":"symbol","value":"knows"},"repeat":[0],"lookupPlan":"scan-and-index","depth":2,"operation":"expand","limit":{"maxResults":5}},
+      "expected": {"used":4,"refused":null,"complete":true,"result":[[0,[[0,"R1"]]],[0,[[0,"R2"]]],[0,[[0,"R1"],[0,"R3"]]],[0,[[0,"R1"],[0,"R4"]]]]}
+    },
+    {
+      "id": "g1-sequence-scan-and-index-zero",
+      "input": {"case":"G1","people":"contacts","edges":"g1","predicate":{"type":"symbol","value":"knows"},"repeat":[0],"lookupPlan":"scan-and-index","declarationIndices":[0,0],"operation":"sequence","limit":{"maxResults":0}},
+      "expected": {"used":0,"refused":1,"error":"exhausted"}
+    },
+    {
+      "id": "g1-sequence-scan-and-index-short",
+      "input": {"case":"G1","people":"contacts","edges":"g1","predicate":{"type":"symbol","value":"knows"},"repeat":[0],"lookupPlan":"scan-and-index","declarationIndices":[0,0],"operation":"sequence","limit":{"maxResults":1}},
+      "expected": {"used":1,"refused":2,"error":"exhausted"}
+    },
+    {
+      "id": "g1-sequence-scan-and-index-exact",
+      "input": {"case":"G1","people":"contacts","edges":"g1","predicate":{"type":"symbol","value":"knows"},"repeat":[0],"lookupPlan":"scan-and-index","declarationIndices":[0,0],"operation":"sequence","limit":{"maxResults":2}},
+      "expected": {"used":2,"refused":null,"complete":true,"result":[[0,[[0,"R1"],[0,"R3"]]],[0,[[0,"R1"],[0,"R4"]]]]}
+    },
+    {
+      "id": "g1-sequence-scan-and-index-spare",
+      "input": {"case":"G1","people":"contacts","edges":"g1","predicate":{"type":"symbol","value":"knows"},"repeat":[0],"lookupPlan":"scan-and-index","declarationIndices":[0,0],"operation":"sequence","limit":{"maxResults":3}},
+      "expected": {"used":2,"refused":null,"complete":true,"result":[[0,[[0,"R1"],[0,"R3"]]],[0,[[0,"R1"],[0,"R4"]]]]}
+    },
+    {
+      "id": "g1-dead-scan-and-index-zero",
+      "input": {"case":"G1","people":"contacts","edges":"g1","predicate":{"type":"symbol","value":"knows"},"repeat":[0],"lookupPlan":"scan-and-index","declarations":[["R3","R2"],["R1","R4","R5"]],"declarationIndices":[0,1],"operation":"sequence","limit":{"maxResults":0}},
+      "expected": {"used":0,"refused":null,"complete":true,"result":[]}
+    },
+    {
+      "id": "g1-max-depth-scan-and-index-short",
+      "input": {"case":"G1","people":"contacts","edges":"g1","predicate":{"type":"symbol","value":"knows"},"repeat":[0],"lookupPlan":"scan-and-index","declarationIndices":[0,0],"operation":"sequence","limit":{"maxDepth":1}},
+      "expected": {"error":"exhausted"}
+    },
+    {
+      "id": "g1-max-depth-scan-and-index-exact",
+      "input": {"case":"G1","people":"contacts","edges":"g1","predicate":{"type":"symbol","value":"knows"},"repeat":[0],"lookupPlan":"scan-and-index","declarationIndices":[0,0],"operation":"sequence","limit":{"maxDepth":2}},
+      "expected": {"complete":true,"result":[[0,[[0,"R1"],[0,"R3"]]],[0,[[0,"R1"],[0,"R4"]]]]}
+    },
+    {
+      "id": "g1-max-frontier-scan-and-index-short",
+      "input": {"case":"G1","people":"contacts","edges":"g1","predicate":{"type":"symbol","value":"knows"},"repeat":[0],"lookupPlan":"scan-and-index","declarationIndices":[0,0],"operation":"sequence","limit":{"maxFrontier":1}},
+      "expected": {"error":"exhausted"}
+    },
+    {
+      "id": "g1-max-frontier-scan-and-index-exact",
+      "input": {"case":"G1","people":"contacts","edges":"g1","predicate":{"type":"symbol","value":"knows"},"repeat":[0],"lookupPlan":"scan-and-index","declarationIndices":[0,0],"operation":"sequence","limit":{"maxFrontier":2}},
+      "expected": {"complete":true,"result":[[0,[[0,"R1"],[0,"R3"]]],[0,[[0,"R1"],[0,"R4"]]]]}
+    },
+    {
+      "id": "g1-max-visited-nodes-scan-and-index-short",
+      "input": {"case":"G1","people":"contacts","edges":"g1","predicate":{"type":"symbol","value":"knows"},"repeat":[0],"lookupPlan":"scan-and-index","declarationIndices":[0,0],"operation":"sequence","limit":{"maxVisitedNodes":2}},
+      "expected": {"error":"exhausted"}
+    },
+    {
+      "id": "g1-max-visited-nodes-scan-and-index-exact",
+      "input": {"case":"G1","people":"contacts","edges":"g1","predicate":{"type":"symbol","value":"knows"},"repeat":[0],"lookupPlan":"scan-and-index","declarationIndices":[0,0],"operation":"sequence","limit":{"maxVisitedNodes":3}},
+      "expected": {"complete":true,"result":[[0,[[0,"R1"],[0,"R3"]]],[0,[[0,"R1"],[0,"R4"]]]]}
+    },
+    {
+      "id": "g1-max-retained-steps-scan-and-index-short",
+      "input": {"case":"G1","people":"contacts","edges":"g1","predicate":{"type":"symbol","value":"knows"},"repeat":[0],"lookupPlan":"scan-and-index","declarationIndices":[0,0],"operation":"sequence","limit":{"maxRetainedSteps":5}},
+      "expected": {"error":"exhausted"}
+    },
+    {
+      "id": "g1-max-retained-steps-scan-and-index-exact",
+      "input": {"case":"G1","people":"contacts","edges":"g1","predicate":{"type":"symbol","value":"knows"},"repeat":[0],"lookupPlan":"scan-and-index","declarationIndices":[0,0],"operation":"sequence","limit":{"maxRetainedSteps":6}},
+      "expected": {"complete":true,"result":[[0,[[0,"R1"],[0,"R3"]]],[0,[[0,"R1"],[0,"R4"]]]]}
+    },
+    {
+      "id": "g1-max-examined-scan-and-index-short",
+      "input": {"case":"G1","people":"contacts","edges":"g1","predicate":{"type":"symbol","value":"knows"},"repeat":[0],"lookupPlan":"scan-and-index","declarationIndices":[0,0],"operation":"sequence","limit":{"maxExamined":18}},
+      "expected": {"error":"exhausted"}
+    },
+    {
+      "id": "g1-max-examined-scan-and-index-exact",
+      "input": {"case":"G1","people":"contacts","edges":"g1","predicate":{"type":"symbol","value":"knows"},"repeat":[0],"lookupPlan":"scan-and-index","declarationIndices":[0,0],"operation":"sequence","limit":{"maxExamined":19}},
+      "expected": {"complete":true,"result":[[0,[[0,"R1"],[0,"R3"]]],[0,[[0,"R1"],[0,"R4"]]]]}
+    },
+    {
+      "id": "g1-max-index-lookups-scan-and-index-short",
+      "input": {"case":"G1","people":"contacts","edges":"g1","predicate":{"type":"symbol","value":"knows"},"repeat":[0],"lookupPlan":"scan-and-index","declarationIndices":[0,0],"operation":"sequence","limit":{"maxIndexLookups":2}},
+      "expected": {"error":"exhausted"}
+    },
+    {
+      "id": "g1-max-index-lookups-scan-and-index-exact",
+      "input": {"case":"G1","people":"contacts","edges":"g1","predicate":{"type":"symbol","value":"knows"},"repeat":[0],"lookupPlan":"scan-and-index","declarationIndices":[0,0],"operation":"sequence","limit":{"maxIndexLookups":3}},
+      "expected": {"complete":true,"result":[[0,[[0,"R1"],[0,"R3"]]],[0,[[0,"R1"],[0,"R4"]]]]}
+    },
+    {
+      "id": "g1-max-starts-scan-short",
+      "input": {"case":"G1","people":"contacts","edges":"g1","predicate":{"type":"symbol","value":"knows"},"repeat":[0,0],"lookupPlan":"scan","declarationIndices":[0,0],"operation":"sequence","limit":{"maxStarts":1}},
+      "expected": {"error":"exhausted"}
+    },
+    {
+      "id": "g1-max-starts-scan-exact",
+      "input": {"case":"G1","people":"contacts","edges":"g1","predicate":{"type":"symbol","value":"knows"},"repeat":[0,0],"lookupPlan":"scan","declarationIndices":[0,0],"operation":"sequence","limit":{"maxStarts":2}},
+      "expected": {"complete":true,"result":[[0,[[0,"R1"],[0,"R3"]]],[0,[[0,"R1"],[0,"R4"]]],[1,[[0,"R1"],[0,"R3"]]],[1,[[0,"R1"],[0,"R4"]]]]}
+    },
+    {
+      "id": "g1-max-starts-index-short",
+      "input": {"case":"G1","people":"contacts","edges":"g1","predicate":{"type":"symbol","value":"knows"},"repeat":[0,0],"lookupPlan":"index","declarationIndices":[0,0],"operation":"sequence","limit":{"maxStarts":1}},
+      "expected": {"error":"exhausted"}
+    },
+    {
+      "id": "g1-max-starts-index-exact",
+      "input": {"case":"G1","people":"contacts","edges":"g1","predicate":{"type":"symbol","value":"knows"},"repeat":[0,0],"lookupPlan":"index","declarationIndices":[0,0],"operation":"sequence","limit":{"maxStarts":2}},
+      "expected": {"complete":true,"result":[[0,[[0,"R1"],[0,"R3"]]],[0,[[0,"R1"],[0,"R4"]]],[1,[[0,"R1"],[0,"R3"]]],[1,[[0,"R1"],[0,"R4"]]]]}
+    },
+    {
+      "id": "g1-max-starts-scan-and-index-short",
+      "input": {"case":"G1","people":"contacts","edges":"g1","predicate":{"type":"symbol","value":"knows"},"repeat":[0,0],"lookupPlan":"scan-and-index","declarationIndices":[0,0],"operation":"sequence","limit":{"maxStarts":1}},
+      "expected": {"error":"exhausted"}
+    },
+    {
+      "id": "g1-max-starts-scan-and-index-exact",
+      "input": {"case":"G1","people":"contacts","edges":"g1","predicate":{"type":"symbol","value":"knows"},"repeat":[0,0],"lookupPlan":"scan-and-index","declarationIndices":[0,0],"operation":"sequence","limit":{"maxStarts":2}},
+      "expected": {"complete":true,"result":[[0,[[0,"R1"],[0,"R3"]]],[0,[[0,"R1"],[0,"R4"]]],[1,[[0,"R1"],[0,"R3"]]],[1,[[0,"R1"],[0,"R4"]]]]}
+    },
+    {
+      "id": "g1-split-examined-scan-short",
+      "input": {"case":"G1","people":"contacts","edges":"g1","predicate":{"type":"symbol","value":"knows"},"repeat":[0],"lookupPlan":"scan","declarations":[["R3","R2"],["R1","R4","R5"]],"declarationIndices":[1,0],"operation":"sequence","limit":{"maxExamined":9}},
+      "expected": {"error":"exhausted"}
+    },
+    {
+      "id": "g1-split-examined-scan-exact",
+      "input": {"case":"G1","people":"contacts","edges":"g1","predicate":{"type":"symbol","value":"knows"},"repeat":[0],"lookupPlan":"scan","declarations":[["R3","R2"],["R1","R4","R5"]],"declarationIndices":[1,0],"operation":"sequence","limit":{"maxExamined":10}},
+      "expected": {"complete":true,"result":[[0,[[1,"R1"],[0,"R3"]]]]}
+    },
+    {
+      "id": "g1-split-examined-index-short",
+      "input": {"case":"G1","people":"contacts","edges":"g1","predicate":{"type":"symbol","value":"knows"},"repeat":[0],"lookupPlan":"index","declarations":[["R3","R2"],["R1","R4","R5"]],"declarationIndices":[1,0],"operation":"sequence","limit":{"maxExamined":3}},
+      "expected": {"error":"exhausted"}
+    },
+    {
+      "id": "g1-split-examined-index-exact",
+      "input": {"case":"G1","people":"contacts","edges":"g1","predicate":{"type":"symbol","value":"knows"},"repeat":[0],"lookupPlan":"index","declarations":[["R3","R2"],["R1","R4","R5"]],"declarationIndices":[1,0],"operation":"sequence","limit":{"maxExamined":4}},
+      "expected": {"complete":true,"result":[[0,[[1,"R1"],[0,"R3"]]]]}
+    },
+    {
+      "id": "g1-split-examined-scan-and-index-short",
+      "input": {"case":"G1","people":"contacts","edges":"g1","predicate":{"type":"symbol","value":"knows"},"repeat":[0],"lookupPlan":"scan-and-index","declarations":[["R3","R2"],["R1","R4","R5"]],"declarationIndices":[1,0],"operation":"sequence","limit":{"maxExamined":13}},
+      "expected": {"error":"exhausted"}
+    },
+    {
+      "id": "g1-split-examined-scan-and-index-exact",
+      "input": {"case":"G1","people":"contacts","edges":"g1","predicate":{"type":"symbol","value":"knows"},"repeat":[0],"lookupPlan":"scan-and-index","declarations":[["R3","R2"],["R1","R4","R5"]],"declarationIndices":[1,0],"operation":"sequence","limit":{"maxExamined":14}},
+      "expected": {"complete":true,"result":[[0,[[1,"R1"],[0,"R3"]]]]}
     }
   ]
 }
