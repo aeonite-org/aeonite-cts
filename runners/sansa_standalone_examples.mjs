@@ -362,7 +362,8 @@ function assertions(input) {
     groups.get(end).push({ start: 0, evidence: paths[i][0] });
   }
   const ends = Array.from(groups, ([end, contributors]) => ({ end, contributors }));
-  return { complete: true, relationships, paths, ends };
+  return { complete: true, relationships, paths, ends,
+    ...(input.lookupPlan && { ordinals: edges.map((_, i) => i) }) };
 }
 
 function distinctRoutes(input) {
@@ -374,10 +375,10 @@ function distinctRoutes(input) {
     assert.equal(edges.length, 1);
     paths = paths.flatMap(path => input.declarationIds.map(declaration => ({ ...path, declaration })));
   }
-  if (indices) {
+  if (input.query || indices) {
     // This ascending, stable depth Query retains the breadth-first order.
     assert.equal(input.query, 'from paths order by depth select .');
-    assert(indices.every(i => Number.isInteger(i) && i >= 0 && i < paths.length));
+    if (indices) assert(indices.every(i => Number.isInteger(i) && i >= 0 && i < paths.length));
   }
   const supplied = indices ? indices.map(i => paths[i]) : paths;
   const routes = new Map();
@@ -386,7 +387,7 @@ function distinctRoutes(input) {
     const key = JSON.stringify([repeat[start], path.declaration, evidence]);
     if (!routes.has(key)) routes.set(key, { end, evidence, contributors: [],
       ...(input.declarationIds && { declaration: path.declaration }) });
-    routes.get(key).contributors.push({ position, start, ...(indices && { queryOrdinal: indices[position] }) });
+    routes.get(key).contributors.push({ position, start, ...(input.query && { queryOrdinal: indices?.[position] ?? position }) });
   }
   const groups = [...routes.values()];
   if (limit) {
@@ -406,7 +407,27 @@ function distinctRoutes(input) {
     ends: Array.from(reached, ([end, positions]) => ({ end: address(end), positions })) };
 }
 
+// Physical controls use the declared local plan, independently of the
+// implementation. All requests here are direct enumeration or one hop.
+function lookupWork(input) {
+  const { edges, operation, lookupPlan, limit } = input;
+  const enumerate = operation === 'enumerate';
+  if (!enumerate && input.case === 'G18') assert.equal(input.selector, '$.people.\\alice\\');
+  const sources = enumerate ? [null] : input.case === 'G9'
+    ? input.repeat.map(i => input.people[i].id) : ['alice'];
+  const result = sources.flatMap(source => edges.filter(e => enumerate || e.source === source)
+    .map(e => e.id));
+  const buckets = lookupPlan === 'scan' ? 0 : sources.length;
+  const scans = lookupPlan === 'index' ? 0 : sources.length * edges.length;
+  const postings = lookupPlan === 'scan' ? 0 : result.length;
+  const cost = { maxIndexLookups: buckets, maxExamined: scans + postings };
+  const [unit] = Object.keys(limit);
+  assert(Object.hasOwn(cost, unit));
+  return cost[unit] > limit[unit] ? { error: 'exhausted' } : { complete: true, result };
+}
+
 export function prepare(input) {
+  if (input.lookupPlan && input.limit && !Object.hasOwn(input.limit, 'maxResults')) return lookupWork(input);
   if (input.case === 'G9') return distinctRoutes(input);
   if (input.case === 'G3' || input.case === 'G18') return assertions(input);
   if (input.case === 'G16') return projections(input);
