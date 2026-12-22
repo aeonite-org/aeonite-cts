@@ -1,7 +1,10 @@
 {
   "id": "standalone",
   "track": "semantic",
-  "edgeSets": {"mixed": [{"id":"R1","source":"alice","target":"bob","predicate":{"type":"string","value":"knows"}},{"id":"R2","source":"alice","target":"carol","predicate":{"type":"symbol","value":"knows"}},{"id":"R3","source":"bob","target":"carol","predicate":{"type":"symbol","value":"follows"}},{"id":"R4","source":"bob","target":"dave","predicate":{"type":"symbol","value":"knows"}},{"id":"R5","source":"dave","target":"carol","predicate":{"type":"toggle","value":"yes"}}]},
+  "edgeSets": {
+    "g1": [{"id":"R1","source":"alice","target":"bob"},{"id":"R2","source":"alice","target":"carol"},{"id":"R3","source":"bob","target":"carol"},{"id":"R4","source":"bob","target":"dave"},{"id":"R5","source":"dave","target":"carol"}],
+    "mixed": [{"id":"R1","source":"alice","target":"bob","predicate":{"type":"string","value":"knows"}},{"id":"R2","source":"alice","target":"carol","predicate":{"type":"symbol","value":"knows"}},{"id":"R3","source":"bob","target":"carol","predicate":{"type":"symbol","value":"follows"}},{"id":"R4","source":"bob","target":"dave","predicate":{"type":"symbol","value":"knows"}},{"id":"R5","source":"dave","target":"carol","predicate":{"type":"toggle","value":"yes"}}]
+  },
   "fixtures": {
     "depths": [{"id":"alice","name":"Alice"},{"id":"bob","name":"Bob","depth":"4000"},{"id":"carol","name":"Carol","depth":"4900"},{"id":"dave","name":"Dave","depth":"4400"}],
     "exactDepth": [{"id":"alice","name":"Alice"},{"id":"bob","name":"Bob","depth":"4000"},{"id":"carol","name":"9007199254740993","depth":"9007199254740993"},{"id":"dave","name":"Dave","depth":"4400"}],
@@ -395,6 +398,81 @@
       "id": "g18-lookup-parallel-scan-and-index",
       "input": {"case":"G18","people":"contacts","predicate":{"type":"symbol","value":"knows"},"edges":[{"id":"R6","source":"alice","target":"bob"},{"id":"R1","source":"alice","target":"bob"}],"selector":"$.people.\\alice\\","lookupPlan":"scan-and-index"},
       "expected": {"complete":true,"relationships":["R6","R1"],"paths":[["R6"],["R1"]],"ends":[{"end":"$.people[1]","contributors":[{"start":0,"evidence":"R6"},{"start":0,"evidence":"R1"}]}],"ordinals":[0,1]}
+    },
+    {
+      "id": "g1-expand-scan",
+      "input": {"case":"G1","people":"contacts","edges":"g1","predicate":{"type":"symbol","value":"knows"},"repeat":[0],"lookupPlan":"scan","depth":2},
+      "expected": {"complete":true,"paths":[[0,[[0,"R1"]]],[0,[[0,"R2"]]],[0,[[0,"R1"],[0,"R3"]]],[0,[[0,"R1"],[0,"R4"]]]],"ends":["bob","carol","carol","dave"],"reached":[["bob",[0]],["carol",[1,2]],["dave",[3]]],"nodes":["alice","bob","carol","dave"],"relationships":[["R1",[0,2,3]],["R2",[1]],["R3",[2]],["R4",[3]]],"carol":[1,2],"counts":{"paths":4,"steps":6,"ends":4,"reached":3,"nodes":4,"relationships":4,"carol":2}}
+    },
+    {
+      "id": "g1-sequence-scan",
+      "input": {"case":"G1","people":"contacts","edges":"g1","predicate":{"type":"symbol","value":"knows"},"repeat":[0],"lookupPlan":"scan","declarationIndices":[0,0]},
+      "expected": {"complete":true,"paths":[[0,[[0,"R1"],[0,"R3"]]],[0,[[0,"R1"],[0,"R4"]]]],"ends":["carol","dave"],"reached":[["carol",[0]],["dave",[1]]],"nodes":["alice","bob","carol","dave"],"relationships":[["R1",[0,1]],["R3",[0]],["R4",[1]]],"carol":[0],"counts":{"paths":2,"steps":4,"ends":2,"reached":2,"nodes":4,"relationships":3,"carol":1}}
+    },
+    {
+      "id": "g1-split-scan",
+      "input": {"case":"G1","people":"contacts","edges":"g1","predicate":{"type":"symbol","value":"knows"},"repeat":[0],"lookupPlan":"scan","declarations":[["R3","R2"],["R1","R4","R5"]],"declarationIndices":[1,0]},
+      "expected": {"complete":true,"paths":[[0,[[1,"R1"],[0,"R3"]]]],"ends":["carol"],"reached":[["carol",[0]]],"nodes":["alice","bob","carol"],"relationships":[["R1",[0]],["R3",[0]]],"carol":[0],"counts":{"paths":1,"steps":2,"ends":1,"reached":1,"nodes":3,"relationships":2,"carol":1}}
+    },
+    {
+      "id": "g1-dead-scan",
+      "input": {"case":"G1","people":"contacts","edges":"g1","predicate":{"type":"symbol","value":"knows"},"repeat":[0],"lookupPlan":"scan","declarations":[["R3","R2"],["R1","R4","R5"]],"declarationIndices":[0,1]},
+      "expected": {"complete":true,"paths":[],"ends":[],"reached":[],"nodes":[],"relationships":[],"carol":[],"counts":{"paths":0,"steps":0,"ends":0,"reached":0,"nodes":0,"relationships":0,"carol":0}}
+    },
+    {
+      "id": "g1-repeated-scan",
+      "input": {"case":"G1","people":"contacts","edges":"g1","predicate":{"type":"symbol","value":"knows"},"repeat":[0,0],"lookupPlan":"scan","declarationIndices":[0,0]},
+      "expected": {"complete":true,"paths":[[0,[[0,"R1"],[0,"R3"]]],[0,[[0,"R1"],[0,"R4"]]],[1,[[0,"R1"],[0,"R3"]]],[1,[[0,"R1"],[0,"R4"]]]],"ends":["carol","dave","carol","dave"],"reached":[["carol",[0,2]],["dave",[1,3]]],"nodes":["alice","bob","carol","dave"],"relationships":[["R1",[0,1,2,3]],["R3",[0,2]],["R4",[1,3]]],"carol":[0,2],"counts":{"paths":4,"steps":8,"ends":4,"reached":2,"nodes":4,"relationships":3,"carol":2}}
+    },
+    {
+      "id": "g1-expand-index",
+      "input": {"case":"G1","people":"contacts","edges":"g1","predicate":{"type":"symbol","value":"knows"},"repeat":[0],"lookupPlan":"index","depth":2},
+      "expected": {"complete":true,"paths":[[0,[[0,"R1"]]],[0,[[0,"R2"]]],[0,[[0,"R1"],[0,"R3"]]],[0,[[0,"R1"],[0,"R4"]]]],"ends":["bob","carol","carol","dave"],"reached":[["bob",[0]],["carol",[1,2]],["dave",[3]]],"nodes":["alice","bob","carol","dave"],"relationships":[["R1",[0,2,3]],["R2",[1]],["R3",[2]],["R4",[3]]],"carol":[1,2],"counts":{"paths":4,"steps":6,"ends":4,"reached":3,"nodes":4,"relationships":4,"carol":2}}
+    },
+    {
+      "id": "g1-sequence-index",
+      "input": {"case":"G1","people":"contacts","edges":"g1","predicate":{"type":"symbol","value":"knows"},"repeat":[0],"lookupPlan":"index","declarationIndices":[0,0]},
+      "expected": {"complete":true,"paths":[[0,[[0,"R1"],[0,"R3"]]],[0,[[0,"R1"],[0,"R4"]]]],"ends":["carol","dave"],"reached":[["carol",[0]],["dave",[1]]],"nodes":["alice","bob","carol","dave"],"relationships":[["R1",[0,1]],["R3",[0]],["R4",[1]]],"carol":[0],"counts":{"paths":2,"steps":4,"ends":2,"reached":2,"nodes":4,"relationships":3,"carol":1}}
+    },
+    {
+      "id": "g1-split-index",
+      "input": {"case":"G1","people":"contacts","edges":"g1","predicate":{"type":"symbol","value":"knows"},"repeat":[0],"lookupPlan":"index","declarations":[["R3","R2"],["R1","R4","R5"]],"declarationIndices":[1,0]},
+      "expected": {"complete":true,"paths":[[0,[[1,"R1"],[0,"R3"]]]],"ends":["carol"],"reached":[["carol",[0]]],"nodes":["alice","bob","carol"],"relationships":[["R1",[0]],["R3",[0]]],"carol":[0],"counts":{"paths":1,"steps":2,"ends":1,"reached":1,"nodes":3,"relationships":2,"carol":1}}
+    },
+    {
+      "id": "g1-dead-index",
+      "input": {"case":"G1","people":"contacts","edges":"g1","predicate":{"type":"symbol","value":"knows"},"repeat":[0],"lookupPlan":"index","declarations":[["R3","R2"],["R1","R4","R5"]],"declarationIndices":[0,1]},
+      "expected": {"complete":true,"paths":[],"ends":[],"reached":[],"nodes":[],"relationships":[],"carol":[],"counts":{"paths":0,"steps":0,"ends":0,"reached":0,"nodes":0,"relationships":0,"carol":0}}
+    },
+    {
+      "id": "g1-repeated-index",
+      "input": {"case":"G1","people":"contacts","edges":"g1","predicate":{"type":"symbol","value":"knows"},"repeat":[0,0],"lookupPlan":"index","declarationIndices":[0,0]},
+      "expected": {"complete":true,"paths":[[0,[[0,"R1"],[0,"R3"]]],[0,[[0,"R1"],[0,"R4"]]],[1,[[0,"R1"],[0,"R3"]]],[1,[[0,"R1"],[0,"R4"]]]],"ends":["carol","dave","carol","dave"],"reached":[["carol",[0,2]],["dave",[1,3]]],"nodes":["alice","bob","carol","dave"],"relationships":[["R1",[0,1,2,3]],["R3",[0,2]],["R4",[1,3]]],"carol":[0,2],"counts":{"paths":4,"steps":8,"ends":4,"reached":2,"nodes":4,"relationships":3,"carol":2}}
+    },
+    {
+      "id": "g1-expand-scan-and-index",
+      "input": {"case":"G1","people":"contacts","edges":"g1","predicate":{"type":"symbol","value":"knows"},"repeat":[0],"lookupPlan":"scan-and-index","depth":2},
+      "expected": {"complete":true,"paths":[[0,[[0,"R1"]]],[0,[[0,"R2"]]],[0,[[0,"R1"],[0,"R3"]]],[0,[[0,"R1"],[0,"R4"]]]],"ends":["bob","carol","carol","dave"],"reached":[["bob",[0]],["carol",[1,2]],["dave",[3]]],"nodes":["alice","bob","carol","dave"],"relationships":[["R1",[0,2,3]],["R2",[1]],["R3",[2]],["R4",[3]]],"carol":[1,2],"counts":{"paths":4,"steps":6,"ends":4,"reached":3,"nodes":4,"relationships":4,"carol":2}}
+    },
+    {
+      "id": "g1-sequence-scan-and-index",
+      "input": {"case":"G1","people":"contacts","edges":"g1","predicate":{"type":"symbol","value":"knows"},"repeat":[0],"lookupPlan":"scan-and-index","declarationIndices":[0,0]},
+      "expected": {"complete":true,"paths":[[0,[[0,"R1"],[0,"R3"]]],[0,[[0,"R1"],[0,"R4"]]]],"ends":["carol","dave"],"reached":[["carol",[0]],["dave",[1]]],"nodes":["alice","bob","carol","dave"],"relationships":[["R1",[0,1]],["R3",[0]],["R4",[1]]],"carol":[0],"counts":{"paths":2,"steps":4,"ends":2,"reached":2,"nodes":4,"relationships":3,"carol":1}}
+    },
+    {
+      "id": "g1-split-scan-and-index",
+      "input": {"case":"G1","people":"contacts","edges":"g1","predicate":{"type":"symbol","value":"knows"},"repeat":[0],"lookupPlan":"scan-and-index","declarations":[["R3","R2"],["R1","R4","R5"]],"declarationIndices":[1,0]},
+      "expected": {"complete":true,"paths":[[0,[[1,"R1"],[0,"R3"]]]],"ends":["carol"],"reached":[["carol",[0]]],"nodes":["alice","bob","carol"],"relationships":[["R1",[0]],["R3",[0]]],"carol":[0],"counts":{"paths":1,"steps":2,"ends":1,"reached":1,"nodes":3,"relationships":2,"carol":1}}
+    },
+    {
+      "id": "g1-dead-scan-and-index",
+      "input": {"case":"G1","people":"contacts","edges":"g1","predicate":{"type":"symbol","value":"knows"},"repeat":[0],"lookupPlan":"scan-and-index","declarations":[["R3","R2"],["R1","R4","R5"]],"declarationIndices":[0,1]},
+      "expected": {"complete":true,"paths":[],"ends":[],"reached":[],"nodes":[],"relationships":[],"carol":[],"counts":{"paths":0,"steps":0,"ends":0,"reached":0,"nodes":0,"relationships":0,"carol":0}}
+    },
+    {
+      "id": "g1-repeated-scan-and-index",
+      "input": {"case":"G1","people":"contacts","edges":"g1","predicate":{"type":"symbol","value":"knows"},"repeat":[0,0],"lookupPlan":"scan-and-index","declarationIndices":[0,0]},
+      "expected": {"complete":true,"paths":[[0,[[0,"R1"],[0,"R3"]]],[0,[[0,"R1"],[0,"R4"]]],[1,[[0,"R1"],[0,"R3"]]],[1,[[0,"R1"],[0,"R4"]]]],"ends":["carol","dave","carol","dave"],"reached":[["carol",[0,2]],["dave",[1,3]]],"nodes":["alice","bob","carol","dave"],"relationships":[["R1",[0,1,2,3]],["R3",[0,2]],["R4",[1,3]]],"carol":[0,2],"counts":{"paths":4,"steps":8,"ends":4,"reached":2,"nodes":4,"relationships":3,"carol":2}}
     }
   ]
 }

@@ -426,7 +426,77 @@ function lookupWork(input) {
   return cost[unit] > limit[unit] ? { error: 'exhausted' } : { complete: true, result };
 }
 
+// G1 is a fixed acyclic contact graph. Calculate prefix work separately
+// from the chosen output, including branches that have no completion.
+function contactRoutes(input) {
+  const { edges, people, lookupPlan, declarationIndices, limit } = input;
+  const depth = declarationIndices?.length ?? input.depth;
+  const groups = input.declarations ?? [edges.map(e => e.id)];
+  const rows = groups.flatMap((ids, declaration) =>
+    ids.map(id => ({ ...edges[identity(edges, id)], declaration })));
+  let frontier = input.repeat.map((index, start) => ({ start, end: people[index].id, steps: [] }));
+  const paths = [], visited = new Set();
+  const costs = { maxStarts: frontier.length, maxDepth: depth, maxFrontier: frontier.length, maxRetainedSteps: 0,
+    maxIndexLookups: 0, maxExamined: 0 };
+  for (let hop = 0; hop < depth; hop++) {
+    const next = [];
+    for (const prefix of frontier) {
+      const hits = rows.filter(row => row.source === prefix.end);
+      if (lookupPlan !== 'index') costs.maxExamined += rows.length;
+      if (lookupPlan !== 'scan') {
+        costs.maxIndexLookups++;
+        costs.maxExamined += hits.length;
+      }
+      for (const edge of hits) {
+        if (declarationIndices && edge.declaration !== declarationIndices[hop]) continue;
+        visited.add(edge.target);
+        const path = { start: prefix.start, end: edge.target,
+          steps: [...prefix.steps, [edge.declaration, edge.id]] };
+        costs.maxRetainedSteps += path.steps.length;
+        if (hop + 1 < depth) next.push(path);
+        if (!declarationIndices || hop + 1 === depth) paths.push(path);
+      }
+    }
+    frontier = next;
+    costs.maxFrontier = Math.max(costs.maxFrontier, frontier.length);
+  }
+  costs.maxVisitedNodes = visited.size;
+  const routes = paths.map(p => [p.start, p.steps]);
+  if (limit) {
+    if (Object.hasOwn(limit, 'maxResults')) {
+      const cap = limit.maxResults;
+      return paths.length > cap ? { error: 'exhausted', used: cap, refused: cap + 1 }
+        : { complete: true, used: paths.length, refused: null, result: routes };
+    }
+    const [unit] = Object.keys(limit);
+    assert(Object.hasOwn(costs, unit));
+    return costs[unit] > limit[unit] ? { error: 'exhausted' } : { complete: true, result: routes };
+  }
+  const ends = [], carol = [], nodes = new Set(), reached = new Map(), relationships = new Map();
+  function contribute(map, id, position) {
+    if (!map.has(id)) map.set(id, []);
+    map.get(id).push(position);
+  }
+  let steps = 0;
+  for (const [i, path] of paths.entries()) {
+    nodes.add(people[input.repeat[path.start]].id);
+    for (const [, id] of path.steps) {
+      steps++;
+      nodes.add(edges[identity(edges, id)].target);
+      contribute(relationships, id, i);
+    }
+    ends.push(path.end);
+    contribute(reached, path.end, i);
+    if (people[identity(people, path.end)].name === 'Carol') carol.push(i);
+  }
+  return { complete: true, paths: routes, ends, reached: [...reached], nodes: [...nodes],
+    relationships: [...relationships], carol,
+    counts: { paths: paths.length, steps, ends: ends.length, reached: reached.size,
+      nodes: nodes.size, relationships: relationships.size, carol: carol.length } };
+}
+
 export function prepare(input) {
+  if (input.case === 'G1') return contactRoutes(input);
   if (input.lookupPlan && input.limit && !Object.hasOwn(input.limit, 'maxResults')) return lookupWork(input);
   if (input.case === 'G9') return distinctRoutes(input);
   if (input.case === 'G3' || input.case === 'G18') return assertions(input);
