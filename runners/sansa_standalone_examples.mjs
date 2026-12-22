@@ -375,10 +375,10 @@ function distinctRoutes(input) {
     assert.equal(edges.length, 1);
     paths = paths.flatMap(path => input.declarationIds.map(declaration => ({ ...path, declaration })));
   }
-  if (indices) {
+  if (input.query || indices) {
     // This ascending, stable depth Query retains the breadth-first order.
     assert.equal(input.query, 'from paths order by depth select .');
-    assert(indices.every(i => Number.isInteger(i) && i >= 0 && i < paths.length));
+    if (indices) assert(indices.every(i => Number.isInteger(i) && i >= 0 && i < paths.length));
   }
   const supplied = indices ? indices.map(i => paths[i]) : paths;
   const routes = new Map();
@@ -387,7 +387,7 @@ function distinctRoutes(input) {
     const key = JSON.stringify([repeat[start], path.declaration, evidence]);
     if (!routes.has(key)) routes.set(key, { end, evidence, contributors: [],
       ...(input.declarationIds && { declaration: path.declaration }) });
-    routes.get(key).contributors.push({ position, start, ...(indices && { queryOrdinal: indices[position] }) });
+    routes.get(key).contributors.push({ position, start, ...(input.query && { queryOrdinal: indices?.[position] ?? position }) });
   }
   const groups = [...routes.values()];
   if (limit) {

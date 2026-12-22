@@ -250,6 +250,7 @@ a single assertion within one prefix are outside these logical controls.
 Select the supplied people indices in order, preserving both Alice starts.
 Without a Query use one hop. With a Query expand to the requested depth,
 order by depth and extract the specified indices, including repeats.
+When indices are absent, extract every Query row.
 Report occurrence, distinct Path and reached binding counts. Group by start
 binding and ordered Step identities. In the shared-evidence case, apply
 each supplied declaration to R1 and report its declaration ID. The two
@@ -282,7 +283,8 @@ The runner requires matching logical inputs and expectations across plans.
   ordinals while grouping to one Path and one Bob.
 - G9 also follows R6 and R1 to Bob, then R3 to Carol. Retain all eight
   breadth-first occurrences through Query and extraction, including R3
-  once per incoming prefix. Report the existing G9 contributor fields.
+  once per incoming prefix. Extract the full Query so an extra occurrence
+  fails the case. Report the existing G9 contributor fields.
 - G18 enumerates R6 before R1 and traverses both from Alice. Use the G3
   observation shape plus `ordinals`, the original enumeration positions.
   Two independent assertions survive even though they describe one triple.

@@ -125,6 +125,10 @@ for (const row of suite.tests) {
       assert.deepEqual({ id: lookup.original, input: logical, expected },
         suite.tests.find(t => t.id === lookup.original));
     }
+    if (lookup.group === 'g9-lookup-converge') {
+      assert.equal(input.query, 'from paths order by depth select .');
+      assert(!Object.hasOwn(input, 'indices'), 'Convergence must observe every Query row');
+    }
     if (lookup.group) {
       const pair = { input: logical, expected };
       if (!parity.has(lookup.group)) parity.set(lookup.group, pair);

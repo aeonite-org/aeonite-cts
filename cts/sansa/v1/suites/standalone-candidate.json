@@ -358,7 +358,7 @@
     },
     {
       "id": "g9-lookup-converge-scan",
-      "input": {"case":"G9","people":"contacts","predicate":{"type":"symbol","value":"knows"},"edges":[{"id":"R6","source":"alice","target":"bob"},{"id":"R3","source":"bob","target":"carol"},{"id":"R1","source":"alice","target":"bob"}],"repeat":[0,0],"depth":2,"coverage":{"complete":true,"reasons":[]},"query":"from paths order by depth select .","indices":[0,1,2,3,4,5,6,7],"lookupPlan":"scan"},
+      "input": {"case":"G9","people":"contacts","predicate":{"type":"symbol","value":"knows"},"edges":[{"id":"R6","source":"alice","target":"bob"},{"id":"R3","source":"bob","target":"carol"},{"id":"R1","source":"alice","target":"bob"}],"repeat":[0,0],"depth":2,"coverage":{"complete":true,"reasons":[]},"query":"from paths order by depth select .","lookupPlan":"scan"},
       "expected": {"complete":true,"reasons":[],"occurrences":8,"distinct":4,"reached":2,"paths":[{"evidence":["R6"],"contributors":[{"position":0,"start":0,"queryOrdinal":0},{"position":2,"start":1,"queryOrdinal":2}]},{"evidence":["R1"],"contributors":[{"position":1,"start":0,"queryOrdinal":1},{"position":3,"start":1,"queryOrdinal":3}]},{"evidence":["R6","R3"],"contributors":[{"position":4,"start":0,"queryOrdinal":4},{"position":6,"start":1,"queryOrdinal":6}]},{"evidence":["R1","R3"],"contributors":[{"position":5,"start":0,"queryOrdinal":5},{"position":7,"start":1,"queryOrdinal":7}]}],"ends":[{"end":"$.people[1]","positions":[0,2,1,3]},{"end":"$.people[2]","positions":[4,6,5,7]}]}
     },
     {
@@ -373,7 +373,7 @@
     },
     {
       "id": "g9-lookup-converge-index",
-      "input": {"case":"G9","people":"contacts","predicate":{"type":"symbol","value":"knows"},"edges":[{"id":"R6","source":"alice","target":"bob"},{"id":"R3","source":"bob","target":"carol"},{"id":"R1","source":"alice","target":"bob"}],"repeat":[0,0],"depth":2,"coverage":{"complete":true,"reasons":[]},"query":"from paths order by depth select .","indices":[0,1,2,3,4,5,6,7],"lookupPlan":"index"},
+      "input": {"case":"G9","people":"contacts","predicate":{"type":"symbol","value":"knows"},"edges":[{"id":"R6","source":"alice","target":"bob"},{"id":"R3","source":"bob","target":"carol"},{"id":"R1","source":"alice","target":"bob"}],"repeat":[0,0],"depth":2,"coverage":{"complete":true,"reasons":[]},"query":"from paths order by depth select .","lookupPlan":"index"},
       "expected": {"complete":true,"reasons":[],"occurrences":8,"distinct":4,"reached":2,"paths":[{"evidence":["R6"],"contributors":[{"position":0,"start":0,"queryOrdinal":0},{"position":2,"start":1,"queryOrdinal":2}]},{"evidence":["R1"],"contributors":[{"position":1,"start":0,"queryOrdinal":1},{"position":3,"start":1,"queryOrdinal":3}]},{"evidence":["R6","R3"],"contributors":[{"position":4,"start":0,"queryOrdinal":4},{"position":6,"start":1,"queryOrdinal":6}]},{"evidence":["R1","R3"],"contributors":[{"position":5,"start":0,"queryOrdinal":5},{"position":7,"start":1,"queryOrdinal":7}]}],"ends":[{"end":"$.people[1]","positions":[0,2,1,3]},{"end":"$.people[2]","positions":[4,6,5,7]}]}
     },
     {
@@ -388,7 +388,7 @@
     },
     {
       "id": "g9-lookup-converge-scan-and-index",
-      "input": {"case":"G9","people":"contacts","predicate":{"type":"symbol","value":"knows"},"edges":[{"id":"R6","source":"alice","target":"bob"},{"id":"R3","source":"bob","target":"carol"},{"id":"R1","source":"alice","target":"bob"}],"repeat":[0,0],"depth":2,"coverage":{"complete":true,"reasons":[]},"query":"from paths order by depth select .","indices":[0,1,2,3,4,5,6,7],"lookupPlan":"scan-and-index"},
+      "input": {"case":"G9","people":"contacts","predicate":{"type":"symbol","value":"knows"},"edges":[{"id":"R6","source":"alice","target":"bob"},{"id":"R3","source":"bob","target":"carol"},{"id":"R1","source":"alice","target":"bob"}],"repeat":[0,0],"depth":2,"coverage":{"complete":true,"reasons":[]},"query":"from paths order by depth select .","lookupPlan":"scan-and-index"},
       "expected": {"complete":true,"reasons":[],"occurrences":8,"distinct":4,"reached":2,"paths":[{"evidence":["R6"],"contributors":[{"position":0,"start":0,"queryOrdinal":0},{"position":2,"start":1,"queryOrdinal":2}]},{"evidence":["R1"],"contributors":[{"position":1,"start":0,"queryOrdinal":1},{"position":3,"start":1,"queryOrdinal":3}]},{"evidence":["R6","R3"],"contributors":[{"position":4,"start":0,"queryOrdinal":4},{"position":6,"start":1,"queryOrdinal":6}]},{"evidence":["R1","R3"],"contributors":[{"position":5,"start":0,"queryOrdinal":5},{"position":7,"start":1,"queryOrdinal":7}]}],"ends":[{"end":"$.people[1]","positions":[0,2,1,3]},{"end":"$.people[2]","positions":[4,6,5,7]}]}
     },
     {
