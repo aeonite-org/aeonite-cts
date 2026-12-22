@@ -190,7 +190,11 @@ Exhaustion still fails without a partial answer. A successful empty count is the
 | G20 | Subgraph with one combined `maxResults` | Distinct nodes plus distinct relationships. Report both ordered ID arrays |
 
 G7 uses limits zero, two, three and four on three matching Paths. The
-second visit to Carol counts separately. The fifth case filters out every
+second visit to Carol counts separately. The zero and two limits omit
+the location on the first refused endpoint (Carol and Dave respectively).
+Both must report exhaustion before attempting the missing field. The
+same endpoints have names in the exact and spare controls.
+The fifth case filters out every
 Path and succeeds with zero units. Apply this limit only to projection.
 
 G20 tests zero, seven, eight and nine units on populated inputs. Seven
