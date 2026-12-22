@@ -9,8 +9,8 @@ for the fixture model.
 
 | Track | Manifest | Scope |
 |---|---|---|
-| Semantic | [standalone](../../cts/sansa/v1/sansa-standalone-cts.v1.next.json) | [45 cases](../../cts/sansa/v1/suites/standalone-candidate.json) with ordinary local and prepared views |
-| Execution budget | [standalone-budget](../../cts/sansa/v1/sansa-standalone-budget-cts.v1.next.json) | [41 boundaries](../../cts/sansa/v1/suites/standalone-budget-candidate.json) with one explicit limit each |
+| Semantic | [standalone](../../cts/sansa/v1/sansa-standalone-cts.v1.next.json) | [48 cases](../../cts/sansa/v1/suites/standalone-candidate.json) with ordinary local and prepared views |
+| Execution budget | [standalone-budget](../../cts/sansa/v1/sansa-standalone-budget-cts.v1.next.json) | [61 boundaries](../../cts/sansa/v1/suites/standalone-budget-candidate.json) with one explicit limit each |
 
 ## Running the checks
 
@@ -170,7 +170,7 @@ unrelated allowances ample. The harness supplies a single logical limit
 without an external accounting service. Inspect the implementation's actual
 charge points or a test observer. Report `used` as accepted units and
 `refused` as the first rejected one-based unit, or null on completion.
-A refusal yields `exhausted` without values or partial results. For the two-unit inputs outside G7 and G20,
+A refusal yields `exhausted` without values or partial results. For the two-unit inputs outside G7, G16 and G20,
 zero and one must fail. Exactly two must complete.
 With limit three, report two units for the same inputs and zero for the
 empty variants. In G0 the empty traversal starts at Bob. In S1 and G26 it uses
@@ -187,6 +187,7 @@ Exhaustion still fails without a partial answer. A successful empty count is the
 | G26 | Enumerate both declarations with `maxResults` | Relationship occurrences in declaration order. Report declaration IDs |
 | G27 | One hop with `maxResults` on explicitly admitted incomplete starts | Path occurrences before consolidation. Report start ordinals and preserve coverage |
 | G7 | Project depth with `maxResults` | Surviving Path occurrences before terminal field reads. Report input ordinals in result order |
+| G16 | Narrow, match or project with `maxResults`, count with `maxInputs` | Three symbol assertions, two matches, two repeated projection records or two count inputs |
 | G20 | Subgraph with one combined `maxResults` | Distinct nodes plus distinct relationships. Report both ordered ID arrays |
 
 G7 uses limits zero, two, three and four on three matching Paths. The
@@ -205,3 +206,20 @@ units from cardinality. Live adapters must observe actual refusal.
 
 These are logical boundaries. They do not qualify physical scans, indexes,
 provider schedules, hidden populations, cancellation or memory consumption.
+
+### G16 projections in snapshot 0.6
+
+The runner expands a named edge set before cloning each request. Each edge carries
+its own typed predicate. Start from a singleton Binding selection, order intact
+Paths by descending depth, then extract all or indices 0, 0, 2. Preserve Path
+identity and origin at each handoff. Report original order indices, selected
+evidence sequences and projected records with extraction-relative ordinals.
+Stored depth retains its numeric spelling. Computed depth counts steps.
+Reject unrestricted mixed equality atomically. For each narrowed comparison
+report both domain positions and original assertion ordinals.
+
+The budget lane independently caps symbol enumeration, symbol equality and
+repeated projection with `maxResults`, and counts matched records with
+`maxInputs`. Report assertion ordinals, projection ordinals or a scalar count
+respectively. Each operation has zero, short, exact, spare and empty-at-zero
+controls. Physical scans and Markdown rendering remain local checks.

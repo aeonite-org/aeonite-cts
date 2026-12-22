@@ -66,7 +66,11 @@ function identity(people, key) {
 function* expand({ people, edges, predicate, depth, selector }) {
   assert.deepEqual(predicate, { type: 'symbol', value: 'knows' });
   assert.equal(selector, '$.people.\\alice\\');
-  let frontier = [{ end: identity(people, 'alice'), edges: [] }];
+  yield* walk(people, edges, depth, identity(people, 'alice'));
+}
+
+function* walk(people, edges, depth, start) {
+  let frontier = [{ end: start, edges: [] }];
   for (let hop = 0; hop < depth; hop++) {
     const next = [];
     for (const prefix of frontier) {
@@ -297,7 +301,48 @@ function boundary(input) {
     result: operation === 'count' ? output.length : output };
 }
 
+function projections(input) {
+  const { people, edges, operation, limit } = input;
+  const predicates = edges.map(edge => edge.predicate);
+  const narrow = type => predicates.flatMap((p, i) => p.type === type ? [i] : []);
+  function match({ type, value }) {
+    const domain = narrow(type);
+    const positions = domain.flatMap((i, j) => predicates[i].value === value ? [j] : []);
+    return { positions, assertions: positions.map(j => domain[j]) };
+  }
+  function charged(values) {
+    const count = operation === 'count-matches';
+    const unit = count ? 'maxInputs' : 'maxResults';
+    assert.deepEqual(Object.keys(limit), [unit]);
+    const cap = limit[unit];
+    if (values.length > cap) return { used: cap, refused: cap + 1, error: 'exhausted' };
+    return { used: values.length, refused: null, complete: true, result: count ? values.length : values };
+  }
+  if (input.comparisons) {
+    assert(predicates.some(p => p.type !== input.comparisons[0].type));
+    return { unrestricted: 'incompatible-comparison', matches: input.comparisons.map(match) };
+  }
+  if (operation === 'enumerate-symbols') return charged(narrow(input.predicateType));
+  if (input.equals) return charged(match(input.equals).assertions);
+
+  assert.equal(input.bindingQuery, 'from $.people[0] select .');
+  assert.equal(input.orderQuery, 'from paths order by depth desc select .');
+  assert.equal(input.query, 'from paths where end.depth > 4000 order by depth select { location = end.name oceanDepth = end.depth depth = depth }');
+  const paths = [...walk(people, edges, input.depth, 0)];
+  const order = paths.map((_, i) => i).sort((a, b) => paths[b].edges.length - paths[a].edges.length);
+  const chosen = (input.indices ?? order.map((_, i) => i)).map(i => paths[order[i]]);
+  const records = chosen.flatMap((path, ordinal) => {
+    const { name, depth } = people[path.end];
+    return BigInt(depth) > 4000n ? [{ ordinal, location: name, oceanDepth: depth, depth: path.edges.length }] : [];
+  }).sort((a, b) => a.depth - b.depth);
+  if (limit) return charged(records.map(row => row.ordinal));
+  assert.equal(input.storedQuery, 'from $.people[2] select { depth = .depth }');
+  return { start: address(0), storedDepth: people[2].depth, order,
+    selected: chosen.map(path => path.edges.map(i => edges[i].id)), records };
+}
+
 export function prepare(input) {
+  if (input.case === 'G16') return projections(input);
   if (input.case === 'G7') return projectDepth(input);
   if (input.case === 'G20') return subgraph(input);
   if (input.limit) return boundary(input);
