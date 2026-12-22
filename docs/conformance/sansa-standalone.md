@@ -9,8 +9,8 @@ for the fixture model.
 
 | Track | Manifest | Scope |
 |---|---|---|
-| Semantic | [standalone](../../cts/sansa/v1/sansa-standalone-cts.v1.next.json) | [50 cases](../../cts/sansa/v1/suites/standalone-candidate.json) with ordinary local and prepared views |
-| Execution budget | [standalone-budget](../../cts/sansa/v1/sansa-standalone-budget-cts.v1.next.json) | [83 boundaries](../../cts/sansa/v1/suites/standalone-budget-candidate.json) with one explicit limit each |
+| Semantic | [standalone](../../cts/sansa/v1/sansa-standalone-cts.v1.next.json) | [55 cases](../../cts/sansa/v1/suites/standalone-candidate.json) with ordinary local and prepared views |
+| Execution budget | [standalone-budget](../../cts/sansa/v1/sansa-standalone-budget-cts.v1.next.json) | [95 boundaries](../../cts/sansa/v1/suites/standalone-budget-candidate.json) with one explicit limit each |
 
 ## Running the checks
 
@@ -170,7 +170,7 @@ unrelated allowances ample. The harness supplies a single logical limit
 without an external accounting service. Inspect the implementation's actual
 charge points or a test observer. Report `used` as accepted units and
 `refused` as the first rejected one-based unit, or null on completion.
-A refusal yields `exhausted` without values or partial results. For the two-unit inputs outside G7, G16, G18 and G20,
+A refusal yields `exhausted` without values or partial results. For the two-unit inputs outside G7, G9, G16, G18 and G20,
 zero and one must fail. Exactly two must complete.
 With limit three, report two units for the same inputs and zero for the
 empty variants. In G0 the empty traversal starts at Bob. In S1 and G26 it uses
@@ -187,6 +187,7 @@ Exhaustion still fails without a partial answer. A successful empty count is the
 | G26 | Enumerate both declarations with `maxResults` | Relationship occurrences in declaration order. Report declaration IDs |
 | G27 | One hop with `maxResults` on explicitly admitted incomplete starts | Path occurrences before consolidation. Report start ordinals and preserve coverage |
 | G7 | Project depth with `maxResults` | Surviving Path occurrences before terminal field reads. Report input ordinals in result order |
+| G9 | One hop or distinct Paths with `maxResults` | One unit per emitted occurrence or representative, respectively. Report evidence IDs |
 | G16 | Narrow, match or project with `maxResults`, count with `maxInputs` | Three symbol assertions, two matches, two repeated projection records or two count inputs |
 | G18 | Enumerate or take one hop with `maxResults` | One unit per assertion or emitted Path. Report ordered evidence IDs |
 | G20 | Subgraph with one combined `maxResults` | Distinct nodes plus distinct relationships. Report both ordered ID arrays |
@@ -242,3 +243,22 @@ R3 starts at Bob. Exercise R1 plus R2 and R1 plus R6 at zero, short, exact
 and spare capacity. A strict refusal reports no result, only the error and
 accepted and refused units. Physical scan costs and repeated discovery of
 a single assertion within one prefix are outside these logical controls.
+
+### G9 repeated starts in snapshot 0.8
+
+Select the supplied people indices in order, preserving both Alice starts.
+Without a Query use one hop. With a Query expand to the requested depth,
+order by depth and extract the specified indices, including repeats.
+Report occurrence, distinct Path and reached binding counts. Group by start
+binding and ordered Step identities. In these fixtures each evidence ID
+identifies one forward assertion. Keep the first representative and all
+origins in encounter order. Each contributor reports its supplied position,
+original start ordinal and, after extraction, original Query input ordinal.
+Group endpoints from the representatives in order and report the contributing
+positions for each address. Preserve incomplete coverage even at zero.
+
+The logical lane limits only one operation per case. Two starts over R1
+consume two one-hop results and one distinct result. Adding R6 produces
+four occurrences and two representatives despite reaching the same Bob.
+Both operations cover zero, short, exact, spare and empty-at-zero limits.
+Step work, contributor storage and physical rediscovery are outside this lane.
