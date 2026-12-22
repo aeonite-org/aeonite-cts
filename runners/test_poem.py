@@ -68,6 +68,16 @@ class PoemCorpusTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "unexpected POEM snapshot ID"):
             run_poem.load_snapshot(self.lane, run_poem.NEXT_SNAPSHOT)
 
+    def test_header_mapping_is_bound_to_the_selected_snapshot(self):
+        stable = run_poem.verify_corpus(self.corpus, self.assets)
+        manifest, corpus = run_poem.load_snapshot(self.lane, run_poem.NEXT_SNAPSHOT)
+        current = run_poem.verify_corpus(corpus, manifest["assets"])
+        for name, data in stable.items():
+            if name.endswith((".telex", ".bin")):
+                with self.subTest(name=name):
+                    expected = data.replace(b'header=$.["aeon:poem"]', b"header=$.poem")
+                    self.assertEqual(current[name], expected)
+
     def test_stable_corpus_is_independent_of_next(self):
         _, next_corpus = run_poem.load_snapshot(self.lane, run_poem.NEXT_SNAPSHOT)
         self.assertEqual(next_corpus, self.lane / "corpus")
