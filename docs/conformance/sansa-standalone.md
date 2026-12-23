@@ -9,8 +9,8 @@ for the fixture model.
 
 | Track | Manifest | Scope |
 |---|---|---|
-| Semantic | [standalone](../../cts/sansa/v1/sansa-standalone-cts.v1.next.json) | [80 cases](../../cts/sansa/v1/suites/standalone-candidate.json) with ordinary local and prepared views |
-| Execution budget | [standalone-budget](../../cts/sansa/v1/sansa-standalone-budget-cts.v1.next.json) | [229 boundaries](../../cts/sansa/v1/suites/standalone-budget-candidate.json) with one explicit limit each |
+| Semantic | [standalone](../../cts/sansa/v1/sansa-standalone-cts.v1.next.json) | [92 cases](../../cts/sansa/v1/suites/standalone-candidate.json) with ordinary local and prepared views |
+| Execution budget | [standalone-budget](../../cts/sansa/v1/sansa-standalone-budget-cts.v1.next.json) | [285 boundaries](../../cts/sansa/v1/suites/standalone-budget-candidate.json) with one explicit limit each |
 
 ## Running the checks
 
@@ -165,7 +165,9 @@ bare `depth` in the binding order clause.
 
 ### Execution observations
 
-Use strict execution. Open a fresh ordinary view for each case. Keep all
+Open a fresh ordinary view for each case. G11 and G12 follow the explicit
+completion policy and observation format in snapshot 0.11 below.
+For all earlier controls use strict execution. Keep all
 unrelated allowances ample. Except for the work limits in snapshots
 0.9 and 0.10 below, the harness supplies a single logical limit
 without an external accounting service. Inspect the implementation's actual
@@ -374,3 +376,41 @@ checking the declaration choice. The split traversal examines two candidates
 from Alice and two from Bob with the index, including two rejected choices.
 The preparation model computes counts for these fixed acyclic examples.
 Live adapters must run the requested traversal with its own allowance.
+
+### G11 and G12 coverage in snapshot 0.11
+
+Use the ordinary contact view and a single Alice start. Use the specified
+plan even if the host has a different default. The 12 semantic controls
+run with ample allowances. Under each plan, expand the five G1 assertions
+to depth two and filter for Carol in both strict and bounded mode. Expect
+P2 and P3. The bounded absent-name control returns a complete zero. The
+G12 one-hop control uses R3 before R1 and reaches Bob once.
+
+For a successful producer, record ordered evidence IDs per Path in
+`paths`. Filter with `from paths where end.name == "Carol" order by depth select .`,
+substituting the supplied name. Record original zero-based Path ordinals
+in `matched`, then extract the selected Paths, project endpoints and
+count without consolidation. Return their evidence lists, binding IDs
+and scalar as `extracted`, `ends` and `count`. Report `complete` and
+`reasons` once after verifying that **every** stage retains them, including
+empty collections and the scalar. This fixture profile uses `limited` for
+a producer stop. A bounded request that fits adds no gap.
+
+The 56 execution controls apply one limit to the traversal only. Run each
+boundary with both policies. Strict refusal yields only `error: "exhausted"`
+plus `used` and `refused` for logical result admission. Bounded refusal
+returns the ordered prefix with incomplete coverage. Never construct a
+partial input or slice a completed traversal to simulate exhaustion.
+
+| Workload | Limit | Observation |
+|---|---|---|
+| G11 expansion | One examination | Scan and combined stop after P1. The reverse index cannot yet restore the first bucket and emits nothing. All bounded Carol counts are incomplete zeros. |
+| G11 expansion | 15, 4 or 19 examinations respectively for scan, index or combined | Full stream and a complete count of two |
+| G11 expansion | One, two or four results | Bounded Carol counts of zero, one and two. Only four fits. |
+| G12 one hop | One examination | R3 consumes the scan allowance before R1. The index fits exactly. Combined also stops on R3. |
+| G12 one hop | Two scan, zero index or three combined examinations | Scan and combined finish. The index stops before R1. |
+| G12 one hop | Two combined examinations | R1 is visible but rediscovery still needs work. The bounded Bob count of one stays incomplete. |
+| G12 expansion | Frontier size one or two | Refuse the second depth-one entry before other limits or fit both and finish. Never skip a branch and claim completion. |
+
+The independent preparation model covers these acyclic examples and
+their prescribed lookup schedules. It does not measure an implementation.
