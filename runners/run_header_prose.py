@@ -19,7 +19,7 @@ TIMEOUT_SECONDS = 30
 def request(meta, test):
     fixture = test["input"]
     carrier = "chunks" if "chunk_ends" in fixture else next(
-        name for name in ("source", "bytes_hex", "utf16_units", "events") if name in fixture
+        name for name in ("source", "bytes_hex", "utf16_units", "events", "frames", "text") if name in fixture
     )
     return dict(protocol=PROTOCOL, lane=meta["lane"], snapshot_id=meta["snapshot_id"],
                 specification_revision=meta["specification_revision"], case_id=test["id"],

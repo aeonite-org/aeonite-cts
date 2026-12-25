@@ -109,9 +109,14 @@ assert expected==req and os.environ['HP_TEST']=='yes'
 print(json.dumps(response))
 """
         with tempfile.TemporaryDirectory() as tmp:
-            table = {k: [req, reply(req, exp)] for k, (req, exp) in self.data.items()}
-            Path(tmp, "replay.json").write_text(json.dumps(table))
+            # Exercise every comparison, and one process per capability and outcome.
+            sample = {}
             for req, exp in self.data.values():
+                self.assertIsNone(compare(req, exp, reply(req, exp)))
+                sample.setdefault((req["capability"], exp["ok"]), (req, exp))
+            table = {req["case_id"]: [req, reply(req, exp)] for req, exp in sample.values()}
+            Path(tmp, "replay.json").write_text(json.dumps(table))
+            for req, exp in sample.values():
                 actual = invoke(req, [sys.executable, "-c", program], tmp, dict(HP_TEST="yes"))
                 self.assertIsNone(compare(req, exp, actual))
             for script in ("raise SystemExit(1)", "print('noise')", "pass"):
@@ -172,8 +177,10 @@ class Artifacts(unittest.TestCase):
             if req["lane"] != "canonical" or not exp["ok"]:
                 continue
             data = bytes.fromhex(exp["result"]["canonical_hex"])
-            self.assertEqual(data == b"", req["case_id"] == "hp-canonical-empty")
-            if not data:
+            self.assertEqual(data == b"", req["case_id"] in {
+                "hp-canonical-empty", "hp-canonical-empty-records", "hp-canonical-empty-host",
+                "hp-canonical-empty-layout", "hp-canonical-empty-comments"})
+            if not data and req["fixture"] in ({"source": ""}, {"events": []}):
                 with self.assertRaisesRegex(ValueError, "zero bytes"):
                     check_expected(req["operation"], req["fixture"], dict(exp, result={"canonical_hex": "780a"}))
             for bad in (b"\n", b" \n", b"\nX\n", b"X\n\n", b"X\r\n", b"\xef\xbb\xbfX\n"):
@@ -202,7 +209,7 @@ class Artifacts(unittest.TestCase):
 
     def test_established_prose_controls(self):
         for req, exp in cases():
-            if req["operation"] == "validate-aes":
+            if req["operation"] in ("validate-aes", "validate-partial"):
                 invalid = any(row["kind"] == "ProseLiteral" and not fixed_prose(row["value"])
                               for row in req["fixture"]["events"])
                 self.assertEqual(invalid, any(d["code"] == "AES_INVALID_VALUE" for d in exp["errors"]))
@@ -234,6 +241,8 @@ class Artifacts(unittest.TestCase):
             suite = base / "suites/core-header-prose.json"
             manifest = base / "core-header-prose-cts.v1.next.json"
             (root / suite.parent).mkdir(parents=True)
+            for extra in (ROOT / suite.parent).glob("core-header-prose-*.json"):
+                shutil.copy(extra, root / suite.parent)
             for field, bad in (("specification_revision", "0" * 40), ("test_count", 10),
                                ("sut_protocol", "cts.protocol.v1"), ("snapshot_id", "other"),
                                ("exclude_tests", ["hp-core-native"]), ("content_sha256", "0" * 64),
@@ -259,3 +268,165 @@ class Artifacts(unittest.TestCase):
             (root / lock).write_bytes((ROOT / lock).read_bytes() + b" ")
             with self.assertRaisesRegex(ValueError, "lock digest"):
                 verify_sources(root, None)
+
+
+class Matrix(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.table = {req["case_id"]: (req, exp) for req, exp in cases()}
+
+    def result(self, name):
+        _, expected = self.table["hp-" + name]
+        self.assertTrue(expected["ok"], name)
+        return expected["result"]
+
+    def output(self, name):
+        return bytes.fromhex(self.result("canonical-" + name)["canonical_hex"]).decode()
+
+    def test_reviewed_prose_vectors(self):
+        fixtures = decode((ROOT / "scripts/header_prose/fixtures.json").read_bytes())
+        self.assertEqual(len(fixtures), 30)
+        for code in range(32):
+            original = f"A{chr(code)}B\nC"
+            fixtures.append(dict(id=f"c0-{code:02x}", input=original,
+                                 expected="A\nB\nC" if code == 13 else original))
+        for vector in fixtures:
+            key = "seed-" + vector["id"]
+            with self.subTest(key=key):
+                text, value = vector["input"], vector["expected"]
+                row = dict(kind="ProseLiteral", path="$.p", value=value)
+                binding, = self.result("core-" + key)["bindings"]
+                self.assertEqual({k: v for k, v in binding.items() if not k.endswith("_span")}, row)
+                for suffix in ("document", "body", "reparse", "convert", "construct", "idempotent", "fixed"):
+                    self.assertEqual(self.result("aes-" + key + "-" + suffix)["events"], [row])
+                self.assertEqual(self.table["hp-aes-" + key + "-construct"][0]["fixture"], dict(text=text))
+                self.assertEqual(self.table["hp-aes-" + key + "-idempotent"][0]["fixture"], dict(text=value))
+                self.assertEqual(self.table["hp-aes-" + key + "-convert"][0]["fixture"],
+                                 dict(events=[dict(path="$.p", kind="StringLiteral", value=text)]))
+                self.assertEqual(self.output(key), self.output(key + "-records"))
+                for suffix, reparse in (("", "-reparse"), ("-inline", "-inline-reparse")):
+                    source = self.output(key + suffix)
+                    self.assertEqual(source, self.output(key + suffix + "-replay"))
+                    for name in ("canonical-" + key + suffix + "-replay", "aes-" + key + reparse):
+                        self.assertEqual(self.table["hp-" + name][0]["fixture"], dict(source=source))
+                self.assertEqual(self.result("aes-" + key + "-inline-reparse")["events"][-1],
+                                 dict(row, path="$.x.@.p"))
+                if text != value:
+                    for lane in ("aes", "canonical"):
+                        req, exp = self.table[f"hp-{lane}-{key}-invalid"]
+                        self.assertEqual(req["fixture"]["events"], [dict(row, value=text)])
+                        self.assertFalse(exp["ok"])
+                        self.assertIsNone(exp["result"])
+
+    def test_joint_document(self):
+        expected = self.result("aes-document")["events"]
+        self.assertEqual(self.output("joint"), self.output("reconstruct"))
+        for name in ("physical", "typed", "untyped"):
+            key = "joint-" + name
+            rows = self.result("aes-" + key + "-document")["events"]
+            self.assertEqual(self.result("aes-" + key + "-body")["events"], rows[2:])
+            self.assertEqual(self.result("annotations-" + key)["annotations"], [])
+            native = self.result("core-" + key)["bindings"]
+            portable = []
+            for binding in native:
+                item = {k: v for k, v in binding.items() if not k.endswith("_span")}
+                if item["path"].startswith('$.<"aeon">.'):
+                    item["header"] = item.pop("path").replace('$.<"aeon">', "$", 1)
+                portable.append(item)
+            self.assertEqual(portable, rows)
+            if name == "untyped":
+                self.assertEqual(rows, [dict(header="$.profile", kind="StringLiteral", value="core"), *expected[1:]])
+                self.assertEqual(self.output(key), self.output("joint").replace("profile:string", "profile"))
+                self.assertEqual(self.output(key), self.output(key + "-records"))
+            else:
+                self.assertEqual(rows, expected)
+                self.assertEqual(self.output(key), self.output("joint"))
+
+    def test_reserved_base64_and_opaque_encoding(self):
+        import base64
+        key = "legacy-baseline-009-encoding-literals-preserve-base64url-padding"
+        for case in (key, "replay-" + key):
+            source = self.table["hp-canonical-" + case][0]["fixture"]["source"]
+            encoded = source.split("payload:base64 = &")[1].rstrip("\n")
+            self.assertEqual(base64.urlsafe_b64encode(base64.urlsafe_b64decode(encoded)).decode(), encoded)
+            self.assertEqual(encoded, "abc-_w==")
+            self.assertTrue(self.output(case).endswith("payload:base64 = &" + encoded + "\n"))
+        req, exp = self.table["hp-canonical-invalid-base64"]
+        self.assertTrue(req["fixture"]["source"].endswith("payload:base64 = &abc-_=="))
+        self.assertEqual(exp["errors"][0]["code"], "DATATYPE_LITERAL_MISMATCH")
+        self.assertIsNone(exp["result"])
+        self.assertEqual(self.output("opaque-encoding"), "payload:encoding = &abc-_==\n")
+
+    def test_declared_prose(self):
+        for suffix, value in [("compact", "text"), ("multiline", "first\nsecond")]:
+            key = "declared-prose-" + suffix
+            core = self.result("core-" + key)
+            self.assertEqual((core["effective_mode"], core["claim"]), ("strict", "verified"))
+            expected = dict(kind="ProseLiteral", datatype="prose", generics=[], clarifiers=[], value=value)
+            rows = self.result("aes-" + key + "-document")["events"]
+            self.assertEqual(rows[1:], [dict(expected, header="$.summary"), dict(expected, path="$.v")])
+            self.assertEqual(self.result("aes-" + key + "-body")["events"], rows[2:])
+            for profile in ("complete", "partial"):
+                self.assertEqual(self.result("aes-" + key + "-" + profile)["events"], rows)
+            for item, path in zip(core["bindings"][1:], ('$.<"aeon">.summary', '$.v'), strict=True):
+                self.assertEqual({k: v for k, v in item.items() if not k.endswith("_span")},
+                                 dict(expected, path=path))
+            self.assertEqual(self.table["hp-canonical-" + key + "-records"][0]["fixture"]["events"], rows)
+            self.assertEqual(self.output(key).count(":prose = "), 2)
+            self.assertEqual(self.output(key), self.output(key + "-records"))
+            self.assertEqual(self.output(key), self.output(key + "-replay"))
+
+    def test_historical_successors(self):
+        migration = decode((ROOT / "docs/protocol/v2/successors.json").read_bytes())
+        for lane, count in {"core": 725, "annotations": 16, "aes": 104, "canonical": 225}.items():
+            base = ROOT / "cts" / lane / "v1"
+            stem = "annotation-stream" if lane == "annotations" else lane
+            manifest = decode((base / f"{stem}-cts.v1.next.json").read_bytes())
+            selected = {}
+            for ref in manifest["suites"]:
+                suite = decode((base / ref["file"]).read_bytes()) if "file" in ref else ref
+                selected.update({t["id"]: t for t in suite["tests"] if t["id"] not in ref.get("exclude_tests", [])})
+            self.assertEqual(len(selected), count)
+            self.assertEqual(selected.keys(), migration[lane].keys())
+            for name, (action, *ids) in migration[lane].items():
+                self.assertEqual(action, ("keep", "replace", "split")[min(2, len(ids))])
+                for target in ids:
+                    self.assertEqual(self.table[target][0]["lane"], lane)
+                if lane != "canonical":
+                    continue
+                self.assertEqual(ids[0], "hp-canonical-legacy-" + name.removeprefix("canonical-"))
+                req, exp = self.table[ids[0]]
+                if not selected[name]["expected"]["ok"]:
+                    self.assertFalse(exp["ok"], name)
+                if exp["ok"]:
+                    source = bytes.fromhex(exp["result"]["canonical_hex"]).decode()
+                    self.assertFalse(source.startswith("aeon:header"), name)
+                    replay, replay_exp = self.table[ids[-1]]
+                    self.assertEqual(replay["fixture"], dict(req["fixture"], source=source))
+                    self.assertEqual(replay_exp, exp)
+
+    def test_no_top_level_diagnostic_for_frames_or_decoded_text(self):
+        for name in ("core-reset", "aes-seed-single-construct"):
+            req, _ = self.table["hp-" + name]
+            for location in ([0, 1], None):
+                diagnostic = dict(stage="input", code="INVALID_UTF8", path=None, span=location)
+                invalid = dict(ok=False, errors=[diagnostic], warnings=[], result=None)
+                with self.subTest(case=name, span=location), self.assertRaisesRegex(
+                        ValueError, "requires a successful expectation"):
+                    check_expected(req["operation"], req["fixture"], invalid)
+
+    def test_reject_corrupt_matrix(self):
+        for name, change in [
+            ("core-reset", lambda r: r["frames"].pop()),
+            ("core-reset", lambda r: r["frames"][1].update(effective_mode="strict")),
+            ("core-spans-expanded", lambda r: r.update(wrapper_span=[0, 1])),
+            ("aes-node-prefix-document", lambda r: r["events"][0].update(tag="extra")),
+            ("aes-node-metadata-document", lambda r: r["events"].pop(0)),
+            ("aes-seed-cr-convert", lambda r: r["events"][0].update(kind="StringLiteral")),
+            ("aes-seed-cr-construct", lambda r: r["events"][0].update(value=" X")),
+            ("aes-mixed-partial", lambda r: r["events"][-1].update(value="new")),
+        ]:
+            req, exp = deepcopy(self.table["hp-" + name])
+            change(exp["result"])
+            with self.subTest(case=name), self.assertRaises(ValueError):
+                check_expected(req["operation"], req["fixture"], exp)

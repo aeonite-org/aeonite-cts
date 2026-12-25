@@ -11,21 +11,29 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 PROTOCOL = "cts.protocol.v2"
 SPEC_REVISION = "6ff3df3916ccb33beb8ad2a57982e69283674c77"
-LOCK_SHA256 = "c28e67e1b105eeae60f077aeaf36754da0d139f1e222276711c1f2d88f8b1f03"
+LOCK_SHA256 = "08098a5956add0aec3842062af0a95eb3887dec947556748ca9598ad14deb458"
 OPERATIONS = {
-    "core": ("inspect",),
+    "core": ("inspect", "validate-core", "inspect-frames", "source-spans", "aeos-gate"),
     "annotations": ("annotations",),
-    "aes": ("project-document", "project-body", "validate-aes"),
+    "aes": ("project-document", "project-body", "validate-aes", "validate-partial",
+            "construct-prose", "convert-prose"),
     "canonical": ("canonicalize", "reconstruct"),
 }
-COUNTS = {"core": 11, "annotations": 2, "aes": 7, "canonical": 8}
+SUITE_COUNTS = {
+    "core": {"": 11, "roots": 55, "modes": 58, "references": 42, "transport": 28, "vectors": 82},
+    "annotations": {"": 2, "attachments": 28},
+    "aes": {"": 7, "planes": 136, "vectors": 525},
+    "canonical": {"": 8, "layout": 82, "vectors": 331, "legacy": 338},
+}
+COUNTS = {lane: sum(groups.values()) for lane, groups in SUITE_COUNTS.items()}
 MODES = ("transport", "strict", "custom")
 HEADER = '$.<"aeon">'
 DESCRIPTOR = {"datatype", "generics", "clarifiers"}
 STAGES = ("input", "syntax", "structure", "declaration", "presence", "family",
-          "value", "reference", "capability", "claim", "aes")
-# This first scalar observation profile does not claim arbitrary AES coverage.
-KINDS = ("NumberLiteral", "StringLiteral", "ProseLiteral", "SymbolicLiteral", "SeparatorLiteral")
+          "policy", "value", "reference", "capability", "claim", "aes")
+CONTAINERS = ("ObjectNode", "ListNode", "TupleLiteral", "NodeLiteral")
+KINDS = ("NumberLiteral", "StringLiteral", "ProseLiteral", "SymbolicLiteral",
+         "SeparatorLiteral", "CloneReference", "PointerReference")
 
 
 def require(condition, reason):
@@ -132,7 +140,7 @@ def fixed_prose(s):
             and not os.path.commonprefix([line for line in lines if line]).startswith((" ", "\t")))
 
 
-def records(rows, *, native=None, body=False, established=True):
+def records(rows, *, native=None, body=False, established=True, partial=False, invalid_root=False):
     require(isinstance(rows, list), "records array")
     seen = set()
     in_body = False
@@ -140,15 +148,26 @@ def records(rows, *, native=None, body=False, established=True):
     for row in rows:
         require(isinstance(row, dict), "record object")
         address = "header" if native is None and "header" in row else "path"
-        fields = {address, "kind", "value"}
+        fields = {address, "kind"}
+        if row.get("kind") not in CONTAINERS:
+            fields.add("value")
+        if row.get("kind") == "NodeLiteral":
+            fields.add("tag")
+            require(isinstance(row.get("tag"), str), "node tag")
+        if "identity" in row:
+            fields.add("identity")
+            require(isinstance(row["identity"], str) and row["identity"], "structural identity")
         if native is not None:
             fields.update(("binding_span", "literal_span"))
         if DESCRIPTOR.intersection(row):
             fields.update(DESCRIPTOR)
-        keys(row, fields, "scalar record")
+        keys(row, fields, "record")
         if "datatype" in row:
             descriptor(row)
         path = row[address]
+        if invalid_root and address == "header" and path == "$":
+            require(rows == [{"header": "$", "kind": "ObjectNode"}], "invalid root control")
+            continue
         require(path_text(path) and path != HEADER, "member address required")
         is_header = address == "header"
         if native is not None:
@@ -164,21 +183,54 @@ def records(rows, *, native=None, body=False, established=True):
         require(not is_header or not (body or in_body), "header plane or order")
         in_body |= not is_header
         require((address, path) not in seen, "duplicate address")
+        if row["kind"] == "NodeLiteral" and not re.search(r"\[\d+\]$", path):
+            segment = re.search(r'\.(\["[^"]*"\]|\w+)$', path)
+            require(segment is not None, "named node address")
+            last = segment[1]
+            name = json.loads(last[1:-1]) if last.startswith('["') else last
+            require(row["tag"] == name, "named node tag mismatch")
+        if native is None and established and (is_header or not partial):
+            # This observation subset uses simple members, attributes and indices.
+            parent = re.sub(r'(?:\.(?:@\.)?(?:\w+|\["[^"]*"\])|\[\d+\])$', '', path)
+            require(parent == "$" or (address, parent) in seen, "missing parent")
         seen.add((address, path))
-        require(row["kind"] in KINDS and isinstance(row["value"], str), "scalar kind or value")
+        require((native is None and row["kind"] in CONTAINERS) or
+                (row["kind"] in KINDS and isinstance(row.get("value"), str)), "record kind or value")
         if established and row["kind"] == "ProseLiteral":
             require(fixed_prose(row["value"]), "non-fixed established prose")
 
 
 def check_input(op, fixture):
     require(isinstance(fixture, dict), "input object")
-    if op in ("validate-aes", "reconstruct"):
-        keys(fixture, ("events",), "complete document")
-        records(fixture["events"], established=False)
+    if op == "source-spans":
+        require(isinstance(fixture.get("source"), str), "authored source")
+    if op == "inspect-frames":
+        keys(fixture, ("frames",), "framed input")
+        require(isinstance(fixture["frames"], list) and len(fixture["frames"]) >= 2, "frames")
+        for frame in fixture["frames"]:
+            check_input("inspect", frame)
+            require("bytes_hex" in frame and "mode" not in frame, "frame input")
+        return
+    if op == "construct-prose":
+        keys(fixture, ("text",), "decoded text")
+        require(isinstance(fixture["text"], str), "decoded text")
+        return
+    if op in ("validate-aes", "validate-partial", "reconstruct", "convert-prose"):
+        keys(fixture, ("events",), "records")
+        records(fixture["events"], established=False, invalid_root=op == "validate-aes")
+        if op == "convert-prose":
+            rows = fixture["events"]
+            require(len(rows) == 1 and rows[0] == dict(path="$.p", kind="StringLiteral",
+                                                       value=rows[0].get("value")), "conversion source")
         return
     carriers = {"source", "bytes_hex", "utf16_units"}.intersection(fixture)
     require(len(carriers) == 1, "exactly one source carrier")
     allowed = carriers.copy()
+    if "max_value_nesting_depth" in fixture:
+        allowed.add("max_value_nesting_depth")
+        limit = fixture["max_value_nesting_depth"]
+        require(op in ("validate-core", "canonicalize") and type(limit) is int and limit >= 0,
+                "value nesting limit")
     if "mode" in fixture:
         allowed.add("mode")
         require(fixture["mode"] in MODES, "external mode")
@@ -247,8 +299,21 @@ def check_expected(op, fixture, expected):
     ok, errors, warnings, result = (expected[k] for k in ("ok", "errors", "warnings", "result"))
     require(isinstance(errors, list) and len(errors) <= 1 and isinstance(warnings, list)
             and len(warnings) <= 1 and ok is (not errors), "status")
+    # These operations have no top-level source coordinates. Frame spans
+    # are relative to individual byte fixtures and checked below.
+    if op in ("inspect-frames", "construct-prose"):
+        require(ok, f"{op} requires a successful expectation")
+    require(op == "inspect" or not warnings, "unexpected warning")
     for d in errors + warnings:
         diagnostic(d, fixture)
+    if op in ("validate-aes", "validate-partial", "reconstruct"):
+        for event in fixture["events"]:
+            path = event.get("header", event.get("path"))
+            if path == "$":
+                require(not ok and errors[0]["code"] == "AES_INVALID_HEADER_PATH", "root rejection")
+            if event["kind"] == "ProseLiteral" and not fixed_prose(event["value"]):
+                require(not ok and errors[0] == dict(stage="aes", code="AES_INVALID_VALUE",
+                                                      path=path, span=None), "established prose rejection")
     if "bytes_hex" in fixture:
         # Cross-check the oracle only. Never send decoded bytes to the adapter.
         try:
@@ -264,13 +329,48 @@ def check_expected(op, fixture, expected):
             require(not ok and errors[0] == dict(stage="input", code="INVALID_UNICODE_SCALAR",
                                                   path=None, span=[first, first + 1]),
                     "invalid host text must identify the offending UTF-16 unit at input")
-    if op == "inspect":
+    if op == "inspect-frames":
+        keys(result, ("frames",), "framed result")
+        frames = result["frames"]
+        require(ok and not warnings and isinstance(frames, list)
+                and len(frames) == len(fixture["frames"]), "frame count or status")
+        for frame, item in zip(fixture["frames"], frames):
+            check_expected("inspect", frame, dict(ok=True, warnings=[], errors=[], result=item))
+    elif op == "inspect":
         inspection(result, fixture, ok)
         require(bool(warnings) == (result["version_support"] == "unsupported")
                 and all(w["code"] == "UNSUPPORTED_VERSION" and w["stage"] == "capability"
                         for w in warnings), "version warning")
     elif not ok:
         require(result is None, "output on failure")
+    elif op == "source-spans":
+        keys(result, ("wrapper_span", "bindings"), "authored spans")
+        wrapper = result["wrapper_span"]
+        if wrapper is not None:
+            check_span(wrapper, fixture)
+            data = fixture["source"].encode()
+            authored = data[wrapper[0]:wrapper[1]]
+            require(authored.startswith(b":aeon") and authored.endswith(b"}"), "expanded wrapper endpoints")
+        require(isinstance(result["bindings"], list) and result["bindings"], "span bindings")
+        end = 0
+        for item in result["bindings"]:
+            keys(item, ("path", "binding_span", "literal_span"), "authored binding")
+            require(path_text(item["path"]), "binding path")
+            for name in ("binding_span", "literal_span"):
+                check_span(item[name], fixture)
+            a, b = item["binding_span"]
+            c, d = item["literal_span"]
+            require(end <= a <= c < d == b, "authored span order")
+            if item["path"].startswith(HEADER + "."):
+                colon = fixture["source"].encode()[a:a+1] == b":"
+                require(colon == (wrapper is None), "authored header form")
+            if wrapper:
+                inside = wrapper[0] < a and b < wrapper[1]
+                require(inside == item["path"].startswith(HEADER + "."), "wrapper membership")
+            end = b
+    elif op in ("validate-core", "aeos-gate"):
+        keys(result, ("valid",), "validation")
+        require(result["valid"] is True, "validation success")
     elif op in ("canonicalize", "reconstruct"):
         keys(result, ("canonical_hex",), "canonical result")
         data = hex_bytes(result["canonical_hex"])
@@ -299,8 +399,12 @@ def check_expected(op, fixture, expected):
             end = stop
     else:
         keys(result, ("events",), "portable stream")
-        records(result["events"], body=op == "project-body")
-        if op == "validate-aes":
+        records(result["events"], body=op == "project-body", partial=op == "validate-partial")
+        if op in ("construct-prose", "convert-prose"):
+            rows = result["events"]
+            require(len(rows) == 1 and rows[0] == dict(path="$.p", kind="ProseLiteral",
+                                                       value=rows[0].get("value")), "constructed prose")
+        if op in ("validate-aes", "validate-partial"):
             require(fixture["events"] == result["events"], "repair during validation")
 
 
@@ -322,23 +426,26 @@ def load_target(lane, root=ROOT):
     manifest = decode((base / (stem + "-cts.v1.next.json")).read_bytes())
     keys(manifest, ("meta", "suites"), "manifest")
     meta = manifest["meta"]
-    require(meta == dict(lane=lane, snapshot_id=stem + "-next-cts-v1-snapshot-0.1",
+    require(meta == dict(lane=lane, snapshot_id=stem + "-next-cts-v1-snapshot-0.2",
                          sut_protocol=PROTOCOL, specification_revision=SPEC_REVISION,
                          conformance=dict(surface="experimental", experimental_default="exclude"),
                          test_count=COUNTS[lane]), f"{lane} target metadata")
     refs = manifest["suites"]
-    require(isinstance(refs, list) and len(refs) == 1, "expected one required suite")
-    ref = refs[0]
-    keys(ref, ("id", "file", "content_sha256", "exclude_tests"), "suite reference")
-    require(ref["id"] == stem and ref["file"] == f"suites/{stem}.json" and ref["exclude_tests"] == [],
-            "suite identity or exclusion")
-    raw = (base / ref["file"]).read_bytes()
-    require(hashlib.sha256(raw).hexdigest() == ref["content_sha256"], "suite digest mismatch")
-    suite = decode(raw)
-    keys(suite, ("id", "tests"), "suite")
-    tests = suite["tests"]
-    require(suite["id"] == stem and isinstance(tests, list) and len(tests) == COUNTS[lane],
-            "suite identity or count")
+    groups = SUITE_COUNTS[lane]
+    require(isinstance(refs, list) and len(refs) == len(groups), "required suite count")
+    tests = []
+    for ref, (group, count) in zip(refs, groups.items()):
+        name = stem + ("-" + group if group else "")
+        keys(ref, ("id", "file", "content_sha256", "exclude_tests"), "suite reference")
+        require(ref["id"] == name and ref["file"] == f"suites/{name}.json" and ref["exclude_tests"] == [],
+                "suite identity or exclusion")
+        raw = (base / ref["file"]).read_bytes()
+        require(hashlib.sha256(raw).hexdigest() == ref["content_sha256"], "suite digest mismatch")
+        suite = decode(raw)
+        keys(suite, ("id", "tests"), "suite")
+        require(suite["id"] == name and isinstance(suite["tests"], list) and len(suite["tests"]) == count,
+                "suite identity or count")
+        tests.extend(suite["tests"])
     ids = set()
     for case in tests:
         keys(case, ("id", "operation", "input", "expected"), "test")

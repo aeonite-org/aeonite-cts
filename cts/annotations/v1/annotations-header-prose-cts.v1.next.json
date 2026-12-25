@@ -1,20 +1,26 @@
 {
   "meta": {
     "lane": "annotations",
-    "snapshot_id": "annotations-header-prose-next-cts-v1-snapshot-0.1",
+    "snapshot_id": "annotations-header-prose-next-cts-v1-snapshot-0.2",
     "sut_protocol": "cts.protocol.v2",
     "specification_revision": "6ff3df3916ccb33beb8ad2a57982e69283674c77",
     "conformance": {
       "surface": "experimental",
       "experimental_default": "exclude"
     },
-    "test_count": 2
+    "test_count": 30
   },
   "suites": [
     {
       "id": "annotations-header-prose",
       "file": "suites/annotations-header-prose.json",
       "content_sha256": "7469ab46cb4d25273c886b8c0840c7079eba15526fa873d38abb35aaf271ee9e",
+      "exclude_tests": []
+    },
+    {
+      "id": "annotations-header-prose-attachments",
+      "file": "suites/annotations-header-prose-attachments.json",
+      "content_sha256": "ee38c58a59a8c0d9cd51e877509d4c15b80242f082195fd8b7694fe3d2f32479",
       "exclude_tests": []
     }
   ]

@@ -1,20 +1,38 @@
 {
   "meta": {
     "lane": "canonical",
-    "snapshot_id": "canonical-header-prose-next-cts-v1-snapshot-0.1",
+    "snapshot_id": "canonical-header-prose-next-cts-v1-snapshot-0.2",
     "sut_protocol": "cts.protocol.v2",
     "specification_revision": "6ff3df3916ccb33beb8ad2a57982e69283674c77",
     "conformance": {
       "surface": "experimental",
       "experimental_default": "exclude"
     },
-    "test_count": 8
+    "test_count": 759
   },
   "suites": [
     {
       "id": "canonical-header-prose",
       "file": "suites/canonical-header-prose.json",
       "content_sha256": "b7a902a74ade8e822bf096d93da9747c095eb60f4d035542293bb15120ff2b65",
+      "exclude_tests": []
+    },
+    {
+      "id": "canonical-header-prose-layout",
+      "file": "suites/canonical-header-prose-layout.json",
+      "content_sha256": "e6c2b6de52c24a955f029d11f3995acc2f684fa63e28a94aef150a717d81e4e5",
+      "exclude_tests": []
+    },
+    {
+      "id": "canonical-header-prose-vectors",
+      "file": "suites/canonical-header-prose-vectors.json",
+      "content_sha256": "2850a3ef48475e7dd6a32dc7f4e8608d567ba55c76709b30a0779aaedce28911",
+      "exclude_tests": []
+    },
+    {
+      "id": "canonical-header-prose-legacy",
+      "file": "suites/canonical-header-prose-legacy.json",
+      "content_sha256": "5ae4acca17046725e22c474432c82ca45a1bca8eed874f901838da9a3bb234df",
       "exclude_tests": []
     }
   ]

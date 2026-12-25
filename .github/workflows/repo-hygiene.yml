@@ -154,7 +154,9 @@ jobs:
           path: header-prose-specs
 
       - name: Check header and prose targets against merged specifications
-        run: python3 runners/run_header_prose.py --lane all --specs-root ../header-prose-specs --check
+        run: |
+          python3 scripts/header_prose/generate.py
+          python3 runners/run_header_prose.py --lane all --specs-root ../header-prose-specs --check
 
       - name: Check for local filesystem paths
         run: bash ./scripts/pre-commit-check.sh

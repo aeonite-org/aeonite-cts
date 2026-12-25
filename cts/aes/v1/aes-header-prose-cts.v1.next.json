@@ -1,20 +1,32 @@
 {
   "meta": {
     "lane": "aes",
-    "snapshot_id": "aes-header-prose-next-cts-v1-snapshot-0.1",
+    "snapshot_id": "aes-header-prose-next-cts-v1-snapshot-0.2",
     "sut_protocol": "cts.protocol.v2",
     "specification_revision": "6ff3df3916ccb33beb8ad2a57982e69283674c77",
     "conformance": {
       "surface": "experimental",
       "experimental_default": "exclude"
     },
-    "test_count": 7
+    "test_count": 668
   },
   "suites": [
     {
       "id": "aes-header-prose",
       "file": "suites/aes-header-prose.json",
       "content_sha256": "6b007d3c8cdde58eeb758b184130d473001d86fa7c7640cb7f9109df727b9efb",
+      "exclude_tests": []
+    },
+    {
+      "id": "aes-header-prose-planes",
+      "file": "suites/aes-header-prose-planes.json",
+      "content_sha256": "5d14ecbb3227e2b071a25434c781d0786887bf3a304bf7c384f7874e3e510a92",
+      "exclude_tests": []
+    },
+    {
+      "id": "aes-header-prose-vectors",
+      "file": "suites/aes-header-prose-vectors.json",
+      "content_sha256": "2243f13a6d8d0787d0d877699326ff1813d862e6ba030ecaae0823bf90b6088f",
       "exclude_tests": []
     }
   ]
