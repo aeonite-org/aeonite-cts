@@ -170,7 +170,9 @@ failure. Use `policy` for strict custom datatype denial.
 `binding_span` and `literal_span`. Give the expanded namespace its authored
 span. Shorthand has a null wrapper span. `inspect-frames` returns `frames`
 with one successful inspection result per supplied frame in order. The
-current frame sequences contain no warnings or failures.
+current frame sequences contain no warnings or failures. Both
+`inspect-frames` and `construct-prose` require successful expectations.
+Neither carrier provides a top-level source span for diagnostics.
 
 ## Annotation, AES and canonical results
 

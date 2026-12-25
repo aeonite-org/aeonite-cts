@@ -405,6 +405,16 @@ class Matrix(unittest.TestCase):
                     self.assertEqual(replay["fixture"], dict(req["fixture"], source=source))
                     self.assertEqual(replay_exp, exp)
 
+    def test_no_top_level_diagnostic_for_frames_or_decoded_text(self):
+        for name in ("core-reset", "aes-seed-single-construct"):
+            req, _ = self.table["hp-" + name]
+            for location in ([0, 1], None):
+                diagnostic = dict(stage="input", code="INVALID_UTF8", path=None, span=location)
+                invalid = dict(ok=False, errors=[diagnostic], warnings=[], result=None)
+                with self.subTest(case=name, span=location), self.assertRaisesRegex(
+                        ValueError, "requires a successful expectation"):
+                    check_expected(req["operation"], req["fixture"], invalid)
+
     def test_reject_corrupt_matrix(self):
         for name, change in [
             ("core-reset", lambda r: r["frames"].pop()),

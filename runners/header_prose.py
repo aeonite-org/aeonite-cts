@@ -299,6 +299,10 @@ def check_expected(op, fixture, expected):
     ok, errors, warnings, result = (expected[k] for k in ("ok", "errors", "warnings", "result"))
     require(isinstance(errors, list) and len(errors) <= 1 and isinstance(warnings, list)
             and len(warnings) <= 1 and ok is (not errors), "status")
+    # These operations have no top-level source coordinates. Frame spans
+    # are relative to individual byte fixtures and checked below.
+    if op in ("inspect-frames", "construct-prose"):
+        require(ok, f"{op} requires a successful expectation")
     require(op == "inspect" or not warnings, "unexpected warning")
     for d in errors + warnings:
         diagnostic(d, fixture)
