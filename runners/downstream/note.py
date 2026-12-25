@@ -102,10 +102,18 @@ def cases(add, ordered):
                     dst if name in valid else None, "document" if name in invalid else None)
         add("note", f"p{profile}-version", "read",
             dict(profile=profile, bytes_hex=note(valid["empty"], profile, 1)), None, "version")
+    for name, tree in valid.items():
+        add("note", name, "validate", dict(tree=tree), dict(tree=tree))
     for name, tree in invalid.items():
         add("note", name, "validate", dict(tree=tree), None, "document")
         for fmt in ("aeon", "events", "telex", "film"):
             add("note", name + "-" + fmt, "export", dict(tree=tree, format=fmt), None, "document")
+    for profile in (1, 2):
+        add("note", f"p{profile}-invalid-cycle", "cycle",
+            dict(profile=profile, bytes_hex=note(invalid["bad-body"], profile)), None, "document")
+    add("note", "recompile-invalid", "recompile", dict(tree=invalid["present-empty"]), None, "document")
+    add("note", "equal-invalid", "equal", dict(left_hex=note(valid["empty"], 1),
+        right_hex=note(invalid["present-empty"], 2)), None, "document")
     for other in ("header", "string-header", "typed"):
         add("note", "equal-" + other, "equal", dict(left_hex=note(valid["header"], 1),
             right_hex=note(valid[other], 2)), dict(equal=other == "header"))
@@ -121,6 +129,9 @@ def cases(add, ordered):
     ):
         tree = valid[name]
         doc = dict(tree=tree)
+        # Exercise the actual imported document, including any retained metadata.
+        add("note", "interchange-" + name, "interchange", dict(stream=data),
+            dict(passes=[dict(tree=tree, stream=data)] * 2))
         add("note", "source-" + name, "import", dict(format="aeon", source=source), doc)
         add("note", "recompile-" + name, "recompile", doc, dict(tree=tree, expanded=tree[1] is not None))
         for fmt, encode in (("events", None), ("telex", telex), ("film", film)):
@@ -128,6 +139,8 @@ def cases(add, ordered):
             for op, src, dst in (("import", value, doc), ("export", doc, value)):
                 add("note", f"{fmt}-{name}-{op}", op, dict(format=fmt, **src,
                     **({"projection": "aeon.document.v1"} if op == "export" else {})), dst)
+    add("note", "interchange-invalid", "interchange", dict(stream=stream(event("x", "  Hello"))),
+        None, "AES_INVALID_VALUE")
     add("note", "body-only", "export", dict(tree=valid["header"], format="events", projection="body"),
         None, "unrepresentable")
     add("note", "body-import", "import", dict(format="events", stream=stream(event("x", "42", NUMBER),

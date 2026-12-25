@@ -25,7 +25,7 @@ class Downstream(unittest.TestCase):
 
     def test_closed_inventory_and_strict_responses(self):
         check()
-        self.assertEqual(len(self.cases), 700)
+        self.assertEqual(len(self.cases), 748)
         self.assertEqual(len(self.targets), 19)
         for meta, tests in self.targets:
             def accepted(t):
@@ -126,6 +126,39 @@ print(json.dumps(response))
                 self.assertEqual(data.hex(), "0101020000")
                 self.assertFalse(case["expected"]["ok"])
 
+    def test_standalone_validation(self):
+        for lane in ("events", "note"):
+            samples = [t for key, t in self.cases.items()
+                       if key.startswith(lane + "-") and t["operation"] == "validate"]
+            for ok in (False, True):
+                self.assertTrue(any(t["expected"]["ok"] == ok for t in samples), lane)
+        self.assertEqual(self.result("note-empty")["tree"], [1, None, []])
+        for profile in ("partial", "complete"):
+            for plane in ("header", "body"):
+                for label in ("description", "untyped"):
+                    key = f"events-{plane}-{profile}-{label}"
+                    self.assertFalse(self.cases[key]["expected"]["ok"])
+                    self.assertTrue(self.cases[key + "-fixed"]["expected"]["ok"])
+
+    def test_note_interchange_observes_each_native_pass(self):
+        for name in ("empty", "number", "header", "typed", "profile", "both", "string", "lines"):
+            key = "note-interchange-" + name
+            expected = dict(tree=self.result("note-source-" + name)["tree"],
+                            stream=self.cases[key]["input"]["stream"])
+            self.assertEqual(self.result(key)["passes"], [expected, expected])
+        value = self.result("note-interchange-lines")["passes"][1]["stream"]["events"][0]["value"]
+        self.assertEqual(value, "A😀\n  B  ")
+
+    def test_aeonic_admission_before_operand(self):
+        for lane in ("string", "list"):
+            for variant, value, stage, reason in (("number", 0, "admission", "invalid_request"),
+                                                   ("boolean", False, "operand", "invalid_operand")):
+                key = f"aeonic-{lane}-index-{variant}"
+                operand = self.cases[key]["input"]["request"]["input"]["operands"][1]
+                self.assertIs(type(operand["value"]), type(value))
+                self.assertEqual(self.result(key)["outcome"],
+                                 dict(outcome="diagnostic", reason=reason, stage=stage, work="0"))
+
     def test_inputs_to_hash(self):
         for name, t in self.cases.items():
             if not name.startswith("integrity-"):
@@ -138,6 +171,10 @@ print(json.dumps(response))
             self.assertEqual(hashlib.sha256(bytes.fromhex(raw)).hexdigest(), result["sha256"])
             if name.endswith("-attached"):
                 self.assertEqual(result, self.result(name[:-9] + "-bare"))
+        for name, content in (("version", ":aeon = {\n  version:kadot = ^1.0\n}\n"),
+                              ("one", "x = 1\n"), ("empty", ""),
+                              ("version-one", ":aeon = {\n  version:kadot = ^1.0\n}\n\nx = 1\n")):
+            self.assertEqual(self.result(f"integrity-{name}-attached")["inputs_hex"], [content.encode().hex()])
         self.assertEqual(self.result("integrity-intrinsic-bare"), self.result("integrity-typed-bare"))
         self.assertNotEqual(self.result("integrity-intrinsic-bare"), self.result("integrity-omitted-bare"))
         self.assertNotEqual(self.result("integrity-prose-bare"), self.result("integrity-string-bare"))
@@ -150,7 +187,13 @@ print(json.dumps(response))
         for name, test in self.cases.items():
             result = self.result(name)
             if name.startswith("mutate-"):
-                self.assertEqual(result["planned"], test["input"]["operation"])
+                op = test["input"]["operation"]
+                self.assertEqual(result["planned"], result["submitted"])
+                if "construct_from" in test["input"]:
+                    self.assertNotIn("value", op)
+                    self.assertEqual(dict(op, value=result["value_after"]), result["submitted"])
+                else:
+                    self.assertEqual(op, result["submitted"])
                 if result["planned"].get("kind") == "prose" and test["expected"]["ok"]:
                     self.assertTrue(fixed_prose(result["value_after"]))
             if not test["expected"]["ok"]:
@@ -163,6 +206,25 @@ print(json.dumps(response))
                     self.assertEqual(result["deliveries"], [])
         for kind in ("prose", "symbol"):
             self.assertTrue(self.cases[f"instruction-list-{kind}-authorized"]["expected"]["warnings"])
+
+    def test_query_descriptors_follow_selected_bindings(self):
+        spaced = dict(path="$.content.d", kind="StringLiteral", value="  Hello",
+                      datatype="string", generics=[], clarifiers=[])
+        self.assertEqual(self.result("query-spaces")["selected"], [spaced])
+        stable = self.result("query-stable")["selected"]
+        self.assertEqual(stable[0], spaced)
+        self.assertEqual([row.get("datatype") for row in stable], ["string", "string", "prose", None])
+
+    def test_explicit_construction_has_no_preset_answer(self):
+        for label in ("typed", "custom", "untyped"):
+            key = f"mutate-{label}-crlf"
+            direct = self.cases[key]
+            built = self.cases[key + "-constructed"]
+            self.assertEqual(direct["input"]["operation"]["value"], "Hello\r\nWorld")
+            self.assertFalse(direct["expected"]["ok"])
+            self.assertEqual(built["input"]["construct_from"], "Hello\r\nWorld")
+            self.assertNotIn("value", built["input"]["operation"])
+            self.assertEqual(built["expected"]["result"]["submitted"]["value"], "Hello\nWorld")
 
     def test_transport_and_intent(self):
         fifo = self.cases["poem-http-frozen"]["input"]

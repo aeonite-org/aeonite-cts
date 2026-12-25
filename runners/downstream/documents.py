@@ -11,6 +11,9 @@ def integrity(add):
         "intrinsic": (":version = ^1.0\n:mode = |transport|", typed),
         "typed": (":aeon = {version:kadot=^1.0,mode:symbol=|transport|}", typed),
         "omitted": (":aeon = {version=^1.0,mode=|transport|}", omitted),
+        "version": (":version = ^1.0", ":aeon = {\n  version:kadot = ^1.0\n}\n"),
+        "one": ("x = 1", "x = 1\n"),
+        "version-one": (":version = ^1.0, x = 1", ":aeon = {\n  version:kadot = ^1.0\n}\n\nx = 1\n"),
         "profile": (':profile = "core"', ':aeon = {\n  profile:string = "core"\n}\n'),
         "worked": (':profile = "core"\n:summary = >`  First\\n    Second`\nn=^1',
                    ':aeon = {\n  profile:string = "core"\n  summary = >`\n    First\n      Second\n  `\n}\n\nn = ^1\n'),
@@ -170,9 +173,8 @@ def poem(add, frozen):
                     dict(bytes_hex=telex(stream(*fields, event("article", "Hello"), profile=COMPLETE)).hex()))
 
 
-
 def structural(value):
-    """AES Integrity `7 for the string/list/map subset."""
+    """AES Integrity section 7 for the string/list/map subset."""
     if isinstance(value, str):
         raw = value.encode()
         return f"s{len(raw)}:".encode() + raw

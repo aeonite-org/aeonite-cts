@@ -19,7 +19,7 @@ def check_schemas(specs):
         _, tests = load_target("aeonic-" + group)
         for test in tests:
             outcome = test["expected"]["result"]["outcome"]
-            invalid = outcome.get("reason") in ("invalid_operand", "incompatible_operand")
+            invalid = outcome.get("reason") in ("invalid_operand", "incompatible_operand", "invalid_request")
             require(request.is_valid(test["input"]["request"]) != invalid, test["id"] + " request schema")
             require(result.is_valid(outcome), test["id"] + " result schema")
 

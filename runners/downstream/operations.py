@@ -44,10 +44,16 @@ def cases(add):
             operation("string", f"{name}-{key}-below", op, args, "resource_limit", limits={key: limit - 1},
                       stage=stage)
     for name, operand in (("valid", descriptor("prose", "0")), ("leading", descriptor("prose", " 0")),
-                          ("missing", dict(category="prose")), ("number", descriptor("prose", 0))):
-        error = "incompatible_operand" if name == "valid" else "invalid_operand"
-        operation("string", "index-" + name, "charAt", [descriptor("string", "A"), operand], error)
-        operation("list", "index-" + name, "at", [items(p), operand], error)
+                          ("missing", dict(category="prose")), ("boolean", descriptor("prose", False)),
+                          ("number", descriptor("prose", 0))):
+        # A bare JSON number fails admission, even deep inside an index.
+        # Boolean false passes admission and isolates the prose value check.
+        stage, error = {
+            "number": ("admission", "invalid_request"),
+            "valid": ("operand", "incompatible_operand"),
+        }.get(name, ("operand", "invalid_operand"))
+        operation("string", "index-" + name, "charAt", [descriptor("string", "A"), operand], error, stage=stage)
+        operation("list", "index-" + name, "at", [items(p), operand], error, stage=stage)
 
     for label, a, b in (("pair", p, s), ("nested", items(dict(p, metadata=dict(datatype="description"))),
                                        items(s)), ("custom", dict(p, metadata=dict(datatype="description")), s)):
@@ -95,6 +101,7 @@ def cases(add):
             "incompatible" if equal is None else None)
     add("value-semantics", "terminal-lf", "emit-reparse", dict(value=descriptor("string", "Hello\n")),
         dict(event=event("message", "Hello\n", STRING)))
+    add("value-semantics", "invalid-established", "emit-reparse", dict(value=invalid), None, "invalid-value")
     for construct in (False, True):
         add("value-semantics", "construct" if construct else "destination", "assign-prose",
             dict(value=descriptor("string", "Hello\n"), construct=construct),

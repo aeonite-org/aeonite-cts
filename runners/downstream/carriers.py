@@ -111,6 +111,8 @@ def cases(add):
             if lane == "film" and name == "unknown":
                 continue
             add(lane, name + "-read", "read", dict(**opts, **wire(data)), None, error)
+        add(lane, "invalid-cycle", "cycle", dict(**opts, **wire(bad["header-complete"][0])),
+            None, "AES_INVALID_VALUE")
         incomplete = event("x", "Hello", PROSE, "prose")
         del incomplete["clarifiers"]
         add(lane, "descriptor", "write", dict(**opts, stream=stream(incomplete)), None, "AES_DATATYPE_COMPONENTS")
@@ -133,6 +135,9 @@ def cases(add):
                 label = f"{plane}-{profile.split('.')[1]}-{datatype or 'untyped'}"
                 add("events", label, "validate", dict(stream=stream(row, profile=profile)),
                     dict(original=row, emitted=[]), "AES_INVALID_VALUE")
+                fixed = dict(row, value="Hello  ")
+                add("events", label + "-fixed", "validate", dict(stream=stream(fixed, profile=profile)),
+                    dict(original=fixed, emitted=[]))
     for code, nodes in ((255, "indexed"), (25, "indexed"), (20, "tagged"), (21, "tagged")):
         add("film", f"reserved-{code}", "read", dict(version=2, nodes=nodes, bytes_hex=film(sample, override=code).hex()),
             None, "FILM_INVALID_KIND")

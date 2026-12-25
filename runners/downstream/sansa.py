@@ -7,7 +7,7 @@ def query(add):
         query='from $.x where . == "Hello" select .'), dict(selected=[], unchanged=True), "AES_INVALID_VALUE")
     source = 'content = {a:string="Hello", b:prose=>`Hello`, c=>`  Hello`, d:string="  Hello"}'
     records = [event("content.a", "Hello", STRING, "string"), event("content.b", "Hello", PROSE, "prose"),
-               event("content.c", "Hello"), event("content.d", "  Hello", STRING)]
+               event("content.c", "Hello"), event("content.d", "  Hello", STRING, "string")]
     for name, suffix, start in (("all", "", 0), ("kind", "%ProseLiteral", 1), ("datatype", "#prose", 1)):
         for side, expr in (("left", '. == "Hello"'), ("right", '"Hello" == .')):
             add("query", f"{name}-{side}", "select",
@@ -27,6 +27,8 @@ def query(add):
                            ("body", "$.title", event("title", "B", STRING))):
         add("query", key, "select", dict(source=':title=>`H`\ntitle="B"', query=f"from {path} select ."),
             dict(selected=[row], unchanged=True))
+    add("query", "compute-invalid", "compute", dict(stream=stream(event("x", "  Hello")),
+        query="from $.x select upper(.)"), dict(values=[], unchanged=True), "AES_INVALID_VALUE")
     for name, expr, value in (
         ("concat", "concat(., $.b)", "HelloWorld"), ("same", 'concat(., "")', "Hello"),
         ("newline", 'concat(., "\\n")', "Hello\n"), ("upper", "upper(.)", "HELLO"),
@@ -57,14 +59,19 @@ def instruction(add):
                                source="create $.article.content with " + payload)
                 name = f"{container}-{label}-" + ("authorized" if lossy else "lossless")
                 if label == "conflict" or (label != "ordinary" and not lossy):
-                    reason = "SANSA_INSTRUCTION_VALUE_INTENT_MISMATCH" if label == "conflict" else "lowering"
+                    reason = "SANSA_INSTRUCTION_NESTED_VALUE_INTENT_MISMATCH" if label == "conflict" else "lowering"
                     add("instruction", name, "apply", fixture,
                         dict(path=path, plans=[], flatten_calls=0, writes=0, unchanged=True), reason)
                 else:
                     value = dict(introduction="Hello") if container == "object" else ["Hello"]
                     lost = dict(code=warning, path=path, **intent) if label != "ordinary" else None
                     add("instruction", name, "apply", fixture, dict(writes=1, value=value), None, lost)
-        if label != "conflict":
+        if label == "conflict":
+            add("instruction", "direct-conflict", "direct",
+                dict(source=f"create $.article.content.introduction with {literal}",
+                     target="article={content={}}", planner="plain"),
+                dict(plans=[], flatten_calls=0, writes=0, unchanged=True), "SANSA_INSTRUCTION_VALUE_INTENT_MISMATCH")
+        else:
             target = "$.article.content.introduction"
             plan = dict(op="create", parent="$.article.content", name="introduction", kind=kind, value="Hello")
             if datatype:
@@ -84,6 +91,8 @@ def mutate(add):
             operation["datatype"] = datatype
         fixture = dict(target="description = >`Old`", operation=operation, allow_custom=True, allow_retype=True)
         if construct is not None:
+            # The adapter must construct the text before submitting the operation.
+            fixture["operation"] = {k: v for k, v in operation.items() if k != "value"}
             fixture["construct_from"] = construct
         result = dict(submitted=operation, planned=operation, writes=int(valid),
                       value_after=value if valid else "Old", unchanged=not valid)
