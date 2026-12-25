@@ -1,10 +1,13 @@
 # CTS Protocol v1
 
+The separate [header and prose targets](../v2/runner-contract.md) require
+`cts.protocol.v2`. The rules below continue to apply to v1 manifests.
+
 Normative protocol documents for CTS runner/SUT contracts.
 
 ## Status
 - Version: `cts.protocol.v1`
-- Scope: all CTS lanes (`aeos`, `annotations`, `core`, `aes`, `canonical`, `sansa`, `asp`, `aeonic-operations`)
+- Scope: v1 CTS lanes (`aeos`, `annotations`, `core`, `aes`, `canonical`, `sansa`, `asp`, `aeonic-operations`)
 
 ## Documents
 - `runner-contract.md` - common invocation, envelope, diagnostics, and matching rules.

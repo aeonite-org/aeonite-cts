@@ -1,5 +1,8 @@
 # CTS Runner Contract (`cts.protocol.v1`)
 
+The separate [header and prose targets](../v2/runner-contract.md) require
+`cts.protocol.v2`. The rules below continue to apply to v1 manifests.
+
 ## 1. Invocation Model
 - Runner executes the SUT once per test case.
 - Runner writes one JSON input envelope to `stdin`, then EOF.

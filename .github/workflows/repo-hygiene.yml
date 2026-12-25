@@ -146,6 +146,16 @@ jobs:
           ref: 7949e346e83a3ba7d378664ef2444c69ef12b3ae
           path: poem-specs
 
+      - name: Checkout header and prose specification dependency
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          repository: aeonite-org/aeonite-specs
+          ref: 6ff3df3916ccb33beb8ad2a57982e69283674c77
+          path: header-prose-specs
+
+      - name: Check header and prose targets against merged specifications
+        run: python3 runners/run_header_prose.py --lane all --specs-root ../header-prose-specs --check
+
       - name: Check for local filesystem paths
         run: bash ./scripts/pre-commit-check.sh
 

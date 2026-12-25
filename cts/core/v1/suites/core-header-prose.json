@@ -1,0 +1,515 @@
+{
+  "id": "core-header-prose",
+  "tests": [
+    {
+      "id": "hp-core-native",
+      "operation": "inspect",
+      "input": {
+        "source": ":profile = \"core\"\n:summary = >`  First\\n    Second`\nn=^1"
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "parse_ok": true,
+          "format_id": null,
+          "header_present": true,
+          "declared_mode": null,
+          "effective_mode": "transport",
+          "mode_source": "default",
+          "version": null,
+          "version_support": "absent",
+          "claim": "absent",
+          "claim_error": null,
+          "bindings": [
+            {
+              "datatype": "string",
+              "generics": [],
+              "clarifiers": [],
+              "kind": "StringLiteral",
+              "value": "core",
+              "path": "$.<\"aeon\">.profile",
+              "binding_span": [
+                0,
+                17
+              ],
+              "literal_span": [
+                11,
+                17
+              ]
+            },
+            {
+              "kind": "ProseLiteral",
+              "value": "First\n  Second",
+              "path": "$.<\"aeon\">.summary",
+              "binding_span": [
+                18,
+                51
+              ],
+              "literal_span": [
+                29,
+                51
+              ]
+            },
+            {
+              "path": "$.n",
+              "kind": "SeparatorLiteral",
+              "value": "1",
+              "binding_span": [
+                52,
+                56
+              ],
+              "literal_span": [
+                54,
+                56
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "hp-core-initial",
+      "operation": "inspect",
+      "input": {
+        "source": ":n = 3"
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "parse_ok": true,
+          "format_id": null,
+          "header_present": true,
+          "declared_mode": null,
+          "effective_mode": "transport",
+          "mode_source": "default",
+          "version": null,
+          "version_support": "absent",
+          "claim": "absent",
+          "claim_error": null,
+          "bindings": [
+            {
+              "kind": "NumberLiteral",
+              "value": "3",
+              "path": "$.<\"aeon\">.n",
+              "binding_span": [
+                0,
+                6
+              ],
+              "literal_span": [
+                5,
+                6
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "hp-core-chunks",
+      "operation": "inspect",
+      "input": {
+        "bytes_hex": "efbbbf2f2f2120666f726d61743a61656f6e2e746573742e763120090d0a3a73756d6d617279203d203e602020c3a90d0a202020204260",
+        "chunk_ends": [
+          1,
+          2,
+          46,
+          48
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "parse_ok": true,
+          "format_id": "aeon.test.v1",
+          "header_present": true,
+          "declared_mode": null,
+          "effective_mode": "transport",
+          "mode_source": "default",
+          "version": null,
+          "version_support": "absent",
+          "claim": "absent",
+          "claim_error": null,
+          "bindings": [
+            {
+              "kind": "ProseLiteral",
+              "value": "é\n  B",
+              "path": "$.<\"aeon\">.summary",
+              "binding_span": [
+                30,
+                55
+              ],
+              "literal_span": [
+                41,
+                55
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "hp-core-failed-claim",
+      "operation": "inspect",
+      "input": {
+        "source": ":mode = |strict|, x = 1",
+        "mode": "transport"
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "parse_ok": true,
+          "format_id": null,
+          "header_present": true,
+          "declared_mode": "strict",
+          "effective_mode": "transport",
+          "mode_source": "external",
+          "version": null,
+          "version_support": "absent",
+          "claim": "failed",
+          "claim_error": {
+            "stage": "claim",
+            "code": "UNTYPED_VALUE_IN_STRICT_MODE",
+            "path": "$.x",
+            "span": [
+              18,
+              23
+            ]
+          },
+          "bindings": [
+            {
+              "datatype": "symbol",
+              "generics": [],
+              "clarifiers": [],
+              "kind": "SymbolicLiteral",
+              "value": "strict",
+              "path": "$.<\"aeon\">.mode",
+              "binding_span": [
+                0,
+                16
+              ],
+              "literal_span": [
+                8,
+                16
+              ]
+            },
+            {
+              "path": "$.x",
+              "kind": "NumberLiteral",
+              "value": "1",
+              "binding_span": [
+                18,
+                23
+              ],
+              "literal_span": [
+                22,
+                23
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "hp-core-declared",
+      "operation": "inspect",
+      "input": {
+        "source": ":mode = |custom|, x:copy = >` a`"
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "parse_ok": true,
+          "format_id": null,
+          "header_present": true,
+          "declared_mode": "custom",
+          "effective_mode": "custom",
+          "mode_source": "declared",
+          "version": null,
+          "version_support": "absent",
+          "claim": "verified",
+          "claim_error": null,
+          "bindings": [
+            {
+              "datatype": "symbol",
+              "generics": [],
+              "clarifiers": [],
+              "kind": "SymbolicLiteral",
+              "value": "custom",
+              "path": "$.<\"aeon\">.mode",
+              "binding_span": [
+                0,
+                16
+              ],
+              "literal_span": [
+                8,
+                16
+              ]
+            },
+            {
+              "path": "$.x",
+              "datatype": "copy",
+              "generics": [],
+              "clarifiers": [],
+              "kind": "ProseLiteral",
+              "value": "a",
+              "binding_span": [
+                18,
+                32
+              ],
+              "literal_span": [
+                27,
+                32
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "hp-core-supported",
+      "operation": "inspect",
+      "input": {
+        "source": ":version = ^1.0"
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "parse_ok": true,
+          "format_id": null,
+          "header_present": true,
+          "declared_mode": null,
+          "effective_mode": "transport",
+          "mode_source": "default",
+          "version": "1.0",
+          "version_support": "supported",
+          "claim": "absent",
+          "claim_error": null,
+          "bindings": [
+            {
+              "datatype": "kadot",
+              "generics": [],
+              "clarifiers": [],
+              "kind": "SeparatorLiteral",
+              "value": "1.0",
+              "path": "$.<\"aeon\">.version",
+              "binding_span": [
+                0,
+                15
+              ],
+              "literal_span": [
+                11,
+                15
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "hp-core-unsupported",
+      "operation": "inspect",
+      "input": {
+        "source": ":version = ^3.0"
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [
+          {
+            "stage": "capability",
+            "code": "UNSUPPORTED_VERSION",
+            "path": "$.<\"aeon\">.version",
+            "span": [
+              11,
+              15
+            ]
+          }
+        ],
+        "result": {
+          "parse_ok": true,
+          "format_id": null,
+          "header_present": true,
+          "declared_mode": null,
+          "effective_mode": "transport",
+          "mode_source": "default",
+          "version": "3.0",
+          "version_support": "unsupported",
+          "claim": "absent",
+          "claim_error": null,
+          "bindings": [
+            {
+              "datatype": "kadot",
+              "generics": [],
+              "clarifiers": [],
+              "kind": "SeparatorLiteral",
+              "value": "3.0",
+              "path": "$.<\"aeon\">.version",
+              "binding_span": [
+                0,
+                15
+              ],
+              "literal_span": [
+                11,
+                15
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "hp-core-invalid-version",
+      "operation": "inspect",
+      "input": {
+        "source": ":version = ^1..0"
+      },
+      "expected": {
+        "ok": false,
+        "errors": [
+          {
+            "stage": "value",
+            "code": "INVALID_VERSION",
+            "path": "$.<\"aeon\">.version",
+            "span": [
+              11,
+              16
+            ]
+          }
+        ],
+        "warnings": [],
+        "result": {
+          "parse_ok": false,
+          "format_id": null,
+          "header_present": true,
+          "declared_mode": null,
+          "effective_mode": "transport",
+          "mode_source": "default",
+          "version": null,
+          "version_support": "invalid",
+          "claim": "absent",
+          "claim_error": null,
+          "bindings": []
+        }
+      }
+    },
+    {
+      "id": "hp-core-invalid-byte",
+      "operation": "inspect",
+      "input": {
+        "bytes_hex": "ff"
+      },
+      "expected": {
+        "ok": false,
+        "errors": [
+          {
+            "stage": "input",
+            "code": "INVALID_UTF8",
+            "path": null,
+            "span": [
+              0,
+              1
+            ]
+          }
+        ],
+        "warnings": [],
+        "result": {
+          "parse_ok": false,
+          "format_id": null,
+          "header_present": null,
+          "declared_mode": null,
+          "effective_mode": null,
+          "mode_source": null,
+          "version": null,
+          "version_support": "undiscovered",
+          "claim": "absent",
+          "claim_error": null,
+          "bindings": []
+        }
+      }
+    },
+    {
+      "id": "hp-core-host-surrogate",
+      "operation": "inspect",
+      "input": {
+        "utf16_units": [
+          55296
+        ]
+      },
+      "expected": {
+        "ok": false,
+        "errors": [
+          {
+            "stage": "input",
+            "code": "INVALID_UNICODE_SCALAR",
+            "path": null,
+            "span": [
+              0,
+              1
+            ]
+          }
+        ],
+        "warnings": [],
+        "result": {
+          "parse_ok": false,
+          "format_id": null,
+          "header_present": null,
+          "declared_mode": null,
+          "effective_mode": null,
+          "mode_source": null,
+          "version": null,
+          "version_support": "undiscovered",
+          "claim": "absent",
+          "claim_error": null,
+          "bindings": []
+        }
+      }
+    },
+    {
+      "id": "hp-core-late",
+      "operation": "inspect",
+      "input": {
+        "source": "m = 3, :n = 3"
+      },
+      "expected": {
+        "ok": false,
+        "errors": [
+          {
+            "stage": "syntax",
+            "code": "SYNTAX_ERROR",
+            "path": null,
+            "span": [
+              7,
+              8
+            ]
+          }
+        ],
+        "warnings": [],
+        "result": {
+          "parse_ok": false,
+          "format_id": null,
+          "header_present": null,
+          "declared_mode": null,
+          "effective_mode": null,
+          "mode_source": null,
+          "version": null,
+          "version_support": "undiscovered",
+          "claim": "absent",
+          "claim_error": null,
+          "bindings": []
+        }
+      }
+    }
+  ]
+}

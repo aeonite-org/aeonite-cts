@@ -7,6 +7,10 @@ import re
 import sys
 from pathlib import Path
 
+if __package__:
+    from .header_prose import OPERATIONS, load_target, verify_sources
+else:
+    from header_prose import OPERATIONS, load_target, verify_sources
 
 ROOT = Path(__file__).resolve().parents[1]
 SNAPSHOT_ID_PATTERN = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*-cts-v[0-9]+-snapshot-[0-9]+\.[0-9]+$")
@@ -238,6 +242,14 @@ def main() -> int:
             errors.append(
                 f"{manifest_path.relative_to(ROOT)}: unsupported mixed manifest shape in suites array"
             )
+
+    # Check known paths even when a file or its protocol marker is missing.
+    try:
+        verify_sources(ROOT, None)
+        for lane in OPERATIONS:
+            load_target(lane, ROOT)
+    except (OSError, ValueError, RecursionError) as exc:
+        errors.append(f"header/prose target: {exc}")
 
     if errors:
         print(f"CTS repo validation failed: {len(errors)} issue(s)")
