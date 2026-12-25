@@ -388,6 +388,30 @@ def attachments():
     annotations("quoted-aeon", '//# Field\n:"aeon"="Example"', [("doc", "//# Field", H + ".aeon")])
 
 
+def declared_prose():
+    # Preserve the strict compact and physical block positives on both planes.
+    for key, literal, value, summary in [
+        ("compact", ">`text`", "text", ">`text`"),
+        ("multiline", ">`\n  first\n  second\n`", "first\nsecond", ">`\n    first\n    second\n  `"),
+    ]:
+        name = "declared-prose-" + key
+        mode = "mode:symbol = |strict|"
+        field = "summary:prose = " + literal
+        body = "v:prose = " + literal
+        source = ":aeon = {\n  " + mode + "\n  " + field + "\n}\n" + body + "\n"
+        rows = [row(H + ".mode", SYM, "strict", "symbol"),
+                row(H + ".summary", PROSE, value, "prose"), row("$.v", PROSE, value, "prose")]
+        inspect(name, source, [(rows[0], mode, "|strict|"), (rows[1], field, literal),
+                               (rows[2], body, literal)], group="vectors", decl="strict")
+        project(name, dict(source=source), rows, "vectors")
+        validate(name + "-complete", rows, group="vectors")
+        validate(name + "-partial", rows, partial=True, group="vectors")
+        out = ":aeon = {\n  " + mode + "\n  summary:prose = " + summary + "\n}\n\n" + body + "\n"
+        canonical(name, dict(source=source), out)
+        canonical(name + "-records", dict(events=rows), out)
+        canonical(name + "-replay", dict(source=out), out)
+
+
 def literals():
     for name, template, path in [
         ("list", 'v:list=[:prose="x"]', '$.v[0]'),
@@ -472,4 +496,5 @@ def build():
     transport()
     source_spans()
     attachments()
+    declared_prose()
     literals()

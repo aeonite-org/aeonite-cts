@@ -10,10 +10,10 @@ matrix, development contract selections and limits of these observations.
 
 | Lane | Manifest | Required cases | Operations |
 | --- | --- | ---: | --- |
-| core | [Core](../../../cts/core/v1/core-header-prose-cts.v1.next.json) | 274 | inspect, validate-core, source-spans, inspect-frames, aeos-gate |
+| core | [Core](../../../cts/core/v1/core-header-prose-cts.v1.next.json) | 276 | inspect, validate-core, source-spans, inspect-frames, aeos-gate |
 | annotations | [Annotations](../../../cts/annotations/v1/annotations-header-prose-cts.v1.next.json) | 30 | annotations |
-| aes | [AES](../../../cts/aes/v1/aes-header-prose-cts.v1.next.json) | 660 | project-document, project-body, validate-aes, validate-partial, construct-prose, convert-prose |
-| canonical | [Canonical](../../../cts/canonical/v1/canonical-header-prose-cts.v1.next.json) | 751 | canonicalize, reconstruct |
+| aes | [AES](../../../cts/aes/v1/aes-header-prose-cts.v1.next.json) | 668 | project-document, project-body, validate-aes, validate-partial, construct-prose, convert-prose |
+| canonical | [Canonical](../../../cts/canonical/v1/canonical-header-prose-cts.v1.next.json) | 759 | canonicalize, reconstruct |
 
 ## Running
 

@@ -3,7 +3,7 @@ import hashlib
 import json
 import re
 
-from matrix import H, canonical, error, historical
+from matrix import H, MISMATCH, canonical, error, historical
 from prose import literal
 
 # The indices below refer only to this exact ordered set, including options and expectations.
@@ -104,7 +104,12 @@ def migrate(i, test):
         src = "<a@{z=1}>\nb=~a.@.missing"
     if not old["ok"]:
         return src, None, rejection(i, src, old["errors"][0]["code"])
-    if i == 26:
+    if i == 9:
+        # A reserved base64 claim needs a complete URL-safe quantum. Keep
+        # both URL-only characters and two padding characters in the positive.
+        src = src.replace("&abc-_==", "&abc-_w==")
+        body = "payload:base64 = &abc-_w=="
+    elif i == 26:
         value = "quote:\" apostrophe:' tick:` slash:\\ newline:\n carriage:\n tab:\t backspace:\b formfeed:\f unicode:A braced:😀 pair:😀"
         body = body.split("trimtick = ")[0] + "trimtick = " + literal(value)
     elif i == 56:
@@ -145,6 +150,11 @@ def build():
         if output and src != output:
             canonical("replay-" + name, dict(fixture, source=output), output, group="legacy")
 
+    invalid = ":mode = |transport|\npayload:base64 = &abc-_=="
+    canonical("invalid-base64", dict(source=invalid), group="legacy",
+              err=error(invalid, "family", MISMATCH, "&abc-_==", "$.payload"))
+    canonical("opaque-encoding", dict(source="payload:encoding = &abc-_=="),
+              "payload:encoding = &abc-_==\n", group="legacy")
     canonical("node-attribute", dict(source="<a@{z=1}>\nb=~a.@.z"), "<a@{z = 1}>\nb = ~a.@.z\n", group="legacy")
     for name, source, output in [
         ("empty", "<tag()>\n", "<tag>\n"),

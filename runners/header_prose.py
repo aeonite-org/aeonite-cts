@@ -20,10 +20,10 @@ OPERATIONS = {
     "canonical": ("canonicalize", "reconstruct"),
 }
 SUITE_COUNTS = {
-    "core": {"": 11, "roots": 55, "modes": 58, "references": 42, "transport": 28, "vectors": 80},
+    "core": {"": 11, "roots": 55, "modes": 58, "references": 42, "transport": 28, "vectors": 82},
     "annotations": {"": 2, "attachments": 28},
-    "aes": {"": 7, "planes": 136, "vectors": 517},
-    "canonical": {"": 8, "layout": 76, "vectors": 331, "legacy": 336},
+    "aes": {"": 7, "planes": 136, "vectors": 525},
+    "canonical": {"": 8, "layout": 82, "vectors": 331, "legacy": 338},
 }
 COUNTS = {lane: sum(groups.values()) for lane, groups in SUITE_COUNTS.items()}
 MODES = ("transport", "strict", "custom")

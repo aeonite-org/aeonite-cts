@@ -342,6 +342,40 @@ class Matrix(unittest.TestCase):
                 self.assertEqual(rows, expected)
                 self.assertEqual(self.output(key), self.output("joint"))
 
+    def test_reserved_base64_and_opaque_encoding(self):
+        import base64
+        key = "legacy-baseline-009-encoding-literals-preserve-base64url-padding"
+        for case in (key, "replay-" + key):
+            source = self.table["hp-canonical-" + case][0]["fixture"]["source"]
+            encoded = source.split("payload:base64 = &")[1].rstrip("\n")
+            self.assertEqual(base64.urlsafe_b64encode(base64.urlsafe_b64decode(encoded)).decode(), encoded)
+            self.assertEqual(encoded, "abc-_w==")
+            self.assertTrue(self.output(case).endswith("payload:base64 = &" + encoded + "\n"))
+        req, exp = self.table["hp-canonical-invalid-base64"]
+        self.assertTrue(req["fixture"]["source"].endswith("payload:base64 = &abc-_=="))
+        self.assertEqual(exp["errors"][0]["code"], "DATATYPE_LITERAL_MISMATCH")
+        self.assertIsNone(exp["result"])
+        self.assertEqual(self.output("opaque-encoding"), "payload:encoding = &abc-_==\n")
+
+    def test_declared_prose(self):
+        for suffix, value in [("compact", "text"), ("multiline", "first\nsecond")]:
+            key = "declared-prose-" + suffix
+            core = self.result("core-" + key)
+            self.assertEqual((core["effective_mode"], core["claim"]), ("strict", "verified"))
+            expected = dict(kind="ProseLiteral", datatype="prose", generics=[], clarifiers=[], value=value)
+            rows = self.result("aes-" + key + "-document")["events"]
+            self.assertEqual(rows[1:], [dict(expected, header="$.summary"), dict(expected, path="$.v")])
+            self.assertEqual(self.result("aes-" + key + "-body")["events"], rows[2:])
+            for profile in ("complete", "partial"):
+                self.assertEqual(self.result("aes-" + key + "-" + profile)["events"], rows)
+            for item, path in zip(core["bindings"][1:], ('$.<"aeon">.summary', '$.v'), strict=True):
+                self.assertEqual({k: v for k, v in item.items() if not k.endswith("_span")},
+                                 dict(expected, path=path))
+            self.assertEqual(self.table["hp-canonical-" + key + "-records"][0]["fixture"]["events"], rows)
+            self.assertEqual(self.output(key).count(":prose = "), 2)
+            self.assertEqual(self.output(key), self.output(key + "-records"))
+            self.assertEqual(self.output(key), self.output(key + "-replay"))
+
     def test_historical_successors(self):
         migration = decode((ROOT / "docs/protocol/v2/successors.json").read_bytes())
         for lane, count in {"core": 725, "annotations": 16, "aes": 104, "canonical": 225}.items():

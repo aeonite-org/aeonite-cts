@@ -1,6 +1,6 @@
 # C2 header and prose fixtures
 
-The four `snapshot-0.2` development manifests require all 1,715 cases. They
+The four `snapshot-0.2` development manifests require all 1,733 cases. They
 retain the 28 C1 smoke cases byte for byte. The AEON language version
 remains 1.0. Select the targets using the [v2 runner](runner-contract.md).
 All 16 sources in the [lock](spec-sources.json) come from the same merged
@@ -8,10 +8,10 @@ specification revision.
 
 | Lane | Cases | Observations |
 | --- | ---: | --- |
-| Core | 274 | Effective validation, claim verification, native scalar records, original spans, frames and discovery |
+| Core | 276 | Effective validation, claim verification, native scalar records, original spans, frames and discovery |
 | Annotations | 30 | Attachment to an authored namespace, field, node or descendant, including byte offsets and silent discovery |
-| AES | 660 | Document and body projections, construction, explicit conversion, complete and partial validation |
-| Canonical | 751 | Source and record inputs, byte replay, layout, empty output, rejection and historical migration |
+| AES | 668 | Document and body projections, construction, explicit conversion, complete and partial validation |
+| Canonical | 759 | Source and record inputs, byte replay, layout, empty output, rejection and historical migration |
 
 The development grammar selects the tagged-node revision. A node owns its
 tag, metadata and children. The mutable generic cases retain the profile-owned
@@ -25,7 +25,9 @@ Start with `hp-core-native`, `hp-annotations-joint-escaped`, `hp-aes-document`,
 `hp-aes-body`, `hp-canonical-joint` and `hp-canonical-reconstruct`. Compare
 the physical, typed and untyped variants in the same lanes. The untyped
 expanded profile retains its omission. An established prose profile passes
-generic AES checks and fails AEON validation.
+generic AES checks and fails AEON validation. The two `declared-prose`
+successors exercise explicit `:prose` on strict header and body bindings
+in compact and physically multiline form.
 
 The [authoring scripts](../../../scripts/header_prose/) use authored source
 fragments, paths, decoded values and UTF-8 byte offsets. They never invoke
@@ -64,7 +66,10 @@ synthetic wrappers, migrates authored claims, preserves explicit descriptors
 and applies current framing. Every successful historical successor has a
 fixed-point input with the same options. The original 47 rejection cases
 remain negative. Four old positives involving intra-header references now
-fail isolation. The former implicit node-head example checks both a missing
+fail isolation. The padded Base64URL positive uses a decodable quantum
+for its reserved `:base64` claim. Separate cases reject the original
+malformed quantum under `:base64` and preserve it under `:encoding`.
+The former implicit node-head example checks both a missing
 attribute and a legal reference to a directly owned attribute.
 
 Diagnostic locations use original bytes. Where an older control provided
