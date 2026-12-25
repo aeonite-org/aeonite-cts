@@ -1,5 +1,8 @@
 # Lane Contract: AES (`cts/aes/v1`)
 
+The separate [header and prose targets](../v2/runner-contract.md) require
+`cts.protocol.v2`. The rules below continue to apply to v1 manifests.
+
 This lane validates assignment-event emission semantics.
 
 ## Input Fixture Shape

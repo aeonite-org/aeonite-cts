@@ -10,6 +10,13 @@ It is the source of truth for:
 - published lane manifests and compatibility support assets
 - conformance-pathway stress assets that are part of the official verification surface
 
+## Header and prose development targets
+
+The [protocol v2 runner](docs/protocol/v2/runner-contract.md) checks 28
+opt-in Core, annotation, AES and canonical cases against the merged AEON
+1.0 specifications. Targets require explicit selection. All earlier
+manifests and their comparison policies remain available under their pins.
+
 ## Annotation stream development target
 
 The [annotations lane](docs/protocol/v1/lane-annotations.md) checks all six

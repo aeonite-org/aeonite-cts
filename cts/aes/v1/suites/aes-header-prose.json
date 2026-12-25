@@ -1,0 +1,204 @@
+{
+  "id": "aes-header-prose",
+  "tests": [
+    {
+      "id": "hp-aes-document",
+      "operation": "project-document",
+      "input": {
+        "source": ":profile = \"core\"\n:summary = >`  First\\n    Second`\nn=^1"
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "events": [
+            {
+              "header": "$.profile",
+              "datatype": "string",
+              "generics": [],
+              "clarifiers": [],
+              "kind": "StringLiteral",
+              "value": "core"
+            },
+            {
+              "header": "$.summary",
+              "kind": "ProseLiteral",
+              "value": "First\n  Second"
+            },
+            {
+              "path": "$.n",
+              "kind": "SeparatorLiteral",
+              "value": "1"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "hp-aes-body",
+      "operation": "project-body",
+      "input": {
+        "source": ":profile = \"core\"\n:summary = >`  First\\n    Second`\nn=^1"
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "events": [
+            {
+              "path": "$.n",
+              "kind": "SeparatorLiteral",
+              "value": "1"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "hp-aes-expanded",
+      "operation": "project-document",
+      "input": {
+        "source": ":aeon = {\n  profile:string = \"core\"\n  summary = >`\n    First\n      Second\n  `\n}\n\nn = ^1\n"
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "events": [
+            {
+              "header": "$.profile",
+              "datatype": "string",
+              "generics": [],
+              "clarifiers": [],
+              "kind": "StringLiteral",
+              "value": "core"
+            },
+            {
+              "header": "$.summary",
+              "kind": "ProseLiteral",
+              "value": "First\n  Second"
+            },
+            {
+              "path": "$.n",
+              "kind": "SeparatorLiteral",
+              "value": "1"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "hp-aes-omitted",
+      "operation": "project-document",
+      "input": {
+        "source": ":aeon = {\n  profile = \"core\"\n  summary = >`\n    First\n      Second\n  `\n}\n\nn = ^1\n"
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "events": [
+            {
+              "header": "$.profile",
+              "kind": "StringLiteral",
+              "value": "core"
+            },
+            {
+              "header": "$.summary",
+              "kind": "ProseLiteral",
+              "value": "First\n  Second"
+            },
+            {
+              "path": "$.n",
+              "kind": "SeparatorLiteral",
+              "value": "1"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "hp-aes-backticks",
+      "operation": "project-document",
+      "input": {
+        "source": "s = `  A\r\n  B`\np = >`  A\r\n  B`"
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "events": [
+            {
+              "path": "$.s",
+              "kind": "StringLiteral",
+              "value": "  A\r\n  B"
+            },
+            {
+              "path": "$.p",
+              "kind": "ProseLiteral",
+              "value": "A\nB"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "hp-aes-valid-generic",
+      "operation": "validate-aes",
+      "input": {
+        "events": [
+          {
+            "header": "$.profile",
+            "kind": "ProseLiteral",
+            "value": "core"
+          }
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "events": [
+            {
+              "header": "$.profile",
+              "kind": "ProseLiteral",
+              "value": "core"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "hp-aes-invalid-established",
+      "operation": "validate-aes",
+      "input": {
+        "events": [
+          {
+            "path": "$.p",
+            "kind": "ProseLiteral",
+            "value": "  Hello"
+          }
+        ]
+      },
+      "expected": {
+        "ok": false,
+        "errors": [
+          {
+            "stage": "aes",
+            "code": "AES_INVALID_VALUE",
+            "path": "$.p",
+            "span": null
+          }
+        ],
+        "warnings": [],
+        "result": null
+      }
+    }
+  ]
+}

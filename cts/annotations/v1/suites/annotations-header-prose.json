@@ -1,0 +1,63 @@
+{
+  "id": "annotations-header-prose",
+  "tests": [
+    {
+      "id": "hp-annotations-wrapper",
+      "operation": "annotations",
+      "input": {
+        "source": "//! format:aeon\n//# Requirements\n:aeon = { summary = >`Hello` }"
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "annotations": [
+            {
+              "kind": "doc",
+              "form": "line",
+              "raw": "//# Requirements",
+              "span": [
+                16,
+                32
+              ],
+              "target": {
+                "kind": "path",
+                "path": "$.<\"aeon\">"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "hp-annotations-field",
+      "operation": "annotations",
+      "input": {
+        "source": "//# Summary\n:summary = >`Hello`"
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "annotations": [
+            {
+              "kind": "doc",
+              "form": "line",
+              "raw": "//# Summary",
+              "span": [
+                0,
+                11
+              ],
+              "target": {
+                "kind": "path",
+                "path": "$.<\"aeon\">.summary"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

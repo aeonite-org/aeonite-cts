@@ -1,0 +1,164 @@
+{
+  "id": "canonical-header-prose",
+  "tests": [
+    {
+      "id": "hp-canonical-spacing",
+      "operation": "canonicalize",
+      "input": {
+        "source": "n=^1"
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "canonical_hex": "6e203d205e310a"
+        }
+      }
+    },
+    {
+      "id": "hp-canonical-empty",
+      "operation": "canonicalize",
+      "input": {
+        "source": ""
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "canonical_hex": ""
+        }
+      }
+    },
+    {
+      "id": "hp-canonical-joint",
+      "operation": "canonicalize",
+      "input": {
+        "source": ":profile = \"core\"\n:summary = >`  First\\n    Second`\nn=^1"
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "canonical_hex": "3a61656f6e203d207b0a202070726f66696c653a737472696e67203d2022636f7265220a202073756d6d617279203d203e600a2020202046697273740a2020202020205365636f6e640a2020600a7d0a0a6e203d205e310a"
+        }
+      }
+    },
+    {
+      "id": "hp-canonical-replay",
+      "operation": "canonicalize",
+      "input": {
+        "source": ":aeon = {\n  profile:string = \"core\"\n  summary = >`\n    First\n      Second\n  `\n}\n\nn = ^1\n"
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "canonical_hex": "3a61656f6e203d207b0a202070726f66696c653a737472696e67203d2022636f7265220a202073756d6d617279203d203e600a2020202046697273740a2020202020205365636f6e640a2020600a7d0a0a6e203d205e310a"
+        }
+      }
+    },
+    {
+      "id": "hp-canonical-reconstruct",
+      "operation": "reconstruct",
+      "input": {
+        "events": [
+          {
+            "header": "$.profile",
+            "datatype": "string",
+            "generics": [],
+            "clarifiers": [],
+            "kind": "StringLiteral",
+            "value": "core"
+          },
+          {
+            "header": "$.summary",
+            "kind": "ProseLiteral",
+            "value": "First\n  Second"
+          },
+          {
+            "path": "$.n",
+            "kind": "SeparatorLiteral",
+            "value": "1"
+          }
+        ]
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "canonical_hex": "3a61656f6e203d207b0a202070726f66696c653a737472696e67203d2022636f7265220a202073756d6d617279203d203e600a2020202046697273740a2020202020205365636f6e640a2020600a7d0a0a6e203d205e310a"
+        }
+      }
+    },
+    {
+      "id": "hp-canonical-omitted",
+      "operation": "canonicalize",
+      "input": {
+        "source": ":aeon = {\n  profile = \"core\"\n  summary = >`\n    First\n      Second\n  `\n}\n\nn = ^1\n"
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "result": {
+          "canonical_hex": "3a61656f6e203d207b0a202070726f66696c65203d2022636f7265220a202073756d6d617279203d203e600a2020202046697273740a2020202020205365636f6e640a2020600a7d0a0a6e203d205e310a"
+        }
+      }
+    },
+    {
+      "id": "hp-canonical-claim",
+      "operation": "canonicalize",
+      "input": {
+        "source": ":mode = |strict|, x = 1",
+        "mode": "transport"
+      },
+      "expected": {
+        "ok": false,
+        "errors": [
+          {
+            "stage": "claim",
+            "code": "UNTYPED_VALUE_IN_STRICT_MODE",
+            "path": "$.x",
+            "span": [
+              18,
+              23
+            ]
+          }
+        ],
+        "warnings": [],
+        "result": null
+      }
+    },
+    {
+      "id": "hp-canonical-invalid-profile",
+      "operation": "reconstruct",
+      "input": {
+        "events": [
+          {
+            "header": "$.profile",
+            "kind": "ProseLiteral",
+            "value": "core"
+          }
+        ]
+      },
+      "expected": {
+        "ok": false,
+        "errors": [
+          {
+            "stage": "family",
+            "code": "DATATYPE_LITERAL_MISMATCH",
+            "path": "$.<\"aeon\">.profile",
+            "span": null
+          }
+        ],
+        "warnings": [],
+        "result": null
+      }
+    }
+  ]
+}

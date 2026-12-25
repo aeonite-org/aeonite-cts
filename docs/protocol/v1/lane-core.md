@@ -1,5 +1,8 @@
 # Lane Contract: Core (`cts/core/v1`)
 
+The separate [header and prose targets](../v2/runner-contract.md) require
+`cts.protocol.v2`. The rules below continue to apply to v1 manifests.
+
 This lane validates parse/addressing conformance at the core boundary.
 
 ## Input Fixture Shape

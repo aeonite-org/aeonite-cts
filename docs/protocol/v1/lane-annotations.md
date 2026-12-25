@@ -1,5 +1,8 @@
 # Annotation stream lane
 
+The separate [header and prose targets](../v2/runner-contract.md) require
+`cts.protocol.v2`. The rules below continue to apply to v1 manifests.
+
 The lane checks extraction, source order and deterministic binding. The
 consumer decides how to interpret each payload. No vocabulary, registration
 or namespace is required for an annotation to appear in the stream.
