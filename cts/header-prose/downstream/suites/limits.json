@@ -1,0 +1,6 @@
+[
+  {"id": "hp-limits-proseliteral-1", "operation": "compile", "input": {"source": "x=>`A😀`", "max_string_codepoints": 1}, "expected": {"ok": false, "errors": [{"code": "max_string_codepoints"}], "warnings": [], "result": null}},
+  {"id": "hp-limits-proseliteral-2", "operation": "compile", "input": {"source": "x=>`A😀`", "max_string_codepoints": 2}, "expected": {"ok": true, "errors": [], "warnings": [], "result": {"events": [{"path": "$.x", "kind": "ProseLiteral", "value": "A😀"}]}}},
+  {"id": "hp-limits-stringliteral-1", "operation": "compile", "input": {"source": "x=\"A😀\"", "max_string_codepoints": 1}, "expected": {"ok": false, "errors": [{"code": "max_string_codepoints"}], "warnings": [], "result": null}},
+  {"id": "hp-limits-stringliteral-2", "operation": "compile", "input": {"source": "x=\"A😀\"", "max_string_codepoints": 2}, "expected": {"ok": true, "errors": [], "warnings": [], "result": {"events": [{"path": "$.x", "kind": "StringLiteral", "value": "A😀"}]}}}
+]

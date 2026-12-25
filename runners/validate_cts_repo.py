@@ -8,8 +8,10 @@ import sys
 from pathlib import Path
 
 if __package__:
+    from .downstream import check as check_downstream
     from .header_prose import OPERATIONS, load_target, verify_sources
 else:
+    from downstream import check as check_downstream
     from header_prose import OPERATIONS, load_target, verify_sources
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -245,7 +247,7 @@ def main() -> int:
 
     # Check known paths even when a file or its protocol marker is missing.
     try:
-        verify_sources(ROOT, None)
+        check_downstream(ROOT)
         for lane in OPERATIONS:
             load_target(lane, ROOT)
     except (OSError, ValueError, RecursionError) as exc:

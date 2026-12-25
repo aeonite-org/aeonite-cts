@@ -1,5 +1,7 @@
 # Header and prose development targets · cts.protocol.v2
 
+For the separate C3 lanes, see the [downstream adapter contract](downstream.md).
+
 These four opt-in targets exercise the header and prose changes in
 [AEON 1.0 at the merged specifications](https://github.com/aeonite-org/aeonite-specs/tree/6ff3df3916ccb33beb8ad2a57982e69283674c77).
 The protocol major changes because v1 permits lossy canonical comparison

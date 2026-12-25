@@ -1,0 +1,5 @@
+[
+  {"id": "hp-finalize-map-invalid-header", "operation": "project", "input": {"source": ":profile=>`Hello`\nx=1", "mode": "transport", "options": {"scope": "payload", "materialization": "projected", "include_paths": ["$.x"]}}, "expected": {"ok": false, "errors": [{"code": "DATATYPE_LITERAL_MISMATCH"}], "warnings": [], "result": null}},
+  {"id": "hp-finalize-map-absent", "operation": "project", "input": {"source": "x:prose=>`  Hello  `\ny:string=\"  Hello  \"", "options": {"scope": "payload", "materialization": "projected", "include_paths": ["$.x"]}, "mode": "transport"}, "expected": {"ok": true, "errors": [], "warnings": [], "result": {"entries": [{"path": "$.x"}]}}},
+  {"id": "hp-finalize-map-supplied", "operation": "project", "input": {"source": ":x=>`H`\nx:prose=>`  Hello  `\ny:string=\"  Hello  \"", "options": {"scope": "payload", "materialization": "projected", "include_paths": ["$.x"]}, "mode": "transport"}, "expected": {"ok": true, "errors": [], "warnings": [], "result": {"entries": [{"path": "$.x"}]}}}
+]
