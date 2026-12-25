@@ -90,8 +90,12 @@ def cancel(signum, frame):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--lane", required=True, choices=[*OPERATIONS, "all"])
+    return run_cli(argv, __doc__, OPERATIONS, verify_sources, load_target, request)
+
+
+def run_cli(argv, description, lanes_available, verify, load, make_request):
+    parser = argparse.ArgumentParser(description=description)
+    parser.add_argument("--lane", required=True, choices=[*lanes_available, "all"])
     parser.add_argument("--specs-root", required=True, type=Path)
     parser.add_argument("--cwd", type=Path)
     parser.add_argument("--env", action="append", default=[], metavar="NAME=VALUE")
@@ -111,16 +115,16 @@ def main(argv=None):
     label = "artifacts"
     failures = 0
     try:
-        verify_sources(ROOT, args.specs_root)
-        lanes = OPERATIONS if args.lane == "all" else [args.lane]
-        targets = [load_target(lane) for lane in lanes]
+        verify(ROOT, args.specs_root)
+        lanes = lanes_available if args.lane == "all" else [args.lane]
+        targets = [load(lane) for lane in lanes]
         for meta, tests in targets:
             print(f"{meta['snapshot_id']} {len(tests)} required cases", flush=True)
             if args.check:
                 continue
             for test in tests:
                 label = test["id"]
-                req = request(meta, test)
+                req = make_request(meta, test)
                 mismatch = compare(req, test["expected"], invoke(req, args.sut, args.cwd, env))
                 if mismatch:
                     failures += 1

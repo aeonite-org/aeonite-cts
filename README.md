@@ -19,6 +19,11 @@ regenerate the matrix and trace historical cases to their successors.
 Targets require explicit selection. Earlier manifests and their comparison
 policies remain available under their pins.
 
+The [downstream runner](docs/protocol/v2/downstream.md) adds 700 opt-in
+cases in 19 lanes, including Telex 2, Film 2, both Note 2 profiles, GP
+and AES integrity, AEOS, Aeonic operations, SANSA and POEM. The guide
+lists the checks, historical controls and outstanding implementation work.
+
 ## Annotation stream development target
 
 The [annotations lane](docs/protocol/v1/lane-annotations.md) checks all six

@@ -1,0 +1,6 @@
+[
+  {"id": "hp-profile-match", "operation": "validate", "input": {"source": "x:prose=>`Hello`", "mode": "strict"}, "expected": {"ok": true, "errors": [], "warnings": [], "result": {"bindings": [{"path": "$.x", "datatype": "prose", "kind": "binding"}]}}},
+  {"id": "hp-profile-string", "operation": "validate", "input": {"source": "x:prose=\"Hello\"", "mode": "strict"}, "expected": {"ok": false, "errors": [{"code": "DATATYPE_LITERAL_MISMATCH"}], "warnings": [], "result": null}},
+  {"id": "hp-profile-prose", "operation": "validate", "input": {"source": "x:string=>`Hello`", "mode": "strict"}, "expected": {"ok": false, "errors": [{"code": "DATATYPE_LITERAL_MISMATCH"}], "warnings": [], "result": null}},
+  {"id": "hp-profile-header", "operation": "validate", "input": {"source": ":profile=>`Hello`", "mode": "strict"}, "expected": {"ok": false, "errors": [{"code": "DATATYPE_LITERAL_MISMATCH"}], "warnings": [], "result": null}}
+]
