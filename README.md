@@ -12,10 +12,12 @@ It is the source of truth for:
 
 ## Header and prose development targets
 
-The [protocol v2 runner](docs/protocol/v2/runner-contract.md) checks 28
-opt-in Core, annotation, AES and canonical cases against the merged AEON
-1.0 specifications. Targets require explicit selection. All earlier
-manifests and their comparison policies remain available under their pins.
+The [protocol v2 runner](docs/protocol/v2/runner-contract.md) checks 1,715
+opt-in cases for AEON 1.0, including Core, annotations, AES and canonical
+bytes. The [fixture guide](docs/protocol/v2/fixtures.md) explains how to
+regenerate the matrix and trace historical cases to their successors.
+Targets require explicit selection. Earlier manifests and their comparison
+policies remain available under their pins.
 
 ## Annotation stream development target
 
