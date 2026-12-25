@@ -50,6 +50,11 @@ response identity fails the run. The runner exits 2 for harness errors, 1
 for completed comparisons with differences and 0 for a successful selected
 action. A check-only exit 0 supplies no implementation evidence.
 
+On POSIX the runner starts the adapter in its own session and stops its
+process group on timeout or ordinary cancellation. Workers should remain
+in that group. Detached workers and non-POSIX descendant cleanup are
+outside this guarantee.
+
 ```json
 {
   "protocol": "cts.protocol.v2",

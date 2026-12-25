@@ -63,27 +63,38 @@ def hex_bytes(s):
     return bytes.fromhex(s)
 
 
+def host_bytes(fixture):
+    # This conversion is only for checking fixture oracles. Pass the authored
+    # units to the SUT unchanged, including invalid units and any initial BOM.
+    raw = b"".join(unit.to_bytes(2, "little") for unit in fixture["utf16_units"])
+    return raw.decode("utf-16-le").encode("utf-8")
+
+
 def check_span(span, fixture):
     require(isinstance(span, list) and len(span) == 2 and all(type(x) is int for x in span),
             "expected integer span pair")
     start, end = span
     if "utf16_units" in fixture:
-        size = len(fixture["utf16_units"])
+        try:
+            data = host_bytes(fixture)
+        except UnicodeDecodeError:
+            require(0 <= start < end <= len(fixture["utf16_units"]), "invalid host-unit span")
+            return
     else:
         data = fixture["source"].encode() if "source" in fixture else hex_bytes(fixture["bytes_hex"])
-        size = len(data)
-        try:
-            data.decode()
-        except UnicodeDecodeError:
-            pass  # The offending octets need not themselves be UTF-8.
-        else:
-            for pos in span:
-                require(not (0 <= pos < size and 128 <= data[pos] < 192), "split scalar in span")
+    size = len(data)
+    try:
+        data.decode()
+    except UnicodeDecodeError:
+        pass  # The offending octets need not themselves be UTF-8.
+    else:
+        for pos in span:
+            require(not (0 <= pos < size and 128 <= data[pos] < 192), "split scalar in span")
     require(0 <= start < end <= size, "span outside input or empty")
 
 
 def path_text(s):
-    return isinstance(s, str) and s.startswith("$.") and len(s) > 2
+    return isinstance(s, str) and s.startswith("$.") and not s.endswith(".")
 
 
 def diagnostic(d, fixture):
@@ -245,6 +256,14 @@ def check_expected(op, fixture, expected):
         except UnicodeDecodeError:
             require(not ok and errors[0]["stage"] == "input" and errors[0]["code"] == "INVALID_UTF8",
                     "malformed bytes must fail at input")
+    if "utf16_units" in fixture:
+        try:
+            host_bytes(fixture)
+        except UnicodeDecodeError as exc:
+            first = exc.start // 2
+            require(not ok and errors[0] == dict(stage="input", code="INVALID_UNICODE_SCALAR",
+                                                  path=None, span=[first, first + 1]),
+                    "invalid host text must identify the offending UTF-16 unit at input")
     if op == "inspect":
         inspection(result, fixture, ok)
         require(bool(warnings) == (result["version_support"] == "unsupported")
@@ -256,8 +275,13 @@ def check_expected(op, fixture, expected):
         keys(result, ("canonical_hex",), "canonical result")
         data = hex_bytes(result["canonical_hex"])
         data.decode()
-        require(not data or (data.endswith(b"\n") and not data.endswith(b"\n\n") and b"\r" not in data
-                             and not data.startswith(b"\xef\xbb\xbf")), "canonical framing")
+        if data:
+            require(data.endswith(b"\n") and not data.endswith(b"\n\n") and b"\r" not in data
+                    and not data.startswith((b"\xef\xbb\xbf", b"\n", b" ", b"\t")), "canonical framing")
+        if fixture.get("source") == "" or fixture.get("bytes_hex") == "" or fixture.get("events") == []:
+            require(not data, "empty input must emit zero bytes")
+        if fixture.get("events"):
+            require(data, "nonempty document records require canonical bytes")
     elif op == "annotations":
         keys(result, ("annotations",), "annotation stream")
         require(isinstance(result["annotations"], list), "annotations array")

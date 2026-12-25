@@ -3,11 +3,15 @@
 from copy import deepcopy
 import hashlib
 import json
+import os
 from pathlib import Path
 import shutil
+import subprocess
 import sys
 import tempfile
+import time
 import unittest
+from unittest.mock import patch
 
 from header_prose import (OPERATIONS, ROOT, check_expected, check_input, decode,
                           fixed_prose, load_target, verify_sources)
@@ -114,8 +118,69 @@ print(json.dumps(response))
                 with self.assertRaises(ValueError):
                     invoke(req, [sys.executable, "-c", script], tmp, None)
 
+    @unittest.skipUnless(os.name == "posix", "requires a private process group")
+    def test_timeout_stops_wrapper_and_worker(self):
+        worker = """
+from pathlib import Path
+import time
+Path("started").touch()
+time.sleep(1.5)
+Path("late").touch()
+"""
+        wrapper = "import subprocess,sys; subprocess.run([sys.executable, '-c', sys.argv[1]])"
+        with tempfile.TemporaryDirectory() as tmp:
+            command = [sys.executable, "-c", wrapper, worker]
+            with patch("run_header_prose.TIMEOUT_SECONDS", 1):
+                with self.assertRaises(subprocess.TimeoutExpired):
+                    invoke({}, command, tmp, None)
+            self.assertTrue(Path(tmp, "started").exists())
+            time.sleep(1)
+            self.assertFalse(Path(tmp, "late").exists())
+
 
 class Artifacts(unittest.TestCase):
+    def test_host_offsets_and_input_diagnostics(self):
+        all_cases = {req["case_id"]: (req, exp) for req, exp in cases()}
+        for char in ("é", "😀"):
+            source = ':n = "' + char + '"'
+            raw = source.encode("utf-16-le")
+            units = [int.from_bytes(raw[i:i+2], "little") for i in range(0, len(raw), 2)]
+            fixture = {"utf16_units": units.copy()}
+            check_input("inspect", fixture)
+            _, expected = deepcopy(all_cases["hp-core-initial"])
+            row = expected["result"]["bindings"][0]
+            end = len(source.encode())
+            row.update(kind="StringLiteral", value=char, binding_span=[0, end], literal_span=[5, end])
+            check_expected("inspect", fixture, expected)
+            self.assertEqual(fixture["utf16_units"], units)
+            row.update(binding_span=[0, 7], literal_span=[5, 7])
+            with self.assertRaisesRegex(ValueError, "split scalar"):
+                check_expected("inspect", fixture, expected)
+        for unit in (0xd800, 0xdfff):
+            fixture = {"utf16_units": [65, unit]}
+            _, expected = deepcopy(all_cases["hp-core-host-surrogate"])
+            expected["errors"][0]["span"] = [1, 2]
+            check_expected("inspect", fixture, expected)
+            for change in (dict(stage="syntax"), dict(code="INVALID_UTF8"), dict(span=[0, 1])):
+                bad = deepcopy(expected)
+                bad["errors"][0].update(change)
+                with self.assertRaises(ValueError):
+                    check_expected("inspect", fixture, bad)
+
+    def test_canonical_framing(self):
+        for req, exp in cases():
+            if req["lane"] != "canonical" or not exp["ok"]:
+                continue
+            data = bytes.fromhex(exp["result"]["canonical_hex"])
+            self.assertEqual(data == b"", req["case_id"] == "hp-canonical-empty")
+            if not data:
+                with self.assertRaisesRegex(ValueError, "zero bytes"):
+                    check_expected(req["operation"], req["fixture"], dict(exp, result={"canonical_hex": "780a"}))
+            for bad in (b"\n", b" \n", b"\nX\n", b"X\n\n", b"X\r\n", b"\xef\xbb\xbfX\n"):
+                with self.subTest(bad=bad), self.assertRaises(ValueError):
+                    check_expected(req["operation"], req["fixture"], dict(exp, result={"canonical_hex": bad.hex()}))
+
+
     def test_inputs(self):
         for bad in ({}, {"source": "", "bytes_hex": ""}, {"source": "", "chunk_ends": [1]},
                     {"bytes_hex": "0"}, {"bytes_hex": "ff ff"}, {"bytes_hex": "GG"},
@@ -135,6 +200,13 @@ class Artifacts(unittest.TestCase):
         for value in (" ", "  a", " a\n  b", "A\n", "\nA", "A\n \nB", "A\rB"):
             self.assertFalse(fixed_prose(value))
 
+    def test_established_prose_controls(self):
+        for req, exp in cases():
+            if req["operation"] == "validate-aes":
+                invalid = any(row["kind"] == "ProseLiteral" and not fixed_prose(row["value"])
+                              for row in req["fixture"]["events"])
+                self.assertEqual(invalid, any(d["code"] == "AES_INVALID_VALUE" for d in exp["errors"]))
+
     def test_invalid_oracles(self):
         by_id = {req["case_id"]: (req, exp) for req, exp in cases()}
         for case, change in [
@@ -143,6 +215,7 @@ class Artifacts(unittest.TestCase):
             ("aes-document", lambda r: r["events"][1].update(path="$.x")),
             ("aes-document", lambda r: r["events"].reverse()),
             ("aes-body", lambda r: r["events"][0].update(header=r["events"][0].pop("path"))),
+            ("core-native", lambda r: r["bindings"][0].update(path='$.<"aeon">.')),
             ("core-native", lambda r: r.pop("version_support")),
             ("core-native", lambda r: r.update(header_present=False)),
             ("core-chunks", lambda r: r["bindings"][0].update(literal_span=[46, 55])),

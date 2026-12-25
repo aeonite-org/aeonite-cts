@@ -6,10 +6,14 @@ import argparse
 import json
 import os
 from pathlib import Path
+import signal
 import subprocess
 import sys
 
 from header_prose import OPERATIONS, PROTOCOL, ROOT, decode, load_target, require, verify_sources
+
+
+TIMEOUT_SECONDS = 30
 
 
 def request(meta, test):
@@ -61,10 +65,28 @@ def compare(req, expected, response):
 
 
 def invoke(req, command, cwd, env):
-    proc = subprocess.run(command, cwd=cwd, env=env, timeout=30,
-                          input=json.dumps(req).encode(), stdout=subprocess.PIPE)
+    # A CLI adapter may wait for a worker that holds the response pipe.
+    # Keep the adapter group separate from the caller on POSIX.
+    with subprocess.Popen(command, cwd=cwd, env=env, start_new_session=os.name == "posix",
+                          stdin=subprocess.PIPE, stdout=subprocess.PIPE) as proc:
+        try:
+            stdout, _ = proc.communicate(json.dumps(req).encode(), timeout=TIMEOUT_SECONDS)
+        except BaseException:
+            if os.name == "posix":
+                try:
+                    os.killpg(proc.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+            else:
+                proc.kill()
+            raise
     require(proc.returncode == 0, f"adapter exited {proc.returncode}")
-    return decode(proc.stdout)
+    return decode(stdout)
+
+
+def cancel(signum, frame):
+    # Let the active invocation clean up its private session on CLI cancellation.
+    raise SystemExit(128 + signum)
 
 
 def main(argv=None):
@@ -115,4 +137,7 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
+    if os.name == "posix":
+        signal.signal(signal.SIGTERM, cancel)
+        signal.signal(signal.SIGHUP, cancel)
     sys.exit(main())
