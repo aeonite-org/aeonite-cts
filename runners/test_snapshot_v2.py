@@ -152,6 +152,21 @@ class Snapshots(unittest.TestCase):
         self.assertEqual(len(load(self.book, "query", optional=True)[1]), 13)
         self.assertEqual(len(load(self.book, "query", suite="query-clauses")[1]), 15)
         tests = {t["id"]: t for t in rows}
+        clauses = [t for t in rows if t["operation"] == "clauses" and t["expected"]["ok"]]
+        self.assertEqual(len(clauses), 8)
+        for case in clauses:
+            expected = case["expected"]
+            result = expected["result"]
+            trees = result["trees"]
+            for key in ("from", "where", "select"):
+                if key in result:
+                    self.assertEqual(trees[key]["canonical"], result[key])
+            self.assertEqual([key["canonical"] for key in trees.get("order", [])],
+                             [key["expression"] for key in result.get("order", [])])
+            req = downstream.request(meta, case)
+            actual = dict(expected, result={k: v for k, v in result.items() if k != "trees"})
+            actual.update({k: req[k] for k in ("protocol", "case_id", "capability")})
+            self.assertTrue(compare(req, expected, actual))
         self.assertEqual(tests["rev-sansa-query-005-missing-select"]["expected"]["errors"][0]["code"],
                          "SANSA_QUERY_EXPECTED_SELECT")
         for slug, value in [("header", "H"), ("body", "B")]:

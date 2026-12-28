@@ -2,8 +2,8 @@
 
 **Experimental, opt-in, pending independent review.** The [index](../../../cts/header-prose/snapshots/1/index.json)
 locks 23 individual manifests with 5,596 required cases. Three optional selections add
-56 cases. Use the [paired specification input set](https://github.com/aeonite-org/aeonite-specs/blob/9851c5319e0eda730e451bd2a32d535c3f0c854f/docs/header-prose-spec-snapshots.md)
-at revision `9851c5319e0eda730e451bd2a32d535c3f0c854f`. Each manifest identifies its
+56 cases. Use the [paired specification input set](https://github.com/aeonite-org/aeonite-specs/blob/5fa2e306fa45fde2903959b3016f961730855a4b/docs/header-prose-spec-snapshots.md)
+at revision `5fa2e306fa45fde2903959b3016f961730855a4b`. Each manifest identifies its
 own marker. All 67 specification inputs share one digest-pinned manifest.
 
 **Promotion is on hold.** A complete run requires every mandatory case with zero skips.
@@ -132,8 +132,8 @@ originating provider alone cannot independently establish the expected value.
   checks for recursive datatype policy. The revised strict node case rejects
   the custom name under the default policy. Explicitly permitting custom
   labels lets Core preserve generic node descriptors for profile admission.
-  The pinned Core wording on strict node heads still needs reconciliation
-  with this decision before promotion.
+  The pinned Core selection requires an explicit node datatype in strict
+  mode and applies the effective datatype policy to the label.
 - The two revised event-limit cases and 11 additional budget checks pass
   across all three implementations. The first excess occurrence has a null
   path and a zero-width byte span at its start, even for an oversized key.
@@ -263,6 +263,8 @@ selections and split successors make these counts unsuitable for addition.
   cases, plus five direct-node requirements and four empty-tag selections.
   Seven transform extensions and six validation-policy cases remain opt-in. Check
   standalone expression rendering and the tree, clause ordering and rendering,
+  and the corresponding syntax trees in `result.trees` for `from`, `where`,
+  each `order` key and `select`. Omit absent clauses. Check
   exact result addresses, values or selected addresses, and applicable diagnostic
   fields including budget, limit and observed count. A missing select produces
   `SANSA_QUERY_EXPECTED_SELECT`. A header title and a body title are distinct.
