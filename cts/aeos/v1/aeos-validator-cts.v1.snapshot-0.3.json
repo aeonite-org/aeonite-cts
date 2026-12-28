@@ -1,0 +1,235 @@
+{
+  "meta": {
+    "lane": "aeos",
+    "snapshot_id": "aeos-validator-cts-v1-snapshot-0.3",
+    "spec_snapshot_id": "aeos-validator-specs-v1-snapshot-0.3",
+    "specification_revision": "9851c5319e0eda730e451bd2a32d535c3f0c854f",
+    "specification_manifest_sha256": "f0f035b0d44037e819a24136f7e5310be8d00b709be827a90fb5235033c0f238",
+    "sut_protocol": "cts.protocol.v2",
+    "status": "experimental",
+    "conformance": {
+      "surface": "experimental",
+      "experimental_default": "exclude"
+    },
+    "expected_test_count": 295,
+    "operations": {
+      "document": 21,
+      "schema": 36,
+      "compose": 2,
+      "constraints": 232,
+      "guarantees": 4
+    }
+  },
+  "suites": [
+    {
+      "id": "hp-aeos",
+      "file": "snapshots/0.3/aeos-validator/hp-aeos.json",
+      "content_sha256": "5fab772d3c5529a78e0feec89dcde9bf21c119a80d5ee070ea122e635f229044",
+      "test_count": 54,
+      "exclude_tests": []
+    },
+    {
+      "id": "aeos-schema-envelope",
+      "file": "snapshots/0.3/aeos-validator/aeos-schema-envelope.json",
+      "content_sha256": "58d3999795af8354366c2499cb52a2815f7b85292550a7dd85684f054e4fffd3",
+      "test_count": 1,
+      "exclude_tests": []
+    },
+    {
+      "id": "aeos-schema-baseline",
+      "file": "snapshots/0.3/aeos-validator/aeos-schema-baseline.json",
+      "content_sha256": "00e5cea8570ab8fc7db6678fab984f7dc14a54828df4cca7449d2b89423a4ace",
+      "test_count": 9,
+      "exclude_tests": []
+    },
+    {
+      "id": "aeos-schema-schema-rules",
+      "file": "snapshots/0.3/aeos-validator/aeos-schema-schema-rules.json",
+      "content_sha256": "ab8ea2967b85c19c1b8be579736b0a74f42f1a2b1b0dc2c7df57fd6e69e8c119",
+      "test_count": 3,
+      "exclude_tests": []
+    },
+    {
+      "id": "aeos-schema-presence",
+      "file": "snapshots/0.3/aeos-validator/aeos-schema-presence.json",
+      "content_sha256": "7542f08a6ae4a571b85092addfde92ddbe60201a39cdaab0eb164552a0ad879b",
+      "test_count": 2,
+      "exclude_tests": []
+    },
+    {
+      "id": "aeos-schema-type-constraints",
+      "file": "snapshots/0.3/aeos-validator/aeos-schema-type-constraints.json",
+      "content_sha256": "c0ee7ecb2a0b33505d00d1bdce353f511bf3239abb4e6707755486ad04da987d",
+      "test_count": 2,
+      "exclude_tests": []
+    },
+    {
+      "id": "aeos-schema-numeric-form",
+      "file": "snapshots/0.3/aeos-validator/aeos-schema-numeric-form.json",
+      "content_sha256": "874435c82797a8a7960b6d277f8b6ebc2873d14d689357630abfd76b704ce13c",
+      "test_count": 19,
+      "exclude_tests": []
+    },
+    {
+      "id": "aeos-schema-string-form",
+      "file": "snapshots/0.3/aeos-validator/aeos-schema-string-form.json",
+      "content_sha256": "c3ccd12fa6903f6d94cc6d42a6375f2b99d728c7132fc3eae72e93c936664194",
+      "test_count": 7,
+      "exclude_tests": []
+    },
+    {
+      "id": "aeos-schema-pattern",
+      "file": "snapshots/0.3/aeos-validator/aeos-schema-pattern.json",
+      "content_sha256": "b3e8fa3d30582aff7dab4e0ba5041ae85c12dc12c0a104e597f905395776ec76",
+      "test_count": 7,
+      "exclude_tests": []
+    },
+    {
+      "id": "aeos-schema-datatype-labels",
+      "file": "snapshots/0.3/aeos-validator/aeos-schema-datatype-labels.json",
+      "content_sha256": "3cf3c9e5135f8cf6882ac8e0734d8797f0ddf8cfc7a2d90d60243f965ab16f5d",
+      "test_count": 9,
+      "exclude_tests": []
+    },
+    {
+      "id": "aeos-schema-guarantees",
+      "file": "snapshots/0.3/aeos-validator/aeos-schema-guarantees.json",
+      "content_sha256": "d9b655cc8691c4c123a8bf640bc3f464920181cf8a00c453a151dbac626f57c6",
+      "test_count": 2,
+      "exclude_tests": []
+    },
+    {
+      "id": "aeos-schema-container-kinds",
+      "file": "snapshots/0.3/aeos-validator/aeos-schema-container-kinds.json",
+      "content_sha256": "3a1900c08e0fdf238e868d5cc0532a81fea74030bc1976c6c12b1530166c36f8",
+      "test_count": 2,
+      "exclude_tests": []
+    },
+    {
+      "id": "aeos-schema-tuple-arity",
+      "file": "snapshots/0.3/aeos-validator/aeos-schema-tuple-arity.json",
+      "content_sha256": "7c8f7eec4e59613e85c00a140481454f1ae2f9e04d2bc153f22ef4d2606aa156",
+      "test_count": 2,
+      "exclude_tests": []
+    },
+    {
+      "id": "aeos-schema-tuple-positional",
+      "file": "snapshots/0.3/aeos-validator/aeos-schema-tuple-positional.json",
+      "content_sha256": "cd9491b10814c43d916a568d28209ac7b8dbc088b78850753dac74e040d4fb1b",
+      "test_count": 2,
+      "exclude_tests": []
+    },
+    {
+      "id": "aeos-schema-indexed-path-validation",
+      "file": "snapshots/0.3/aeos-validator/aeos-schema-indexed-path-validation.json",
+      "content_sha256": "273b61e8d008f15a1663f70cf67ab3895ab672a25424da282a5569fa4dec3235",
+      "test_count": 2,
+      "exclude_tests": []
+    },
+    {
+      "id": "aeos-schema-separator-literal-policy",
+      "file": "snapshots/0.3/aeos-validator/aeos-schema-separator-literal-policy.json",
+      "content_sha256": "7d823c562a3ef0c3aea154016ccc35e3f903702a4fbbb930a965ee9ea395b57b",
+      "test_count": 3,
+      "exclude_tests": []
+    },
+    {
+      "id": "aeos-schema-structural-container-items",
+      "file": "snapshots/0.3/aeos-validator/aeos-schema-structural-container-items.json",
+      "content_sha256": "6ded9006e4ab2087b691069610c879ffef01f3fa006fe94c17f11adba502f42a",
+      "test_count": 2,
+      "exclude_tests": []
+    },
+    {
+      "id": "aeos-schema-reference-forms",
+      "file": "snapshots/0.3/aeos-validator/aeos-schema-reference-forms.json",
+      "content_sha256": "f6c064dcea9f8856443a42aa285e38cff5418d26850e4eebddf4837240a0fad7",
+      "test_count": 8,
+      "exclude_tests": []
+    },
+    {
+      "id": "aeos-schema-reference-targets",
+      "file": "snapshots/0.3/aeos-validator/aeos-schema-reference-targets.json",
+      "content_sha256": "f179d4f959bc5e6b54287d3e6aaec9aaae1988047066b4172a8770ab57496e34",
+      "test_count": 6,
+      "exclude_tests": []
+    },
+    {
+      "id": "aeos-schema-resolved-reference-form",
+      "file": "snapshots/0.3/aeos-validator/aeos-schema-resolved-reference-form.json",
+      "content_sha256": "4471c01eaa9299065da4b9a487f99c75508d8901e75ef71001e5be1b8cddc63a",
+      "test_count": 5,
+      "exclude_tests": []
+    },
+    {
+      "id": "aeos-schema-reference-security",
+      "file": "snapshots/0.3/aeos-validator/aeos-schema-reference-security.json",
+      "content_sha256": "edb00324fa25ec61201a3764bc4c73bde92b8668e6d3fbadf5a5bddabf3725bb",
+      "test_count": 4,
+      "exclude_tests": []
+    },
+    {
+      "id": "aeos-schema-attribute-constraints",
+      "file": "snapshots/0.3/aeos-validator/aeos-schema-attribute-constraints.json",
+      "content_sha256": "da36fe48f22c12ed8602c7f37b79124cbe7f7ea27806925acc72231178533a65",
+      "test_count": 3,
+      "exclude_tests": []
+    },
+    {
+      "id": "aeos-schema-literal-widening-cardinality",
+      "file": "snapshots/0.3/aeos-validator/aeos-schema-literal-widening-cardinality.json",
+      "content_sha256": "2a80ce16f1ff2ae5a71fa8ddd3b8d93d9688ba45f5254d4b6516b0de7ecaa1f0",
+      "test_count": 7,
+      "exclude_tests": []
+    },
+    {
+      "id": "aeos-schema-selector-paths",
+      "file": "snapshots/0.3/aeos-validator/aeos-schema-selector-paths.json",
+      "content_sha256": "d969c408c78083a307b42d68105cbebf1d8507b101b4f5ff31333be67b056a7f",
+      "test_count": 16,
+      "exclude_tests": []
+    },
+    {
+      "id": "aeos-schema-resource-policy",
+      "file": "snapshots/0.3/aeos-validator/aeos-schema-resource-policy.json",
+      "content_sha256": "f779eeddfcb086ad3af799152e4e7f71dbc4560bd8f1254b456bb56f4eca3d64",
+      "test_count": 8,
+      "exclude_tests": []
+    },
+    {
+      "id": "aeos-schema-temporal-field-constraints",
+      "file": "snapshots/0.3/aeos-validator/aeos-schema-temporal-field-constraints.json",
+      "content_sha256": "bf752696bcc992b96f02f008539b70e7e7dc2daac9d635cf8daf972a87be96e4",
+      "test_count": 18,
+      "exclude_tests": []
+    },
+    {
+      "id": "aeos-selector-order",
+      "file": "snapshots/0.3/aeos-validator/aeos-selector-order.json",
+      "content_sha256": "18c3171ff04017522a2370e35b4ff4d123db3804839f3a0c94dd78228ce998ae",
+      "test_count": 15,
+      "exclude_tests": []
+    },
+    {
+      "id": "aeos-phase-order",
+      "file": "snapshots/0.3/aeos-validator/aeos-phase-order.json",
+      "content_sha256": "23e253a03a8f9446cdbbc854c7d5f2f6ead7228258133b6838ccd6db596f1804",
+      "test_count": 7,
+      "exclude_tests": []
+    },
+    {
+      "id": "aeos-family-order",
+      "file": "snapshots/0.3/aeos-validator/aeos-family-order.json",
+      "content_sha256": "42417885d19c98107ac254084981cbcb318d04f9c1933885e76f85b7f54c8e95",
+      "test_count": 15,
+      "exclude_tests": []
+    },
+    {
+      "id": "aeos-kind-number",
+      "file": "snapshots/0.3/aeos-validator/aeos-kind-number.json",
+      "content_sha256": "4a895ff9b8ae269dff07e8b27af8e169b301738b4bfcf5a34c5690a6e545c201",
+      "test_count": 55,
+      "exclude_tests": []
+    }
+  ]
+}

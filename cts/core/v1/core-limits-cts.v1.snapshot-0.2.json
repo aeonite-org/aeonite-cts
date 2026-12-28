@@ -1,0 +1,35 @@
+{
+  "meta": {
+    "lane": "limits",
+    "snapshot_id": "core-limits-cts-v1-snapshot-0.2",
+    "spec_snapshot_id": "core-limits-specs-v1-snapshot-0.2",
+    "specification_revision": "9851c5319e0eda730e451bd2a32d535c3f0c854f",
+    "specification_manifest_sha256": "f0f035b0d44037e819a24136f7e5310be8d00b709be827a90fb5235033c0f238",
+    "sut_protocol": "cts.protocol.v2",
+    "status": "experimental",
+    "conformance": {
+      "surface": "experimental",
+      "experimental_default": "exclude"
+    },
+    "expected_test_count": 6,
+    "operations": {
+      "compile": 6
+    }
+  },
+  "suites": [
+    {
+      "id": "hp-limits",
+      "file": "snapshots/0.2/core-limits/hp-limits.json",
+      "content_sha256": "6fba19a8ec339d9d7eab155c6c09e4812d445599c12697624c64f7b14b3825c2",
+      "test_count": 4,
+      "exclude_tests": []
+    },
+    {
+      "id": "limits-scalar-limits",
+      "file": "snapshots/0.2/core-limits/limits-scalar-limits.json",
+      "content_sha256": "eb66bad454784469c98194ce8b31e43ec705b4ede6123bc918895792054caac1",
+      "test_count": 2,
+      "exclude_tests": []
+    }
+  ]
+}

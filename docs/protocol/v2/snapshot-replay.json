@@ -1,0 +1,384 @@
+{
+  "status": "local candidate replay",
+  "index_sha256": "d52c51447405be073a59588d6af0e139a6ff9341453021c6ac70637c781bd665",
+  "specification_revision": "9851c5319e0eda730e451bd2a32d535c3f0c854f",
+  "runtimes": {
+    "Node": "24.22.2",
+    "Python": "3.14.3",
+    "Rust": "rustc 1.93.1 (01f6ddf75 2026-02-11)"
+  },
+  "inputs": {
+    "aeon": {
+      "base_revision": "d190d6845564204d5bb2b84da473b4c19cbb9a4a",
+      "adapter_sha256": {
+        "implementations/typescript/tools/header-prose-cts.mjs": "a5da21e6141497c735485b05bd58aaf30432975d5872aecb1b426986a7f79edf",
+        "implementations/typescript/tools/header-prose-consumers.mjs": "397f13ec434627906581d49bf85eecc09744bfc2e0835a1bb227342bcb9e6d3d",
+        "implementations/python/tools/cts_header_prose.py": "88fd9d3f5a262c8696a728eae800717765b5678b9ec2afc07d9015105d926c8f",
+        "implementations/python/tools/cts_consumers.py": "4b4d35fcaf50ad35efd38f58df14f7b2cfa51d59e5b5abfe56d55187ab87900d",
+        "implementations/rust/crates/aeon-cli/examples/cts_header_prose.rs": "df5798c6df4ae540acf7f1cb0b088ba943c50e3be7afa3ec55d668479fa49a07",
+        "implementations/rust/crates/aeon-cli/examples/cts_consumers.rs": "45d794c298cd77985a821be3a57a0a167252092af9094a2661bc7db707e62479"
+      },
+      "source_sha256": {
+        "implementations/rust/crates/aeon-core/src/lexer.rs": "067e9b63e5863c2d41cb41c77f2798368096a662cc27c9b90ae8533ba511e80a",
+        "implementations/typescript/packages/lexer/src/lexer.ts": "60e7ccebcc26024889aa0ba96debecfffeaaf8964cc909d78ce3dbe10e2fd0f0",
+        "implementations/python/src/aeon/lexer.py": "b4e2b42ad073ad8fa8e45c44450fd938df060e3428ef3e330b612457c8ec9c97",
+        "implementations/rust/crates/aeon-core/src/token_parser/header_prose.rs": "c37839896ad13d74c97345e5dd50940920f94c84182ac2278bca64159cf17ce6",
+        "implementations/python/src/aeon/parser.py": "b6914098845c98aec24f917a41cf2415b49a8354ea6bca1025e354e44d4f9073",
+        "implementations/rust/crates/aeon-core/src/token_parser.rs": "a5059202d29b6e608b4fac16357dfd48e7c52e7b2bc30ff0e0d4bbc8d5406efb",
+        "implementations/typescript/packages/parser/src/parser.ts": "07e4e49c272d3344f82ca39a0e4c779c59a613951ee63b25a7fff3e2aa7a41ed",
+        "implementations/typescript/packages/parser/src/reference-address.ts": "a83a1ed46a69f69445eedd4dbcb7c71791eacc818936a48fbd1475f6f668de77",
+        "implementations/rust/crates/aeon-core/src/header_prose.rs": "8b6f13af9907c20a518faf8465fd37e76f5a280e530076c2f30da9de369e11a7",
+        "implementations/typescript/packages/aes/src/portable.ts": "1d55d7778f424cc9f762d3002fee450fa201a580f0ff9552e89b01ff90148f0d",
+        "implementations/typescript/packages/core/src/index.ts": "3b381ad74e98fcea0198b6194312a1c2297a48a6d6cac6b1677c0b1d037bb10a",
+        "implementations/rust/crates/aeon-core/src/header_prose/carrier.rs": "43eeff2599a60018cb8c97b3b121f08e2061513bf25081296ffd18f655c4182e",
+        "implementations/rust/crates/aeon-core/src/header_prose/records.rs": "33b42daa3300435ee8299aeb3f9a5fa89fca09338c52c007aaa7ba6c93c3fa33",
+        "implementations/python/src/aeon/core.py": "41faa000a2cd0e3e8ff9bbf56c044154ea5b3b9e8b897cf55c3aea44bf29797f",
+        "implementations/python/src/aeon/aes.py": "271cb13bf46b650b4ca4591ca9bdb21ca7772936e5c13fdb4d7a983be23b9ab5",
+        "implementations/python/src/aeon/portable.py": "3506630cd0e03784432648de5ec0bec64de66cfca71e01ce97dcc67bd65ce649",
+        "implementations/python/src/aeon/api.py": "a01453030ccc32d75b619963ad27cae9d2fc06b76cd11e51e91a3560c117b172",
+        "implementations/python/src/aeon/cli.py": "9541ed9f679f46d34b7c92254a0295369cb0cc945eb7e62ef129e60c88de0e3f",
+        "implementations/typescript/packages/core/src/inspection.ts": "1bdea29de849ba288a298fd28dc69279b12cb29f6c83f64d3bb9ddeeb4a6a3be",
+        "implementations/typescript/packages/parser/src/ast.ts": "89a2e37fae08bbfb7613f5ff93030691a41ed2c2431526b440f7c65b0fba0e19",
+        "implementations/typescript/packages/finalize/src/json.ts": "c2d99de870867db92b18ddb1d71d792ffc89f053c1d8c1f9ebf4e09b26e962bf",
+        "implementations/rust/crates/aeon-core/src/lib.rs": "e0f9fcdbf8fda133f43ec2b27ccd32a7c017d11d3d76b105b92928089710d5d7",
+        "implementations/rust/crates/aeon-core/src/token_parser/sofia.rs": "f800711a7525cc6c396683499497c87057fcfede73dca248b24e57addd55b447",
+        "implementations/rust/crates/aeon-core/src/portable.rs": "0881f19d5547697a998572e2b1abfa6476af27d1b8129c5a72070e207e347357",
+        "implementations/rust/crates/aeon-core/src/validation.rs": "6443fc5283d9d219768eaae3fe4d515649bb9c948031727e6b19939ec11b8b9a",
+        "implementations/rust/crates/aeon-canonical/src/reference_safe.rs": "7544cd7dec8b24b5d18df98aa578868c74e8b0c99693252999d8ba35df84b7a7",
+        "implementations/rust/crates/aeon-sdk/src/lib.rs": "f94e20800e01e5882db834b4c3fda1dd9c67f17e6a1e02d49b425a15a43828e5",
+        "implementations/rust/crates/aeon-wasm/src/lib.rs": "5d653e6af8a3917cfea10d294d674299e5c3aabcdeefc118ed8c607079ba1f4c",
+        "implementations/rust/crates/aeon-cli/src/main.rs": "400da5856f27c878f0a2b4c4ecc8a4e1ddedbb68ac7c4d941e34544be489a1cc",
+        "implementations/rust/crates/aeon-finalize/src/lib.rs": "445b5b326e651a66743fc86dde0067c304d9e09a8a6f91d3cb7e79843a518525",
+        "implementations/python/src/aeon/finalize.py": "4fa9391502937fe381bdc9700237f00d61ed8ee14e39950ec5bd7b914f3e6863",
+        "implementations/typescript/packages/aes/src/modes.ts": "cc6fa50fab40a7de42a9e7a497986a40a28f6c1f0b4045b20c388937aca64161",
+        "implementations/python/src/aeon/errors.py": "ced2dd337e212da2bccddd814cdeeed4c8756952a63f4ed197d7522acdbb35a2",
+        "implementations/rust/crates/aeon-sdk/src/profiles.rs": "3a78afbb88fa1072233a61fae7d54286000c48062055c1fdb761b360e4422783",
+        "implementations/typescript/packages/aes/src/events.ts": "ef105168fd59311589d08b2c571a25c39728faf0136488c14746f6e60965baec",
+        "implementations/python/src/aeon/ast.py": "692a6b9268969c3487a6a3a383a8de4dbf1f5d26ec6d009392b38ed0a639ac4e",
+        "implementations/python/src/aeon/inspection.py": "33a0f850a63c97c7bebc9f6a2fb7a02426ceaff6eebb43b3820a08e7cedd9d41",
+        "implementations/python/src/aeon/telex.py": "18cafe4a9820f676963c024448d0b28f9c6043d2b68bc7c3bd3064b0149c5e6c",
+        "implementations/python/src/aeon/limits.py": "25115dd231e3e6d65970c3d6bb0e956e1fa07ec5b0b113072e50b35ccb814703",
+        "implementations/rust/crates/aeon-core/src/limits.rs": "b8f081f12663d0a2d44dbdab82252d0fdd5f152e160203be6871b854fde0c943",
+        "implementations/typescript/packages/aes/src/telex-limits-internal.ts": "fe27daed3d222c8c098ff745cb235a90cd75edfea6bb15a85c27907bf8b02a13",
+        "implementations/typescript/packages/aes/src/telex-datatype-internal.ts": "63f3051c150e3cfa679429d4beb777df20b5120e4fd58b8b77aff0d43e35e4c3",
+        "implementations/typescript/packages/aes/src/film-internal.ts": "dcd179280225630555c458b888a395b90b215e8d8fe320d124ad66d0aff106fb",
+        "implementations/typescript/packages/core/src/limits.ts": "d0b26b0652b238ab5860d57783c047c5af901fb8d967a6c3e8da5ddc5e54de42",
+        "implementations/rust/crates/aeon-core/src/resource_limits.rs": "3af4bdd8a0f3563bb23911e4b1ac73dc94af0e89cfa0a4cf2e2f4608b7769315",
+        "implementations/typescript/packages/parser/src/errors.ts": "81c222c209ff28aa13727118c24c537f57366296249aff075009ebf4d1146a74",
+        "implementations/typescript/packages/aeos/src/validate.ts": "b3f7f362f2815be4b7f98284f740612e36fd00bf0a4e3b7224a89f25c5b11fc8",
+        "implementations/rust/crates/aeon-aeos/src/lib.rs": "01855fbd806f6f167341760f9b8c83ba5b29a3ce69dafa9dff8c86758c8989d7",
+        "implementations/rust/crates/aeon-aeos/Cargo.toml": "fb354379f65dc313747a385c1672a122dfd41ed248a5c75bc6aa139439e8aa4c",
+        "implementations/python/src/aeon/aeos.py": "65fa245e001c870617984debeeb02b944b85f9f77b1b23350b6c3ae7dea29bcd",
+        "implementations/typescript/packages/aeos/src/rules/typeCheck.ts": "8d1d79dabeffcffc0b53f717bf761bd0b5378423e465a09b1efcca9935f80602",
+        "implementations/rust/crates/aeon-aeos/src/header_prose.rs": "6f59c8e9f5828f5d197ca6d2bbabeac265c8dcd12df7190fcd6dca3e39abb393",
+        "implementations/rust/crates/aeon-aeos/src/property_selector_tests.rs": "adf2169f60c7c24ac1615474f77ce42924a5959fabf16c0056684650d224f346",
+        "implementations/typescript/packages/aeos/src/diag/codes.ts": "6762c8ac6bd5d51cc5d36dbb98b46cee441e39626d3d3553ccb1dcc1210343f7",
+        "implementations/typescript/packages/aeos/src/index.ts": "3099b2a44a0c271e0e4e79da9f34c91f02d9af1b82809d1bedab1ab9b654a80c",
+        "implementations/typescript/packages/aeos/src/rules/numericForm.ts": "5c206a0596a440655c67a751e46179de5e3a756c692bcb0d42712b3728481bb5",
+        "implementations/typescript/packages/aeos/src/rules/schemaIndex.ts": "2dcd32afc79992f642c88cb65d9c018d19c7620d8e19a0435c5f27fc8334320c",
+        "implementations/typescript/packages/aeos/src/schema-codec.ts": "fa68cbe69d726c09919b089990702a198b74bfa9dc40148588060e36d6fd012e",
+        "implementations/typescript/packages/aeos/src/schema-tools.ts": "2c1b68036951e7061f5e470c40811f0884bc8f04eaeb5dfd5a24d32355e66f88",
+        "implementations/typescript/packages/aeos/src/types/schema.ts": "d523f3491d03f29359dd8eba6d58cb3314990e6ca2d5f6c2d93c207df0a5b156",
+        "implementations/typescript/packages/finalize/src/types.ts": "5421865f6fba8a0c01f1ca53ac76df84d24739665363d7edac639b189334d69a"
+      }
+    },
+    "sansa": {
+      "base_revision": "12ecc2852ca0ccee2e4778275e8e5ef86a0460e3",
+      "adapter_sha256": {
+        "scripts/header-prose-cts.mjs": "e8c4955c83f443a272ca30e08715775aa8aa0a0ba6599f9747dfc38a1419f826",
+        "scripts/snapshot-observations.mjs": "568d0ec1a22f8d822f943b188751990a3eeecbe087c7dd8f237666b5067415a2"
+      }
+    },
+    "aes": {
+      "base_revision": "b588d892ccd29d5b2d6cc7312a1adbc6b41f9b7b",
+      "adapter_sha256": {
+        "scripts/header-prose-cts.mjs": "756f250033d33ccf20cb56c77780fa7ecf8e7298c58dd28ab65955cb15db0176"
+      },
+      "source_sha256": {
+        "src/limits.js": "e81329ca21cf4b49b281e1a15fc80802d8e6a1a23c47d6a379208b6dacb9ffc0",
+        "src/datatype.js": "3d2ba0b911da033da66d9d10f483345bb7cf4ad420e3b6ed139cda23566195bd",
+        "src/film.js": "32cd0efdc0a4837afd73c9747ac976c50c41437757d9eab7e5497526eaf96d82"
+      }
+    },
+    "aeonic": {
+      "base_revision": "7db1846bec6e7a301a11a87f4867a985589677ca",
+      "adapter_sha256": {
+        "scripts/header-prose-cts.mjs": "d6841e5db0b8ff3ba3aa11c1bc0cbbeca70fe60efe5275ab0c5264c51b756f67",
+        "implementations/python/header_prose_cts.py": "7d378190d849a3e2edd295fb68ce3c9867de05d4a028971d0c9168de78d5c1cc"
+      }
+    },
+    "poem": {
+      "base_revision": "ee80c578faff68417708f27e155c095e8aeea923",
+      "adapter_sha256": {
+        "implementations/binding2/poem-cts.mjs": "b3c6f81b6ce171642ffa5dec3a2b1586e1e50717d9d9ab99ebd9ef7e5378fac5",
+        "implementations/binding2/examples/poem_cts.rs": "82a247024960c580035ec993e1df2cfe3a6d652416634484541374e1cfe2c993"
+      }
+    },
+    "note": {
+      "base_revision": "9587254a5a5f8239e392bfa4490555509de7c78d",
+      "adapter_sha256": {
+        "implementations/v2/examples/note_cts.rs": "55e6e3aea84b57170c89e14c601884a9ed18c5d1acebe1b2f650bc310ddd6a23"
+      }
+    }
+  },
+  "results": [
+    {
+      "lane": "core",
+      "mandatory": 1288,
+      "optional": 0,
+      "mandatory_matches": {
+        "TypeScript": 1288,
+        "Rust": 1288,
+        "Python": 1288
+      },
+      "optional_matches": {}
+    },
+    {
+      "lane": "annotations",
+      "mandatory": 44,
+      "optional": 0,
+      "mandatory_matches": {
+        "TypeScript": 44,
+        "Rust": 44,
+        "Python": 44
+      },
+      "optional_matches": {}
+    },
+    {
+      "lane": "aes",
+      "mandatory": 815,
+      "optional": 0,
+      "mandatory_matches": {
+        "TypeScript": 815,
+        "Rust": 815,
+        "Python": 815
+      },
+      "optional_matches": {}
+    },
+    {
+      "lane": "canonical",
+      "mandatory": 785,
+      "optional": 0,
+      "mandatory_matches": {
+        "TypeScript": 785,
+        "Rust": 785,
+        "Python": 785
+      },
+      "optional_matches": {}
+    },
+    {
+      "lane": "events",
+      "mandatory": 149,
+      "optional": 0,
+      "mandatory_matches": {
+        "JavaScript": 149
+      },
+      "optional_matches": {}
+    },
+    {
+      "lane": "telex",
+      "mandatory": 145,
+      "optional": 0,
+      "mandatory_matches": {
+        "JavaScript": 145
+      },
+      "optional_matches": {}
+    },
+    {
+      "lane": "film",
+      "mandatory": 224,
+      "optional": 0,
+      "mandatory_matches": {
+        "JavaScript": 224
+      },
+      "optional_matches": {}
+    },
+    {
+      "lane": "note",
+      "mandatory": 450,
+      "optional": 0,
+      "mandatory_matches": {
+        "Rust": 450
+      },
+      "optional_matches": {}
+    },
+    {
+      "lane": "integrity",
+      "mandatory": 66,
+      "optional": 0,
+      "mandatory_matches": {
+        "TypeScript": 66,
+        "Rust": 66,
+        "Python": 66
+      },
+      "optional_matches": {}
+    },
+    {
+      "lane": "aeos",
+      "mandatory": 295,
+      "optional": 0,
+      "mandatory_matches": {
+        "TypeScript": 295,
+        "Rust": 295,
+        "Python": 295
+      },
+      "optional_matches": {}
+    },
+    {
+      "lane": "poem",
+      "mandatory": 44,
+      "optional": 0,
+      "mandatory_matches": {
+        "TypeScript": 44,
+        "Rust": 44
+      },
+      "optional_matches": {}
+    },
+    {
+      "lane": "value-semantics",
+      "mandatory": 68,
+      "optional": 26,
+      "mandatory_matches": {
+        "JavaScript": 68
+      },
+      "optional_matches": {
+        "JavaScript": 26
+      }
+    },
+    {
+      "lane": "aeonic-comparison",
+      "mandatory": 151,
+      "optional": 17,
+      "mandatory_matches": {
+        "JavaScript": 151,
+        "Python": 151
+      },
+      "optional_matches": {
+        "JavaScript": 17,
+        "Python": 17
+      }
+    },
+    {
+      "lane": "aeonic-string",
+      "mandatory": 226,
+      "optional": 0,
+      "mandatory_matches": {
+        "JavaScript": 226,
+        "Python": 226
+      },
+      "optional_matches": {}
+    },
+    {
+      "lane": "aeonic-list",
+      "mandatory": 156,
+      "optional": 0,
+      "mandatory_matches": {
+        "JavaScript": 156,
+        "Python": 156
+      },
+      "optional_matches": {}
+    },
+    {
+      "lane": "query",
+      "mandatory": 271,
+      "optional": 13,
+      "mandatory_matches": {
+        "JavaScript": 271
+      },
+      "optional_matches": {
+        "JavaScript": 13
+      }
+    },
+    {
+      "lane": "instruction",
+      "mandatory": 195,
+      "optional": 0,
+      "mandatory_matches": {
+        "JavaScript": 195
+      },
+      "optional_matches": {}
+    },
+    {
+      "lane": "mutate",
+      "mandatory": 148,
+      "optional": 0,
+      "mandatory_matches": {
+        "JavaScript": 148
+      },
+      "optional_matches": {}
+    },
+    {
+      "lane": "finalize",
+      "mandatory": 24,
+      "optional": 0,
+      "mandatory_matches": {
+        "TypeScript": 23,
+        "Rust": 24,
+        "Python": 24
+      },
+      "optional_matches": {}
+    },
+    {
+      "lane": "finalize-map",
+      "mandatory": 8,
+      "optional": 0,
+      "mandatory_matches": {
+        "TypeScript": 8,
+        "Rust": 8,
+        "Python": 8
+      },
+      "optional_matches": {}
+    },
+    {
+      "lane": "inspect",
+      "mandatory": 14,
+      "optional": 0,
+      "mandatory_matches": {
+        "TypeScript": 13,
+        "Rust": 13,
+        "Python": 13
+      },
+      "optional_matches": {}
+    },
+    {
+      "lane": "limits",
+      "mandatory": 6,
+      "optional": 0,
+      "mandatory_matches": {
+        "TypeScript": 6,
+        "Rust": 6,
+        "Python": 6
+      },
+      "optional_matches": {}
+    },
+    {
+      "lane": "profile",
+      "mandatory": 24,
+      "optional": 0,
+      "mandatory_matches": {
+        "TypeScript": 24,
+        "Rust": 24,
+        "Python": 24
+      },
+      "optional_matches": {}
+    }
+  ],
+  "unresolved": [
+    {
+      "lane": "finalize",
+      "case_id": "rev-finalize-finalize-json-006-node-head-attribute-selection",
+      "first_difference": {
+        "TypeScript": "$.result.document.pill.$children: expected 1 items, got 0"
+      }
+    },
+    {
+      "lane": "inspect",
+      "case_id": "rev-inspect-inspect-json-002-number-radix-and-encoding-values-normalized",
+      "first_difference": {
+        "TypeScript": "$.result.events[2].value: expected '+A!&z', got '+A_!_&z'",
+        "Rust": "$.result.events[2].value: expected '+A!&z', got '+A_!_&z'",
+        "Python": "$.result.events[2].value: expected '+A!&z', got '+A_!_&z'"
+      }
+    }
+  ]
+}

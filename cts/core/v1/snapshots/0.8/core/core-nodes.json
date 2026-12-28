@@ -1,0 +1,26 @@
+{
+  "id": "core-nodes",
+  "tests": [
+    {"id": "snapshot-core-header-empty", "operation": "inspect", "input": {"source": ":<\"\">"}, "expected": {"ok": true, "result": {"parse_ok": true, "format_id": null, "header_present": true, "declared_mode": null, "effective_mode": "transport", "mode_source": "default", "version": null, "version_support": "absent", "claim": "absent", "claim_error": null, "bindings": []}, "errors": [], "warnings": []}},
+    {"id": "snapshot-core-header-absent-tag", "operation": "validate-core", "input": {"source": ":<>"}, "expected": {"ok": false, "result": null, "errors": [{"stage": "syntax", "code": "SYNTAX_ERROR", "path": null, "span": [2, 3]}], "warnings": []}},
+    {"id": "snapshot-core-empty-wrapper", "operation": "validate-core", "input": {"source": ":aeon = {}"}, "expected": {"ok": false, "result": null, "errors": [{"stage": "syntax", "code": "SYNTAX_ERROR", "path": null, "span": [9, 10]}], "warnings": []}},
+    {"id": "snapshot-core-header-named-collision", "operation": "validate-core", "input": {"source": ":<\"\">, :\"\" = 3"}, "expected": {"ok": false, "result": null, "errors": [{"stage": "structure", "code": "DUPLICATE_KEY", "path": "$.<\"aeon\">.[\"\"]", "span": [8, 10]}], "warnings": []}},
+    {"id": "snapshot-core-payload-collision", "operation": "validate-core", "input": {"source": "<\"\">, \"\" = 3"}, "expected": {"ok": false, "result": null, "errors": [{"stage": "structure", "code": "DUPLICATE_KEY", "path": "$.[\"\"]", "span": [6, 8]}], "warnings": []}},
+    {"id": "snapshot-core-payload-missing", "operation": "validate-core", "input": {"source": "<>"}, "expected": {"ok": false, "result": null, "errors": [{"stage": "syntax", "code": "SYNTAX_ERROR", "path": null, "span": [1, 2]}], "warnings": []}},
+    {"id": "snapshot-core-header-and-body", "operation": "validate-core", "input": {"source": ":<\"\">\n<\"\">"}, "expected": {"ok": true, "result": {"valid": true}, "errors": [], "warnings": []}},
+    {"id": "snapshot-core-repeated-index", "operation": "validate-core", "input": {"source": "items = [<\"\">, <\"\">]"}, "expected": {"ok": true, "result": {"valid": true}, "errors": [], "warnings": []}},
+    {"id": "snapshot-core-tag-reference", "operation": "validate-core", "input": {"source": "<\"\">\ncopy = ~[\"\"]"}, "expected": {"ok": true, "result": {"valid": true}, "errors": [], "warnings": []}},
+    {"id": "snapshot-core-direct-child", "operation": "validate-core", "input": {"source": "<\"\"(1)>"}, "expected": {"ok": true, "result": {"valid": true}, "errors": [], "warnings": []}},
+    {"id": "snapshot-core-tag-missing-ref", "operation": "validate-core", "input": {"source": "copy = ~[\"\"]"}, "expected": {"ok": false, "result": null, "errors": [{"stage": "reference", "code": "MISSING_REFERENCE_TARGET", "path": "$.copy", "span": [7, 12]}], "warnings": []}},
+    {"id": "snapshot-core-nested-duplicate", "operation": "validate-core", "input": {"source": "x = { <\"\">, <\"\"> }"}, "expected": {"ok": false, "result": null, "errors": [{"stage": "structure", "code": "DUPLICATE_KEY", "path": "$.x.[\"\"]", "span": [13, 15]}], "warnings": []}},
+    {"id": "snapshot-core-attribute-duplicate", "operation": "validate-core", "input": {"source": "x@{<\"\">, <\"\">} = 3"}, "expected": {"ok": false, "result": null, "errors": [{"stage": "structure", "code": "DUPLICATE_KEY", "path": "$.x.@.[\"\"]", "span": [10, 12]}], "warnings": []}},
+    {"id": "snapshot-core-empty-pointer", "operation": "validate-core", "input": {"source": "<\"\">\ncopy = ~>[\"\"]"}, "expected": {"ok": true, "result": {"valid": true}, "errors": [], "warnings": []}},
+    {"id": "snapshot-core-standalone", "operation": "validate-core", "input": {"source": "<\"\">"}, "expected": {"ok": true, "result": {"valid": true}, "errors": [], "warnings": []}},
+    {"id": "snapshot-core-bare-empty-key", "operation": "validate-core", "input": {"source": "\"\" = 0"}, "expected": {"ok": true, "result": {"valid": true}, "errors": [], "warnings": []}},
+    {"id": "snapshot-core-node-key-collision", "operation": "validate-core", "input": {"source": "\"\" = 0, <\"\">"}, "expected": {"ok": false, "result": null, "errors": [{"stage": "structure", "code": "DUPLICATE_KEY", "path": "$.[\"\"]", "span": [9, 11]}], "warnings": []}},
+    {"id": "snapshot-core-generic-node-ref", "operation": "validate-core", "input": {"source": "<tag>\ndoc:node<string> = ~tag"}, "expected": {"ok": true, "result": {"valid": true}, "errors": [], "warnings": []}},
+    {"id": "snapshot-core-gp-node-ref", "operation": "validate-core", "input": {"source": "<tag>\ndoc:node<node> = ~tag"}, "expected": {"ok": true, "result": {"valid": true}, "errors": [], "warnings": []}},
+    {"id": "snapshot-core-node-head-type", "operation": "validate-core", "input": {"source": "<tag:node<string>>"}, "expected": {"ok": true, "result": {"valid": true}, "errors": [], "warnings": []}},
+    {"id": "snapshot-core-generic-scalar", "operation": "validate-core", "input": {"source": "r:rational<number> = |1/3|", "mode": "custom"}, "expected": {"ok": true, "result": {"valid": true}, "errors": [], "warnings": []}}
+  ]
+}

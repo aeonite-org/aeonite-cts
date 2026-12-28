@@ -1,0 +1,6 @@
+{
+  "id": "aes-reference-contiguity",
+  "tests": [
+    {"id": "snapshot-aes-address-root-quoted-gap", "operation": "project-body", "input": {"source": "\"a.b\" = 1\nv = ~$. [\"a.b\"]", "mode": "transport"}, "expected": {"ok": false, "result": null, "errors": [{"stage": "syntax", "code": "SYNTAX_ERROR", "path": null, "span": [17, 18]}], "warnings": []}}
+  ]
+}

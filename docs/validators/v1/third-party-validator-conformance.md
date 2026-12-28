@@ -84,9 +84,9 @@ A conformant validator MUST emit a result object with the following minimum stru
     {
       "path": "$.server.port",
       "span": [10, 14],
-      "message": "Expected IntegerLiteral, got StringLiteral",
+      "message": "Expected kind NumberLiteral, got StringLiteral",
       "phase": "schema_validation",
-      "code": "type_mismatch"
+      "code": "kind_mismatch"
     }
   ],
   "warnings": [],

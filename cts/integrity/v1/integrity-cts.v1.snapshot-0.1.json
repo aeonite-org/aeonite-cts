@@ -1,0 +1,36 @@
+{
+  "meta": {
+    "lane": "integrity",
+    "snapshot_id": "integrity-cts-v1-snapshot-0.1",
+    "spec_snapshot_id": "integrity-specs-v1-snapshot-0.1",
+    "specification_revision": "9851c5319e0eda730e451bd2a32d535c3f0c854f",
+    "specification_manifest_sha256": "f0f035b0d44037e819a24136f7e5310be8d00b709be827a90fb5235033c0f238",
+    "sut_protocol": "cts.protocol.v2",
+    "status": "experimental",
+    "conformance": {
+      "surface": "experimental",
+      "experimental_default": "exclude"
+    },
+    "expected_test_count": 66,
+    "operations": {
+      "gp": 46,
+      "aes": 20
+    }
+  },
+  "suites": [
+    {
+      "id": "hp-integrity",
+      "file": "snapshots/0.1/integrity/hp-integrity.json",
+      "content_sha256": "d6372df16dcdc7fdbdb773598f33dfa72ad0639aa9d7df89712e523213692ff8",
+      "test_count": 62,
+      "exclude_tests": []
+    },
+    {
+      "id": "integrity-tags",
+      "file": "snapshots/0.1/integrity/integrity-tags.json",
+      "content_sha256": "f659d3962c99adc5b81e6f28eeb0fd0406ab9af2159142ae4a8f0b734a38ef3b",
+      "test_count": 4,
+      "exclude_tests": []
+    }
+  ]
+}

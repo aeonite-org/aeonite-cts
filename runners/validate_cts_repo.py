@@ -8,9 +8,11 @@ import sys
 from pathlib import Path
 
 if __package__:
+    from .snapshot_v2 import validate as validate_snapshots
     from .downstream import check as check_downstream
     from .header_prose import OPERATIONS, load_target, verify_sources
 else:
+    from snapshot_v2 import validate as validate_snapshots
     from downstream import check as check_downstream
     from header_prose import OPERATIONS, load_target, verify_sources
 
@@ -226,6 +228,7 @@ def main() -> int:
 
     manifests = sorted(ROOT.glob("cts/*/v*/*.json"))
     manifest_count = 0
+    proposed = set()
     seen_snapshot_ids: dict[str, Path] = {}
     for manifest_path in manifests:
         data = load_json(manifest_path, errors)
@@ -236,6 +239,9 @@ def main() -> int:
             continue
         manifest_count += 1
         validate_manifest_metadata(manifest_path, data, seen_snapshot_ids, errors)
+        metadata = data.get("meta")
+        if isinstance(metadata, dict) and isinstance(metadata.get("proposed_snapshot_id"), str):
+            proposed.add(metadata["proposed_snapshot_id"])
         if all(isinstance(entry, dict) and "file" in entry for entry in suites):
             validate_external_suite_manifest(manifest_path, data, errors)
         elif all(isinstance(entry, dict) and "tests" in entry for entry in suites):
@@ -248,6 +254,7 @@ def main() -> int:
     # Check known paths even when a file or its protocol marker is missing.
     try:
         check_downstream(ROOT)
+        validate_snapshots(ROOT, seen_snapshot_ids, proposed)
         for lane in OPERATIONS:
             load_target(lane, ROOT)
     except (OSError, ValueError, RecursionError) as exc:

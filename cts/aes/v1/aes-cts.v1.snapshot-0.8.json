@@ -1,0 +1,76 @@
+{
+  "meta": {
+    "lane": "aes",
+    "snapshot_id": "aes-cts-v1-snapshot-0.8",
+    "spec_snapshot_id": "aes-specs-v1-snapshot-0.8",
+    "specification_revision": "9851c5319e0eda730e451bd2a32d535c3f0c854f",
+    "specification_manifest_sha256": "f0f035b0d44037e819a24136f7e5310be8d00b709be827a90fb5235033c0f238",
+    "sut_protocol": "cts.protocol.v2",
+    "status": "experimental",
+    "conformance": {
+      "surface": "experimental",
+      "experimental_default": "exclude"
+    },
+    "expected_test_count": 815,
+    "operations": {
+      "project-document": 282,
+      "project-body": 217,
+      "validate-aes": 105,
+      "validate-partial": 20,
+      "construct-prose": 124,
+      "convert-prose": 62,
+      "source-spans": 5
+    }
+  },
+  "suites": [
+    {
+      "id": "aes-header-prose",
+      "file": "snapshots/0.8/aes/aes-header-prose.json",
+      "content_sha256": "ef0fd7f1962c8939d4c3ec5c23b6fc46ab61aa4638c5693c7c0718b781d89d23",
+      "test_count": 7,
+      "exclude_tests": []
+    },
+    {
+      "id": "aes-header-prose-planes",
+      "file": "snapshots/0.8/aes/aes-header-prose-planes.json",
+      "content_sha256": "b775225084e55dd311890523dc9f56be04903289fa33c82b8a72a006b1d66a09",
+      "test_count": 136,
+      "exclude_tests": []
+    },
+    {
+      "id": "aes-header-prose-vectors",
+      "file": "snapshots/0.8/aes/aes-header-prose-vectors.json",
+      "content_sha256": "883140f8ed81f364b44f04964707aa0ae960e0e23feeeb882ec7659e35224a3f",
+      "test_count": 525,
+      "exclude_tests": []
+    },
+    {
+      "id": "aes-reconciled",
+      "file": "snapshots/0.8/aes/aes-reconciled.json",
+      "content_sha256": "a7d0f74612c9754134c888927c1516c6f06c532100f714b951ecb7f7031db0af",
+      "test_count": 89,
+      "exclude_tests": []
+    },
+    {
+      "id": "aes-nodes",
+      "file": "snapshots/0.8/aes/aes-nodes.json",
+      "content_sha256": "99dd970530706865d5f04c1279baeb7a47233dfbd8c6ae3cecee2f05df27a4c9",
+      "test_count": 51,
+      "exclude_tests": []
+    },
+    {
+      "id": "aes-tagged",
+      "file": "snapshots/0.8/aes/aes-tagged.json",
+      "content_sha256": "e9ccf435ed35c4e7a5aa95fbe176c2d80a143f6c73c1afbea7899fd5dad13d28",
+      "test_count": 6,
+      "exclude_tests": []
+    },
+    {
+      "id": "aes-reference-contiguity",
+      "file": "snapshots/0.8/aes/aes-reference-contiguity.json",
+      "content_sha256": "9e1651fd9975b28f50dd7846549d7464e605399731840317c9d52f503d79ce4b",
+      "test_count": 1,
+      "exclude_tests": []
+    }
+  ]
+}

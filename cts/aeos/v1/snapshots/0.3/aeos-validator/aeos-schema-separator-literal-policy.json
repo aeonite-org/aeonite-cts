@@ -1,0 +1,8 @@
+{
+  "id": "aeos-schema-separator-literal-policy",
+  "tests": [
+    {"id": "rev-aeos-separator-trailing-delimiter-default-off", "operation": "constraints", "input": {"aes": [{"path": {"segments": [{"type": "root"}, {"type": "member", "key": "line"}]}, "key": "line", "datatype": "sep[\"|\"]", "value": {"type": "SeparatorLiteral", "value": "0|0|0|", "raw": "^0|0|0|"}, "span": [1, 8]}], "schema_json": "{\"rules\":[]}", "options": {"mode": "v1"}}, "expected": {"ok": true, "errors": [], "warnings": [], "result": {}}},
+    {"id": "rev-aeos-separator-trailing-delimiter-warn", "operation": "constraints", "input": {"aes": [{"path": {"segments": [{"type": "root"}, {"type": "member", "key": "line"}]}, "key": "line", "datatype": "sep[\"|\"]", "value": {"type": "SeparatorLiteral", "value": "0|0|0|", "raw": "^0|0|0|"}, "span": [1, 8]}], "schema_json": "{\"rules\":[]}", "options": {"mode": "v1", "trailingSeparatorDelimiterPolicy": "warn"}}, "expected": {"ok": true, "errors": [], "warnings": [{"path": "$.line", "code": "trailing_separator_delimiter", "phase": "schema_validation", "span": [1, 8]}], "result": {}}},
+    {"id": "rev-aeos-separator-trailing-delimiter-error", "operation": "constraints", "input": {"aes": [{"path": {"segments": [{"type": "root"}, {"type": "member", "key": "line"}]}, "key": "line", "datatype": "sep[\"|\"]", "value": {"type": "SeparatorLiteral", "value": "0|0|0|", "raw": "^0|0|0|"}, "span": [1, 8]}], "schema_json": "{\"rules\":[]}", "options": {"mode": "v1", "trailingSeparatorDelimiterPolicy": "error"}}, "expected": {"ok": false, "errors": [{"path": "$.line", "code": "trailing_separator_delimiter", "phase": "schema_validation", "span": [1, 8]}], "warnings": [], "result": {"guarantees": {}}}}
+  ]
+}

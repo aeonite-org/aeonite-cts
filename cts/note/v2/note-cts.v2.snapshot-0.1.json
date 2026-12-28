@@ -1,0 +1,50 @@
+{
+  "meta": {
+    "lane": "note",
+    "snapshot_id": "note-cts-v2-snapshot-0.1",
+    "spec_snapshot_id": "note-specs-v2-snapshot-0.1",
+    "specification_revision": "9851c5319e0eda730e451bd2a32d535c3f0c854f",
+    "specification_manifest_sha256": "f0f035b0d44037e819a24136f7e5310be8d00b709be827a90fb5235033c0f238",
+    "sut_protocol": "cts.protocol.v2",
+    "status": "experimental",
+    "conformance": {
+      "surface": "experimental",
+      "experimental_default": "exclude"
+    },
+    "expected_test_count": 450,
+    "operations": {
+      "read": 137,
+      "write": 94,
+      "cycle": 38,
+      "validate": 18,
+      "export": 63,
+      "recompile": 15,
+      "equal": 4,
+      "interchange": 15,
+      "import": 66
+    }
+  },
+  "suites": [
+    {
+      "id": "hp-note",
+      "file": "snapshots/0.1/note/hp-note.json",
+      "content_sha256": "417c05deef512f8425017fac429f78ba367c7f07be78f04684a3ad1240aba56e",
+      "test_count": 226,
+      "exclude_tests": []
+    },
+    {
+      "id": "note-nodes",
+      "file": "snapshots/0.1/note/note-nodes.json",
+      "content_sha256": "4beab1162384dd05b949c1728f383861b10a99415579e1d3fb1caefe5e7fd111",
+      "test_count": 77,
+      "exclude_tests": []
+    },
+    {
+      "id": "note-inherited",
+      "file": "snapshots/0.1/note/note-inherited.json",
+      "content_sha256": "0c21c070ab428e6507ac0dc0a06e42ae939335398817cdce604aadd5084857d5",
+      "test_count": 147,
+      "exclude_tests": []
+    }
+  ]
+}

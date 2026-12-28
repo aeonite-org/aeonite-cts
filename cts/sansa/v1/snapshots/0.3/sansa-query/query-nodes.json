@@ -1,0 +1,9 @@
+{
+  "id": "query-nodes",
+  "tests": [
+    {"id": "snapshot-query-node-header", "operation": "select", "input": {"source": ":<\"\">\n<\"\">", "query": "from $.<\"aeon\">.[\"\"] select ."}, "expected": {"ok": true, "result": {"selected": [{"header": "$.[\"\"]", "kind": "NodeLiteral", "tag": ""}], "unchanged": true}, "errors": [], "warnings": []}},
+    {"id": "snapshot-query-node-payload", "operation": "select", "input": {"source": ":<\"\">\n<\"\">", "query": "from $.[\"\"] select ."}, "expected": {"ok": true, "result": {"selected": [{"path": "$.[\"\"]", "kind": "NodeLiteral", "tag": ""}], "unchanged": true}, "errors": [], "warnings": []}},
+    {"id": "snapshot-query-node-child", "operation": "select", "input": {"source": "<\"\"(1)>", "query": "from $.[\"\"][0] select ."}, "expected": {"ok": true, "result": {"selected": [{"path": "$.[\"\"][0]", "kind": "NumberLiteral", "value": "1"}], "unchanged": true}, "errors": [], "warnings": []}},
+    {"id": "snapshot-query-node-indexed", "operation": "select", "input": {"source": "items = [<\"\">, <\"\">]", "query": "from $.items[1] select ."}, "expected": {"ok": true, "result": {"selected": [{"path": "$.items[1]", "kind": "NodeLiteral", "tag": ""}], "unchanged": true}, "errors": [], "warnings": []}}
+  ]
+}

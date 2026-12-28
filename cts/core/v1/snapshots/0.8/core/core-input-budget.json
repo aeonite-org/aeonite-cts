@@ -1,0 +1,8 @@
+{
+  "id": "core-input-budget",
+  "tests": [
+    {"id": "rev-core-input-budget-multibyte-at-limit", "operation": "validate-core", "input": {"source": "x = \"é\"", "max_input_bytes": 8}, "expected": {"ok": true, "result": {"valid": true}, "errors": [], "warnings": []}},
+    {"id": "rev-core-input-budget-multibyte-split", "operation": "validate-core", "input": {"source": "x = \"é\"", "max_input_bytes": 6}, "expected": {"ok": false, "result": null, "errors": [{"stage": "input", "code": "INPUT_SIZE_EXCEEDED", "path": null, "span": null}], "warnings": []}},
+    {"id": "rev-core-input-budget-before-syntax", "operation": "validate-core", "input": {"source": "x = [", "max_input_bytes": 4}, "expected": {"ok": false, "result": null, "errors": [{"stage": "input", "code": "INPUT_SIZE_EXCEEDED", "path": null, "span": null}], "warnings": []}}
+  ]
+}

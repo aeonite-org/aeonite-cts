@@ -1,0 +1,61 @@
+{
+  "meta": {
+    "lane": "telex",
+    "snapshot_id": "telex-cts-v1-snapshot-0.3",
+    "spec_snapshot_id": "telex-specs-v1-snapshot-0.3",
+    "specification_revision": "9851c5319e0eda730e451bd2a32d535c3f0c854f",
+    "specification_manifest_sha256": "f0f035b0d44037e819a24136f7e5310be8d00b709be827a90fb5235033c0f238",
+    "sut_protocol": "cts.protocol.v2",
+    "status": "experimental",
+    "conformance": {
+      "surface": "experimental",
+      "experimental_default": "exclude"
+    },
+    "expected_test_count": 145,
+    "operations": {
+      "read": 32,
+      "write": 29,
+      "cycle": 13,
+      "parse": 37,
+      "canonicalize": 29,
+      "diagnostics": 5
+    }
+  },
+  "suites": [
+    {
+      "id": "hp-telex",
+      "file": "snapshots/0.3/telex/hp-telex.json",
+      "content_sha256": "ba4dd17d340f8cfbee8f1d93a344862246f2dca2fde5b3c0170d143ef8f80279",
+      "test_count": 50,
+      "exclude_tests": []
+    },
+    {
+      "id": "telex-parse",
+      "file": "snapshots/0.3/telex/telex-parse.json",
+      "content_sha256": "dc493b0f396e4bbccf5214ad8837e1d74e6231a3c77f40a4f0defd4530ef3c72",
+      "test_count": 37,
+      "exclude_tests": []
+    },
+    {
+      "id": "telex-canonicalize",
+      "file": "snapshots/0.3/telex/telex-canonicalize.json",
+      "content_sha256": "e6ccc3f2c3658c92afb622ec67f7069994d521e415499a9664dd721fc920dc8d",
+      "test_count": 29,
+      "exclude_tests": []
+    },
+    {
+      "id": "telex-diagnostics",
+      "file": "snapshots/0.3/telex/telex-diagnostics.json",
+      "content_sha256": "4bbd2745c65bf2e1d9e8518292b793e8b7b25a0831c37c871da8cb2883240722",
+      "test_count": 5,
+      "exclude_tests": []
+    },
+    {
+      "id": "telex-tagged",
+      "file": "snapshots/0.3/telex/telex-tagged.json",
+      "content_sha256": "6e9410956519dd8b5ca7eb4a61d7112d485902214064d61e8b7a50d2d88e4519",
+      "test_count": 24,
+      "exclude_tests": []
+    }
+  ]
+}

@@ -1,0 +1,813 @@
+{
+  "meta": {
+    "suite_id": "numeric-form",
+    "spec_refs": ["sources/aeos/v1/AEOS-spec-v1.aeon#numeric-form-constraints"],
+    "constraint_primitives": ["kind", "number_form", "sign", "min_digits", "max_digits", "radix", "allow_unspecified_radix", "min_value", "max_value"]
+  },
+  "id": "numeric-form",
+  "title": "Numeric Form Constraints",
+  "requires": [
+    "kind-constraints"
+  ],
+  "tests": [
+    {
+      "id": "numeric_signed_violation",
+      "description": "Unsigned integer constraint violated by negative literal",
+      "input": {
+        "aes": [
+          {
+            "path": {
+              "segments": [
+                {
+                  "type": "root"
+                },
+                {
+                  "type": "member",
+                  "key": "n"
+                }
+              ]
+            },
+            "key": "n",
+            "value": {
+              "type": "NumberLiteral",
+              "raw": "-1",
+              "value": "-1"
+            },
+            "span": [
+              20,
+              21
+            ]
+          }
+        ],
+        "schema": {
+          "rules": [
+            {
+              "path": "$.n",
+              "constraints": {
+                "kind": "NumberLiteral", "number_form": "integer",
+                "sign": "unsigned"
+              }
+            }
+          ]
+        }
+      },
+      "expected": {
+        "ok": false,
+        "errors": [
+          {
+            "path": "$.n",
+            "code": "numeric_form_violation",
+            "phase": "schema_validation",
+            "span": [
+              20,
+              21
+            ]
+          }
+        ],
+        "warnings": [],
+        "guarantees": {}
+      },
+      "assert": {
+        "no_mutation": true
+      }
+    },
+    {
+      "id": "numeric_min_digits_violation",
+      "description": "Integer literal shorter than min_digits",
+      "input": {
+        "aes": [
+          {
+            "path": {
+              "segments": [
+                {
+                  "type": "root"
+                },
+                {
+                  "type": "member",
+                  "key": "p"
+                }
+              ]
+            },
+            "key": "p",
+            "value": {
+              "type": "NumberLiteral",
+              "raw": "12",
+              "value": "12"
+            },
+            "span": [
+              22,
+              23
+            ]
+          }
+        ],
+        "schema": {
+          "rules": [
+            {
+              "path": "$.p",
+              "constraints": {
+                "kind": "NumberLiteral", "number_form": "integer",
+                "min_digits": 3
+              }
+            }
+          ]
+        }
+      },
+      "expected": {
+        "ok": false,
+        "errors": [
+          {
+            "path": "$.p",
+            "code": "numeric_form_violation",
+            "phase": "schema_validation",
+            "span": [
+              22,
+              23
+            ]
+          }
+        ],
+        "warnings": [],
+        "guarantees": {}
+      },
+      "assert": {
+        "no_mutation": true
+      }
+    },
+    {
+      "id": "numeric_max_digits_violation",
+      "description": "Integer literal longer than max_digits",
+      "input": {
+        "aes": [
+          {
+            "path": {
+              "segments": [
+                {
+                  "type": "root"
+                },
+                {
+                  "type": "member",
+                  "key": "q"
+                }
+              ]
+            },
+            "key": "q",
+            "value": {
+              "type": "NumberLiteral",
+              "raw": "12345",
+              "value": "12345"
+            },
+            "span": [
+              24,
+              25
+            ]
+          }
+        ],
+        "schema": {
+          "rules": [
+            {
+              "path": "$.q",
+              "constraints": {
+                "kind": "NumberLiteral", "number_form": "integer",
+                "max_digits": 2
+              }
+            }
+          ]
+        }
+      },
+      "expected": {
+        "ok": false,
+        "errors": [
+          {
+            "path": "$.q",
+            "code": "numeric_form_violation",
+            "phase": "schema_validation",
+            "span": [
+              24,
+              25
+            ]
+          }
+        ],
+        "warnings": [],
+        "guarantees": {}
+      },
+      "assert": {
+        "no_mutation": true
+      }
+    },
+    {
+      "id": "numeric_radix_violation",
+      "description": "Radix literal contains a digit outside the declared radix",
+      "input": {
+        "aes": [
+          {
+            "path": {
+              "segments": [
+                {
+                  "type": "root"
+                },
+                {
+                  "type": "member",
+                  "key": "bits"
+                }
+              ]
+            },
+            "key": "bits",
+            "datatype": "radix[2]",
+            "value": {
+              "type": "RadixLiteral",
+              "raw": "%1050",
+              "value": "1050"
+            },
+            "span": [
+              28,
+              33
+            ]
+          }
+        ],
+        "schema": {
+          "rules": [
+            {
+              "path": "$.bits",
+              "constraints": {
+                "kind": "RadixLiteral",
+                "radix": 2
+              }
+            }
+          ]
+        }
+      },
+      "expected": {
+        "ok": false,
+        "errors": [
+          {
+            "path": "$.bits",
+            "code": "numeric_form_violation",
+            "phase": "schema_validation",
+            "span": [
+              28,
+              33
+            ]
+          }
+        ],
+        "warnings": [],
+        "guarantees": {}
+      },
+      "assert": {
+        "no_mutation": true
+      }
+    },
+    {
+      "id": "numeric_radix_pass_case",
+      "description": "Radix literal meets the declared radix",
+      "input": {
+        "aes": [
+          {
+            "path": {
+              "segments": [
+                {
+                  "type": "root"
+                },
+                {
+                  "type": "member",
+                  "key": "bits"
+                }
+              ]
+            },
+            "key": "bits",
+            "datatype": "radix[2]",
+            "value": {
+              "type": "RadixLiteral",
+              "raw": "%1010",
+              "value": "1010"
+            },
+            "span": [
+              34,
+              39
+            ]
+          }
+        ],
+        "schema": {
+          "rules": [
+            {
+              "path": "$.bits",
+              "constraints": {
+                "kind": "RadixLiteral",
+                "radix": 2
+              }
+            }
+          ]
+        }
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "guarantees": {}
+      },
+      "assert": {
+        "no_mutation": true
+      }
+    },
+    {
+      "id": "numeric_radix_unspecified_violation",
+      "description": "Radix literal with constrained radix requires a declared radix datatype by default",
+      "input": {
+        "aes": [
+          {
+            "path": {
+              "segments": [
+                {
+                  "type": "root"
+                },
+                {
+                  "type": "member",
+                  "key": "bits"
+                }
+              ]
+            },
+            "key": "bits",
+            "value": {
+              "type": "RadixLiteral",
+              "raw": "%1010",
+              "value": "1010"
+            },
+            "span": [
+              40,
+              45
+            ]
+          }
+        ],
+        "schema": {
+          "rules": [
+            {
+              "path": "$.bits",
+              "constraints": {
+                "kind": "RadixLiteral",
+                "radix": 2
+              }
+            }
+          ]
+        }
+      },
+      "expected": {
+        "ok": false,
+        "errors": [
+          {
+            "path": "$.bits",
+            "code": "numeric_form_violation",
+            "phase": "schema_validation",
+            "span": [
+              40,
+              45
+            ]
+          }
+        ],
+        "warnings": [],
+        "guarantees": {}
+      },
+      "assert": {
+        "no_mutation": true
+      }
+    },
+    {
+      "id": "numeric_radix_unspecified_relaxed_pass",
+      "description": "Radix literal with constrained radix may omit the declared datatype only when explicitly relaxed",
+      "input": {
+        "aes": [
+          {
+            "path": {
+              "segments": [
+                {
+                  "type": "root"
+                },
+                {
+                  "type": "member",
+                  "key": "bits"
+                }
+              ]
+            },
+            "key": "bits",
+            "value": {
+              "type": "RadixLiteral",
+              "raw": "%1010",
+              "value": "1010"
+            },
+            "span": [
+              46,
+              51
+            ]
+          }
+        ],
+        "schema": {
+          "rules": [
+            {
+              "path": "$.bits",
+              "constraints": {
+                "kind": "RadixLiteral",
+                "radix": 2,
+                "allow_unspecified_radix": true
+              }
+            }
+          ]
+        }
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "guarantees": {}
+      },
+      "assert": {
+        "no_mutation": true
+      }
+    },
+    {
+      "id": "numeric_radix_declared_mismatch_violation",
+      "description": "Radix literal fails when its declared radix datatype does not match the schema radix",
+      "input": {
+        "aes": [
+          {
+            "path": {
+              "segments": [
+                {
+                  "type": "root"
+                },
+                {
+                  "type": "member",
+                  "key": "bits"
+                }
+              ]
+            },
+            "key": "bits",
+            "datatype": "radix[4]",
+            "value": {
+              "type": "RadixLiteral",
+              "raw": "%1010",
+              "value": "1010"
+            },
+            "span": [
+              52,
+              57
+            ]
+          }
+        ],
+        "schema": {
+          "rules": [
+            {
+              "path": "$.bits",
+              "constraints": {
+                "kind": "RadixLiteral",
+                "radix": 2
+              }
+            }
+          ]
+        }
+      },
+      "expected": {
+        "ok": false,
+        "errors": [
+          {
+            "path": "$.bits",
+            "code": "numeric_form_violation",
+            "phase": "schema_validation",
+            "span": [
+              52,
+              57
+            ]
+          }
+        ],
+        "warnings": [],
+        "guarantees": {}
+      },
+      "assert": {
+        "no_mutation": true
+      }
+    },
+    {
+      "id": "numeric_radix_alias_pass",
+      "description": "Radix literal accepts the compact radix datatype alias",
+      "input": {
+        "aes": [
+          {
+            "path": {
+              "segments": [
+                {
+                  "type": "root"
+                },
+                {
+                  "type": "member",
+                  "key": "bits"
+                }
+              ]
+            },
+            "key": "bits",
+            "datatype": "radix2",
+            "value": {
+              "type": "RadixLiteral",
+              "raw": "%1010",
+              "value": "1010"
+            },
+            "span": [
+              58,
+              63
+            ]
+          }
+        ],
+        "schema": {
+          "rules": [
+            {
+              "path": "$.bits",
+              "constraints": {
+                "kind": "RadixLiteral",
+                "radix": 2
+              }
+            }
+          ]
+        }
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "guarantees": {}
+      },
+      "assert": {
+        "no_mutation": true
+      }
+    },
+    {
+      "id": "numeric_exact_decimal_max_violation",
+      "description": "Decimal range comparison remains exact beyond binary floating-point precision",
+      "input": {
+        "aes": [
+          {
+            "path": { "segments": [{ "type": "root" }, { "type": "member", "key": "value" }] },
+            "key": "value",
+            "value": {
+              "type": "NumberLiteral",
+              "raw": "0.1000000000000000000000000000000001",
+              "value": "0.1000000000000000000000000000000001"
+            },
+            "span": [0, 36]
+          }
+        ],
+        "schema": {
+          "rules": [
+            { "path": "$.value", "constraints": { "kind": "NumberLiteral", "number_form": "decimal", "max_value": "0.1" } }
+          ]
+        }
+      },
+      "expected": {
+        "ok": false,
+        "errors": [{ "path": "$.value", "code": "numeric_form_violation", "phase": "schema_validation", "span": [0, 36] }],
+        "warnings": [],
+        "guarantees": {}
+      },
+      "assert": { "no_mutation": true }
+    },
+    {
+      "id": "numeric_arbitrary_precision_integer_max_violation",
+      "description": "Integer range comparison is not limited to JavaScript safe integers or signed 128-bit values",
+      "input": {
+        "aes": [
+          {
+            "path": { "segments": [{ "type": "root" }, { "type": "member", "key": "value" }] },
+            "key": "value",
+            "value": {
+              "type": "NumberLiteral",
+              "raw": "170141183460469231731687303715884105729",
+              "value": "170141183460469231731687303715884105729"
+            },
+            "span": [0, 39]
+          }
+        ],
+        "schema": {
+          "rules": [
+            { "path": "$.value", "constraints": { "kind": "NumberLiteral", "number_form": "integer", "max_value": "170141183460469231731687303715884105728" } }
+          ]
+        }
+      },
+      "expected": {
+        "ok": false,
+        "errors": [{ "path": "$.value", "code": "numeric_form_violation", "phase": "schema_validation", "span": [0, 39] }],
+        "warnings": [],
+        "guarantees": {}
+      },
+      "assert": { "no_mutation": true }
+    },
+    {
+      "id": "numeric_invalid_bound_schema_rejected",
+      "description": "Numeric value bounds must contain valid finite canonical AEON number lexemes",
+      "input": {
+        "aes": [],
+        "schema": {
+          "rules": [
+            { "path": "$.value", "constraints": { "min_value": "not-a-number" } }
+          ]
+        }
+      },
+      "expected": {
+        "ok": false,
+        "errors": [{ "path": "$.value", "code": "unknown_constraint_key", "phase": "schema_validation", "span": null }],
+        "warnings": [],
+        "guarantees": {}
+      },
+      "assert": { "no_mutation": true }
+    },
+    {
+      "id": "numeric_reversed_bounds_schema_rejected",
+      "description": "A minimum numeric value may not exceed the maximum numeric value",
+      "input": {
+        "aes": [],
+        "schema": {
+          "rules": [
+            { "path": "$.value", "constraints": { "min_value": "2", "max_value": "1" } }
+          ]
+        }
+      },
+      "expected": {
+        "ok": false,
+        "errors": [{ "path": "$.value", "code": "unknown_constraint_key", "phase": "schema_validation", "span": null }],
+        "warnings": [],
+        "guarantees": {}
+      },
+      "assert": { "no_mutation": true }
+    },
+    {
+      "id": "numeric_any_of_selects_matching_range",
+      "description": "Any-of branch selection includes exact numeric value bounds",
+      "input": {
+        "aes": [
+          {
+            "path": { "segments": [{ "type": "root" }, { "type": "member", "key": "value" }] },
+            "key": "value",
+            "value": { "type": "NumberLiteral", "raw": "15", "value": "15" },
+            "span": [0, 2]
+          }
+        ],
+        "schema": {
+          "rules": [
+            {
+              "path": "$.value",
+              "constraints": {
+                "any_of": [
+                  { "kind": "NumberLiteral", "number_form": "integer", "max_value": "10" },
+                  { "kind": "NumberLiteral", "number_form": "integer", "min_value": "11", "max_value": "20" }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "expected": { "ok": true, "errors": [], "warnings": [], "guarantees": {} },
+      "assert": { "no_mutation": true }
+    },
+    {
+      "id": "numeric_null_datatype_bound_schema_rejected",
+      "description": "An explicit null datatype-rule bound is invalid rather than equivalent to an omitted bound",
+      "input": {
+        "aes": [],
+        "schema": {
+          "rules": [],
+          "datatype_rules": {
+            "number": { "min_value": null }
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "errors": [{ "path": "datatype_rules.number", "code": "unknown_constraint_key", "phase": "schema_validation", "span": null }],
+        "warnings": [],
+        "guarantees": {}
+      },
+      "assert": { "no_mutation": true }
+    },
+    {
+      "id": "numeric_reversed_datatype_bounds_schema_rejected",
+      "description": "Datatype-wide numeric bounds receive the same ordering validation as path rules",
+      "input": {
+        "aes": [],
+        "schema": {
+          "rules": [],
+          "datatype_rules": {
+            "number": { "min_value": "2", "max_value": "1" }
+          }
+        }
+      },
+      "expected": {
+        "ok": false,
+        "errors": [{ "path": "datatype_rules.number", "code": "unknown_constraint_key", "phase": "schema_validation", "span": null }],
+        "warnings": [],
+        "guarantees": {}
+      },
+      "assert": { "no_mutation": true }
+    },
+    {
+      "id": "numeric_unicode_digit_bound_schema_rejected",
+      "description": "Numeric bounds use the ASCII-only AEON number grammar",
+      "input": {
+        "aes": [],
+        "schema": {
+          "rules": [
+            { "path": "$.value", "constraints": { "min_value": "١" } }
+          ]
+        }
+      },
+      "expected": {
+        "ok": false,
+        "errors": [{ "path": "$.value", "code": "unknown_constraint_key", "phase": "schema_validation", "span": null }],
+        "warnings": [],
+        "guarantees": {}
+      },
+      "assert": { "no_mutation": true }
+    },
+    {
+      "id": "numeric_attribute_min_violation",
+      "description": "Numeric bounds apply to attribute entries as well as ordinary bindings",
+      "input": {
+        "aes": [
+          {
+            "path": { "segments": [{ "type": "root" }, { "type": "member", "key": "value" }] },
+            "key": "value",
+            "value": { "type": "NumberLiteral", "raw": "3", "value": "3" },
+            "annotations": {
+              "amount": { "value": { "type": "NumberLiteral", "raw": "9", "value": "9" } }
+            },
+            "span": [0, 1]
+          }
+        ],
+        "schema": {
+          "rules": [
+            {
+              "path": "$.value",
+              "constraints": {
+                "attributes": {
+                  "amount": { "min_value": "10" }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "expected": {
+        "ok": false,
+        "errors": [{ "path": "$.value.@.amount", "code": "numeric_form_violation", "phase": "schema_validation", "span": null }],
+        "warnings": [],
+        "guarantees": {}
+      },
+      "assert": { "no_mutation": true }
+    },
+    {
+      "id": "numeric_pass_case",
+      "description": "Integer literal meets sign and digit constraints",
+      "input": {
+        "aes": [
+          {
+            "path": {
+              "segments": [
+                {
+                  "type": "root"
+                },
+                {
+                  "type": "member",
+                  "key": "r"
+                }
+              ]
+            },
+            "key": "r",
+            "value": {
+              "type": "NumberLiteral",
+              "raw": "123",
+              "value": "123"
+            },
+            "span": [
+              26,
+              27
+            ]
+          }
+        ],
+        "schema": {
+          "rules": [
+            {
+              "path": "$.r",
+              "constraints": {
+                "kind": "NumberLiteral", "number_form": "integer",
+                "sign": "unsigned",
+                "min_digits": 1,
+                "max_digits": 5
+              }
+            }
+          ]
+        }
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "guarantees": {}
+      },
+      "assert": {
+        "no_mutation": true
+      }
+    }
+  ]
+}

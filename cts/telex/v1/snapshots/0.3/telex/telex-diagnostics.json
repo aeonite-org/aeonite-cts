@@ -1,0 +1,10 @@
+{
+  "id": "telex-diagnostics",
+  "tests": [
+    {"id": "rev-telex-limit-011-path-depth-at-limit", "operation": "diagnostics", "input": {"version": 2, "nodes": "tagged", "limits": {"max_path_depth": 2}, "telex": "telex.aes=2\nprofile=aes.partial.v1\n\npath=$.a.b\nkind=NumberLiteral\nvalue=1\n"}, "expected": {"ok": true, "result": {"valid": true, "profile": "aes.partial.v1", "diagnostic_codes": []}, "errors": [], "warnings": []}},
+    {"id": "rev-telex-limit-012-path-depth-one-over", "operation": "diagnostics", "input": {"version": 2, "nodes": "tagged", "limits": {"max_path_depth": 1}, "telex": "telex.aes=2\nprofile=aes.partial.v1\n\npath=$.a.b\nkind=NumberLiteral\nvalue=1\n"}, "expected": {"ok": true, "result": {"valid": false, "profile": "aes.partial.v1", "diagnostic_codes": ["AES_LIMIT_EXCEEDED"]}, "errors": [], "warnings": []}},
+    {"id": "rev-telex-limit-013-path-characters-at-limit", "operation": "diagnostics", "input": {"version": 2, "nodes": "tagged", "limits": {"max_path_characters": 5}, "telex": "telex.aes=2\nprofile=aes.partial.v1\n\npath=$.a.b\nkind=NumberLiteral\nvalue=1\n"}, "expected": {"ok": true, "result": {"valid": true, "profile": "aes.partial.v1", "diagnostic_codes": []}, "errors": [], "warnings": []}},
+    {"id": "rev-telex-limit-014-path-characters-one-over", "operation": "diagnostics", "input": {"version": 2, "nodes": "tagged", "limits": {"max_path_characters": 4}, "telex": "telex.aes=2\nprofile=aes.partial.v1\n\npath=$.a.b\nkind=NumberLiteral\nvalue=1\n"}, "expected": {"ok": true, "result": {"valid": false, "profile": "aes.partial.v1", "diagnostic_codes": ["AES_LIMIT_EXCEEDED"]}, "errors": [], "warnings": []}},
+    {"id": "rev-telex-empty-key-validate", "operation": "diagnostics", "input": {"version": 2, "nodes": "tagged", "telex": "telex.aes=2\n\npath=$.[\"\"]\nkind=StringLiteral\nvalue=\n\npath=$.[\"\"].@.[\"\"]\nkind=StringLiteral\nvalue=meta\n"}, "expected": {"ok": true, "result": {"valid": true, "profile": "aes.complete.v1", "diagnostic_codes": []}, "errors": [], "warnings": []}}
+  ]
+}

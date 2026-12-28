@@ -1,0 +1,36 @@
+{
+  "meta": {
+    "lane": "finalize-map",
+    "snapshot_id": "finalize-map-cts-v1-snapshot-0.2",
+    "spec_snapshot_id": "finalize-map-specs-v1-snapshot-0.2",
+    "specification_revision": "9851c5319e0eda730e451bd2a32d535c3f0c854f",
+    "specification_manifest_sha256": "f0f035b0d44037e819a24136f7e5310be8d00b709be827a90fb5235033c0f238",
+    "sut_protocol": "cts.protocol.v2",
+    "status": "experimental",
+    "conformance": {
+      "surface": "experimental",
+      "experimental_default": "exclude"
+    },
+    "expected_test_count": 8,
+    "operations": {
+      "project": 3,
+      "materialize": 5
+    }
+  },
+  "suites": [
+    {
+      "id": "hp-finalize-map",
+      "file": "snapshots/0.2/finalize-map/hp-finalize-map.json",
+      "content_sha256": "127ce3c506243bf5ebd4590ebfa8c43dd762f06d45a16bb20352a538f13f556a",
+      "test_count": 3,
+      "exclude_tests": []
+    },
+    {
+      "id": "finalize-map-payload",
+      "file": "snapshots/0.2/finalize-map/finalize-map-payload.json",
+      "content_sha256": "e9b12cd6a9194c0ccdd5e903e0922a07625d4951115dad6ad4b461ebd134b2cf",
+      "test_count": 5,
+      "exclude_tests": []
+    }
+  ]
+}

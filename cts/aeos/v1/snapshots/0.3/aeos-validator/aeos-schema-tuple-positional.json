@@ -1,0 +1,7 @@
+{
+  "id": "aeos-schema-tuple-positional",
+  "tests": [
+    {"id": "rev-aeos-tuple-positional-types-pass", "operation": "constraints", "input": {"aes": [{"path": {"segments": [{"type": "root"}, {"type": "member", "key": "coords"}]}, "key": "coords", "value": {"type": "TupleLiteral", "elements": [{"type": "NumberLiteral", "raw": "12", "value": "12"}, {"type": "NumberLiteral", "raw": "34", "value": "34"}], "raw": "(12,34)"}, "span": [0, 7]}], "schema_json": "{\"rules\":[{\"path\":\"$.coords[0]\",\"constraints\":{\"kind\":\"NumberLiteral\",\"number_form\":\"integer\"}},{\"path\":\"$.coords[1]\",\"constraints\":{\"kind\":\"NumberLiteral\",\"number_form\":\"integer\"}}]}", "options": {"mode": "v1"}}, "expected": {"ok": true, "errors": [], "warnings": [], "result": {}}},
+    {"id": "rev-aeos-tuple-positional-types-fail", "operation": "constraints", "input": {"aes": [{"path": {"segments": [{"type": "root"}, {"type": "member", "key": "coords"}]}, "key": "coords", "value": {"type": "TupleLiteral", "elements": [{"type": "NumberLiteral", "raw": "12", "value": "12"}, {"type": "StringLiteral", "raw": "\"north\"", "value": "north"}], "raw": "(12,\"north\")"}, "span": [10, 22]}], "schema_json": "{\"rules\":[{\"path\":\"$.coords[1]\",\"constraints\":{\"kind\":\"NumberLiteral\",\"number_form\":\"integer\"}}]}", "options": {"mode": "v1"}}, "expected": {"ok": false, "errors": [{"path": "$.coords[1]", "code": "tuple_element_kind_mismatch", "phase": "schema_validation", "span": [10, 22]}], "warnings": [], "result": {"guarantees": {}}}}
+  ]
+}

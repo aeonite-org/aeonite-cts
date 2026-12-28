@@ -1,0 +1,19 @@
+{
+  "source_revision": "5f76945c5929a312e8d2ee7d4a071c674c9d9132",
+  "snapshot_id": "inspect-json-cts-v1-snapshot-0.2",
+  "sources": [
+    {"manifest": "cts/header-prose/downstream/downstream.v1.next.json", "snapshot_id": "inspect-header-prose-cts-v1-snapshot-0.1", "count": 5, "disposition": "carry", "suites": ["hp-inspect"], "sha256": "c712971fe9ac7df2911ecbb4031e5304ad53aba093f7ef9bdcc2e7e6bb703fbf"},
+    {"manifest": "cts/inspect/v1/inspect-json-cts.v1.json", "snapshot_id": "inspect-json-cts-v1-snapshot-0.1", "count": 6, "sha256": "b28bdf5f4a0a8702a5329d202e41483207738c89d9df3ea4dbaa443cbf4caeb4"}
+  ],
+  "cases": [
+    {"sources": [1], "suite": "inspect-json-baseline", "case": "inspect-json-001-string-metadata-preserved", "requirement": "Inspect JSON preserves delimiter choice, raw payload, and trimtick metadata for surfaced strings", "disposition": "migrate", "reason": "Inspect established event values and both modes. Raw spelling, delimiters and synthetic headers belong to the previous native JSON view.", "successors": ["rev-inspect-inspect-json-001-string-metadata-preserved"]},
+    {"sources": [1], "suite": "inspect-json-baseline", "case": "inspect-json-002-number-radix-and-encoding-values-normalized", "requirement": "Inspect JSON preserves raw lexemes while surfacing normalized or payload-only semantic values", "disposition": "migrate", "reason": "Inspect established event values and both modes. Raw spelling, delimiters and synthetic headers belong to the previous native JSON view.", "successors": ["rev-inspect-inspect-json-002-number-radix-and-encoding-values-normalized"]},
+    {"sources": [1], "suite": "inspect-json-baseline", "case": "inspect-json-002b-tokenized-structured-header", "requirement": "Inspect JSON treats tokenized structured headers as header fields and surfaces only payload events", "disposition": "migrate", "reason": "Inspect established event values and both modes. Raw spelling, delimiters and synthetic headers belong to the previous native JSON view.", "successors": ["rev-inspect-inspect-json-002b-tokenized-structured-header"]},
+    {"sources": [1], "suite": "inspect-json-baseline", "case": "inspect-json-003-control-bytes-remain-json-safe", "requirement": "Inspect JSON remains parseable and preserves control-byte string content via JSON-safe escapes", "disposition": "migrate", "reason": "Inspect established event values and both modes. Raw spelling, delimiters and synthetic headers belong to the previous native JSON view.", "successors": ["rev-inspect-inspect-json-003-control-bytes-remain-json-safe"]},
+    {"sources": [1], "suite": "inspect-json-baseline", "case": "inspect-json-004-hex-value-is-payload-only", "requirement": "Inspect JSON preserves raw hex spelling while surfacing payload-only semantic value without the sigil", "disposition": "migrate", "reason": "Inspect established event values and both modes. Raw spelling, delimiters and synthetic headers belong to the previous native JSON view.", "successors": ["rev-inspect-inspect-json-004-hex-value-is-payload-only"]},
+    {"sources": [1], "suite": "inspect-json-baseline", "case": "inspect-json-005-toggle-surfaced-value-stays-lexical", "requirement": "Inspect JSON keeps surfaced toggle values lexical even though finalized JSON materializes them as booleans", "disposition": "migrate", "reason": "Inspect established event values and both modes. Raw spelling, delimiters and synthetic headers belong to the previous native JSON view.", "successors": ["rev-inspect-inspect-json-005-toggle-surfaced-value-stays-lexical"]}
+  ],
+  "supplementary": [
+
+  ]
+}

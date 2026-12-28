@@ -1,0 +1,7 @@
+{
+  "id": "limits-scalar-limits",
+  "tests": [
+    {"id": "rev-limits-core-limits-017-string-codepoints-at-limit", "operation": "compile", "input": {"source": "a = \"xy\"", "max_string_codepoints": 2}, "expected": {"result": {"events": [{"path": "$.a", "kind": "StringLiteral", "value": "xy"}]}, "ok": true, "errors": [], "warnings": []}},
+    {"id": "rev-limits-core-limits-018-string-codepoints-one-over", "operation": "compile", "input": {"source": "a = \"xy\"", "max_string_codepoints": 1}, "expected": {"result": null, "ok": false, "errors": [{"code": "max_string_codepoints"}], "warnings": []}}
+  ]
+}

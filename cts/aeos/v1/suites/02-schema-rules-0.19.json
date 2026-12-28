@@ -1,0 +1,109 @@
+{
+  "meta": {
+    "suite_id": "schema-rules",
+    "spec_refs": ["sources/aeos/v1/AEOS-spec-v1.aeon#schemarule"],
+    "constraint_primitives": ["schema-rule-validation"]
+  },
+  "id": "schema-rules",
+  "title": "Schema Rule Validation",
+  "tests": [
+    {
+      "id": "schema-001",
+      "description": "Duplicate rule paths are rejected",
+      "input": {
+        "aes": [],
+        "schema": {
+          "rules": [
+            {
+              "path": "$.a",
+              "constraints": {
+                "kind": "StringLiteral"
+              }
+            },
+            {
+              "path": "$.a",
+              "constraints": {
+                "kind": "NumberLiteral", "number_form": "integer"
+              }
+            }
+          ]
+        }
+      },
+      "expected": {
+        "ok": false,
+        "errors": [
+          {
+            "path": "$.a",
+            "code": "duplicate_rule_path",
+            "phase": "schema_validation",
+            "span": null
+          }
+        ],
+        "warnings": [],
+        "guarantees": {}
+      }
+    },
+    {
+      "id": "schema-002",
+      "description": "Unknown constraint keys are rejected",
+      "input": {
+        "aes": [],
+        "schema": {
+          "rules": [
+            {
+              "path": "$.a",
+              "constraints": {
+                "unknown_key": true
+              }
+            }
+          ]
+        }
+      },
+      "expected": {
+        "ok": false,
+        "errors": [
+          {
+            "path": "$.a",
+            "code": "unknown_constraint_key",
+            "phase": "schema_validation",
+            "span": null
+          }
+        ],
+        "warnings": [],
+        "guarantees": {}
+      }
+    },
+    {
+      "id": "schema-003",
+      "description": "allow_unspecified_radix must be boolean",
+      "input": {
+        "aes": [],
+        "schema": {
+          "rules": [
+            {
+              "path": "$.bits",
+              "constraints": {
+                "kind": "RadixLiteral",
+                "radix": 2,
+                "allow_unspecified_radix": "yes"
+              }
+            }
+          ]
+        }
+      },
+      "expected": {
+        "ok": false,
+        "errors": [
+          {
+            "path": "$.bits",
+            "code": "unknown_constraint_key",
+            "phase": "schema_validation",
+            "span": null
+          }
+        ],
+        "warnings": [],
+        "guarantees": {}
+      }
+    }
+  ]
+}

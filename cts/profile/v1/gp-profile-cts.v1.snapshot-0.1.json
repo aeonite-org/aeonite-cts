@@ -1,0 +1,36 @@
+{
+  "meta": {
+    "lane": "profile",
+    "snapshot_id": "gp-profile-cts-v1-snapshot-0.1",
+    "spec_snapshot_id": "gp-profile-specs-v1-snapshot-0.1",
+    "specification_revision": "9851c5319e0eda730e451bd2a32d535c3f0c854f",
+    "specification_manifest_sha256": "f0f035b0d44037e819a24136f7e5310be8d00b709be827a90fb5235033c0f238",
+    "sut_protocol": "cts.protocol.v2",
+    "status": "experimental",
+    "conformance": {
+      "surface": "experimental",
+      "experimental_default": "exclude"
+    },
+    "expected_test_count": 24,
+    "operations": {
+      "validate": 4,
+      "admission": 20
+    }
+  },
+  "suites": [
+    {
+      "id": "hp-profile",
+      "file": "snapshots/0.1/gp-profile/hp-profile.json",
+      "content_sha256": "0a80dd98a47bb84bb9551e68d1faea50b02bb4fad38e6c60a3db8bc630dc83bc",
+      "test_count": 4,
+      "exclude_tests": []
+    },
+    {
+      "id": "profile-admission",
+      "file": "snapshots/0.1/gp-profile/profile-admission.json",
+      "content_sha256": "9fc64680f7f2e7405beadd54069aa0dc23912993b7011dead697d3796c91a8ee",
+      "test_count": 20,
+      "exclude_tests": []
+    }
+  ]
+}

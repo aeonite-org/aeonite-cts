@@ -105,7 +105,7 @@ jobs:
         uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
         with:
           repository: aeonite-org/aeonite-specs
-          ref: e772651a6e2c4ad3c0ce4651d116da7e1bc696d0
+          ref: 9851c5319e0eda730e451bd2a32d535c3f0c854f
           path: aeos-property-specs
 
       - name: Checkout known-offset snapshot and working specification dependency
@@ -152,6 +152,18 @@ jobs:
           repository: aeonite-org/aeonite-specs
           ref: 6ff3df3916ccb33beb8ad2a57982e69283674c77
           path: header-prose-specs
+
+      - name: Checkout paired specification snapshots
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          repository: aeonite-org/aeonite-specs
+          ref: 9851c5319e0eda730e451bd2a32d535c3f0c854f
+          path: header-prose-snapshots
+
+      - name: Check all 23 immutable CTS candidates
+        run: |
+          python3 runners/run_header_prose.py --lane all --snapshot all --specs-root ../header-prose-snapshots --check
+          python3 runners/run_downstream.py --lane all --snapshot all --specs-root ../header-prose-snapshots --check
 
       - name: Check header and prose targets against merged specifications
         run: |

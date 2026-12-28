@@ -1,0 +1,7 @@
+{
+  "id": "aeos-schema-tuple-arity",
+  "tests": [
+    {"id": "rev-aeos-tuple-arity-exact-pass", "operation": "constraints", "input": {"aes": [{"path": {"segments": [{"type": "root"}, {"type": "member", "key": "pair"}]}, "key": "pair", "value": {"type": "TupleLiteral", "elements": [{"type": "StringLiteral", "raw": "\"a\"", "value": "a"}, {"type": "StringLiteral", "raw": "\"b\"", "value": "b"}], "raw": "(\"a\",\"b\")"}, "span": [0, 11]}], "schema_json": "{\"rules\":[{\"path\":\"$.pair\",\"constraints\":{\"container_kind\":\"tuple\",\"length_exact\":2}}]}", "options": {"mode": "v1"}}, "expected": {"ok": true, "errors": [], "warnings": [], "result": {}}},
+    {"id": "rev-aeos-tuple-arity-exact-fail", "operation": "constraints", "input": {"aes": [{"path": {"segments": [{"type": "root"}, {"type": "member", "key": "pair"}]}, "key": "pair", "value": {"type": "TupleLiteral", "elements": [{"type": "StringLiteral", "raw": "\"a\"", "value": "a"}, {"type": "StringLiteral", "raw": "\"b\"", "value": "b"}, {"type": "StringLiteral", "raw": "\"c\"", "value": "c"}], "raw": "(\"a\",\"b\",\"c\")"}, "span": [20, 35]}], "schema_json": "{\"rules\":[{\"path\":\"$.pair\",\"constraints\":{\"container_kind\":\"tuple\",\"length_exact\":2}}]}", "options": {"mode": "v1"}}, "expected": {"ok": false, "errors": [{"path": "$.pair", "code": "TUPLE_ARITY_MISMATCH", "phase": "schema_validation", "span": [20, 35]}], "warnings": [], "result": {"guarantees": {}}}}
+  ]
+}

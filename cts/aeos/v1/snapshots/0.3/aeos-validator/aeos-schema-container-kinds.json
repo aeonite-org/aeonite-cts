@@ -1,0 +1,7 @@
+{
+  "id": "aeos-schema-container-kinds",
+  "tests": [
+    {"id": "rev-aeos-container-kind-list-pass", "operation": "constraints", "input": {"aes": [{"path": {"segments": [{"type": "root"}, {"type": "member", "key": "x"}]}, "key": "x", "value": {"type": "ListLiteral", "elements": [{"type": "NumberLiteral", "raw": "1", "value": "1"}], "raw": "[1]"}, "span": [0, 3]}], "schema_json": "{\"rules\":[{\"path\":\"$.x\",\"constraints\":{\"container_kind\":\"list\"}}]}", "options": {"mode": "v1"}}, "expected": {"ok": true, "errors": [], "warnings": [], "result": {}}},
+    {"id": "rev-aeos-container-kind-tuple-fail", "operation": "constraints", "input": {"aes": [{"path": {"segments": [{"type": "root"}, {"type": "member", "key": "x"}]}, "key": "x", "value": {"type": "ListLiteral", "elements": [{"type": "NumberLiteral", "raw": "1", "value": "1"}, {"type": "NumberLiteral", "raw": "2", "value": "2"}], "raw": "[1,2]"}, "span": [5, 10]}], "schema_json": "{\"rules\":[{\"path\":\"$.x\",\"constraints\":{\"container_kind\":\"tuple\"}}]}", "options": {"mode": "v1"}}, "expected": {"ok": false, "errors": [{"path": "$.x", "code": "WRONG_CONTAINER_KIND", "phase": "schema_validation", "span": [5, 10]}], "warnings": [], "result": {"guarantees": {}}}}
+  ]
+}

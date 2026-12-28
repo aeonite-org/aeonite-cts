@@ -1,0 +1,108 @@
+{
+  "meta": {
+    "suite_id": "tuple-positional",
+    "spec_refs": ["sources/aeos/v1/AEOS-spec-v1.aeon#kind"],
+    "constraint_primitives": ["indexed-position-kind-check", "tuple_element_kind_mismatch"]
+  },
+  "id": "tuple-positional",
+  "title": "Tuple Positional Constraints",
+  "tests": [
+    {
+      "id": "tuple_positional_types_pass",
+      "description": "Indexed tuple element kind checks pass for matching positions",
+      "input": {
+        "aes": [
+          {
+            "path": {
+              "segments": [
+                { "type": "root" },
+                { "type": "member", "key": "coords" }
+              ]
+            },
+            "key": "coords",
+            "value": {
+              "type": "TupleLiteral",
+              "elements": [
+                { "type": "NumberLiteral", "raw": "12", "value": "12" },
+                { "type": "NumberLiteral", "raw": "34", "value": "34" }
+              ],
+              "raw": "(12,34)"
+            },
+            "span": [0, 7]
+          }
+        ],
+        "schema": {
+          "rules": [
+            {
+              "path": "$.coords[0]",
+              "constraints": {
+                "kind": "NumberLiteral", "number_form": "integer"
+              }
+            },
+            {
+              "path": "$.coords[1]",
+              "constraints": {
+                "kind": "NumberLiteral", "number_form": "integer"
+              }
+            }
+          ]
+        }
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "guarantees": {}
+      }
+    },
+    {
+      "id": "tuple_positional_types_fail",
+      "description": "Indexed tuple element kind checks fail with tuple_element_kind_mismatch",
+      "input": {
+        "aes": [
+          {
+            "path": {
+              "segments": [
+                { "type": "root" },
+                { "type": "member", "key": "coords" }
+              ]
+            },
+            "key": "coords",
+            "value": {
+              "type": "TupleLiteral",
+              "elements": [
+                { "type": "NumberLiteral", "raw": "12", "value": "12" },
+                { "type": "StringLiteral", "raw": "\"north\"", "value": "north" }
+              ],
+              "raw": "(12,\"north\")"
+            },
+            "span": [10, 22]
+          }
+        ],
+        "schema": {
+          "rules": [
+            {
+              "path": "$.coords[1]",
+              "constraints": {
+                "kind": "NumberLiteral", "number_form": "integer"
+              }
+            }
+          ]
+        }
+      },
+      "expected": {
+        "ok": false,
+        "errors": [
+          {
+            "path": "$.coords[1]",
+            "code": "tuple_element_kind_mismatch",
+            "phase": "schema_validation",
+            "span": [10, 22]
+          }
+        ],
+        "warnings": [],
+        "guarantees": {}
+      }
+    }
+  ]
+}

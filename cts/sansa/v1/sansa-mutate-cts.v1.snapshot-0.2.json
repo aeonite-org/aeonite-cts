@@ -1,0 +1,52 @@
+{
+  "meta": {
+    "lane": "mutate",
+    "snapshot_id": "sansa-mutate-cts-v1-snapshot-0.2",
+    "spec_snapshot_id": "sansa-mutate-specs-v1-snapshot-0.2",
+    "specification_revision": "9851c5319e0eda730e451bd2a32d535c3f0c854f",
+    "specification_manifest_sha256": "f0f035b0d44037e819a24136f7e5310be8d00b709be827a90fb5235033c0f238",
+    "sut_protocol": "cts.protocol.v2",
+    "status": "experimental",
+    "conformance": {
+      "surface": "experimental",
+      "experimental_default": "exclude"
+    },
+    "expected_test_count": 148,
+    "operations": {
+      "replace": 50,
+      "planning": 28,
+      "application": 18,
+      "validation": 52
+    }
+  },
+  "suites": [
+    {
+      "id": "hp-mutate",
+      "file": "snapshots/0.2/sansa-mutate/hp-mutate.json",
+      "content_sha256": "096a843924914b891cdffd5cbdb980311f7be73989275e03c19cf91a5a3b23c4",
+      "test_count": 50,
+      "exclude_tests": []
+    },
+    {
+      "id": "mutate-planning",
+      "file": "snapshots/0.2/sansa-mutate/mutate-planning.json",
+      "content_sha256": "6dcc09f681d3e81626f1bde405dc43aa7f95c5d26b6d18fd793561a19604d1fe",
+      "test_count": 28,
+      "exclude_tests": []
+    },
+    {
+      "id": "mutate-application",
+      "file": "snapshots/0.2/sansa-mutate/mutate-application.json",
+      "content_sha256": "c11575703f572abfe13b5fc093a3f5dd0496f5e6ad78e9a247887bff2f5e355f",
+      "test_count": 18,
+      "exclude_tests": []
+    },
+    {
+      "id": "mutate-validation",
+      "file": "snapshots/0.2/sansa-mutate/mutate-validation.json",
+      "content_sha256": "f3e9f3923655ae9a60ac5b284bb886a697021702e2196ecbfb79f4e3510e64a0",
+      "test_count": 52,
+      "exclude_tests": []
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "meta": {
+    "lane": "finalize",
+    "snapshot_id": "finalize-json-cts-v1-snapshot-0.2",
+    "spec_snapshot_id": "finalize-json-specs-v1-snapshot-0.2",
+    "specification_revision": "9851c5319e0eda730e451bd2a32d535c3f0c854f",
+    "specification_manifest_sha256": "f0f035b0d44037e819a24136f7e5310be8d00b709be827a90fb5235033c0f238",
+    "sut_protocol": "cts.protocol.v2",
+    "status": "experimental",
+    "conformance": {
+      "surface": "experimental",
+      "experimental_default": "exclude"
+    },
+    "expected_test_count": 24,
+    "operations": {
+      "project": 3,
+      "materialize": 21
+    }
+  },
+  "suites": [
+    {
+      "id": "hp-finalize",
+      "file": "snapshots/0.2/finalize-json/hp-finalize.json",
+      "content_sha256": "c9f98c1f857d1347eedbadeadcb7a21c7950593a5fd0a7a4d24aae7aa81063be",
+      "test_count": 3,
+      "exclude_tests": []
+    },
+    {
+      "id": "finalize-payload",
+      "file": "snapshots/0.2/finalize-json/finalize-payload.json",
+      "content_sha256": "62c1dcaa70125dfd7cfc9deb4ab69f1016ba18225e8e925de4cb2e24bc191220",
+      "test_count": 21,
+      "exclude_tests": []
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "id": "aeos-schema-schema-rules",
+  "tests": [
+    {"id": "rev-aeos-schema-001", "operation": "constraints", "input": {"aes": [], "schema_json": "{\"rules\":[{\"path\":\"$.a\",\"constraints\":{\"kind\":\"StringLiteral\"}},{\"path\":\"$.a\",\"constraints\":{\"kind\":\"NumberLiteral\",\"number_form\":\"integer\"}}]}", "options": {"mode": "v1"}}, "expected": {"ok": false, "errors": [{"path": "$.a", "code": "duplicate_rule_path", "phase": "schema_validation", "span": null}], "warnings": [], "result": {"guarantees": {}}}},
+    {"id": "rev-aeos-schema-002", "operation": "constraints", "input": {"aes": [], "schema_json": "{\"rules\":[{\"path\":\"$.a\",\"constraints\":{\"unknown_key\":true}}]}", "options": {"mode": "v1"}}, "expected": {"ok": false, "errors": [{"path": "$.a", "code": "unknown_constraint_key", "phase": "schema_validation", "span": null}], "warnings": [], "result": {"guarantees": {}}}},
+    {"id": "rev-aeos-schema-003", "operation": "constraints", "input": {"aes": [], "schema_json": "{\"rules\":[{\"path\":\"$.bits\",\"constraints\":{\"kind\":\"RadixLiteral\",\"radix\":2,\"allow_unspecified_radix\":\"yes\"}}]}", "options": {"mode": "v1"}}, "expected": {"ok": false, "errors": [{"path": "$.bits", "code": "unknown_constraint_key", "phase": "schema_validation", "span": null}], "warnings": [], "result": {"guarantees": {}}}}
+  ]
+}

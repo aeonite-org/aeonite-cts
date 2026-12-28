@@ -1,0 +1,6 @@
+{
+  "id": "canonical-reference-contiguity",
+  "tests": [
+    {"id": "snapshot-canonical-address-attr-gap", "operation": "canonicalize", "input": {"source": "a@{lang=\"en\"}=1\nv=~>a.@ .lang", "mode": "transport"}, "expected": {"ok": false, "result": null, "errors": [{"stage": "syntax", "code": "SYNTAX_ERROR", "path": null, "span": [23, 24]}], "warnings": []}}
+  ]
+}

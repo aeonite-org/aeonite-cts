@@ -1,0 +1,6 @@
+{
+  "id": "events-projection",
+  "tests": [
+    {"id": "rev-events-header-without-document-projection", "operation": "read", "input": {"version": 2, "nodes": "tagged", "stream": {"context": {"profile": "aes.partial.v1"}, "events": [{"header": "$.poem", "kind": "ObjectNode"}]}}, "expected": {"ok": false, "result": null, "errors": [{"code": "AES_HEADER_REQUIRES_PROJECTION"}], "warnings": []}}
+  ]
+}
