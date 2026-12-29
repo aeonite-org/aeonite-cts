@@ -1,9 +1,9 @@
 # AEON 1.0 header and prose CTS candidates
 
 **Experimental, opt-in, pending independent review.** The [index](../../../cts/header-prose/snapshots/1/index.json)
-locks 23 individual manifests with 5,691 required cases. Three optional selections add
-56 cases. Use the [paired specification input set](https://github.com/aeonite-org/aeonite-specs/blob/353dbc95b1828d472a05d043d33e34e6716cd2d4/docs/header-prose-spec-snapshots.md)
-at revision `353dbc95b1828d472a05d043d33e34e6716cd2d4`. Each manifest identifies its
+locks 23 individual manifests with 5,711 required cases. Three optional selections add
+56 cases. Use the [paired specification input set](https://github.com/aeonite-org/aeonite-specs/blob/41337024907b03a4072aece87426484b75c68358/docs/header-prose-spec-snapshots.md)
+at revision `41337024907b03a4072aece87426484b75c68358`. Each manifest identifies its
 own marker. All 67 specification inputs share one digest-pinned manifest.
 
 **Promotion is on hold.** A complete run requires every mandatory case with zero skips.
@@ -72,14 +72,14 @@ All selected optional exchanges matched in the listed runtimes.
 | [instruction](../../../cts/header-prose/snapshots/1/instruction.json) | [`sansa-instruction-cts-v1-snapshot-0.3`](../../../cts/sansa/v1/sansa-instruction-cts.v1.snapshot-0.3.json) | 195 | 0 | JavaScript 195 |
 | [mutate](../../../cts/header-prose/snapshots/1/mutate.json) | [`sansa-mutate-cts-v1-snapshot-0.2`](../../../cts/sansa/v1/sansa-mutate-cts.v1.snapshot-0.2.json) | 148 | 0 | JavaScript 148 |
 | [finalize](../../../cts/header-prose/snapshots/1/finalize.json) | [`finalize-json-cts-v1-snapshot-0.2`](../../../cts/finalize/v1/finalize-json-cts.v1.snapshot-0.2.json) | 114 | 0 | TypeScript 114, Rust 114, Python 114 |
-| [finalize-map](../../../cts/header-prose/snapshots/1/finalize-map.json) | [`finalize-map-cts-v1-snapshot-0.2`](../../../cts/finalize-map/v1/finalize-map-cts.v1.snapshot-0.2.json) | 8 | 0 | TypeScript 8, Rust 8, Python 8 |
+| [finalize-map](../../../cts/header-prose/snapshots/1/finalize-map.json) | [`finalize-map-cts-v1-snapshot-0.2`](../../../cts/finalize-map/v1/finalize-map-cts.v1.snapshot-0.2.json) | 28 | 0 | TypeScript 28, Rust 28, Python 28 |
 | [inspect](../../../cts/header-prose/snapshots/1/inspect.json) | [`inspect-json-cts-v1-snapshot-0.2`](../../../cts/inspect/v1/inspect-json-cts.v1.snapshot-0.2.json) | 16 | 0 | TypeScript 16, Rust 16, Python 16 |
 | [limits](../../../cts/header-prose/snapshots/1/limits.json) | [`core-limits-cts-v1-snapshot-0.2`](../../../cts/core/v1/core-limits-cts.v1.snapshot-0.2.json) | 6 | 0 | TypeScript 6, Rust 6, Python 6 |
 | [profile](../../../cts/header-prose/snapshots/1/profile.json) | [`gp-profile-cts-v1-snapshot-0.1`](../../../cts/profile/v1/gp-profile-cts.v1.snapshot-0.1.json) | 24 | 0 | TypeScript 24, Rust 24, Python 24 |
 
 ### Interpretation and remaining work
 
-Local source builds and test adapters matched all 13,269 exchanges across the listed
+Local source builds and test adapters matched all 13,329 exchanges across the listed
 combinations, including 73 optional exchanges. Each case ran in a fresh process.
 There were no skips, comparison differences or adapter failures. The replay record
 pins local adapter and reader content separately from the base commits.
@@ -216,10 +216,15 @@ originating provider alone cannot independently establish the expected value.
   indices under `@sourceItems` for independently selected attributes of omitted
   items. The two keys are reserved only in attribute position. Path-map
   observations retain source coordinates.
-- Outside the replay matrix, selecting `$.a` in the path map for
-  `a = {b = 1, c = 2}` returns just the parent entry in TypeScript. Rust and
-  Python also return both child entries. The current path-map fixtures do
-  not settle the required set of entries for a selected container.
+- Finalize Map selects the union of complete subtrees in source order. Selecting
+  `$.a` in `a = {b = 1, c = 2}` returns `$.a`, `$.a.b` and `$.a.c`. Selecting
+  `$.a.b` alone returns just that entry. Missing paths contribute nothing.
+  Attributes have independent entries. Indexed items retain their original
+  positions and references stay symbolic. Three replacement cases supersede
+  the former ancestor expectations. Twenty new cases cover subtree membership,
+  overlap, ordering, empty selections, quoted keys, nodes and references.
+  The protocol compares the ordered keys. Native tests check the contents
+  of individual entries and the optional lookup operations.
 - The Rust SDK loads the pinned GP prose family and checks authored
   descriptors against the selected profile. All 24 GP cases pass on each
   runtime, including the rejection of a custom argument in a strict list.

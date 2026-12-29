@@ -1,7 +1,7 @@
 {
   "status": "local candidate replay",
-  "index_sha256": "219177f34b5cf67ff7aac843cb679bd2de85cae159471dc995a23e5520e37788",
-  "specification_revision": "353dbc95b1828d472a05d043d33e34e6716cd2d4",
+  "index_sha256": "2a34f22db09c3a24f3d11cefc4a5678eec82686aadd4a45a4f04c333b06e2419",
+  "specification_revision": "41337024907b03a4072aece87426484b75c68358",
   "runtimes": {
     "Node": "24.22.2",
     "Python": "3.14.3",
@@ -9,7 +9,7 @@
   },
   "inputs": {
     "aeon": {
-      "base_revision": "25b6ec75b8131aa6af137556d4af760d34090643",
+      "base_revision": "9860fa9aab509b179fc04bec97251014ebcb1597",
       "adapter_sha256": {
         "implementations/typescript/tools/header-prose-cts.mjs": "a5da21e6141497c735485b05bd58aaf30432975d5872aecb1b426986a7f79edf",
         "implementations/typescript/tools/header-prose-consumers.mjs": "4e2272bf0542f102268508dc4dba89986f68f80fa39335895209ac9c387c5666",
@@ -34,12 +34,12 @@
         "implementations/rust/crates/aeon-core/src/header_prose/records.rs": "33b42daa3300435ee8299aeb3f9a5fa89fca09338c52c007aaa7ba6c93c3fa33",
         "implementations/python/src/aeon/core.py": "41faa000a2cd0e3e8ff9bbf56c044154ea5b3b9e8b897cf55c3aea44bf29797f",
         "implementations/python/src/aeon/aes.py": "271cb13bf46b650b4ca4591ca9bdb21ca7772936e5c13fdb4d7a983be23b9ab5",
-        "implementations/python/src/aeon/portable.py": "3506630cd0e03784432648de5ec0bec64de66cfca71e01ce97dcc67bd65ce649",
+        "implementations/python/src/aeon/portable.py": "b7f9f23a91704ab754b91e0ab03fd3b24aa83f1027cf950302e2dc80f5d69950",
         "implementations/python/src/aeon/api.py": "694b3c69ee64858b0cdab516bbee81a054e98c2c7f61918e1fb1e6e4b7657dfa",
         "implementations/python/src/aeon/cli.py": "9541ed9f679f46d34b7c92254a0295369cb0cc945eb7e62ef129e60c88de0e3f",
         "implementations/typescript/packages/core/src/inspection.ts": "1bdea29de849ba288a298fd28dc69279b12cb29f6c83f64d3bb9ddeeb4a6a3be",
         "implementations/typescript/packages/parser/src/ast.ts": "89a2e37fae08bbfb7613f5ff93030691a41ed2c2431526b440f7c65b0fba0e19",
-        "implementations/typescript/packages/finalize/src/json.ts": "20d556dc30ef6c97cede0a422d5ca299fdc90301a13feaebcb5c1059b130d6f1",
+        "implementations/typescript/packages/finalize/src/json.ts": "8abaa7f6f8c47a2f71b3e092fe2f7ea4ef3a993df8f2cb85ae3294a2ac3a6655",
         "implementations/rust/crates/aeon-core/src/lib.rs": "85cab218b63e8acfb16058d694fb2ed549ef82b1fc8b58db78f8d58659731671",
         "implementations/rust/crates/aeon-core/src/token_parser/sofia.rs": "3e3118a87c99a3ebc8696f486e0ddd5e02faf81a6cd2d15928416feff44f20c6",
         "implementations/rust/crates/aeon-core/src/portable.rs": "cc9e8c6c95a38f480d42e7ca43757e1dec57d83a0e2c11a36ec98a0060b056d8",
@@ -47,9 +47,9 @@
         "implementations/rust/crates/aeon-canonical/src/reference_safe.rs": "7544cd7dec8b24b5d18df98aa578868c74e8b0c99693252999d8ba35df84b7a7",
         "implementations/rust/crates/aeon-sdk/src/lib.rs": "ce72e3482248b7b4084df6ca8e40e6502767138aa63f4bce737f671652b4a310",
         "implementations/rust/crates/aeon-wasm/src/lib.rs": "5d653e6af8a3917cfea10d294d674299e5c3aabcdeefc118ed8c607079ba1f4c",
-        "implementations/rust/crates/aeon-cli/src/main.rs": "c0f9127be90f313107322e6754117363b174b462fbe04075400b359aa2ef9e7a",
-        "implementations/rust/crates/aeon-finalize/src/lib.rs": "ce5c6427efb64502c66a64a1acfc2a6d9639f468428f96114f7a40dd60a4b968",
-        "implementations/python/src/aeon/finalize.py": "b1f3cd3a7b84672ad7680506d71425a9c92dda0e8a6bd3c4dc7a23300b6dfb2a",
+        "implementations/rust/crates/aeon-cli/src/main.rs": "6b1e93b8ed7ab1f34611d3ed4b2c02929660b719e10400997d8f8b30ce6e2283",
+        "implementations/rust/crates/aeon-finalize/src/lib.rs": "b2c4ecb964cebe6bd4ea7f75fb68a1c9a51e27401ba61029c2da9b52e42056df",
+        "implementations/python/src/aeon/finalize.py": "7dd15616e18533dda523d59aa625d33705d22812e58a678784bb3b2cb07b8fa2",
         "implementations/typescript/packages/aes/src/modes.ts": "abf7c0096f5d572ad7b772af496c0a6dbd39718df4996e95d2e477dd7dfd813d",
         "implementations/python/src/aeon/errors.py": "ced2dd337e212da2bccddd814cdeeed4c8756952a63f4ed197d7522acdbb35a2",
         "implementations/rust/crates/aeon-sdk/src/profiles.rs": "3a78afbb88fa1072233a61fae7d54286000c48062055c1fdb761b360e4422783",
@@ -79,16 +79,21 @@
         "implementations/typescript/packages/aeos/src/schema-codec.ts": "d60107c634e3ea5808e0878b552c243317c5d7e15c9437530df1011c74b79a86",
         "implementations/typescript/packages/aeos/src/schema-tools.ts": "2c1b68036951e7061f5e470c40811f0884bc8f04eaeb5dfd5a24d32355e66f88",
         "implementations/typescript/packages/aeos/src/types/schema.ts": "d523f3491d03f29359dd8eba6d58cb3314990e6ca2d5f6c2d93c207df0a5b156",
-        "implementations/typescript/packages/finalize/src/types.ts": "4cf34f14a43436ad907529a647f839677df99ecba2ebaf7ff816e2169cf7b09a",
+        "implementations/typescript/packages/finalize/src/types.ts": "6596fbdcc669f3db3a039034743b374bc868dd2d030bbde1ccddae093714bf90",
         "implementations/python/src/aeon/portable_finalize.py": "52c683e15510f836ef6598daea3f2fbdcd3435b338136dc26e4786ae73f4f6fb",
         "implementations/rust/crates/aeon-core/src/radix.rs": "efe20ed7bd9290c472f0ea6b76fd9d1c94feddc573b1a7670a98410799b998fa",
         "implementations/rust/crates/aeon-finalize/src/portable_json.rs": "6940e19e0407119257c95f3193a26f379cab32ad93707f6b24e24de69dc70ce1",
         "implementations/typescript/packages/finalize/src/portable-json.ts": "91723de7011fe01d395618f713040bd83419792c55bba8e0eb8b3ee22c01ac3f",
-        "implementations/typescript/packages/finalize/src/projection.ts": "742621126b0ead25e8b387d82f0f4192db5c895d6a1110b885dcdbd374fdbdbd",
+        "implementations/typescript/packages/finalize/src/projection.ts": "9c620eddc79f4bdc7be7ee06d87744ad24173b8d2bfd44a3f77256ac9c03a31f",
         "implementations/typescript/packages/aes/src/index.ts": "2cfc8bda16c54f9e5e307ef60896817ca0206742a9b2d70e50f47b37e12eb022",
         "implementations/typescript/packages/aes/src/resolve.ts": "9687fcc7fa4374269d8fc0d864b6302efdced41d353eda0d9e66bfdb68368168",
-        "implementations/typescript/packages/runtime/src/runtime.ts": "e3a3d34a17de09fc59793e55d3877a1968bbb5a280b61dc967fad7b49cc97038",
-        "implementations/typescript/packages/aes/src/materialization.ts": "71eebef301e17fff4e21da11a7e75065d0adf550598effe276d50a4926acc730"
+        "implementations/typescript/packages/runtime/src/runtime.ts": "54d4dcb121d84074fbbdfc117ec5464ec383e334d4f5951334e4e12349ee4785",
+        "implementations/typescript/packages/aes/src/materialization.ts": "71eebef301e17fff4e21da11a7e75065d0adf550598effe276d50a4926acc730",
+        "implementations/python/src/aeon/__init__.py": "4e273ff161131f3e8ceb13d735632e3efd7fed340883bd17513b6ca9bc6c37f7",
+        "implementations/typescript/packages/cli/src/main.ts": "a34d86c9cdc15d275e243917e6027b37bd95ae1488370848eeb525a32fe48b7f",
+        "implementations/typescript/packages/finalize/src/finalize.ts": "bba3ac112b0581db7bf257aead2595476cbac0bd01ebac66f1bad0fc467ab99d",
+        "implementations/typescript/packages/finalize/src/index.ts": "6118a7ac55ecca5439933766e491384155b8799982beaa140b71689ad1307966",
+        "implementations/rust/crates/aeon-finalize/src/map.rs": "158dc38dd2948c1158d5fa1d3e46b371673c7f246e6364705c812657f03d731e"
       }
     },
     "sansa": {
@@ -330,12 +335,12 @@
     },
     {
       "lane": "finalize-map",
-      "mandatory": 8,
+      "mandatory": 28,
       "optional": 0,
       "mandatory_matches": {
-        "TypeScript": 8,
-        "Rust": 8,
-        "Python": 8
+        "TypeScript": 28,
+        "Rust": 28,
+        "Python": 28
       },
       "optional_matches": {}
     },

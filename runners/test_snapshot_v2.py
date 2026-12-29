@@ -28,7 +28,7 @@ class Snapshots(unittest.TestCase):
 
     def test_inventory_and_development_separation(self):
         self.assertEqual(len(TARGETS), 23)
-        self.assertEqual(sum(x["test_count"] for x in self.targets.values()), 5691)
+        self.assertEqual(sum(x["test_count"] for x in self.targets.values()), 5711)
         self.assertEqual(sum(r["test_count"] for x in self.targets.values() for r in x["optional"]), 56)
         for lane, target in self.targets.items():
             with self.subTest(lane=lane):
@@ -87,6 +87,31 @@ class Snapshots(unittest.TestCase):
         for family in ("list", "tuple", "node"):
             sizes = docs[prefix + family + "-order"]["sizes"]
             self.assertEqual(sizes["$children"] if family == "node" else sizes, ["M", "XL"])
+
+    def test_map_selection_has_independent_entries_in_source_order(self):
+        _, rows = load(self.book, "finalize-map")
+        paths = {
+            row["id"].removeprefix("rev-finalize-map-"):
+                [entry["path"] for entry in row["expected"]["result"]["entries"]]
+            for row in rows if row["expected"]["ok"]
+        }
+        address = "$.contact.address"
+        subtree = [address, address + ".city", address + ".postcode"]
+        self.assertEqual(paths["container"], subtree)
+        self.assertEqual(paths["leaf"], [address + ".city"])
+        self.assertEqual(paths["overlap"], [*subtree, "$.status"])
+        self.assertEqual(paths["root"], ["$.contact", "$.contact.name", *subtree, "$.status"])
+        for name in ("empty", "missing", "no-reference-expansion"):
+            self.assertEqual(paths[name], [])
+        for family in ("list", "tuple", "node"):
+            self.assertEqual(paths[family + "-indices"], ["$.sizes[1]", "$.sizes[3]"])
+        self.assertEqual(paths["node-attribute-selection"], ["$.pill.@.id", "$.pill.@.meta.keep"])
+        self.assertEqual(paths["nested-attribute-selection"],
+                         ["$.card.label.@.meta.keep", '$.card.label.@.meta.["x.y"]'])
+        self.assertEqual(paths["symbolic-references"], ["$.copy", "$.link"])
+        for name, entries in paths.items():
+            with self.subTest(case=name):
+                self.assertEqual(len(entries), len(set(entries)))
 
     def test_clone_budget_pairs_change_only_the_limit(self):
         _, rows = load(self.book, "finalize", suite="finalize-clone")
