@@ -17,6 +17,15 @@ class Snapshots(unittest.TestCase):
         cls.book = inventory()
         cls.targets = cls.book["targets"]
 
+    def test_ci_checks_out_paired_specification_revision(self):
+        workflow = (ROOT / ".github/workflows/repo-hygiene.yml").read_text(encoding="utf-8")
+        steps = [step for step in workflow.split("\n      - name: ")
+                 if "path: header-prose-snapshots" in step]
+        self.assertEqual(len(steps), 1)
+        fields = {line.strip() for line in steps[0].splitlines()}
+        self.assertIn("repository: aeonite-org/aeonite-specs", fields)
+        self.assertIn("ref: " + REVISION, fields)
+
     def test_inventory_and_development_separation(self):
         self.assertEqual(len(TARGETS), 23)
         self.assertEqual(sum(x["test_count"] for x in self.targets.values()), 5691)
