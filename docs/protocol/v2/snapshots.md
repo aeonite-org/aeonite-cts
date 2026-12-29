@@ -1,9 +1,9 @@
 # AEON 1.0 header and prose CTS candidates
 
 **Experimental, opt-in, pending independent review.** The [index](../../../cts/header-prose/snapshots/1/index.json)
-locks 23 individual manifests with 5,711 required cases. Three optional selections add
-56 cases. Use the [paired specification input set](https://github.com/aeonite-org/aeonite-specs/blob/41337024907b03a4072aece87426484b75c68358/docs/header-prose-spec-snapshots.md)
-at revision `41337024907b03a4072aece87426484b75c68358`. Each manifest identifies its
+locks 23 individual manifests with 5,771 required cases. Three optional selections add
+56 cases. Use the [paired specification input set](https://github.com/aeonite-org/aeonite-specs/blob/d1ca963f2b39622c6ac96543c4f8c3d8791eeae1/docs/header-prose-spec-snapshots.md)
+at revision `d1ca963f2b39622c6ac96543c4f8c3d8791eeae1`. Each manifest identifies its
 own marker. All 67 specification inputs share one digest-pinned manifest.
 
 **Promotion is on hold.** A complete run requires every mandatory case with zero skips.
@@ -57,10 +57,10 @@ All selected optional exchanges matched in the listed runtimes.
 | [annotations](../../../cts/header-prose/snapshots/1/annotations.json) | [`annotation-stream-cts-v1-snapshot-0.2`](../../../cts/annotations/v1/annotation-stream-cts.v1.snapshot-0.2.json) | 44 | 0 | TypeScript 44, Rust 44, Python 44 |
 | [aes](../../../cts/header-prose/snapshots/1/aes.json) | [`aes-cts-v1-snapshot-0.8`](../../../cts/aes/v1/aes-cts.v1.snapshot-0.8.json) | 815 | 0 | TypeScript 815, Rust 815, Python 815 |
 | [canonical](../../../cts/header-prose/snapshots/1/canonical.json) | [`canonical-cts-v1-snapshot-0.6`](../../../cts/canonical/v1/canonical-cts.v1.snapshot-0.6.json) | 785 | 0 | TypeScript 785, Rust 785, Python 785 |
-| [events](../../../cts/header-prose/snapshots/1/events.json) | [`aes-events-cts-v1-snapshot-0.3`](../../../cts/aes/v1/aes-events-cts.v1.snapshot-0.3.json) | 149 | 0 | JavaScript 149 |
-| [telex](../../../cts/header-prose/snapshots/1/telex.json) | [`telex-cts-v1-snapshot-0.3`](../../../cts/telex/v1/telex-cts.v1.snapshot-0.3.json) | 145 | 0 | JavaScript 145 |
-| [film](../../../cts/header-prose/snapshots/1/film.json) | [`film-cts-v1-snapshot-0.5`](../../../cts/film/v1/film-cts.v1.snapshot-0.5.json) | 224 | 0 | JavaScript 224 |
-| [note](../../../cts/header-prose/snapshots/1/note.json) | [`note-cts-v2-snapshot-0.1`](../../../cts/note/v2/note-cts.v2.snapshot-0.1.json) | 450 | 0 | Rust 450 |
+| [events](../../../cts/header-prose/snapshots/1/events.json) | [`aes-events-cts-v1-snapshot-0.3`](../../../cts/aes/v1/aes-events-cts.v1.snapshot-0.3.json) | 149 | 0 | JavaScript 149, Rust 149 |
+| [telex](../../../cts/header-prose/snapshots/1/telex.json) | [`telex-cts-v1-snapshot-0.3`](../../../cts/telex/v1/telex-cts.v1.snapshot-0.3.json) | 145 | 0 | JavaScript 145, Rust 145 |
+| [film](../../../cts/header-prose/snapshots/1/film.json) | [`film-cts-v1-snapshot-0.5`](../../../cts/film/v1/film-cts.v1.snapshot-0.5.json) | 224 | 0 | JavaScript 224, Rust 224 |
+| [note](../../../cts/header-prose/snapshots/1/note.json) | [`note-cts-v2-snapshot-0.1`](../../../cts/note/v2/note-cts.v2.snapshot-0.1.json) | 510 | 0 | Rust 510 |
 | [integrity](../../../cts/header-prose/snapshots/1/integrity.json) | [`integrity-cts-v1-snapshot-0.1`](../../../cts/integrity/v1/integrity-cts.v1.snapshot-0.1.json) | 66 | 0 | TypeScript 66, Rust 66, Python 66 |
 | [aeos](../../../cts/header-prose/snapshots/1/aeos.json) | [`aeos-validator-cts-v1-snapshot-0.3`](../../../cts/aeos/v1/aeos-validator-cts.v1.snapshot-0.3.json) | 295 | 0 | TypeScript 295, Rust 295, Python 295 |
 | [poem](../../../cts/header-prose/snapshots/1/poem.json) | [`poem-cts-v1-snapshot-0.3`](../../../cts/poem/v1/poem-cts.v1.snapshot-0.3.json) | 44 | 0 | TypeScript 44, Rust 44 |
@@ -79,10 +79,13 @@ All selected optional exchanges matched in the listed runtimes.
 
 ### Interpretation and remaining work
 
-Local source builds and test adapters matched all 13,329 exchanges across the listed
+Local source builds and test adapters matched all 13,907 exchanges across the listed
 combinations, including 73 optional exchanges. Each case ran in a fresh process.
 There were no skips, comparison differences or adapter failures. The replay record
 pins local adapter and reader content separately from the base commits.
+The full replay covers all 23 targets, including the 510 Note cases and
+all 149 Events, 145 Telex and 224 Film cases in both JavaScript and Rust.
+The Note adapter keeps the raw hexadecimal spelling from the revised Core literal.
 Some new observations were captured from a provider and checked
 against historical expectations and sibling runtimes where available. Replay by the
 originating provider alone cannot independently establish the expected value.
@@ -228,10 +231,25 @@ originating provider alone cannot independently establish the expected value.
 - The Rust SDK loads the pinned GP prose family and checks authored
   descriptors against the selected profile. All 24 GP cases pass on each
   runtime, including the rejection of a custom argument in a strict list.
-- Rust Events, Telex and Film separately passed 86, 74 and 79 scoped cases.
-  Its complete-record adapter lacks the separate parser and diagnostic operations.
-  These partial results are excluded from the table totals. Rust integrity used
-  the AEON adapter for GP and the AES adapter for structural integrity.
+- Rust and JavaScript match all 62 Events diagnostic cases, including
+  repeated codes. In a partial body, a head without a value reports
+  `AES_MISSING_VALUE` before checking its placement. In a complete body
+  a record at `$` fails both address and parent checks. An empty member
+  at `$.[""]` remains valid. No expected observations changed.
+- Both Telex adapters match all 37 parsing, 29 canonicalization and five
+  diagnostic cases as well as the 74 read, write and cycle cases. Syntax
+  observations preserve explicit context and the canonical spelling flag.
+  Canonicalization validates the selected mapping and enforces input and
+  output limits. Record diagnostics preserve the effective profile and
+  repeated codes.
+- Both Film adapters match 105 decode, 21 encode, 11 re-encode and eight
+  transcode cases alongside the 79 read, write and cycle cases. The Rust
+  adapter passes registered fields through validation and reports physical
+  Film errors with byte locations when requested. AES failures retain their
+  diagnostic codes. Transcoding reads the encoded Film bytes before emitting
+  Telex.
+- Rust integrity used the AEON adapter for GP and the AES adapter for
+  structural integrity.
   No installed-package, network settlement or deployed signer qualification is implied.
 
 ## Reconciliation
@@ -265,12 +283,21 @@ selections and split successors make these counts unsuitable for addition.
   collisions, indexed repetition, direct children, reference resolution, lossless
   selection, digest inputs and canonical replay. A missing tag and an empty wrapper
   are syntax errors at different tokens. Events rejects absence and mismatch.
-  The indexed head-slot control selects `AES_INVALID_NODE_HEAD` for a non-head child.
-  The former target used `AES_INCOMPATIBLE_PARENT`. Review this choice before promotion.
+  Under the tagged mapping, `<item("Hello")>` has its first child at `$.item[0]`.
+  The complete indexed controls 008 and 009 require `AES_INVALID_NODE_HEAD`
+  for either a misplaced head or a non-head in a head position (Events §9.1).
+  Neither adds `AES_INCOMPATIBLE_PARENT` for the same violation. Historical
+  case 009 retains its original `AES_INCOMPATIBLE_PARENT` expectation.
 - The 37 separate header-cutover cases distinguish revised projection from offline
   mapping conversion. The Note supplement accounts for 63 wire vectors and 23 documents.
-  Recheck the unsigned index with a valid reference kind. Empty header presence is
-  invalid in Note 2. Note and POEM retain their specified indexed interchange.
+  The historical `unsigned` wire vector uses the invalid reference kind `~`.
+  Its Note 2 successor rejects the document. The inherited pointer maximum
+  and `note-index-boundaries` together check both `clone` and `pointer` in
+  both profiles. Compare the exact decimal index and wire bytes on read and
+  write for zero, 2⁵³ − 1, 2⁵³, 2⁵³ + 1, 2⁶³ − 1, 2⁶³ and 2⁶⁴ − 1.
+  Reject 2⁶⁴ at writer input before converting to a fixed-width index.
+  Reject `~` at index zero on read and write to isolate the kind error.
+  Empty header presence is invalid in Note 2. Note and POEM retain their specified indexed interchange.
   POEM binding 2 tests ordered envelope fields, framing, policy and delivery.
   Earlier connection, acknowledgement and timeout qualification stays separate.
 - Combined `SANSA.Query` takes 242 mandatory parser/evaluator inputs and 20 development
