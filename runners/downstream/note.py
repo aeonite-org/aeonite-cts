@@ -6,7 +6,7 @@ from .carriers import STRING, NUMBER, PROSE, event, film, stream, telex
 # Only the records used here. Tag 30 contains established prose.
 FIELDS = {1: "?n *n", 2: "*n", 3: "t n", 4: "t ?t ?t *n n", 5: "t n",
           6: "?t ?t ?n *n *n", 7: "?t ?t *n n", 8: "t", 12: "t", 14: "t",
-          23: "t ?t **n ?t *n", 24: "*n", 25: "*n", 26: "*n", 30: "t"}
+          23: "t ?t **n ?t *n", 24: "*n", 25: "*n", 26: "*n", 27: "t *n", 29: "u", 30: "t"}
 
 
 def positional(x, field="n"):
@@ -15,6 +15,8 @@ def positional(x, field="n"):
     if field.startswith("*"):
         assert len(x) < 128
         return bytes([len(x)]) + b"".join(positional(i, field[1:]) for i in x)
+    if field == "u":
+        return struct.pack("<Q", int(x))
     if field == "t":
         raw = x.encode()
         assert len(raw) < 128

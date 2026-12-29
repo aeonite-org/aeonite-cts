@@ -28,7 +28,7 @@ class Snapshots(unittest.TestCase):
 
     def test_inventory_and_development_separation(self):
         self.assertEqual(len(TARGETS), 23)
-        self.assertEqual(sum(x["test_count"] for x in self.targets.values()), 5711)
+        self.assertEqual(sum(x["test_count"] for x in self.targets.values()), 5771)
         self.assertEqual(sum(r["test_count"] for x in self.targets.values() for r in x["optional"]), 56)
         for lane, target in self.targets.items():
             with self.subTest(lane=lane):
@@ -46,6 +46,38 @@ class Snapshots(unittest.TestCase):
                 self.assertEqual(len(cases), target["test_count"])
         self.assertEqual(len(header_prose.load_target("core")[1]), 276)
         self.assertEqual(len(downstream.load_target("query")[1]), 20)
+
+    def test_note_reference_index_boundaries(self):
+        # Include the original valid pointer maximum from note-inherited.
+        _, cases = load(self.book, "note")
+        selected = [t for t in cases if t["id"].startswith(
+            ("snapshot-note-index-", "snapshot-note-u64-"))]
+        self.assertEqual(len(selected), 64)
+        actual = {(t["operation"], json.dumps(t["input"], sort_keys=True)): t["expected"]
+                  for t in selected}
+
+        def check(op, profile, fixture, result):
+            key = op, json.dumps(dict(profile=profile, **fixture), sort_keys=True)
+            self.assertEqual(actual.pop(key), dict(
+                ok=result is not None, result=result, warnings=[],
+                errors=[] if result is not None else [{"code": "document"}]))
+
+        def tree(kind, n):
+            return [1, None, [[4, "x", None, None, [], [27, kind, [[29, str(n)]]]]]]
+
+        for profile in (1, 2):
+            for kind in ("clone", "pointer"):
+                for n in (0, 2**53 - 1, 2**53, 2**53 + 1, 2**63 - 1, 2**63, 2**64 - 1):
+                    value = tree(kind, n)
+                    wire = dict(bytes_hex=downstream.note.note(value, profile))
+                    check("write", profile, {"tree": value}, wire)
+                    check("read", profile, wire, {"tree": value})
+                # Overflow exists at the writer boundary only.
+                check("write", profile, {"tree": tree(kind, 2**64)}, None)
+            invalid = tree("~", 0)
+            check("write", profile, {"tree": invalid}, None)
+            check("read", profile, {"bytes_hex": downstream.note.note(invalid, profile)}, None)
+        self.assertFalse(actual)
 
     def test_aeos_candidate_dependencies_and_vocabulary(self):
         root = ROOT / "cts/aeos/v1"

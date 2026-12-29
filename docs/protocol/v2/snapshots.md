@@ -1,7 +1,7 @@
 # AEON 1.0 header and prose CTS candidates
 
 **Experimental, opt-in, pending independent review.** The [index](../../../cts/header-prose/snapshots/1/index.json)
-locks 23 individual manifests with 5,711 required cases. Three optional selections add
+locks 23 individual manifests with 5,771 required cases. Three optional selections add
 56 cases. Use the [paired specification input set](https://github.com/aeonite-org/aeonite-specs/blob/276dd88be774194280e0b8fc10bf71910faf7e57/docs/header-prose-spec-snapshots.md)
 at revision `276dd88be774194280e0b8fc10bf71910faf7e57`. Each manifest identifies its
 own marker. All 67 specification inputs share one digest-pinned manifest.
@@ -60,7 +60,7 @@ All selected optional exchanges matched in the listed runtimes.
 | [events](../../../cts/header-prose/snapshots/1/events.json) | [`aes-events-cts-v1-snapshot-0.3`](../../../cts/aes/v1/aes-events-cts.v1.snapshot-0.3.json) | 149 | 0 | JavaScript 149 |
 | [telex](../../../cts/header-prose/snapshots/1/telex.json) | [`telex-cts-v1-snapshot-0.3`](../../../cts/telex/v1/telex-cts.v1.snapshot-0.3.json) | 145 | 0 | JavaScript 145 |
 | [film](../../../cts/header-prose/snapshots/1/film.json) | [`film-cts-v1-snapshot-0.5`](../../../cts/film/v1/film-cts.v1.snapshot-0.5.json) | 224 | 0 | JavaScript 224 |
-| [note](../../../cts/header-prose/snapshots/1/note.json) | [`note-cts-v2-snapshot-0.1`](../../../cts/note/v2/note-cts.v2.snapshot-0.1.json) | 450 | 0 | Rust 450 |
+| [note](../../../cts/header-prose/snapshots/1/note.json) | [`note-cts-v2-snapshot-0.1`](../../../cts/note/v2/note-cts.v2.snapshot-0.1.json) | 510 | 0 | Rust 510 |
 | [integrity](../../../cts/header-prose/snapshots/1/integrity.json) | [`integrity-cts-v1-snapshot-0.1`](../../../cts/integrity/v1/integrity-cts.v1.snapshot-0.1.json) | 66 | 0 | TypeScript 66, Rust 66, Python 66 |
 | [aeos](../../../cts/header-prose/snapshots/1/aeos.json) | [`aeos-validator-cts-v1-snapshot-0.3`](../../../cts/aeos/v1/aeos-validator-cts.v1.snapshot-0.3.json) | 295 | 0 | TypeScript 295, Rust 295, Python 295 |
 | [poem](../../../cts/header-prose/snapshots/1/poem.json) | [`poem-cts-v1-snapshot-0.3`](../../../cts/poem/v1/poem-cts.v1.snapshot-0.3.json) | 44 | 0 | TypeScript 44, Rust 44 |
@@ -79,14 +79,15 @@ All selected optional exchanges matched in the listed runtimes.
 
 ### Interpretation and remaining work
 
-Local source builds and test adapters matched all 13,329 exchanges across the listed
+Local source builds and test adapters matched all 13,389 exchanges across the listed
 combinations, including 73 optional exchanges. Each case ran in a fresh process.
 There were no skips, comparison differences or adapter failures. The replay record
 pins local adapter and reader content separately from the base commits.
-After the indexed-head clarification, all 149 Events cases were replayed.
+After the indexed-head clarification and Note boundary expansion, all 149
+Events cases and all 510 Note cases were replayed.
 The other lanes retain their results from [the previous index](https://github.com/aeonite-org/aeonite-cts/blob/a1db570d8ebf0883fc3061b75a21261c32ab09a5/cts/header-prose/snapshots/1/index.json).
-Only specification pins changed in the 23 manifests. Suite bytes, expected
-observations and runtime inputs are unchanged.
+The Note manifest adds 60 cases. The other 22 manifests changed only
+their specification pins. Runtime inputs and prior expectations are unchanged.
 Some new observations were captured from a provider and checked
 against historical expectations and sibling runtimes where available. Replay by the
 originating provider alone cannot independently establish the expected value.
@@ -232,8 +233,11 @@ originating provider alone cannot independently establish the expected value.
 - The Rust SDK loads the pinned GP prose family and checks authored
   descriptors against the selected profile. All 24 GP cases pass on each
   runtime, including the rejection of a custom argument in a strict list.
-- Rust Events, Telex and Film separately passed 86, 74 and 79 scoped cases.
-  Its complete-record adapter lacks the separate parser and diagnostic operations.
+- The Rust adapter separately matched 87/149 Events, 74/145 Telex and 79/224
+  Film cases. These include all read, write, cycle and Events validate requests.
+  The remaining 278 requests returned an unsupported operation. They cover Events
+  diagnostics, Telex parsing, canonicalization and diagnostics, and Film decoding,
+  encoding, re-encoding and transcoding observations.
   These partial results are excluded from the table totals. Rust integrity used
   the AEON adapter for GP and the AES adapter for structural integrity.
   No installed-package, network settlement or deployed signer qualification is implied.
@@ -276,8 +280,14 @@ selections and split successors make these counts unsuitable for addition.
   case 009 retains its original `AES_INCOMPATIBLE_PARENT` expectation.
 - The 37 separate header-cutover cases distinguish revised projection from offline
   mapping conversion. The Note supplement accounts for 63 wire vectors and 23 documents.
-  Recheck the unsigned index with a valid reference kind. Empty header presence is
-  invalid in Note 2. Note and POEM retain their specified indexed interchange.
+  The historical `unsigned` wire vector uses the invalid reference kind `~`.
+  Its Note 2 successor rejects the document. The inherited pointer maximum
+  and `note-index-boundaries` together check both `clone` and `pointer` in
+  both profiles. Compare the exact decimal index and wire bytes on read and
+  write for zero, 2⁵³ − 1, 2⁵³, 2⁵³ + 1, 2⁶³ − 1, 2⁶³ and 2⁶⁴ − 1.
+  Reject 2⁶⁴ at writer input before converting to a fixed-width index.
+  Reject `~` at index zero on read and write to isolate the kind error.
+  Empty header presence is invalid in Note 2. Note and POEM retain their specified indexed interchange.
   POEM binding 2 tests ordered envelope fields, framing, policy and delivery.
   Earlier connection, acknowledgement and timeout qualification stays separate.
 - Combined `SANSA.Query` takes 242 mandatory parser/evaluator inputs and 20 development
