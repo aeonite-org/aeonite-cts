@@ -2,8 +2,8 @@
 
 **Experimental, opt-in, pending independent review.** The [index](../../../cts/header-prose/snapshots/1/index.json)
 locks 23 individual manifests with 5,711 required cases. Three optional selections add
-56 cases. Use the [paired specification input set](https://github.com/aeonite-org/aeonite-specs/blob/41337024907b03a4072aece87426484b75c68358/docs/header-prose-spec-snapshots.md)
-at revision `41337024907b03a4072aece87426484b75c68358`. Each manifest identifies its
+56 cases. Use the [paired specification input set](https://github.com/aeonite-org/aeonite-specs/blob/276dd88be774194280e0b8fc10bf71910faf7e57/docs/header-prose-spec-snapshots.md)
+at revision `276dd88be774194280e0b8fc10bf71910faf7e57`. Each manifest identifies its
 own marker. All 67 specification inputs share one digest-pinned manifest.
 
 **Promotion is on hold.** A complete run requires every mandatory case with zero skips.
@@ -83,6 +83,10 @@ Local source builds and test adapters matched all 13,329 exchanges across the li
 combinations, including 73 optional exchanges. Each case ran in a fresh process.
 There were no skips, comparison differences or adapter failures. The replay record
 pins local adapter and reader content separately from the base commits.
+After the indexed-head clarification, all 149 Events cases were replayed.
+The other lanes retain their results from [the previous index](https://github.com/aeonite-org/aeonite-cts/blob/a1db570d8ebf0883fc3061b75a21261c32ab09a5/cts/header-prose/snapshots/1/index.json).
+Only specification pins changed in the 23 manifests. Suite bytes, expected
+observations and runtime inputs are unchanged.
 Some new observations were captured from a provider and checked
 against historical expectations and sibling runtimes where available. Replay by the
 originating provider alone cannot independently establish the expected value.
@@ -265,8 +269,11 @@ selections and split successors make these counts unsuitable for addition.
   collisions, indexed repetition, direct children, reference resolution, lossless
   selection, digest inputs and canonical replay. A missing tag and an empty wrapper
   are syntax errors at different tokens. Events rejects absence and mismatch.
-  The indexed head-slot control selects `AES_INVALID_NODE_HEAD` for a non-head child.
-  The former target used `AES_INCOMPATIBLE_PARENT`. Review this choice before promotion.
+  Under the tagged mapping, `<item("Hello")>` has its first child at `$.item[0]`.
+  The complete indexed controls 008 and 009 require `AES_INVALID_NODE_HEAD`
+  for either a misplaced head or a non-head in a head position (Events §9.1).
+  Neither adds `AES_INCOMPATIBLE_PARENT` for the same violation. Historical
+  case 009 retains its original `AES_INCOMPATIBLE_PARENT` expectation.
 - The 37 separate header-cutover cases distinguish revised projection from offline
   mapping conversion. The Note supplement accounts for 63 wire vectors and 23 documents.
   Recheck the unsigned index with a valid reference kind. Empty header presence is

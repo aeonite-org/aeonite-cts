@@ -12,8 +12,8 @@ else:
     from downstream import BASE, LANES
 
 INDEX = Path("cts/header-prose/snapshots/1/index.json")
-DIGEST = "2a34f22db09c3a24f3d11cefc4a5678eec82686aadd4a45a4f04c333b06e2419"
-REVISION = "41337024907b03a4072aece87426484b75c68358"
+DIGEST = "8d11c6174e153012b135fcb0e6a8b5c85e8a32748ce23dac76b818af44734118"
+REVISION = "276dd88be774194280e0b8fc10bf71910faf7e57"
 TARGETS = (*OPERATIONS, *LANES)
 
 
