@@ -1,0 +1,8 @@
+{
+  "id": "core-projection-keys",
+  "tests": [
+    {"id": "rev-core-reserved-attribute-items", "operation": "validate-core", "input": {"source": "x@{\"@items\"=0}=1", "mode": "transport"}, "expected": {"ok": false, "result": null, "errors": [{"stage": "syntax", "code": "SYNTAX_ERROR", "path": null, "span": [3, 11]}], "warnings": []}},
+    {"id": "rev-core-reserved-attribute-sourceitems", "operation": "validate-core", "input": {"source": "x@{\"@sourceItems\"=0}=1", "mode": "transport"}, "expected": {"ok": false, "result": null, "errors": [{"stage": "syntax", "code": "SYNTAX_ERROR", "path": null, "span": [3, 17]}], "warnings": []}},
+    {"id": "rev-core-metadata-names-ordinary-members", "operation": "validate-core", "input": {"source": "\"@items\"=1\n\"@sourceItems\"=2", "mode": "transport"}, "expected": {"ok": true, "result": {"valid": true}, "errors": [], "warnings": []}}
+  ]
+}

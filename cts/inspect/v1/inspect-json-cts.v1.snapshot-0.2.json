@@ -3,18 +3,18 @@
     "lane": "inspect",
     "snapshot_id": "inspect-json-cts-v1-snapshot-0.2",
     "spec_snapshot_id": "inspect-json-specs-v1-snapshot-0.2",
-    "specification_revision": "5fa2e306fa45fde2903959b3016f961730855a4b",
-    "specification_manifest_sha256": "4af9020abb9942263ee48695c835f7a0e9e3e5a8aeb0e296a8fcacc3978a1fae",
+    "specification_revision": "cf77342b55692b50f7d199d81d3ddb7378833cd4",
+    "specification_manifest_sha256": "c58b19136726e88a2c6ef7b98a08e2e71c94c19074a953cdd2223197ed2c886a",
     "sut_protocol": "cts.protocol.v2",
     "status": "experimental",
     "conformance": {
       "surface": "experimental",
       "experimental_default": "exclude"
     },
-    "expected_test_count": 14,
+    "expected_test_count": 16,
     "operations": {
       "inspect": 5,
-      "modes": 9
+      "modes": 11
     }
   },
   "suites": [
@@ -30,6 +30,13 @@
       "file": "snapshots/0.2/inspect-json/inspect-observations.json",
       "content_sha256": "c00f5e956e390cbcd621535a20161a3b2a8f18d45787e7fbebf3afd2dc537dc2",
       "test_count": 9,
+      "exclude_tests": []
+    },
+    {
+      "id": "inspect-radix",
+      "file": "snapshots/0.2/inspect-json/inspect-radix.json",
+      "content_sha256": "f6711ae55364d937163674db10fe7d4d2738474295e085fa2e81e29228ff2d78",
+      "test_count": 2,
       "exclude_tests": []
     }
   ]

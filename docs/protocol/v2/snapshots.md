@@ -1,15 +1,15 @@
 # AEON 1.0 header and prose CTS candidates
 
 **Experimental, opt-in, pending independent review.** The [index](../../../cts/header-prose/snapshots/1/index.json)
-locks 23 individual manifests with 5,596 required cases. Three optional selections add
-56 cases. Use the [paired specification input set](https://github.com/aeonite-org/aeonite-specs/blob/5fa2e306fa45fde2903959b3016f961730855a4b/docs/header-prose-spec-snapshots.md)
-at revision `5fa2e306fa45fde2903959b3016f961730855a4b`. Each manifest identifies its
+locks 23 individual manifests with 5,691 required cases. Three optional selections add
+56 cases. Use the [paired specification input set](https://github.com/aeonite-org/aeonite-specs/blob/cf77342b55692b50f7d199d81d3ddb7378833cd4/docs/header-prose-spec-snapshots.md)
+at revision `cf77342b55692b50f7d199d81d3ddb7378833cd4`. Each manifest identifies its
 own marker. All 67 specification inputs share one digest-pinned manifest.
 
 **Promotion is on hold.** A complete run requires every mandatory case with zero skips.
-The [local replay record](snapshot-replay.json) identifies four unsuccessful exchanges
-on two distinct case IDs. This preparation changes no defaults, adopter claims, package
-versions or historical expectations. Review the unresolved differences before release.
+The [local replay record](snapshot-replay.json) contains no remaining differences.
+Independent review and release qualification are still pending. Defaults, adopter claims,
+package versions and historical expectations remain unchanged.
 Once released, changed expectations require a successor ID.
 
 ## Selection and verification
@@ -53,7 +53,7 @@ All selected optional exchanges matched in the listed runtimes.
 
 | Lane | CTS snapshot | Required | Optional | Local matches out of required |
 |---|---|---:|---:|---|
-| [core](../../../cts/header-prose/snapshots/1/core.json) | [`core-cts-v1-snapshot-0.8`](../../../cts/core/v1/core-cts.v1.snapshot-0.8.json) | 1288 | 0 | TypeScript 1288, Rust 1288, Python 1288 |
+| [core](../../../cts/header-prose/snapshots/1/core.json) | [`core-cts-v1-snapshot-0.8`](../../../cts/core/v1/core-cts.v1.snapshot-0.8.json) | 1291 | 0 | TypeScript 1291, Rust 1291, Python 1291 |
 | [annotations](../../../cts/header-prose/snapshots/1/annotations.json) | [`annotation-stream-cts-v1-snapshot-0.2`](../../../cts/annotations/v1/annotation-stream-cts.v1.snapshot-0.2.json) | 44 | 0 | TypeScript 44, Rust 44, Python 44 |
 | [aes](../../../cts/header-prose/snapshots/1/aes.json) | [`aes-cts-v1-snapshot-0.8`](../../../cts/aes/v1/aes-cts.v1.snapshot-0.8.json) | 815 | 0 | TypeScript 815, Rust 815, Python 815 |
 | [canonical](../../../cts/header-prose/snapshots/1/canonical.json) | [`canonical-cts-v1-snapshot-0.6`](../../../cts/canonical/v1/canonical-cts.v1.snapshot-0.6.json) | 785 | 0 | TypeScript 785, Rust 785, Python 785 |
@@ -71,20 +71,19 @@ All selected optional exchanges matched in the listed runtimes.
 | [query](../../../cts/header-prose/snapshots/1/query.json) | [`sansa-query-cts-v1-snapshot-0.3`](../../../cts/sansa/v1/sansa-query-cts.v1.snapshot-0.3.json) | 271 | 13 | JavaScript 271 |
 | [instruction](../../../cts/header-prose/snapshots/1/instruction.json) | [`sansa-instruction-cts-v1-snapshot-0.3`](../../../cts/sansa/v1/sansa-instruction-cts.v1.snapshot-0.3.json) | 195 | 0 | JavaScript 195 |
 | [mutate](../../../cts/header-prose/snapshots/1/mutate.json) | [`sansa-mutate-cts-v1-snapshot-0.2`](../../../cts/sansa/v1/sansa-mutate-cts.v1.snapshot-0.2.json) | 148 | 0 | JavaScript 148 |
-| [finalize](../../../cts/header-prose/snapshots/1/finalize.json) | [`finalize-json-cts-v1-snapshot-0.2`](../../../cts/finalize/v1/finalize-json-cts.v1.snapshot-0.2.json) | 24 | 0 | TypeScript 23, Rust 24, Python 24 |
+| [finalize](../../../cts/header-prose/snapshots/1/finalize.json) | [`finalize-json-cts-v1-snapshot-0.2`](../../../cts/finalize/v1/finalize-json-cts.v1.snapshot-0.2.json) | 114 | 0 | TypeScript 114, Rust 114, Python 114 |
 | [finalize-map](../../../cts/header-prose/snapshots/1/finalize-map.json) | [`finalize-map-cts-v1-snapshot-0.2`](../../../cts/finalize-map/v1/finalize-map-cts.v1.snapshot-0.2.json) | 8 | 0 | TypeScript 8, Rust 8, Python 8 |
-| [inspect](../../../cts/header-prose/snapshots/1/inspect.json) | [`inspect-json-cts-v1-snapshot-0.2`](../../../cts/inspect/v1/inspect-json-cts.v1.snapshot-0.2.json) | 14 | 0 | TypeScript 13, Rust 13, Python 13 |
+| [inspect](../../../cts/header-prose/snapshots/1/inspect.json) | [`inspect-json-cts-v1-snapshot-0.2`](../../../cts/inspect/v1/inspect-json-cts.v1.snapshot-0.2.json) | 16 | 0 | TypeScript 16, Rust 16, Python 16 |
 | [limits](../../../cts/header-prose/snapshots/1/limits.json) | [`core-limits-cts-v1-snapshot-0.2`](../../../cts/core/v1/core-limits-cts.v1.snapshot-0.2.json) | 6 | 0 | TypeScript 6, Rust 6, Python 6 |
 | [profile](../../../cts/header-prose/snapshots/1/profile.json) | [`gp-profile-cts-v1-snapshot-0.1`](../../../cts/profile/v1/gp-profile-cts.v1.snapshot-0.1.json) | 24 | 0 | TypeScript 24, Rust 24, Python 24 |
 
 ### Interpretation and remaining work
 
-Local source builds and test adapters exercised 12,984 exchanges across the listed
-combinations, including optional suites. 12,980 matched. For failing runs, individual
-case replay continued in fresh processes to enumerate all differences. There were
-4 comparison differences and no adapter failures. The replay file records the first
-difference for each affected case and runtime. It pins local adapter and reader content separately
-from the base commits. Some new observations were captured from a provider and checked
+Local source builds and test adapters matched all 13,269 exchanges across the listed
+combinations, including 73 optional exchanges. Each case ran in a fresh process.
+There were no skips, comparison differences or adapter failures. The replay record
+pins local adapter and reader content separately from the base commits.
+Some new observations were captured from a provider and checked
 against historical expectations and sibling runtimes where available. Replay by the
 originating provider alone cannot independently establish the expected value.
 
@@ -176,7 +175,7 @@ originating provider alone cannot independently establish the expected value.
 - Structured comment limits count payload code points and report the
   full comment span with a null path. All three readers pass the original
   case and 33 new cases covering line and block forms, host lines, Unicode,
-  line endings and excluded text. Each reader passes all 1,288 Core cases.
+  line endings and excluded text. Each reader passes all 1,291 Core cases.
 - The AEOS snapshot selects the 0.19 rules for per-parent presence and match
   bounds. The exact attribute selector, name pattern and representation-kind
   filter use `find_at_least: 1` and retain their value constraints. All three
@@ -208,9 +207,19 @@ originating provider alone cannot independently establish the expected value.
   alternatives, attribute defaults, schema admission and advisory tags.
   The 0.19 development manifest uses separate suites wherever a frozen
   manifest still references the former constraint keys.
-- Inspect exposes radix underscores
-  in all three runtimes.
-  TypeScript JSON projection drops a direct node child when selecting its attributes.
+- Inspect, Core and AES remove visual underscores from logical radix payloads while
+  preserving signs, digit case, point placement and zeros. Raw source metadata
+  retains the spelling. The Core and AES base-16 cases keep the original input.
+- Projected JSON selects complete subtrees and emits minimal ancestors. Lists,
+  tuples and node children compact once in source order. An empty selection
+  returns an empty document. Use output indices under `@items` and original
+  indices under `@sourceItems` for independently selected attributes of omitted
+  items. The two keys are reserved only in attribute position. Path-map
+  observations retain source coordinates.
+- Outside the replay matrix, selecting `$.a` in the path map for
+  `a = {b = 1, c = 2}` returns just the parent entry in TypeScript. Rust and
+  Python also return both child entries. The current path-map fixtures do
+  not settle the required set of entries for a selected container.
 - The Rust SDK loads the pinned GP prose family and checks authored
   descriptors against the selected profile. All 24 GP cases pass on each
   runtime, including the rejection of a custom argument in a strict list.
@@ -301,7 +310,13 @@ operation and request identity. No expected fields are included in a request.
   custom generic descriptors explicitly select `allow_custom` so that GP admission can be
   exercised even with a `reserved_only` profile default. Inspection `modes` distinguishes
   effective and declared modes. Finalizer `materialize` observes finalization errors
-  separately from compile errors. The limits lane covers decoded scalar count.
+  separately from compile errors. The `finalize-clone` suite supplies
+  `fixture.options.max_materialized_weight` as an inclusive expansion budget.
+  Forward zero unchanged. Apply `fixture.max_attribute_depth` to source
+  admission separately. Compare the diagnostic path and document on failure.
+  The suite checks cloned containers, nested metadata, source and receiver
+  ownership, inline node attributes, repeated selections and shared ancestors.
+  The limits lane covers decoded scalar count.
   Other compile counters have Core successors.
 - Aeonic `contract` exercises the selected structured or text ingress. Operation
   diagnostics are observed outcomes. `capacity` expands the stated repetitions,
