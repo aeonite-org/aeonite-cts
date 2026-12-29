@@ -3,18 +3,18 @@
     "lane": "finalize",
     "snapshot_id": "finalize-json-cts-v1-snapshot-0.2",
     "spec_snapshot_id": "finalize-json-specs-v1-snapshot-0.2",
-    "specification_revision": "5fa2e306fa45fde2903959b3016f961730855a4b",
-    "specification_manifest_sha256": "4af9020abb9942263ee48695c835f7a0e9e3e5a8aeb0e296a8fcacc3978a1fae",
+    "specification_revision": "353dbc95b1828d472a05d043d33e34e6716cd2d4",
+    "specification_manifest_sha256": "0c324dab654f52957cad78d0784ec2c7b77346be652f106cfad3ddbee05abc19",
     "sut_protocol": "cts.protocol.v2",
     "status": "experimental",
     "conformance": {
       "surface": "experimental",
       "experimental_default": "exclude"
     },
-    "expected_test_count": 24,
+    "expected_test_count": 114,
     "operations": {
       "project": 3,
-      "materialize": 21
+      "materialize": 111
     }
   },
   "suites": [
@@ -28,8 +28,22 @@
     {
       "id": "finalize-payload",
       "file": "snapshots/0.2/finalize-json/finalize-payload.json",
-      "content_sha256": "62c1dcaa70125dfd7cfc9deb4ab69f1016ba18225e8e925de4cb2e24bc191220",
+      "content_sha256": "65b04df066a1bf5a4d69be8de302d442c5904c7019b74379ba5f1e12a0eb6cf5",
       "test_count": 21,
+      "exclude_tests": []
+    },
+    {
+      "id": "finalize-selection",
+      "file": "snapshots/0.2/finalize-json/finalize-selection.json",
+      "content_sha256": "259ea8e13664183943b9248178708fa4f88da7c571e2c90b3d0c15c265fec543",
+      "test_count": 20,
+      "exclude_tests": []
+    },
+    {
+      "id": "finalize-clone",
+      "file": "snapshots/0.2/finalize-json/finalize-clone.json",
+      "content_sha256": "7c8e5d33d3f566f9afe8ea74b1ad2cc9b3857ccfe4148d49386b59f3e6c7b4dd",
+      "test_count": 70,
       "exclude_tests": []
     }
   ]

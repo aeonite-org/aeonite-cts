@@ -1,0 +1,7 @@
+{
+  "id": "inspect-radix",
+  "tests": [
+    {"id": "rev-inspect-radix-representation", "operation": "modes", "input": {"source": "a:radix16 = %+00_FF.0_0\nb:radix16 = %+00FF.00\nc:radix16 = %FF", "mode": "transport"}, "expected": {"ok": true, "result": {"events": [{"path": "$.a", "kind": "RadixLiteral", "datatype": "radix16", "generics": [], "clarifiers": [], "value": "+00FF.00"}, {"path": "$.b", "kind": "RadixLiteral", "datatype": "radix16", "generics": [], "clarifiers": [], "value": "+00FF.00"}, {"path": "$.c", "kind": "RadixLiteral", "datatype": "radix16", "generics": [], "clarifiers": [], "value": "FF"}], "declared_mode": null, "effective_mode": "transport"}, "errors": [], "warnings": []}},
+    {"id": "rev-inspect-radix-case-and-encoding", "operation": "modes", "input": {"source": "a = %-0_aA.0_B0\nb = &a_bC\nc = %-.3_4", "mode": "transport"}, "expected": {"ok": true, "result": {"events": [{"path": "$.a", "kind": "RadixLiteral", "value": "-0aA.0B0"}, {"path": "$.b", "kind": "EncodingLiteral", "value": "a_bC"}, {"path": "$.c", "kind": "RadixLiteral", "value": "-.34"}], "declared_mode": null, "effective_mode": "transport"}, "errors": [], "warnings": []}}
+  ]
+}

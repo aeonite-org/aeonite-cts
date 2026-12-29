@@ -17,9 +17,18 @@ class Snapshots(unittest.TestCase):
         cls.book = inventory()
         cls.targets = cls.book["targets"]
 
+    def test_ci_checks_out_paired_specification_revision(self):
+        workflow = (ROOT / ".github/workflows/repo-hygiene.yml").read_text(encoding="utf-8")
+        steps = [step for step in workflow.split("\n      - name: ")
+                 if "path: header-prose-snapshots" in step]
+        self.assertEqual(len(steps), 1)
+        fields = {line.strip() for line in steps[0].splitlines()}
+        self.assertIn("repository: aeonite-org/aeonite-specs", fields)
+        self.assertIn("ref: " + REVISION, fields)
+
     def test_inventory_and_development_separation(self):
         self.assertEqual(len(TARGETS), 23)
-        self.assertEqual(sum(x["test_count"] for x in self.targets.values()), 5596)
+        self.assertEqual(sum(x["test_count"] for x in self.targets.values()), 5691)
         self.assertEqual(sum(r["test_count"] for x in self.targets.values() for r in x["optional"]), 56)
         for lane, target in self.targets.items():
             with self.subTest(lane=lane):
@@ -63,6 +72,51 @@ class Snapshots(unittest.TestCase):
             self.assertEqual(schema["rules"][0]["constraints"], {
                 "kind": "NumberLiteral", "number_form": "exponent", "integral": True,
             })
+
+    def test_projected_json_preserves_selection_and_index_spaces(self):
+        _, rows = load(self.book, "finalize")
+        docs = {t["id"]: t["expected"]["result"]["document"] for t in rows if t["expected"]["ok"]}
+        self.assertEqual(docs["rev-finalize-finalize-json-006-node-head-attribute-selection"],
+                         {"pill": {"@": {"id": "main"}}})
+        prefix = "rev-finalize-projection-"
+        self.assertEqual(docs[prefix + "empty-selection"], {})
+        self.assertEqual(docs[prefix + "same-numeric-index"], {
+            "sizes": ["S", "XL"],
+            "@": {"sizes": {"@items": {"1": {"stock": 5}}, "@sourceItems": {"1": {"stock": 2}}}},
+        })
+        for family in ("list", "tuple", "node"):
+            sizes = docs[prefix + family + "-order"]["sizes"]
+            self.assertEqual(sizes["$children"] if family == "node" else sizes, ["M", "XL"])
+
+    def test_clone_budget_pairs_change_only_the_limit(self):
+        _, rows = load(self.book, "finalize", suite="finalize-clone")
+        cases = {row["id"]: row for row in rows}
+        below = [key for key in cases if key.endswith("-below")]
+        self.assertGreaterEqual(len(below), 20)
+        for key in below:
+            with self.subTest(case=key):
+                passed, failed = cases[key.removesuffix("-below")], cases[key]
+                self.assertTrue(passed["expected"]["ok"])
+                self.assertFalse(failed["expected"]["ok"])
+                self.assertEqual(failed["expected"]["errors"], [
+                    {"code": "FINALIZE_REFERENCE_BUDGET_EXCEEDED", "path": "$.copy"}])
+                options = dict(passed["input"]["options"])
+                options["max_materialized_weight"] -= 1
+                self.assertEqual(failed["input"], dict(passed["input"], options=options))
+        receiver = cases["rev-finalize-clone-node-receiver-attr-only"]
+        self.assertEqual(receiver["input"]["options"]["max_materialized_weight"], 0)
+        self.assertEqual(receiver["expected"]["result"]["document"],
+                         {"copy": {"@": {"id": "secondary"}}})
+
+    def test_radix_visual_separators_are_source_only(self):
+        for lane, case_id in (("core", "rev-core-radix16-strict"),
+                              ("aes", "rev-aes-radix16-preserves-datatype"),
+                              ("inspect", "rev-inspect-radix-representation")):
+            row, = [t for t in load(self.book, lane)[1] if t["id"] == case_id]
+            self.assertIn("_", row["input"]["source"])
+            values = [e["value"] for e in row["expected"]["result"]["events"] if e["kind"] == "RadixLiteral"]
+            expected = ["+00FF.00", "+00FF.00", "FF"] if lane == "inspect" else ["00BE.EF", "00BE.EF"]
+            self.assertEqual(values, expected)
 
     def test_replay_evidence_matches_selection(self):
         record = decode((ROOT / "docs/protocol/v2/snapshot-replay.json").read_bytes())
