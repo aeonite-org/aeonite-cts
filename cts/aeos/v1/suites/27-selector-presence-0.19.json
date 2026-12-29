@@ -668,7 +668,7 @@
                 "required": true,
                 "find_at_least": 2,
                 "find_at_most": 2,
-                "type": "StringLiteral"
+                "kind": "StringLiteral"
               }
             }
           ],
@@ -689,7 +689,7 @@
     },
     {
       "id": "recursive_members_require_nested_objects",
-      "description": "Bob and a nested address object each owe an email.",
+      "description": "SANSA preorder visits the nested address before Bob despite interleaved AES events.",
       "input": {
         "aes": [
           {"path": {"segments": [{"type": "root"}, {"type": "member", "key": "contacts"}]}, "key": "contacts", "value": {"type": "ListNode", "span": [0, 1], "items": [], "attributes": []}, "span": [0, 1]},
@@ -719,13 +719,13 @@
         "ok": false,
         "errors": [
           {
-            "path": "$.contacts[1].email",
+            "path": "$.contacts[0].address.email",
             "code": "missing_required_field",
             "phase": "schema_validation",
             "span": null
           },
           {
-            "path": "$.contacts[0].address.email",
+            "path": "$.contacts[1].email",
             "code": "missing_required_field",
             "phase": "schema_validation",
             "span": null
@@ -1164,7 +1164,7 @@
                 "required": true,
                 "find_at_least": 1,
                 "find_at_most": 1,
-                "type": "StringLiteral"
+                "kind": "StringLiteral"
               }
             }
           ],

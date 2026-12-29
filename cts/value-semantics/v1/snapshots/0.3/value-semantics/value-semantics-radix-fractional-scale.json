@@ -1,0 +1,13 @@
+{
+  "id": "value-semantics-radix-fractional-scale",
+  "tests": [
+    {"id": "rev-value-semantics-value-semantics-074-decimal-trailing-zero-scale", "operation": "semantic", "input": {"operation": "radixScale", "arguments": {"value": {"category": "radix", "semanticType": "decimal", "value": "19.9900"}}}, "expected": {"ok": true, "result": {"outcome": "value", "value": 4}, "errors": [], "warnings": []}},
+    {"id": "rev-value-semantics-value-semantics-075-decimal-compact-scale", "operation": "semantic", "input": {"operation": "radixScale", "arguments": {"value": {"category": "radix", "semanticType": "decimal", "value": "19.99"}}}, "expected": {"ok": true, "result": {"outcome": "value", "value": 2}, "errors": [], "warnings": []}},
+    {"id": "rev-value-semantics-value-semantics-076-radix-integer-scale", "operation": "semantic", "input": {"operation": "radixScale", "arguments": {"value": {"category": "radix", "radixBase": 2, "value": "101"}}}, "expected": {"ok": true, "result": {"outcome": "value", "value": 0}, "errors": [], "warnings": []}},
+    {"id": "rev-value-semantics-value-semantics-077-visual-separators-do-not-count", "operation": "semantic", "input": {"operation": "radixScale", "arguments": {"value": {"category": "radix", "radixBase": 2, "value": "-.0_0"}}}, "expected": {"ok": true, "result": {"outcome": "value", "value": 2}, "errors": [], "warnings": []}},
+    {"id": "rev-value-semantics-value-semantics-078-full-alphabet-fraction-scale", "operation": "semantic", "input": {"operation": "radixScale", "arguments": {"value": {"category": "radix", "radixBase": 64, "value": "A.!&"}}}, "expected": {"ok": true, "result": {"outcome": "value", "value": 2}, "errors": [], "warnings": []}},
+    {"id": "rev-value-semantics-value-semantics-079-invalid-digit-fails-closed", "operation": "semantic", "input": {"operation": "radixScale", "arguments": {"value": {"category": "radix", "radixBase": 10, "value": "A.0"}}}, "expected": {"ok": true, "result": {"outcome": "diagnostic", "reason": "invalid_radix_value"}, "errors": [], "warnings": []}},
+    {"id": "rev-value-semantics-value-semantics-080-non-radix-fails-closed", "operation": "semantic", "input": {"operation": "radixScale", "arguments": {"value": {"category": "finiteNumber", "value": "19.9900"}}}, "expected": {"ok": true, "result": {"outcome": "diagnostic", "reason": "radix_required"}, "errors": [], "warnings": []}},
+    {"id": "rev-value-semantics-value-semantics-081-trailing-point-fails-closed", "operation": "semantic", "input": {"operation": "radixScale", "arguments": {"value": {"category": "radix", "radixBase": 10, "value": "19."}}}, "expected": {"ok": true, "result": {"outcome": "diagnostic", "reason": "invalid_radix_value"}, "errors": [], "warnings": []}}
+  ]
+}

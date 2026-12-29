@@ -1,0 +1,36 @@
+{
+  "meta": {
+    "lane": "poem",
+    "snapshot_id": "poem-cts-v1-snapshot-0.3",
+    "spec_snapshot_id": "poem-specs-v1-snapshot-0.3",
+    "specification_revision": "5fa2e306fa45fde2903959b3016f961730855a4b",
+    "specification_manifest_sha256": "4af9020abb9942263ee48695c835f7a0e9e3e5a8aeb0e296a8fcacc3978a1fae",
+    "sut_protocol": "cts.protocol.v2",
+    "status": "experimental",
+    "conformance": {
+      "surface": "experimental",
+      "experimental_default": "exclude"
+    },
+    "expected_test_count": 44,
+    "operations": {
+      "receive": 41,
+      "encode": 3
+    }
+  },
+  "suites": [
+    {
+      "id": "hp-poem",
+      "file": "snapshots/0.3/poem/hp-poem.json",
+      "content_sha256": "ef8911817940a795341ce80754b8f9cb9e7a05a524d9f955133ee322e13e8200",
+      "test_count": 34,
+      "exclude_tests": []
+    },
+    {
+      "id": "poem-framing",
+      "file": "snapshots/0.3/poem/poem-framing.json",
+      "content_sha256": "5d1fe1c4258ff8a2d6ff1996966e69ae094e691387d88042d7cb3298ec359e03",
+      "test_count": 10,
+      "exclude_tests": []
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "id": "aeos-schema-presence",
+  "tests": [
+    {"id": "rev-aeos-presence-missing-required-1", "operation": "constraints", "input": {"aes": [], "schema_json": "{\"rules\":[{\"path\":\"$.port\",\"constraints\":{\"required\":true}}]}", "options": {"mode": "v1"}}, "expected": {"ok": false, "errors": [{"path": "$.port", "span": null, "code": "missing_required_field", "phase": "schema_validation"}], "warnings": [], "result": {"guarantees": {}}}},
+    {"id": "rev-aeos-presence-present-required-1", "operation": "constraints", "input": {"aes": [{"path": {"segments": [{"type": "root"}, {"type": "member", "key": "port"}]}, "key": "port", "value": {"type": "NumberLiteral", "raw": "80", "value": "80"}, "span": [10, 11]}], "schema_json": "{\"rules\":[{\"path\":\"$.port\",\"constraints\":{\"required\":true}}]}", "options": {"mode": "v1"}}, "expected": {"ok": true, "errors": [], "warnings": [], "result": {}}}
+  ]
+}

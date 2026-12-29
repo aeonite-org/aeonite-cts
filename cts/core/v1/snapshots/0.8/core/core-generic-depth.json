@@ -1,0 +1,16 @@
+{
+  "id": "core-generic-depth",
+  "tests": [
+    {"id": "rev-core-generic-depth-scalar", "operation": "validate-core", "input": {"source": "a:int = 1", "mode": "transport", "max_generic_depth": 0}, "expected": {"ok": true, "result": {"valid": true}, "errors": [], "warnings": []}},
+    {"id": "rev-core-generic-depth-zero", "operation": "validate-core", "input": {"source": "a:list<int> = []", "mode": "transport", "max_generic_depth": 0}, "expected": {"ok": false, "result": null, "errors": [{"stage": "structure", "code": "GENERIC_DEPTH_EXCEEDED", "path": null, "span": [6, 7]}], "warnings": []}},
+    {"id": "rev-core-generic-depth-one", "operation": "validate-core", "input": {"source": "a:list<int> = []", "mode": "transport", "max_generic_depth": 1}, "expected": {"ok": true, "result": {"valid": true}, "errors": [], "warnings": []}},
+    {"id": "rev-core-generic-depth-siblings", "operation": "validate-core", "input": {"source": "a:tuple<int,int> = (1,2)", "mode": "transport", "max_generic_depth": 1}, "expected": {"ok": true, "result": {"valid": true}, "errors": [], "warnings": []}},
+    {"id": "rev-core-generic-depth-default-at", "operation": "validate-core", "input": {"source": "a:list<list<int>> = []", "mode": "transport"}, "expected": {"ok": true, "result": {"valid": true}, "errors": [], "warnings": []}},
+    {"id": "rev-core-generic-depth-default-over", "operation": "validate-core", "input": {"source": "a:list<list<list<int>>> = []", "mode": "transport"}, "expected": {"ok": false, "result": null, "errors": [{"stage": "structure", "code": "GENERIC_DEPTH_EXCEEDED", "path": null, "span": [16, 17]}], "warnings": []}},
+    {"id": "rev-core-generic-depth-explicit-three", "operation": "validate-core", "input": {"source": "a:list<list<list<int>>> = []", "mode": "transport", "max_generic_depth": 3}, "expected": {"ok": true, "result": {"valid": true}, "errors": [], "warnings": []}},
+    {"id": "rev-core-generic-depth-header", "operation": "validate-core", "input": {"source": ":x:list<int> = []", "mode": "transport", "max_generic_depth": 0}, "expected": {"ok": false, "result": null, "errors": [{"stage": "structure", "code": "GENERIC_DEPTH_EXCEEDED", "path": null, "span": [7, 8]}], "warnings": []}},
+    {"id": "rev-core-generic-depth-attribute", "operation": "validate-core", "input": {"source": "x@{a:list<int> = []}=1", "mode": "transport", "max_generic_depth": 0}, "expected": {"ok": false, "result": null, "errors": [{"stage": "structure", "code": "GENERIC_DEPTH_EXCEEDED", "path": null, "span": [9, 10]}], "warnings": []}},
+    {"id": "rev-core-generic-depth-node", "operation": "validate-core", "input": {"source": "<a:node<int>>", "mode": "transport", "max_generic_depth": 0}, "expected": {"ok": false, "result": null, "errors": [{"stage": "structure", "code": "GENERIC_DEPTH_EXCEEDED", "path": null, "span": [7, 8]}], "warnings": []}},
+    {"id": "rev-core-generic-depth-clarifier", "operation": "validate-core", "input": {"source": "a:sku[\"<\"] = 1", "mode": "transport", "max_generic_depth": 0}, "expected": {"ok": true, "result": {"valid": true}, "errors": [], "warnings": []}}
+  ]
+}

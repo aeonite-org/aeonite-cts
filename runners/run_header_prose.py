@@ -97,6 +97,9 @@ def run_cli(argv, description, lanes_available, verify, load, make_request):
     parser = argparse.ArgumentParser(description=description)
     parser.add_argument("--lane", required=True, choices=[*lanes_available, "all"])
     parser.add_argument("--specs-root", required=True, type=Path)
+    parser.add_argument("--snapshot", help="exact immutable ID, or all with --lane all")
+    parser.add_argument("--suite", help="targeted evidence only")
+    parser.add_argument("--optional", action="store_true", help="separate extension selection")
     parser.add_argument("--cwd", type=Path)
     parser.add_argument("--env", action="append", default=[], metavar="NAME=VALUE")
     action = parser.add_mutually_exclusive_group(required=True)
@@ -115,11 +118,23 @@ def run_cli(argv, description, lanes_available, verify, load, make_request):
     label = "artifacts"
     failures = 0
     try:
-        verify(ROOT, args.specs_root)
-        lanes = lanes_available if args.lane == "all" else [args.lane]
-        targets = [load(lane) for lane in lanes]
+        if args.snapshot is not None:
+            if __package__:
+                from .snapshot_v2 import select
+            else:
+                from snapshot_v2 import select
+            targets = select(args.lane, args.snapshot, args.specs_root, args.suite, args.optional,
+                             ROOT, lanes_available)
+            if args.optional or args.suite:
+                print(f"Partial evidence only: {args.suite or 'extensions'}", flush=True)
+        else:
+            require(args.suite is None and not args.optional, "suite selection requires --snapshot")
+            verify(ROOT, args.specs_root)
+            lanes = lanes_available if args.lane == "all" else [args.lane]
+            targets = [load(lane) for lane in lanes]
         for meta, tests in targets:
-            print(f"{meta['snapshot_id']} {len(tests)} required cases", flush=True)
+            group = "optional" if args.optional else "selected" if args.suite else "required"
+            print(f"{meta['snapshot_id']} {len(tests)} {group} cases", flush=True)
             if args.check:
                 continue
             for test in tests:

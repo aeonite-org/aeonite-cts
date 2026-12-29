@@ -1,0 +1,7 @@
+{
+  "id": "aeos-schema-indexed-path-validation",
+  "tests": [
+    {"id": "rev-aeos-tuple-allowed-single-language-line", "operation": "constraints", "input": {"aes": [{"path": {"segments": [{"type": "root"}, {"type": "member", "key": "pair"}]}, "key": "pair", "value": {"type": "TupleLiteral", "elements": [{"type": "NumberLiteral", "raw": "1", "value": "1"}, {"type": "NumberLiteral", "raw": "2", "value": "2"}], "raw": "(1,2)"}, "span": [0, 5]}], "schema_json": "{\"rules\":[{\"path\":\"$.pair\",\"constraints\":{\"container_kind\":\"tuple\"}}]}", "options": {"mode": "v1"}}, "expected": {"ok": true, "errors": [], "warnings": [], "result": {}}},
+    {"id": "rev-aeos-invalid-index-segment-format", "operation": "constraints", "input": {"aes": [{"path": {"segments": [{"type": "root"}, {"type": "member", "key": "x"}, {"type": "index", "index": "01"}]}, "key": "x", "value": {"type": "NumberLiteral", "raw": "1", "value": "1"}, "span": [8, 10]}], "schema_json": "{\"rules\":[]}", "options": {"mode": "v1"}}, "expected": {"ok": false, "errors": [{"path": "$.x[01]", "code": "invalid_index_format", "phase": "schema_validation", "span": [8, 10]}], "warnings": [], "result": {"guarantees": {}}}}
+  ]
+}

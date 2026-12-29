@@ -1,0 +1,53 @@
+{
+  "meta": {
+    "lane": "events",
+    "snapshot_id": "aes-events-cts-v1-snapshot-0.3",
+    "spec_snapshot_id": "aes-events-specs-v1-snapshot-0.3",
+    "specification_revision": "5fa2e306fa45fde2903959b3016f961730855a4b",
+    "specification_manifest_sha256": "4af9020abb9942263ee48695c835f7a0e9e3e5a8aeb0e296a8fcacc3978a1fae",
+    "sut_protocol": "cts.protocol.v2",
+    "status": "experimental",
+    "conformance": {
+      "surface": "experimental",
+      "experimental_default": "exclude"
+    },
+    "expected_test_count": 149,
+    "operations": {
+      "read": 30,
+      "write": 28,
+      "cycle": 13,
+      "validate": 16,
+      "diagnostics": 62
+    }
+  },
+  "suites": [
+    {
+      "id": "hp-events",
+      "file": "snapshots/0.3/aes-events/hp-events.json",
+      "content_sha256": "c6a5e3cc0c1f89ae2d8ce264c2c18bfab7395964238216f4aa933f394236e954",
+      "test_count": 59,
+      "exclude_tests": []
+    },
+    {
+      "id": "events-diagnostics",
+      "file": "snapshots/0.3/aes-events/events-diagnostics.json",
+      "content_sha256": "118be49c6923f24d07e992c355f3564ee074da0e93c4182180c6b63cd6724a7b",
+      "test_count": 62,
+      "exclude_tests": []
+    },
+    {
+      "id": "events-projection",
+      "file": "snapshots/0.3/aes-events/events-projection.json",
+      "content_sha256": "d3276f8a58bfbe90676adbc4ca090076e7ffb97e966f9a4f2efe8d2bf683df36",
+      "test_count": 1,
+      "exclude_tests": []
+    },
+    {
+      "id": "events-tagged",
+      "file": "snapshots/0.3/aes-events/events-tagged.json",
+      "content_sha256": "af4dadd9d5fb276ad9ca60ddb6edde5d65409dc18c479026aafe0955796b2bfd",
+      "test_count": 27,
+      "exclude_tests": []
+    }
+  ]
+}

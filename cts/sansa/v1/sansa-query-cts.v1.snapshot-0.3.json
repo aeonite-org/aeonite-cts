@@ -1,0 +1,68 @@
+{
+  "meta": {
+    "lane": "query",
+    "snapshot_id": "sansa-query-cts-v1-snapshot-0.3",
+    "spec_snapshot_id": "sansa-query-specs-v1-snapshot-0.3",
+    "specification_revision": "5fa2e306fa45fde2903959b3016f961730855a4b",
+    "specification_manifest_sha256": "4af9020abb9942263ee48695c835f7a0e9e3e5a8aeb0e296a8fcacc3978a1fae",
+    "sut_protocol": "cts.protocol.v2",
+    "status": "experimental",
+    "conformance": {
+      "surface": "experimental",
+      "experimental_default": "exclude"
+    },
+    "expected_test_count": 271,
+    "operations": {
+      "select": 21,
+      "compute": 7,
+      "clauses": 15,
+      "expression": 52,
+      "evaluate": 176
+    },
+    "capability": "SANSA.Query"
+  },
+  "suites": [
+    {
+      "id": "hp-query",
+      "file": "snapshots/0.3/sansa-query/hp-query.json",
+      "content_sha256": "1840b626f440b7bc369eb683b9ad74432ad80cee4723fd2bac7ad2681730c850",
+      "test_count": 20,
+      "exclude_tests": []
+    },
+    {
+      "id": "query-clauses",
+      "file": "snapshots/0.3/sansa-query/query-clauses.json",
+      "content_sha256": "b87212c492a086877a6660b537bcb70e9bdb2110c73bca090fee82d29decbcc7",
+      "test_count": 15,
+      "exclude_tests": []
+    },
+    {
+      "id": "query-expression",
+      "file": "snapshots/0.3/sansa-query/query-expression.json",
+      "content_sha256": "2f0c002d316f33fe3315583faa006afafba54a61835f1f205d53cb7e457b1914",
+      "test_count": 52,
+      "exclude_tests": []
+    },
+    {
+      "id": "query-evaluate",
+      "file": "snapshots/0.3/sansa-query/query-evaluate.json",
+      "content_sha256": "b2a339d0a3e913bcaacd83aacf68294ac3f16b04abd01570891645b2f2fe258e",
+      "test_count": 175,
+      "exclude_tests": []
+    },
+    {
+      "id": "query-nodes",
+      "file": "snapshots/0.3/sansa-query/query-nodes.json",
+      "content_sha256": "c487416652b934ed8cbfbcf89cba699eccf1f0e20b48a5798aca38a2ae8ba77f",
+      "test_count": 4,
+      "exclude_tests": []
+    },
+    {
+      "id": "query-tagged",
+      "file": "snapshots/0.3/sansa-query/query-tagged.json",
+      "content_sha256": "282dc95196687e725925a0f8f85f59cd85271bbd145dd06b95ea5f18477b481b",
+      "test_count": 5,
+      "exclude_tests": []
+    }
+  ]
+}

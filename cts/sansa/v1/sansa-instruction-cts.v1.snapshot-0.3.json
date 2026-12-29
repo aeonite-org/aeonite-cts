@@ -1,0 +1,61 @@
+{
+  "meta": {
+    "lane": "instruction",
+    "snapshot_id": "sansa-instruction-cts-v1-snapshot-0.3",
+    "spec_snapshot_id": "sansa-instruction-specs-v1-snapshot-0.3",
+    "specification_revision": "5fa2e306fa45fde2903959b3016f961730855a4b",
+    "specification_manifest_sha256": "4af9020abb9942263ee48695c835f7a0e9e3e5a8aeb0e296a8fcacc3978a1fae",
+    "sut_protocol": "cts.protocol.v2",
+    "status": "experimental",
+    "conformance": {
+      "surface": "experimental",
+      "experimental_default": "exclude"
+    },
+    "expected_test_count": 195,
+    "operations": {
+      "apply": 28,
+      "direct": 7,
+      "syntax": 54,
+      "lowering": 31,
+      "planning": 30,
+      "validation": 45
+    }
+  },
+  "suites": [
+    {
+      "id": "hp-instruction",
+      "file": "snapshots/0.3/sansa-instruction/hp-instruction.json",
+      "content_sha256": "566d487ca91048b3e3ab4081b95d40dbee7b4cbe71898ee58125c700339ed3c0",
+      "test_count": 35,
+      "exclude_tests": []
+    },
+    {
+      "id": "instruction-syntax",
+      "file": "snapshots/0.3/sansa-instruction/instruction-syntax.json",
+      "content_sha256": "ef58950f7f2a57a6c99ed386563823bec37d5928719f7a8a341bc210dbbaa8c0",
+      "test_count": 54,
+      "exclude_tests": []
+    },
+    {
+      "id": "instruction-lowering",
+      "file": "snapshots/0.3/sansa-instruction/instruction-lowering.json",
+      "content_sha256": "f114f5127a15bc58aac5ef4876e4b7d8becc0bd021add543108ab4bbb7180835",
+      "test_count": 31,
+      "exclude_tests": []
+    },
+    {
+      "id": "instruction-planning",
+      "file": "snapshots/0.3/sansa-instruction/instruction-planning.json",
+      "content_sha256": "3f82136b2ae89ffaab87d727e656bc50346d6a132da328cc4fe6c335f7fd64ee",
+      "test_count": 30,
+      "exclude_tests": []
+    },
+    {
+      "id": "instruction-validation",
+      "file": "snapshots/0.3/sansa-instruction/instruction-validation.json",
+      "content_sha256": "b35ef35a789e6959aa5c50ab2733c72e09bb92dcf80226538609b7a2a667aa67",
+      "test_count": 45,
+      "exclude_tests": []
+    }
+  ]
+}

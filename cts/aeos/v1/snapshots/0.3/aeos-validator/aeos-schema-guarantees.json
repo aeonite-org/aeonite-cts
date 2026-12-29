@@ -1,0 +1,7 @@
+{
+  "id": "aeos-schema-guarantees",
+  "tests": [
+    {"id": "rev-aeos-number-literal-guarantees", "operation": "guarantees", "input": {"aes": [{"path": {"segments": [{"type": "root"}, {"type": "member", "key": "x"}]}, "key": "x", "value": {"type": "NumberLiteral", "raw": "42", "value": "42"}, "span": [1, 2]}], "schema_json": "{\"rules\":[]}", "options": {"mode": "v1"}}, "expected": {"ok": true, "errors": [], "warnings": [], "result": {"guarantees": {"$.x": ["present", "integer-representable", "float-representable"]}}}},
+    {"id": "rev-aeos-string-literal-guarantees", "operation": "guarantees", "input": {"aes": [{"path": {"segments": [{"type": "root"}, {"type": "member", "key": "name"}]}, "key": "name", "value": {"type": "StringLiteral", "raw": "\"Alice\"", "value": "Alice"}, "span": [3, 4]}], "schema_json": "{\"rules\":[]}", "options": {"mode": "v1"}}, "expected": {"ok": true, "errors": [], "warnings": [], "result": {"guarantees": {"$.name": ["present", "non-empty-string"]}}}}
+  ]
+}

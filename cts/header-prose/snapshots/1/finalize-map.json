@@ -1,0 +1,19 @@
+{
+  "source_revision": "5f76945c5929a312e8d2ee7d4a071c674c9d9132",
+  "snapshot_id": "finalize-map-cts-v1-snapshot-0.2",
+  "sources": [
+    {"manifest": "cts/header-prose/downstream/downstream.v1.next.json", "snapshot_id": "finalize-map-header-prose-cts-v1-snapshot-0.1", "count": 3, "disposition": "carry", "suites": ["hp-finalize-map"], "sha256": "c712971fe9ac7df2911ecbb4031e5304ad53aba093f7ef9bdcc2e7e6bb703fbf"},
+    {"manifest": "cts/finalize-map/v1/finalize-map-cts.v1.json", "snapshot_id": "finalize-map-cts-v1-snapshot-0.1", "count": 3, "sha256": "d156e5fc6e3ef89c651f9133eddea94eb19e41887d2469e9281d77d4f602af16"},
+    {"manifest": "cts/finalize-map/v1/finalize-map-cts.v1.next.json", "snapshot_id": "finalize-map-next-cts-v1-snapshot-0.1", "count": 5, "sha256": "b78ca7954c468c6bec57469270126f2fa8729e2a968fb068d2467de6ab35a273"}
+  ],
+  "cases": [
+    {"sources": [1, 2], "suite": "finalize-map-baseline", "case": "finalize-map-001-top-level-attribute-path-preserves-binding-chain", "requirement": "Projected finalize-map preserves the enclosing top-level binding for attribute-path selections", "disposition": "migrate", "reason": "Project explicit payload paths and retain finalization diagnostics separately from Core rejection.", "successors": ["rev-finalize-map-finalize-map-001-top-level-attribute-path-preserves-binding-chain"]},
+    {"sources": [1, 2], "suite": "finalize-map-baseline", "case": "finalize-map-002-nested-attribute-path-preserves-assignment-chain", "requirement": "Projected finalize-map preserves the enclosing nested assignment chain for attribute descendant selections", "disposition": "migrate", "reason": "Project explicit payload paths and retain finalization diagnostics separately from Core rejection.", "successors": ["rev-finalize-map-finalize-map-002-nested-attribute-path-preserves-assignment-chain"]},
+    {"sources": [1, 2], "suite": "finalize-map-baseline", "case": "finalize-map-003-node-head-attribute-path-preserves-node-chain", "requirement": "Projected finalize-map preserves the enclosing node binding for node-head attribute-path selections", "disposition": "migrate", "reason": "Select direct tagged attributes without keyed assignment or an indexed node head.", "successors": ["rev-finalize-map-finalize-map-003-node-head-attribute-path-preserves-node-chain"]},
+    {"sources": [2], "suite": "finalize-map-special-values", "case": "finalize-map-special-001-strict-special-values-pass", "requirement": "Strict map finalization retains AEON special and unsafe numeric values without applying JSON compatibility diagnostics", "disposition": "migrate", "reason": "Project explicit payload paths and retain finalization diagnostics separately from Core rejection.", "successors": ["rev-finalize-map-finalize-map-special-001-strict-special-values-pass"]},
+    {"sources": [2], "suite": "finalize-map-special-values", "case": "finalize-map-special-002-custom-infinity-pass", "requirement": "Map finalization accepts an Infinity literal carried by an allowed custom datatype label", "disposition": "migrate", "reason": "Project explicit payload paths and retain finalization diagnostics separately from Core rejection.", "successors": ["rev-finalize-map-finalize-map-special-002-custom-infinity-pass"]}
+  ],
+  "supplementary": [
+
+  ]
+}

@@ -1,0 +1,101 @@
+{
+  "meta": {
+    "suite_id": "container-kinds",
+    "spec_refs": ["sources/aeos/v1/AEOS-spec-v1.aeon#container-kind"],
+    "constraint_primitives": ["CONTAINER_KIND(list)", "CONTAINER_KIND(tuple)"]
+  },
+  "id": "container-kinds",
+  "title": "Container Kind Constraints",
+  "tests": [
+    {
+      "id": "container_kind_list_pass",
+      "description": "CONTAINER_KIND(list) accepts ListLiteral",
+      "input": {
+        "aes": [
+          {
+            "path": {
+              "segments": [
+                { "type": "root" },
+                { "type": "member", "key": "x" }
+              ]
+            },
+            "key": "x",
+            "value": {
+              "type": "ListLiteral",
+              "elements": [
+                { "type": "NumberLiteral", "raw": "1", "value": "1" }
+              ],
+              "raw": "[1]"
+            },
+            "span": [0, 3]
+          }
+        ],
+        "schema": {
+          "rules": [
+            {
+              "path": "$.x",
+              "constraints": {
+                "container_kind": "list"
+              }
+            }
+          ]
+        }
+      },
+      "expected": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "guarantees": {}
+      }
+    },
+    {
+      "id": "container_kind_tuple_fail",
+      "description": "CONTAINER_KIND(tuple) rejects ListLiteral with WRONG_CONTAINER_KIND",
+      "input": {
+        "aes": [
+          {
+            "path": {
+              "segments": [
+                { "type": "root" },
+                { "type": "member", "key": "x" }
+              ]
+            },
+            "key": "x",
+            "value": {
+              "type": "ListLiteral",
+              "elements": [
+                { "type": "NumberLiteral", "raw": "1", "value": "1" },
+                { "type": "NumberLiteral", "raw": "2", "value": "2" }
+              ],
+              "raw": "[1,2]"
+            },
+            "span": [5, 10]
+          }
+        ],
+        "schema": {
+          "rules": [
+            {
+              "path": "$.x",
+              "constraints": {
+                "container_kind": "tuple"
+              }
+            }
+          ]
+        }
+      },
+      "expected": {
+        "ok": false,
+        "errors": [
+          {
+            "path": "$.x",
+            "code": "WRONG_CONTAINER_KIND",
+            "phase": "schema_validation",
+            "span": [5, 10]
+          }
+        ],
+        "warnings": [],
+        "guarantees": {}
+      }
+    }
+  ]
+}

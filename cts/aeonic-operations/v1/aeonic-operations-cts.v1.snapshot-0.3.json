@@ -1,0 +1,59 @@
+{
+  "meta": {
+    "lane": "aeonic-comparison",
+    "snapshot_id": "aeonic-operations-cts-v1-snapshot-0.3",
+    "spec_snapshot_id": "aeonic-operations-specs-v1-snapshot-0.3",
+    "specification_revision": "5fa2e306fa45fde2903959b3016f961730855a4b",
+    "specification_manifest_sha256": "4af9020abb9942263ee48695c835f7a0e9e3e5a8aeb0e296a8fcacc3978a1fae",
+    "sut_protocol": "cts.protocol.v2",
+    "status": "experimental",
+    "conformance": {
+      "surface": "experimental",
+      "experimental_default": "exclude"
+    },
+    "expected_test_count": 151,
+    "operations": {
+      "evaluate": 7,
+      "contract": 124,
+      "order-table": 4,
+      "capacity": 16
+    }
+  },
+  "suites": [
+    {
+      "id": "hp-aeonic-comparison",
+      "file": "snapshots/0.3/aeonic-operations/hp-aeonic-comparison.json",
+      "content_sha256": "6f145ca5f95779f824e6ce7c452180e86d11a2312aa33a6e8c5e26f2190dcf5f",
+      "test_count": 7,
+      "exclude_tests": []
+    },
+    {
+      "id": "aeonic-comparison-01-baseline-comparison",
+      "file": "snapshots/0.3/aeonic-operations/aeonic-comparison-01-baseline-comparison.json",
+      "content_sha256": "a63330d7493ccf35d749fb2322e1dea75103ee80c675f22cabf4c60f74a41e03",
+      "test_count": 116,
+      "exclude_tests": []
+    },
+    {
+      "id": "aeonic-comparison-03-ordering-laws",
+      "file": "snapshots/0.3/aeonic-operations/aeonic-comparison-03-ordering-laws.json",
+      "content_sha256": "7915c68ed15438640a43ff25087839737ee590c0342004bf3b55624b4f444ee8",
+      "test_count": 4,
+      "exclude_tests": []
+    },
+    {
+      "id": "aeonic-comparison-04-resource-boundaries",
+      "file": "snapshots/0.3/aeonic-operations/aeonic-comparison-04-resource-boundaries.json",
+      "content_sha256": "68d7332ea3fc431df246c5dfe3328c0e68207e1bb1ae5ca035872d3705472431",
+      "test_count": 16,
+      "exclude_tests": []
+    },
+    {
+      "id": "aeonic-comparison-05-capability-and-configuration-boundaries",
+      "file": "snapshots/0.3/aeonic-operations/aeonic-comparison-05-capability-and-configuration-boundaries.json",
+      "content_sha256": "708a40b1c4851e5a144b4c94176956a60277648b149f45ca650bd4b00b442865",
+      "test_count": 8,
+      "exclude_tests": []
+    }
+  ]
+}

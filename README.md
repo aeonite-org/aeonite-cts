@@ -10,6 +10,13 @@ It is the source of truth for:
 - published lane manifests and compatibility support assets
 - conformance-pathway stress assets that are part of the official verification surface
 
+## Header and prose snapshot candidates
+
+The [23 opt-in CTS candidates](docs/protocol/v2/snapshots.md) contain 5,596 required
+cases and 56 optional checks for AEON 1.0. The [snapshot index](cts/header-prose/snapshots/1/index.json)
+pairs each selection with its specification marker and historical crosswalk.
+Promotion awaits resolution of the [replay differences](docs/protocol/v2/snapshot-replay.json).
+
 ## Header and prose development targets
 
 The [protocol v2 runner](docs/protocol/v2/runner-contract.md) checks 1,733
