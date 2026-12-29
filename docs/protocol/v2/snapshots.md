@@ -2,8 +2,8 @@
 
 **Experimental, opt-in, pending independent review.** The [index](../../../cts/header-prose/snapshots/1/index.json)
 locks 23 individual manifests with 5,691 required cases. Three optional selections add
-56 cases. Use the [paired specification input set](https://github.com/aeonite-org/aeonite-specs/blob/cf77342b55692b50f7d199d81d3ddb7378833cd4/docs/header-prose-spec-snapshots.md)
-at revision `cf77342b55692b50f7d199d81d3ddb7378833cd4`. Each manifest identifies its
+56 cases. Use the [paired specification input set](https://github.com/aeonite-org/aeonite-specs/blob/353dbc95b1828d472a05d043d33e34e6716cd2d4/docs/header-prose-spec-snapshots.md)
+at revision `353dbc95b1828d472a05d043d33e34e6716cd2d4`. Each manifest identifies its
 own marker. All 67 specification inputs share one digest-pinned manifest.
 
 **Promotion is on hold.** A complete run requires every mandatory case with zero skips.
