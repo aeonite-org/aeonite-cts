@@ -57,7 +57,7 @@ All selected optional exchanges matched in the listed runtimes.
 | [annotations](../../../cts/header-prose/snapshots/1/annotations.json) | [`annotation-stream-cts-v1-snapshot-0.2`](../../../cts/annotations/v1/annotation-stream-cts.v1.snapshot-0.2.json) | 44 | 0 | TypeScript 44, Rust 44, Python 44 |
 | [aes](../../../cts/header-prose/snapshots/1/aes.json) | [`aes-cts-v1-snapshot-0.8`](../../../cts/aes/v1/aes-cts.v1.snapshot-0.8.json) | 815 | 0 | TypeScript 815, Rust 815, Python 815 |
 | [canonical](../../../cts/header-prose/snapshots/1/canonical.json) | [`canonical-cts-v1-snapshot-0.6`](../../../cts/canonical/v1/canonical-cts.v1.snapshot-0.6.json) | 785 | 0 | TypeScript 785, Rust 785, Python 785 |
-| [events](../../../cts/header-prose/snapshots/1/events.json) | [`aes-events-cts-v1-snapshot-0.3`](../../../cts/aes/v1/aes-events-cts.v1.snapshot-0.3.json) | 149 | 0 | JavaScript 149 |
+| [events](../../../cts/header-prose/snapshots/1/events.json) | [`aes-events-cts-v1-snapshot-0.3`](../../../cts/aes/v1/aes-events-cts.v1.snapshot-0.3.json) | 149 | 0 | JavaScript 149, Rust 149 |
 | [telex](../../../cts/header-prose/snapshots/1/telex.json) | [`telex-cts-v1-snapshot-0.3`](../../../cts/telex/v1/telex-cts.v1.snapshot-0.3.json) | 145 | 0 | JavaScript 145 |
 | [film](../../../cts/header-prose/snapshots/1/film.json) | [`film-cts-v1-snapshot-0.5`](../../../cts/film/v1/film-cts.v1.snapshot-0.5.json) | 224 | 0 | JavaScript 224 |
 | [note](../../../cts/header-prose/snapshots/1/note.json) | [`note-cts-v2-snapshot-0.1`](../../../cts/note/v2/note-cts.v2.snapshot-0.1.json) | 510 | 0 | Rust 510 |
@@ -79,15 +79,13 @@ All selected optional exchanges matched in the listed runtimes.
 
 ### Interpretation and remaining work
 
-Local source builds and test adapters matched all 13,389 exchanges across the listed
+Local source builds and test adapters matched all 13,538 exchanges across the listed
 combinations, including 73 optional exchanges. Each case ran in a fresh process.
 There were no skips, comparison differences or adapter failures. The replay record
 pins local adapter and reader content separately from the base commits.
-After the indexed-head clarification and Note boundary expansion, all 149
-Events cases and all 510 Note cases were replayed.
-The other lanes retain their results from [the previous index](https://github.com/aeonite-org/aeonite-cts/blob/a1db570d8ebf0883fc3061b75a21261c32ab09a5/cts/header-prose/snapshots/1/index.json).
-The Note manifest adds 60 cases. The other 22 manifests changed only
-their specification pins. Runtime inputs and prior expectations are unchanged.
+The full replay covers all 23 targets, including the 510 Note cases and
+all 149 Events cases in both JavaScript and Rust. The rebuilt Note adapter
+keeps the raw hexadecimal spelling from the revised Core literal.
 Some new observations were captured from a provider and checked
 against historical expectations and sibling runtimes where available. Replay by the
 originating provider alone cannot independently establish the expected value.
@@ -233,11 +231,15 @@ originating provider alone cannot independently establish the expected value.
 - The Rust SDK loads the pinned GP prose family and checks authored
   descriptors against the selected profile. All 24 GP cases pass on each
   runtime, including the rejection of a custom argument in a strict list.
-- The Rust adapter separately matched 87/149 Events, 74/145 Telex and 79/224
-  Film cases. These include all read, write, cycle and Events validate requests.
-  The remaining 278 requests returned an unsupported operation. They cover Events
-  diagnostics, Telex parsing, canonicalization and diagnostics, and Film decoding,
-  encoding, re-encoding and transcoding observations.
+- Rust and JavaScript match all 62 Events diagnostic cases, including
+  repeated codes. In a partial body, a head without a value reports
+  `AES_MISSING_VALUE` before checking its placement. In a complete body
+  a record at `$` fails both address and parent checks. An empty member
+  at `$.[""]` remains valid. No expected observations changed.
+- Rust separately matched 74/145 Telex and 79/224 Film cases. These
+  include all read, write and cycle requests. The remaining 216 requests
+  returned an unsupported operation. They cover Telex parsing, canonicalization
+  and diagnostics, and Film decoding, encoding, re-encoding and transcoding.
   These partial results are excluded from the table totals. Rust integrity used
   the AEON adapter for GP and the AES adapter for structural integrity.
   No installed-package, network settlement or deployed signer qualification is implied.
