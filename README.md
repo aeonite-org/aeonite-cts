@@ -12,7 +12,7 @@ It is the source of truth for:
 
 ## Header and prose snapshot candidates
 
-The [23 opt-in CTS candidates](docs/protocol/v2/snapshots.md) contain 5,691 required
+The [23 opt-in CTS candidates](docs/protocol/v2/snapshots.md) contain 5,711 required
 cases and 56 optional checks for AEON 1.0. The [snapshot index](cts/header-prose/snapshots/1/index.json)
 pairs each selection with its specification marker and historical crosswalk.
 The [local replay](docs/protocol/v2/snapshot-replay.json) matched every selected exchange.
