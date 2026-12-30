@@ -8,10 +8,12 @@ import sys
 from pathlib import Path
 
 if __package__:
+    from .conformance import verify as verify_conformance
     from .snapshot_v2 import validate as validate_snapshots
     from .downstream import check as check_downstream
     from .header_prose import OPERATIONS, load_target, verify_sources
 else:
+    from conformance import verify as verify_conformance
     from snapshot_v2 import validate as validate_snapshots
     from downstream import check as check_downstream
     from header_prose import OPERATIONS, load_target, verify_sources
@@ -255,6 +257,13 @@ def main() -> int:
     try:
         check_downstream(ROOT)
         validate_snapshots(ROOT, seen_snapshot_ids, proposed)
+        scopes, _ = verify_conformance(root=ROOT)
+        occupied = set(seen_snapshot_ids) | proposed
+        for lane, target in scopes["targets"].items():
+            successor = target["snapshot_id"]
+            if successor in occupied or not SNAPSHOT_ID_PATTERN.fullmatch(successor):
+                errors.append(f"{lane}: duplicate or invalid successor {successor}")
+            occupied.add(successor)
         for lane in OPERATIONS:
             load_target(lane, ROOT)
     except (OSError, ValueError, RecursionError) as exc:

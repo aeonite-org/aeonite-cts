@@ -10,6 +10,13 @@ It is the source of truth for:
 - published lane manifests and compatibility support assets
 - conformance-pathway stress assets that are part of the official verification surface
 
+## Scope-based conformance candidates
+
+The [successor selections](docs/conformance/scopes.md) cover all 23 targets
+with explicit specification pairings, direction and dependency checks.
+Use the [scope index](cts/header-prose/conformance/1/index.json) for these
+candidates. The earlier runs below keep their original IDs and requirements.
+
 ## Header and prose snapshot candidates
 
 The [23 opt-in CTS candidates](docs/protocol/v2/snapshots.md) contain 5,771 required
