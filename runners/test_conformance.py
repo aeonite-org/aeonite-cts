@@ -4,7 +4,7 @@ from contextlib import redirect_stderr, redirect_stdout
 from copy import deepcopy
 from io import StringIO
 import json
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -21,6 +21,13 @@ class ScopeChecks(unittest.TestCase):
 
     def cases(self, key):
         return [case for _, case in self.groups[key]]
+
+    def test_inherited_path_is_portable(self):
+        book = cf.snapshot_v2.inventory()
+        with patch.object(cf.snapshot_v2, "inventory", return_value=book), \
+                patch.object(cf.snapshot_v2, "INDEX", PureWindowsPath(cf.snapshot_v2.INDEX)):
+            rebuilt, _ = cf.verify()
+        self.assertEqual(rebuilt, self.index)
 
     def test_all_targets_are_new_and_complete(self):
         base = cf.snapshot_v2.inventory()["targets"]

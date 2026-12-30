@@ -128,7 +128,7 @@ def build(targets, root=ROOT):
     require(unused == {("aeos", "rev-aeos-vocabulary-compose-" + kind)
                        for kind in ("proseliteral", "numberliteral")}, "unaccounted source cases")
 
-    index = {"protocol": PROTOCOL, "inherits": {"path": str(snapshot_v2.INDEX),
+    index = {"protocol": PROTOCOL, "inherits": {"path": snapshot_v2.INDEX.as_posix(),
              "sha256": snapshot_v2.DIGEST}, "specification_manifest": SPEC,
              "specification_sha256": SPEC_PIN, "targets": {}}
     for lane, target in targets.items():
