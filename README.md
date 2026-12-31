@@ -10,6 +10,13 @@ It is the source of truth for:
 - published lane manifests and compatibility support assets
 - conformance-pathway stress assets that are part of the official verification surface
 
+## Conformance Declaration v1
+
+The [experimental exchange suite](docs/conformance/declaration.md) checks
+AEON and JSON declarations, subject identity and eligibility against supplied
+registry records. Its 162 exchange cases and six optional Package URL cases
+run independently of the 23 capability targets.
+
 ## Scope-based conformance candidates
 
 The [successor selections](docs/conformance/scopes.md) cover all 23 targets

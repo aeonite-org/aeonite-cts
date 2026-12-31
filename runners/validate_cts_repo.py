@@ -9,11 +9,13 @@ from pathlib import Path
 
 if __package__:
     from .conformance import verify as verify_conformance
+    from .declaration import load as load_declaration
     from .snapshot_v2 import validate as validate_snapshots
     from .downstream import check as check_downstream
     from .header_prose import OPERATIONS, load_target, verify_sources
 else:
     from conformance import verify as verify_conformance
+    from declaration import load as load_declaration
     from snapshot_v2 import validate as validate_snapshots
     from downstream import check as check_downstream
     from header_prose import OPERATIONS, load_target, verify_sources
@@ -252,6 +254,11 @@ def main() -> int:
             errors.append(
                 f"{manifest_path.relative_to(ROOT)}: unsupported mixed manifest shape in suites array"
             )
+
+    try:
+        load_declaration(ROOT)
+    except (OSError, ValueError, RecursionError) as exc:
+        errors.append(f"declaration exchange: {exc}")
 
     # Check known paths even when a file or its protocol marker is missing.
     try:
