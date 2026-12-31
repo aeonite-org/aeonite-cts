@@ -1,0 +1,11 @@
+{
+  "id": "purl",
+  "tests": [
+    {"id":"decl-import-npm","operation":"import-purl","input":{"purl":"pkg:npm/%40example/query@3.1.0"},"expected":{"ok":true,"result":{"package":{"type":"npm","namespace":"@example","name":"query","version":"3.1.0"}},"errors":[],"warnings":[]}},
+    {"id":"decl-export-npm","operation":"export-purl","input":{"package":{"type":"npm","namespace":"@example","name":"query","version":"3.1.0"}},"expected":{"ok":true,"result":{"purl":"pkg:npm/%40example/query@3.1.0"},"errors":[],"warnings":[]}},
+    {"id":"decl-import-generic","operation":"import-purl","input":{"purl":"pkg:generic/example@1.0?arch=arm64&os=linux#lib/runtime"},"expected":{"ok":true,"result":{"package":{"type":"generic","name":"example","version":"1.0","qualifiers":{"arch":"arm64","os":"linux"},"subpath":"lib/runtime"}},"errors":[],"warnings":[]}},
+    {"id":"decl-export-generic","operation":"export-purl","input":{"package":{"type":"generic","name":"example","version":"1.0","qualifiers":{"arch":"arm64","os":"linux"},"subpath":"lib/runtime"}},"expected":{"ok":true,"result":{"purl":"pkg:generic/example@1.0?arch=arm64&os=linux#lib/runtime"},"errors":[],"warnings":[]}},
+    {"id":"decl-import-missing-version","operation":"import-purl","input":{"purl":"pkg:npm/%40example/query"},"expected":{"ok":true,"result":{"package":null},"errors":[],"warnings":[]}},
+    {"id":"decl-export-missing-version","operation":"export-purl","input":{"package":{"type":"npm","namespace":"@example","name":"query"}},"expected":{"ok":true,"result":{"purl":null},"errors":[],"warnings":[]}}
+  ]
+}
