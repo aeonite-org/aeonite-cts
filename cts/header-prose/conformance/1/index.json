@@ -1,0 +1,839 @@
+{
+  "protocol": "cts.protocol.v2",
+  "inherits": {
+    "path": "cts/header-prose/snapshots/1/index.json",
+    "sha256": "74f62ae2ba11596c360ebacd1e32f8c84d2980a9d0060f4e0c05f051aceae339"
+  },
+  "specification_manifest": "resources/conformance/v1/manifest.json",
+  "specification_sha256": "24f39689eeb9273fcfad0dd51222428dbbeaee7055fb36e76db3e199625a4476",
+  "targets": {
+    "core": {
+      "snapshot_id": "core-cts-v1-snapshot-0.9",
+      "spec_snapshot_id": "core-specs-v1-snapshot-0.9",
+      "inherits": "core-cts-v1-snapshot-0.8",
+      "scopes": {
+        "validation": {
+          "capability": "AEON.Core",
+          "role": "scope",
+          "requires": [],
+          "direct_count": 1992,
+          "test_count": 1992,
+          "by_lane": {
+            "core": 1992
+          },
+          "cases_sha256": "ada3f97cc1929d07e6c23bac07605063c7fbaed34368b1adf86437fc99fc7e8d"
+        },
+        "complete": {
+          "capability": "AEON.Core",
+          "role": "scope",
+          "requires": [],
+          "direct_count": 1992,
+          "test_count": 1992,
+          "by_lane": {
+            "core": 1487,
+            "aes": 499,
+            "limits": 6
+          },
+          "cases_sha256": "d9c4f22da9724726cc063b071101ddc43065c7a105dcde6d96dbd4d406cd642b"
+        }
+      }
+    },
+    "annotations": {
+      "snapshot_id": "annotation-stream-cts-v1-snapshot-0.3",
+      "spec_snapshot_id": "annotation-stream-specs-v1-snapshot-0.3",
+      "inherits": "annotation-stream-cts-v1-snapshot-0.2",
+      "scopes": {
+        "complete": {
+          "capability": "AEON.Annotations",
+          "role": "scope",
+          "requires": [],
+          "direct_count": 44,
+          "test_count": 44,
+          "by_lane": {
+            "annotations": 44
+          },
+          "cases_sha256": "81b829b4fe6a745df22dc65581846bfeefe9afa9fa1424dfcbb914c67173bf1b"
+        }
+      }
+    },
+    "aes": {
+      "snapshot_id": "aes-cts-v1-snapshot-0.9",
+      "spec_snapshot_id": "aes-specs-v1-snapshot-0.9",
+      "inherits": "aes-cts-v1-snapshot-0.8",
+      "scopes": {
+        "complete": {
+          "capability": "AES.Projection",
+          "role": "scope",
+          "requires": [],
+          "direct_count": 815,
+          "test_count": 815,
+          "by_lane": {
+            "aes": 815
+          },
+          "cases_sha256": "66fbaa93bc0dca2fa205e82c3c6e5e180b985ef2ece0629e0a906436c62eb863"
+        }
+      }
+    },
+    "canonical": {
+      "snapshot_id": "canonical-cts-v1-snapshot-0.7",
+      "spec_snapshot_id": "canonical-specs-v1-snapshot-0.7",
+      "inherits": "canonical-cts-v1-snapshot-0.6",
+      "scopes": {
+        "complete": {
+          "capability": "AEON.Canonical",
+          "role": "scope",
+          "requires": [],
+          "direct_count": 785,
+          "test_count": 785,
+          "by_lane": {
+            "canonical": 785
+          },
+          "cases_sha256": "aa80e4e8a4dc531d16e2ba1369c4eb980bee4582369b6a2f94ec70fb07a08b96"
+        }
+      }
+    },
+    "events": {
+      "snapshot_id": "aes-events-cts-v1-snapshot-0.4",
+      "spec_snapshot_id": "aes-events-specs-v1-snapshot-0.4",
+      "inherits": "aes-events-cts-v1-snapshot-0.3",
+      "scopes": {
+        "reader": {
+          "capability": "AES.Events",
+          "role": "scope",
+          "requires": [],
+          "direct_count": 108,
+          "test_count": 108,
+          "by_lane": {
+            "events": 108
+          },
+          "cases_sha256": "fc717609b88353a2c655fe969670182b5814ded7900da78579e4299e49d09417"
+        },
+        "writer": {
+          "capability": "AES.Events",
+          "role": "scope",
+          "requires": [],
+          "direct_count": 106,
+          "test_count": 106,
+          "by_lane": {
+            "events": 106
+          },
+          "cases_sha256": "2edadb0e407289a892a14d651c925ef2dc3a3b62aee5bd73f439f18dc2880ff2"
+        },
+        "combined": {
+          "capability": "AES.Events",
+          "role": "scope",
+          "requires": [
+            "reader",
+            "writer"
+          ],
+          "direct_count": 13,
+          "test_count": 149,
+          "by_lane": {
+            "events": 149
+          },
+          "cases_sha256": "3d6206a7c826cda107c935fc054287fda28f567390056a14d667ce8f22304fe1"
+        }
+      }
+    },
+    "telex": {
+      "snapshot_id": "telex-cts-v1-snapshot-0.4",
+      "spec_snapshot_id": "telex-specs-v1-snapshot-0.4",
+      "inherits": "telex-cts-v1-snapshot-0.3",
+      "scopes": {
+        "reader": {
+          "capability": "Telex",
+          "role": "scope",
+          "requires": [],
+          "direct_count": 181,
+          "test_count": 181,
+          "by_lane": {
+            "telex": 103,
+            "events": 78
+          },
+          "cases_sha256": "75b8edc8629135a519cf3ee3c826ae6bd962e41a092db94c7932bb7dbc518524"
+        },
+        "writer": {
+          "capability": "Telex",
+          "role": "scope",
+          "requires": [],
+          "direct_count": 107,
+          "test_count": 107,
+          "by_lane": {
+            "telex": 29,
+            "events": 78
+          },
+          "cases_sha256": "229e98138991c366c283be4ed648dcb6da2414e44a3c1a48d12f1457c7443781"
+        },
+        "combined": {
+          "capability": "Telex",
+          "role": "scope",
+          "requires": [
+            "reader",
+            "writer"
+          ],
+          "direct_count": 42,
+          "test_count": 252,
+          "by_lane": {
+            "telex": 174,
+            "events": 78
+          },
+          "cases_sha256": "d6ffa0b3c8975c7142c95cbe6cd47f88e5cbabab5ae658870a5e81c5895afac8"
+        }
+      }
+    },
+    "film": {
+      "snapshot_id": "film-cts-v1-snapshot-0.6",
+      "spec_snapshot_id": "film-specs-v1-snapshot-0.6",
+      "inherits": "film-cts-v1-snapshot-0.5",
+      "scopes": {
+        "reader": {
+          "capability": "Film",
+          "role": "scope",
+          "requires": [],
+          "direct_count": 142,
+          "test_count": 142,
+          "by_lane": {
+            "film": 142
+          },
+          "cases_sha256": "b804df1927b41175a095396b0cbdbe246f592ccdeac7660568f171632cf03d24"
+        },
+        "writer": {
+          "capability": "Film",
+          "role": "scope",
+          "requires": [],
+          "direct_count": 50,
+          "test_count": 50,
+          "by_lane": {
+            "film": 50
+          },
+          "cases_sha256": "196ed9f105c53afc9a27ebbca0ef80c375f5f547805a3afab8e8d8d2b70e7401"
+        },
+        "combined": {
+          "capability": "Film",
+          "role": "scope",
+          "requires": [
+            "reader",
+            "writer"
+          ],
+          "direct_count": 56,
+          "test_count": 248,
+          "by_lane": {
+            "film": 248
+          },
+          "cases_sha256": "f497dd04e45ba79619e85abbb009f8c45c2f9945329958af83534f74b670c6b3"
+        },
+        "transcode": {
+          "capability": "Film",
+          "role": "scope",
+          "requires": [
+            "combined"
+          ],
+          "direct_count": 8,
+          "test_count": 256,
+          "by_lane": {
+            "film": 256
+          },
+          "cases_sha256": "497d92f1ded08edde647efb302624e26e877524d7d24231fbdf7e8ff04f2225e"
+        }
+      }
+    },
+    "note": {
+      "snapshot_id": "note-cts-v2-snapshot-0.2",
+      "spec_snapshot_id": "note-specs-v2-snapshot-0.2",
+      "inherits": "note-cts-v2-snapshot-0.1",
+      "scopes": {
+        "storage.reader": {
+          "capability": "Note",
+          "role": "scope",
+          "requires": [],
+          "direct_count": 187,
+          "test_count": 187,
+          "by_lane": {
+            "note": 187
+          },
+          "cases_sha256": "372144defa690855590a671665014c435b5d5a25009a2a3c5e1dafaf325cad94"
+        },
+        "storage.writer": {
+          "capability": "Note",
+          "role": "scope",
+          "requires": [],
+          "direct_count": 144,
+          "test_count": 144,
+          "by_lane": {
+            "note": 144
+          },
+          "cases_sha256": "002592b7ce4ea8e41866402b47b3e0c8d388f9e080d4d7a9c6f578ea74368012"
+        },
+        "storage.combined": {
+          "capability": "Note",
+          "role": "scope",
+          "requires": [
+            "storage.reader",
+            "storage.writer"
+          ],
+          "direct_count": 38,
+          "test_count": 351,
+          "by_lane": {
+            "note": 351
+          },
+          "cases_sha256": "568e54696685709078df916a84a400d5e14fb8c65f81aa85be43caa28285b093"
+        },
+        "aeon.import": {
+          "capability": "Note",
+          "role": "scope",
+          "requires": [],
+          "direct_count": 17,
+          "test_count": 17,
+          "by_lane": {
+            "note": 17
+          },
+          "cases_sha256": "f1ec282d1efa2a4d077ef1b6d18d2af81a51420eee3c3fdbf908bbabb6a78630"
+        },
+        "aeon.export": {
+          "capability": "Note",
+          "role": "scope",
+          "requires": [],
+          "direct_count": 19,
+          "test_count": 19,
+          "by_lane": {
+            "note": 19
+          },
+          "cases_sha256": "58ddcaf9ca92178acc92dc7f554f0c455bf117871b2d46f02e3b6697350e8941"
+        },
+        "aeon.combined": {
+          "capability": "Note",
+          "role": "scope",
+          "requires": [
+            "aeon.import",
+            "aeon.export"
+          ],
+          "direct_count": 15,
+          "test_count": 51,
+          "by_lane": {
+            "note": 51
+          },
+          "cases_sha256": "3347d908cfc3fd33401f5396bab0c57bd15a594c84336a10424edd1d59864e01"
+        },
+        "events.import": {
+          "capability": "Note",
+          "role": "scope",
+          "requires": [],
+          "direct_count": 17,
+          "test_count": 17,
+          "by_lane": {
+            "note": 17
+          },
+          "cases_sha256": "d529e665f90746bcbb776e4d85101e7804ad0e52a61cf362884237531257c687"
+        },
+        "events.export": {
+          "capability": "Note",
+          "role": "scope",
+          "requires": [],
+          "direct_count": 20,
+          "test_count": 20,
+          "by_lane": {
+            "note": 20
+          },
+          "cases_sha256": "c71b604fec12b6f908a5e2748d53681631f73e51d7767dce00f3e8fb5595f9c1"
+        },
+        "events.combined": {
+          "capability": "Note",
+          "role": "scope",
+          "requires": [
+            "events.import",
+            "events.export"
+          ],
+          "direct_count": 15,
+          "test_count": 52,
+          "by_lane": {
+            "note": 52
+          },
+          "cases_sha256": "07542724801a4ef6a7f1fcede292106c197e1f8dd3a58f766c486940175060e3"
+        },
+        "telex.import": {
+          "capability": "Note",
+          "role": "scope",
+          "requires": [],
+          "direct_count": 16,
+          "test_count": 16,
+          "by_lane": {
+            "note": 16
+          },
+          "cases_sha256": "38f75b1c3f8cddbc19e60aa076b9691a9ecef3b205cf0c606e8b2ace0e229e12"
+        },
+        "telex.export": {
+          "capability": "Note",
+          "role": "scope",
+          "requires": [],
+          "direct_count": 19,
+          "test_count": 19,
+          "by_lane": {
+            "note": 19
+          },
+          "cases_sha256": "729bcdfc19e80914bd30780bc25fcd5bda29e008a55c26a81541c256735b175d"
+        },
+        "telex.combined": {
+          "capability": "Note",
+          "role": "scope",
+          "requires": [
+            "telex.import",
+            "telex.export"
+          ],
+          "direct_count": 14,
+          "test_count": 49,
+          "by_lane": {
+            "note": 49
+          },
+          "cases_sha256": "1473bd8cd61170bd970b8e9d5930033302678bfb3aba84bd8994020d60271ecd"
+        },
+        "film.import": {
+          "capability": "Note",
+          "role": "scope",
+          "requires": [],
+          "direct_count": 16,
+          "test_count": 16,
+          "by_lane": {
+            "note": 16
+          },
+          "cases_sha256": "ecc4b6f27b4e7265796b7612552ccdb461e1e267e3e7835a93156b26ecdce041"
+        },
+        "film.export": {
+          "capability": "Note",
+          "role": "scope",
+          "requires": [],
+          "direct_count": 19,
+          "test_count": 19,
+          "by_lane": {
+            "note": 19
+          },
+          "cases_sha256": "dbc6474d05c5b0ac0f457d0181e9e8b2085c4de475460f49c79cfdef0dda114f"
+        },
+        "film.combined": {
+          "capability": "Note",
+          "role": "scope",
+          "requires": [
+            "film.import",
+            "film.export"
+          ],
+          "direct_count": 14,
+          "test_count": 49,
+          "by_lane": {
+            "note": 49
+          },
+          "cases_sha256": "5d541f433ce5e0e522f0395876d176f3f69633a915326733686f1f772d10ca19"
+        }
+      }
+    },
+    "integrity": {
+      "snapshot_id": "integrity-cts-v1-snapshot-0.2",
+      "spec_snapshot_id": "integrity-specs-v1-snapshot-0.2",
+      "inherits": "integrity-cts-v1-snapshot-0.1",
+      "scopes": {
+        "gp-sha256": {
+          "capability": "aeon.gp.integrity.v1",
+          "role": "scope",
+          "requires": [],
+          "direct_count": 46,
+          "test_count": 46,
+          "by_lane": {
+            "integrity": 46
+          },
+          "cases_sha256": "c28afd93d4afa313cef1c79127df5e74ae27738e6890f1789d5f0694540c4de1"
+        },
+        "aes-sha256-excluded": {
+          "capability": "aes.integrity.v1",
+          "role": "scope",
+          "requires": [],
+          "direct_count": 20,
+          "test_count": 20,
+          "by_lane": {
+            "integrity": 20
+          },
+          "cases_sha256": "a149b28132653b1772c79316b3038055ed697080a18a652a63ec116e9f1a3c8e"
+        }
+      }
+    },
+    "aeos": {
+      "snapshot_id": "aeos-validator-cts-v1-snapshot-0.4",
+      "spec_snapshot_id": "aeos-validator-specs-v1-snapshot-0.4",
+      "inherits": "aeos-validator-cts-v1-snapshot-0.3",
+      "scopes": {
+        "complete": {
+          "capability": "AEOS.Validator",
+          "role": "scope",
+          "requires": [],
+          "direct_count": 301,
+          "test_count": 301,
+          "by_lane": {
+            "aeos": 301
+          },
+          "cases_sha256": "bc7171c78286f530d4467a6ca00d856ec2c9bd39b2f9516dcb1d0dcb76640058"
+        }
+      }
+    },
+    "poem": {
+      "snapshot_id": "poem-cts-v1-snapshot-0.4",
+      "spec_snapshot_id": "poem-specs-v1-snapshot-0.4",
+      "inherits": "poem-cts-v1-snapshot-0.3",
+      "scopes": {
+        "binding1.http.receive": {
+          "capability": "POEM.Initiation",
+          "role": "scope",
+          "requires": [],
+          "direct_count": 3,
+          "test_count": 3,
+          "by_lane": {
+            "poem": 3
+          },
+          "cases_sha256": "af33ffe252508df6918c7f0a9ef4f168cdab3b37e83a81db24184f6519f60b4a"
+        },
+        "binding1.websocket.receive": {
+          "capability": "POEM.Initiation",
+          "role": "scope",
+          "requires": [],
+          "direct_count": 3,
+          "test_count": 3,
+          "by_lane": {
+            "poem": 3
+          },
+          "cases_sha256": "56f5ea01f0a247fd7bec554032428182832f4e4b0c8e172ea5177bcb3780b547"
+        },
+        "binding2.http.receive": {
+          "capability": "POEM.Initiation",
+          "role": "scope",
+          "requires": [],
+          "direct_count": 17,
+          "test_count": 17,
+          "by_lane": {
+            "poem": 17
+          },
+          "cases_sha256": "cd795f39419b40c3715746a385169aa6f0e9c2bb52a770ea9438eafc650f99be"
+        },
+        "binding2.websocket.receive": {
+          "capability": "POEM.Initiation",
+          "role": "scope",
+          "requires": [],
+          "direct_count": 18,
+          "test_count": 18,
+          "by_lane": {
+            "poem": 18
+          },
+          "cases_sha256": "a775a324422e58c66226c15faf83830d2e75e27c03425021065f6caa3bb64fb8"
+        },
+        "binding2.http.encode": {
+          "capability": "POEM.Initiation",
+          "role": "scope",
+          "requires": [],
+          "direct_count": 3,
+          "test_count": 3,
+          "by_lane": {
+            "poem": 3
+          },
+          "cases_sha256": "564fe4cc98e1ceb945d827294cfa3180bfbd7a68497745859c70c788429d2cab"
+        },
+        "binding2.http.combined": {
+          "capability": "POEM.Initiation",
+          "role": "scope",
+          "requires": [
+            "binding2.http.receive",
+            "binding2.http.encode"
+          ],
+          "direct_count": 2,
+          "test_count": 22,
+          "by_lane": {
+            "poem": 22
+          },
+          "cases_sha256": "5abbe091f9af03657147c2a954426c0a6256d21a4590157a2d9564df1a7f9e11"
+        }
+      }
+    },
+    "value-semantics": {
+      "snapshot_id": "value-semantics-cts-v1-snapshot-0.4",
+      "spec_snapshot_id": "value-semantics-specs-v1-snapshot-0.4",
+      "inherits": "value-semantics-cts-v1-snapshot-0.3",
+      "scopes": {
+        "default": {
+          "capability": "Aeonic.ValueSemantics",
+          "role": "scope",
+          "requires": [],
+          "direct_count": 69,
+          "test_count": 69,
+          "by_lane": {
+            "value-semantics": 69
+          },
+          "cases_sha256": "05fd245e47f1d3a1d378259e3c81c1d04500aae3620a3b6627747bd172c6f471"
+        },
+        "same-base": {
+          "capability": "Aeonic.ValueSemantics",
+          "role": "scope",
+          "requires": [
+            "default"
+          ],
+          "direct_count": 14,
+          "test_count": 83,
+          "by_lane": {
+            "value-semantics": 83
+          },
+          "cases_sha256": "cbf54a3d1d2493f077cb5635952dbc3217eaa7bf938c06a79bd05778d34d32e4"
+        },
+        "cross-base": {
+          "capability": "Aeonic.ValueSemantics",
+          "role": "scope",
+          "requires": [
+            "same-base"
+          ],
+          "direct_count": 10,
+          "test_count": 93,
+          "by_lane": {
+            "value-semantics": 93
+          },
+          "cases_sha256": "50609442bdab7371bc1b1c47b88c81ae5144bf5da2a6e9d747f46352e4b6b512"
+        },
+        "natural-ascii": {
+          "capability": "Aeonic.ValueSemantics",
+          "role": "evidence",
+          "requires": [],
+          "direct_count": 1,
+          "test_count": 1,
+          "by_lane": {
+            "value-semantics": 1
+          },
+          "cases_sha256": "ec04f375f63b2ff3afcc015019ca445b5f48c81c5c0bee3ab6029f6567e993c5"
+        }
+      }
+    },
+    "aeonic-comparison": {
+      "snapshot_id": "aeonic-operations-cts-v1-snapshot-0.4",
+      "spec_snapshot_id": "aeonic-operations-specs-v1-snapshot-0.4",
+      "inherits": "aeonic-operations-cts-v1-snapshot-0.3",
+      "scopes": {
+        "baseline": {
+          "capability": "Aeonic.Comparison",
+          "role": "scope",
+          "requires": [],
+          "direct_count": 151,
+          "test_count": 151,
+          "by_lane": {
+            "aeonic-comparison": 151
+          },
+          "cases_sha256": "d1f2e49386f75367e655395a5eb5263a87189edd5e4b41b1e1ba46dd9a8d59d8"
+        },
+        "declared-order": {
+          "capability": "Aeonic.Comparison",
+          "role": "scope",
+          "requires": [
+            "baseline"
+          ],
+          "direct_count": 17,
+          "test_count": 168,
+          "by_lane": {
+            "aeonic-comparison": 168
+          },
+          "cases_sha256": "8199a8d44f68d0835af4a765c28f55b7b654e6317c053ce4dc91a8d23c2dae39"
+        }
+      }
+    },
+    "aeonic-string": {
+      "snapshot_id": "aeonic-string-cts-v1-snapshot-0.4",
+      "spec_snapshot_id": "aeonic-string-specs-v1-snapshot-0.4",
+      "inherits": "aeonic-string-cts-v1-snapshot-0.3",
+      "scopes": {
+        "complete": {
+          "capability": "StringOperations",
+          "role": "scope",
+          "requires": [],
+          "direct_count": 226,
+          "test_count": 226,
+          "by_lane": {
+            "aeonic-string": 226
+          },
+          "cases_sha256": "7a2f6d4db8a432828e625f60cf05753204007f381ca456ec67542e505f2e1c4b"
+        }
+      }
+    },
+    "aeonic-list": {
+      "snapshot_id": "aeonic-list-cts-v1-snapshot-0.4",
+      "spec_snapshot_id": "aeonic-list-specs-v1-snapshot-0.4",
+      "inherits": "aeonic-list-cts-v1-snapshot-0.3",
+      "scopes": {
+        "complete": {
+          "capability": "ListOperations",
+          "role": "scope",
+          "requires": [],
+          "direct_count": 156,
+          "test_count": 156,
+          "by_lane": {
+            "aeonic-list": 156
+          },
+          "cases_sha256": "3e21e2901604ab2dc0191572ebb7cd33dfab946594b76aaf104689e677534146"
+        }
+      }
+    },
+    "query": {
+      "snapshot_id": "sansa-query-cts-v1-snapshot-0.4",
+      "spec_snapshot_id": "sansa-query-specs-v1-snapshot-0.4",
+      "inherits": "sansa-query-cts-v1-snapshot-0.3",
+      "scopes": {
+        "complete": {
+          "capability": "SANSA.Query",
+          "role": "scope",
+          "requires": [],
+          "direct_count": 271,
+          "test_count": 271,
+          "by_lane": {
+            "query": 271
+          },
+          "cases_sha256": "c69a668436baed7424fa7efca27ec01ba932925e157670f78b6ff8ec2db87831"
+        },
+        "transform": {
+          "capability": "SANSA.Query",
+          "role": "evidence",
+          "requires": [],
+          "direct_count": 7,
+          "test_count": 7,
+          "by_lane": {
+            "query": 7
+          },
+          "cases_sha256": "9ad54c11809f89416dc6a523871fec1e83171dd90593223dd11f7ba7f74f5df4"
+        },
+        "validation-policy": {
+          "capability": "SANSA.Query",
+          "role": "evidence",
+          "requires": [],
+          "direct_count": 6,
+          "test_count": 6,
+          "by_lane": {
+            "query": 6
+          },
+          "cases_sha256": "858149545be10a0c04727424809843af9e2e1cb23a45a95130e638aa837c54c3"
+        }
+      }
+    },
+    "instruction": {
+      "snapshot_id": "sansa-instruction-cts-v1-snapshot-0.4",
+      "spec_snapshot_id": "sansa-instruction-specs-v1-snapshot-0.4",
+      "inherits": "sansa-instruction-cts-v1-snapshot-0.3",
+      "scopes": {
+        "complete": {
+          "capability": "SANSA.Instruction",
+          "role": "scope",
+          "requires": [],
+          "direct_count": 195,
+          "test_count": 195,
+          "by_lane": {
+            "instruction": 195
+          },
+          "cases_sha256": "ff0c6f31a0d8e6b7a0c428ca42b9cec0d56e9115cc439e339efc70713755ec59"
+        }
+      }
+    },
+    "mutate": {
+      "snapshot_id": "sansa-mutate-cts-v1-snapshot-0.3",
+      "spec_snapshot_id": "sansa-mutate-specs-v1-snapshot-0.3",
+      "inherits": "sansa-mutate-cts-v1-snapshot-0.2",
+      "scopes": {
+        "complete": {
+          "capability": "SANSA.Mutate",
+          "role": "scope",
+          "requires": [],
+          "direct_count": 148,
+          "test_count": 148,
+          "by_lane": {
+            "mutate": 148
+          },
+          "cases_sha256": "8934e0854953b020caf0a40e26e03cd75b00639a6940b08433755b7a4494f24a"
+        }
+      }
+    },
+    "finalize": {
+      "snapshot_id": "finalize-json-cts-v1-snapshot-0.3",
+      "spec_snapshot_id": "finalize-json-specs-v1-snapshot-0.3",
+      "inherits": "finalize-json-cts-v1-snapshot-0.2",
+      "scopes": {
+        "complete": {
+          "capability": "AEON.FinalizeJSON",
+          "role": "scope",
+          "requires": [],
+          "direct_count": 114,
+          "test_count": 114,
+          "by_lane": {
+            "finalize": 114
+          },
+          "cases_sha256": "5ded42d9140a1392a9d6bd9cac17835ab370ffd0163f2516425a814ac422cdb4"
+        }
+      }
+    },
+    "finalize-map": {
+      "snapshot_id": "finalize-map-cts-v1-snapshot-0.3",
+      "spec_snapshot_id": "finalize-map-specs-v1-snapshot-0.3",
+      "inherits": "finalize-map-cts-v1-snapshot-0.2",
+      "scopes": {
+        "complete": {
+          "capability": "AEON.FinalizeMap",
+          "role": "scope",
+          "requires": [],
+          "direct_count": 37,
+          "test_count": 37,
+          "by_lane": {
+            "finalize-map": 37
+          },
+          "cases_sha256": "5665f66a2b14e9ad7340663706df8ccc057dd81306a16314591f69bb38151ac5"
+        }
+      }
+    },
+    "inspect": {
+      "snapshot_id": "inspect-json-cts-v1-snapshot-0.3",
+      "spec_snapshot_id": "inspect-json-specs-v1-snapshot-0.3",
+      "inherits": "inspect-json-cts-v1-snapshot-0.2",
+      "scopes": {
+        "complete": {
+          "capability": "AEON.Inspect",
+          "role": "scope",
+          "requires": [],
+          "direct_count": 16,
+          "test_count": 16,
+          "by_lane": {
+            "inspect": 16
+          },
+          "cases_sha256": "643e227af1bf2da6f5db29fd663a6161ecdd6065c29a5682634e0e0915364526"
+        }
+      }
+    },
+    "limits": {
+      "snapshot_id": "core-limits-cts-v1-snapshot-0.3",
+      "spec_snapshot_id": "core-limits-specs-v1-snapshot-0.3",
+      "inherits": "core-limits-cts-v1-snapshot-0.2",
+      "scopes": {
+        "compile": {
+          "capability": null,
+          "role": "support",
+          "requires": [],
+          "direct_count": 6,
+          "test_count": 6,
+          "by_lane": {
+            "limits": 6
+          },
+          "cases_sha256": "9145595e5b290819386ffc4635697e045862cc70ddf8474d5dac14079a617e5b"
+        }
+      }
+    },
+    "profile": {
+      "snapshot_id": "gp-profile-cts-v1-snapshot-0.2",
+      "spec_snapshot_id": "gp-profile-specs-v1-snapshot-0.2",
+      "inherits": "gp-profile-cts-v1-snapshot-0.1",
+      "scopes": {
+        "admission": {
+          "capability": "AEON.GP.Admission",
+          "role": "scope",
+          "requires": [],
+          "direct_count": 24,
+          "test_count": 24,
+          "by_lane": {
+            "profile": 24
+          },
+          "cases_sha256": "35724ee967b4ccd3048a3d0e3bb696ef0dcb7a61c58e5042c8d03a304b58fbed"
+        }
+      }
+    }
+  }
+}
